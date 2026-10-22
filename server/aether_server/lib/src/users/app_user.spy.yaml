@@ -1,0 +1,24 @@
+### Usuario del sistema: equipo del planeador o super admin de Aether.
+### Ver CLAUDE.md sección 4. El cliente final no es un AppUser: entra por
+### link mágico al portal, sin cuenta ni contraseña (sección 1, regla 6).
+class: AppUser
+table: app_user
+
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  ### Nulo solo para el rol superAdmin: no pertenece a ningún tenant.
+  tenantId: UuidValue?
+  tenant: Tenant?, relation(field=tenantId)
+
+  email: String
+  name: String
+  role: Role
+
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+
+indexes:
+  app_user_email_idx:
+    fields: email
+    unique: true

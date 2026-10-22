@@ -1,0 +1,10 @@
+### Roles del sistema. Ver CLAUDE.md sección 4.
+enum: Role
+serialized: byName
+values:
+  - superAdmin
+  - adminPlaneador
+  - coordinador
+  - cliente
+  - colaboradorCliente
+  - proveedor

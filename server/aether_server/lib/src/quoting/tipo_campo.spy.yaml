@@ -1,0 +1,7 @@
+### Tipos de campo de un formulario de cotización. Ver CLAUDE.md sección 6.
+enum: TipoCampo
+serialized: byName
+values:
+  - unica
+  - multiple
+  - cantidad

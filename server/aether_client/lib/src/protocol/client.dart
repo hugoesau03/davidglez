@@ -13,6 +13,10 @@
 import 'dart:async' as _ida;
 import 'package:aether_client/src/protocol/greetings/greeting.dart'
     as _imeb8z4j;
+import 'package:aether_client/src/protocol/quoting/quote_calculation_request.dart'
+    as _ig6cuw8e;
+import 'package:aether_client/src/protocol/quoting/quote_result.dart'
+    as _i50v1oq7;
 import 'package:http/http.dart' as _i85jenna;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'protocol.dart' as _il2as5qe;
@@ -33,6 +37,28 @@ class EndpointGreeting extends _isc.EndpointRef {
         'hello',
         {'name': name},
       );
+}
+
+/// Calcula cotizaciones por categoría (ver CLAUDE.md sección 6).
+///
+/// El servidor siempre recalcula a partir de `packages/cotizador`: nunca
+/// confía en un total que llegue del cliente (ver CLAUDE.md sección 1,
+/// principio 3). Toda consulta se filtra por `tenantId`.
+/// {@category Endpoint}
+class EndpointQuote extends _isc.EndpointRef {
+  EndpointQuote(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'quote';
+
+  /// Calcula el precio oficial de una cotización para el [request].
+  _ida.Future<_i50v1oq7.QuoteResult> calcular(
+    _ig6cuw8e.QuoteCalculationRequest request,
+  ) => caller.callServerEndpoint<_i50v1oq7.QuoteResult>(
+    'quote',
+    'calcular',
+    {'request': request},
+  );
 }
 
 class Client extends _isc.ServerpodClientShared {
@@ -63,12 +89,18 @@ class Client extends _isc.ServerpodClientShared {
          httpClientOverride: httpClientOverride,
        ) {
     greeting = EndpointGreeting(this);
+    quote = EndpointQuote(this);
   }
 
   late final EndpointGreeting greeting;
 
+  late final EndpointQuote quote;
+
   @override
-  Map<String, _isc.EndpointRef> get endpointRefLookup => {'greeting': greeting};
+  Map<String, _isc.EndpointRef> get endpointRefLookup => {
+    'greeting': greeting,
+    'quote': quote,
+  };
 
   @override
   Map<String, _isc.ModuleEndpointCaller> get moduleLookup => {};

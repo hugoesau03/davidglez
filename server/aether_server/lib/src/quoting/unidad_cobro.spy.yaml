@@ -1,0 +1,9 @@
+### Forma de cobro de una opción. Ver CLAUDE.md sección 6.
+enum: UnidadCobro
+serialized: byName
+values:
+  - fijo
+  - invitado
+  - mesa
+  - pieza
+  - hora

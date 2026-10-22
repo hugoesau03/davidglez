@@ -1,0 +1,37 @@
+### Opción de un campo de cotización, con foto y precio.
+### No se borra físicamente si ya se usó en una cotización: se marca
+### como inactiva (ver CLAUDE.md sección 11).
+class: QuoteOption
+table: quote_option
+
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  tenantId: UuidValue
+  tenant: Tenant?, relation(field=tenantId)
+
+  fieldId: UuidValue
+  field: QuoteField?, relation(field=fieldId)
+
+  name: String
+  photoUrl: String?
+
+  ### Centavos.
+  price: int
+  ### Centavos, para rentabilidad.
+  cost: int, default=0
+
+  unit: UnidadCobro
+  ### Personas por mesa. Solo tiene sentido en campos con rol `mesa`.
+  capacity: int?
+
+  ### Artículo del inventario que consume (opcional; el catálogo de
+  ### inventario se modela en una fase posterior).
+  inventoryItemId: UuidValue?
+
+  ### Tope para campos de tipo `cantidad`.
+  maxQuantity: int?
+  active: bool, default=true
+
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now

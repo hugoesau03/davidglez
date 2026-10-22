@@ -1,0 +1,22 @@
+### Categoría de un formulario de cotización (Banquete, Mobiliario...).
+### No se borra físicamente si ya se usó en una cotización: se marca
+### como inactiva (ver CLAUDE.md sección 11).
+class: QuoteCategory
+table: quote_category
+
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  tenantId: UuidValue
+  tenant: Tenant?, relation(field=tenantId)
+
+  formId: UuidValue
+  form: QuoteForm?, relation(field=formId)
+
+  name: String
+  orderIndex: int, default=0
+  imageUrl: String?
+  active: bool, default=true
+
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now

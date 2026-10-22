@@ -1,0 +1,20 @@
+### Campo de una categoría de cotización. Ver CLAUDE.md sección 6.
+class: QuoteField
+table: quote_field
+
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  tenantId: UuidValue
+  tenant: Tenant?, relation(field=tenantId)
+
+  categoryId: UuidValue
+  category: QuoteCategory?, relation(field=categoryId)
+
+  label: String
+  type: TipoCampo
+  role: RolCampo, default=ninguno
+  orderIndex: int, default=0
+
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now

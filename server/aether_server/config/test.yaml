@@ -28,12 +28,11 @@ database:
   port: 9090
   name: aether_test
   user: postgres
-  dataPath: .serverpod/test/pgdata
   #maxConnectionCount: 10 # Defaults to 10, a negative or null value removes the limit
 
 # This is the setup for your Redis test instance.
 redis:
-  enabled: false
+  enabled: true
   host: localhost
   port: 9091
   #user: # defaults to empty

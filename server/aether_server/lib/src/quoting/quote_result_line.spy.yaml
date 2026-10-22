@@ -1,0 +1,23 @@
+### Una línea del resultado de una cotización. Clase transitoria: no se
+### guarda en base de datos directamente (ver `QuoteEndpoint.calcular`).
+class: QuoteResultLine
+
+fields:
+  categoryId: UuidValue
+  categoryName: String
+  fieldId: UuidValue
+  fieldLabel: String
+  optionId: UuidValue
+  optionName: String
+  unit: UnidadCobro
+  quantity: int
+
+  ### Centavos.
+  unitPrice: int
+  ### Centavos.
+  amount: int
+  ### Centavos.
+  unitCost: int
+  ### Centavos.
+  totalCost: int
+  inventoryItemId: UuidValue?

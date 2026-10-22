@@ -1,0 +1,8 @@
+### Subtotal de una categoría dentro del resultado de una cotización.
+class: QuoteResultGroup
+
+fields:
+  categoryId: UuidValue
+  name: String
+  ### Centavos.
+  subtotal: int

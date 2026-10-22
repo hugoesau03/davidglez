@@ -10,8 +10,11 @@
 // ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:aether_server/src/generated/quoting/quote_calculation_request.dart'
+    as _itjv174v;
 import 'package:serverpod/serverpod.dart' as _is;
 import '../greetings/greeting_endpoint.dart' as _il624ik7;
+import '../quoting/quote_endpoint.dart' as _iekrs4o0;
 
 class Endpoints extends _is.EndpointDispatch {
   @override
@@ -21,6 +24,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'greeting',
+          null,
+        ),
+      'quote': _iekrs4o0.QuoteEndpoint()
+        ..initialize(
+          server,
+          'quote',
           null,
         ),
     };
@@ -45,6 +54,31 @@ class Endpoints extends _is.EndpointDispatch {
                   (endpoints['greeting'] as _il624ik7.GreetingEndpoint).hello(
                     session,
                     params['name'],
+                  ),
+        ),
+      },
+    );
+    connectors['quote'] = _is.EndpointConnector(
+      name: 'quote',
+      endpoint: endpoints['quote']!,
+      methodConnectors: {
+        'calcular': _is.MethodConnector(
+          name: 'calcular',
+          params: {
+            'request': _is.ParameterDescription(
+              name: 'request',
+              type: _is.getType<_itjv174v.QuoteCalculationRequest>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['quote'] as _iekrs4o0.QuoteEndpoint).calcular(
+                    session,
+                    params['request'],
                   ),
         ),
       },

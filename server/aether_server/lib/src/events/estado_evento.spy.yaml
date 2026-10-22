@@ -1,0 +1,12 @@
+### Ciclo de vida del evento. Ver CLAUDE.md sección 5.
+### Solo confirmado, enPlaneacion y realizado bloquean la fecha en el
+### calendario público.
+enum: EstadoEvento
+serialized: byName
+values:
+  - prospecto
+  - cotizado
+  - confirmado
+  - enPlaneacion
+  - realizado
+  - perdido

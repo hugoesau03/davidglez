@@ -1,0 +1,8 @@
+### Tipo de regla de precio del tenant. Ver CLAUDE.md sección 6.
+enum: TipoPricingRule
+serialized: byName
+values:
+  - recargoPorcentaje
+  - descuentoPorcentaje
+  - descuentoFijo
+  - minimoCompra

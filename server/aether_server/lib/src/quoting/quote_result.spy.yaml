@@ -1,0 +1,22 @@
+### Resultado de calcular una cotización. Devuelto por `QuoteEndpoint.calcular`;
+### el servidor siempre recalcula a partir de `packages/cotizador`, nunca
+### confía en un total que llegue del cliente (ver CLAUDE.md sección 1).
+class: QuoteResult
+
+fields:
+  lines: List<QuoteResultLine>
+  groups: List<QuoteResultGroup>
+  adjustments: List<QuoteResultAdjustment>
+
+  ### Centavos.
+  subtotal: int
+  ### Centavos.
+  base: int
+  ### Centavos.
+  iva: int
+  ### Centavos.
+  total: int
+  ### Centavos.
+  estimatedCost: int
+  tables: int
+  tableCapacity: int

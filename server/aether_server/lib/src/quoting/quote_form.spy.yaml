@@ -1,0 +1,25 @@
+### Formulario de cotización, asignado a uno o varios tipos de evento.
+### Ver CLAUDE.md sección 6.
+class: QuoteForm
+table: quote_form
+
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  tenantId: UuidValue
+  tenant: Tenant?, relation(field=tenantId)
+
+  name: String
+  ### Nulo = aplica a cualquier tipo de evento.
+  eventTypes: List<String>?
+
+  ### Campo de número de invitados (uno por formulario).
+  guestsLabel: String, default='Invitados'
+  guestsMin: int, default=10
+  guestsMax: int, default=500
+  guestsStep: int, default=1
+
+  version: int, default=1
+
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now

@@ -1,0 +1,36 @@
+### Un evento de un cliente. Ver CLAUDE.md secciones 5 y 11.
+class: Event
+table: event
+
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  tenantId: UuidValue
+  tenant: Tenant?, relation(field=tenantId)
+
+  clientId: UuidValue
+  client: EventClient?, relation(field=clientId)
+
+  ### "boda", "xv_anos", "bautizo", "primera_comunion", "empresarial", "renta"...
+  type: String
+  ### Fecha del evento, sin hora (ver CLAUDE.md sección 15).
+  date: DateTime
+  place: String?
+  status: EstadoEvento, default=prospecto
+
+  coordinatorUserId: UuidValue?
+  coordinator: AppUser?, relation(field=coordinatorUserId)
+
+  quoteFormId: UuidValue?
+  quoteForm: QuoteForm?, relation(field=quoteFormId)
+
+  ### Token del link mágico del portal del cliente.
+  portalToken: String
+
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+
+indexes:
+  event_portal_token_idx:
+    fields: portalToken
+    unique: true

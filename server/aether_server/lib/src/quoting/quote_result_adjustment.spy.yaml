@@ -1,0 +1,7 @@
+### Un ajuste (recargo, descuento o mínimo de compra) aplicado al subtotal.
+class: QuoteResultAdjustment
+
+fields:
+  name: String
+  ### Centavos. Negativo para descuentos.
+  amount: int

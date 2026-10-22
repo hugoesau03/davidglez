@@ -15,6 +15,10 @@ import 'dart:async' as _ida;
 import 'dart:io' as _idi;
 import 'package:aether_server/src/generated/greetings/greeting.dart'
     as _iw2kk83n;
+import 'package:aether_server/src/generated/quoting/quote_calculation_request.dart'
+    as _itjv174v;
+import 'package:aether_server/src/generated/quoting/quote_result.dart'
+    as _iw0n38jq;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_test/serverpod_test.dart' as _ist;
 import 'package:aether_server/src/generated/protocol.dart';
@@ -151,6 +155,8 @@ void withServerpod(
 
 class TestEndpoints {
   late final _GreetingEndpoint greeting;
+
+  late final _QuoteEndpoint quote;
 }
 
 class _InternalTestEndpoints extends TestEndpoints
@@ -161,6 +167,10 @@ class _InternalTestEndpoints extends TestEndpoints
     _is.EndpointDispatch endpoints,
   ) {
     greeting = _GreetingEndpoint(
+      endpoints,
+      serializationManager,
+    );
+    quote = _QuoteEndpoint(
       endpoints,
       serializationManager,
     );
@@ -201,6 +211,48 @@ class _GreetingEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<_iw2kk83n.Greeting>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
+class _QuoteEndpoint {
+  _QuoteEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<_iw0n38jq.QuoteResult> calcular(
+    _ist.TestSessionBuilder sessionBuilder,
+    _itjv174v.QuoteCalculationRequest request,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'quote',
+            method: 'calcular',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'quote',
+          methodName: 'calcular',
+          parameters: _ist.testObjectToJson({'request': request}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_iw0n38jq.QuoteResult>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

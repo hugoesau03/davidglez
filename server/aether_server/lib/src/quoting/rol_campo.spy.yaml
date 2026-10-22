@@ -1,0 +1,6 @@
+### Rol especial de un campo. Solo los campos `unica` pueden tener rol `mesa`.
+enum: RolCampo
+serialized: byName
+values:
+  - ninguno
+  - mesa

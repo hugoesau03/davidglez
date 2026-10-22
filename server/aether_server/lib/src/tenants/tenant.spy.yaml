@@ -1,0 +1,32 @@
+### Un planeador de eventos (tenant). Ver CLAUDE.md secciones 1 y 11.
+class: Tenant
+table: tenant
+
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  ### Nombre comercial.
+  name: String
+  ### Subdominio propio, p. ej. "boda-feliz" -> boda-feliz.aethereventos.mx
+  subdomain: String
+  ### Dominio propio del planeador, si lo tiene.
+  customDomain: String?
+
+  ### Marca (tenant_branding), ver CLAUDE.md sección 10.
+  logoUrl: String?
+  primaryColor: String?
+  secondaryColor: String?
+
+  ### Plan de suscripción.
+  plan: String, default='fundador'
+
+  ### Si el IVA se muestra desglosado o incluido en los precios por defecto.
+  ivaIncluido: bool, default=false
+
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+
+indexes:
+  tenant_subdomain_idx:
+    fields: subdomain
+    unique: true

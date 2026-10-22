@@ -1,0 +1,326 @@
+/* AUTOMATICALLY GENERATED CODE DO NOT MODIFY */
+/*   To generate run: "serverpod generate"    */
+
+// ignore_for_file: implementation_imports
+// ignore_for_file: library_private_types_in_public_api
+// ignore_for_file: non_constant_identifier_names
+// ignore_for_file: public_member_api_docs
+// ignore_for_file: type_literal_in_constant_pattern
+// ignore_for_file: use_super_parameters
+// ignore_for_file: invalid_use_of_internal_member
+
+// ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:aether_client/src/protocol/protocol.dart' as _i4vlbx5d;
+import 'package:serverpod_client/serverpod_client.dart' as _isc;
+import '../clients/event_client.dart' as _i5v0s3mz;
+import '../events/estado_evento.dart' as _iyv6fwux;
+import '../quoting/quote_form.dart' as _i7nhazzf;
+import '../tenants/tenant.dart' as _ieya62zs;
+import '../users/app_user.dart' as _ispn7qta;
+
+/// Un evento de un cliente. Ver CLAUDE.md secciones 5 y 11.
+abstract class Event
+    implements _isc.SerializableModel, _isc.ProtocolSerialization {
+  Event._({
+    this.id,
+    required this.tenantId,
+    this.tenant,
+    required this.clientId,
+    this.client,
+    required this.type,
+    required this.date,
+    this.place,
+    _iyv6fwux.EstadoEvento? status,
+    this.coordinatorUserId,
+    this.coordinator,
+    this.quoteFormId,
+    this.quoteForm,
+    required this.portalToken,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) : status = status ?? _iyv6fwux.EstadoEvento.prospecto,
+       createdAt = createdAt ?? DateTime.now(),
+       updatedAt = updatedAt ?? DateTime.now();
+
+  factory Event({
+    _isc.UuidValue? id,
+    required _isc.UuidValue tenantId,
+    _ieya62zs.Tenant? tenant,
+    required _isc.UuidValue clientId,
+    _i5v0s3mz.EventClient? client,
+    required String type,
+    required DateTime date,
+    String? place,
+    _iyv6fwux.EstadoEvento? status,
+    _isc.UuidValue? coordinatorUserId,
+    _ispn7qta.AppUser? coordinator,
+    _isc.UuidValue? quoteFormId,
+    _i7nhazzf.QuoteForm? quoteForm,
+    required String portalToken,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) = _EventImpl;
+
+  factory Event.fromJson(Map<String, dynamic> jsonSerialization) {
+    return Event(
+      id: jsonSerialization['id'] == null
+          ? null
+          : _isc.UuidValueJsonExtension.fromJson(jsonSerialization['id']),
+      tenantId: _isc.UuidValueJsonExtension.fromJson(
+        jsonSerialization['tenantId'],
+      ),
+      tenant: jsonSerialization['tenant'] == null
+          ? null
+          : _i4vlbx5d.Protocol().deserialize<_ieya62zs.Tenant>(
+              jsonSerialization['tenant'],
+            ),
+      clientId: _isc.UuidValueJsonExtension.fromJson(
+        jsonSerialization['clientId'],
+      ),
+      client: jsonSerialization['client'] == null
+          ? null
+          : _i4vlbx5d.Protocol().deserialize<_i5v0s3mz.EventClient>(
+              jsonSerialization['client'],
+            ),
+      type: jsonSerialization['type'] as String,
+      date: _isc.DateTimeJsonExtension.fromJson(jsonSerialization['date']),
+      place: jsonSerialization['place'] as String?,
+      status: jsonSerialization['status'] == null
+          ? null
+          : _iyv6fwux.EstadoEvento.fromJson(
+              (jsonSerialization['status'] as String),
+            ),
+      coordinatorUserId: jsonSerialization['coordinatorUserId'] == null
+          ? null
+          : _isc.UuidValueJsonExtension.fromJson(
+              jsonSerialization['coordinatorUserId'],
+            ),
+      coordinator: jsonSerialization['coordinator'] == null
+          ? null
+          : _i4vlbx5d.Protocol().deserialize<_ispn7qta.AppUser>(
+              jsonSerialization['coordinator'],
+            ),
+      quoteFormId: jsonSerialization['quoteFormId'] == null
+          ? null
+          : _isc.UuidValueJsonExtension.fromJson(
+              jsonSerialization['quoteFormId'],
+            ),
+      quoteForm: jsonSerialization['quoteForm'] == null
+          ? null
+          : _i4vlbx5d.Protocol().deserialize<_i7nhazzf.QuoteForm>(
+              jsonSerialization['quoteForm'],
+            ),
+      portalToken: jsonSerialization['portalToken'] as String,
+      createdAt: jsonSerialization['createdAt'] == null
+          ? null
+          : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
+      updatedAt: jsonSerialization['updatedAt'] == null
+          ? null
+          : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['updatedAt']),
+    );
+  }
+
+  /// The database id, set if the object has been inserted into the
+  /// database or if it has been fetched from the database. Otherwise,
+  /// the id will be null.
+  _isc.UuidValue? id;
+
+  _isc.UuidValue tenantId;
+
+  _ieya62zs.Tenant? tenant;
+
+  _isc.UuidValue clientId;
+
+  _i5v0s3mz.EventClient? client;
+
+  /// "boda", "xv_anos", "bautizo", "primera_comunion", "empresarial", "renta"...
+  String type;
+
+  /// Fecha del evento, sin hora (ver CLAUDE.md sección 15).
+  DateTime date;
+
+  String? place;
+
+  _iyv6fwux.EstadoEvento status;
+
+  _isc.UuidValue? coordinatorUserId;
+
+  _ispn7qta.AppUser? coordinator;
+
+  _isc.UuidValue? quoteFormId;
+
+  _i7nhazzf.QuoteForm? quoteForm;
+
+  /// Token del link mágico del portal del cliente.
+  String portalToken;
+
+  DateTime createdAt;
+
+  DateTime updatedAt;
+
+  /// Returns a shallow copy of this [Event]
+  /// with some or all fields replaced by the given arguments.
+  @_isc.useResult
+  Event copyWith({
+    _isc.UuidValue? id,
+    _isc.UuidValue? tenantId,
+    _ieya62zs.Tenant? tenant,
+    _isc.UuidValue? clientId,
+    _i5v0s3mz.EventClient? client,
+    String? type,
+    DateTime? date,
+    String? place,
+    _iyv6fwux.EstadoEvento? status,
+    _isc.UuidValue? coordinatorUserId,
+    _ispn7qta.AppUser? coordinator,
+    _isc.UuidValue? quoteFormId,
+    _i7nhazzf.QuoteForm? quoteForm,
+    String? portalToken,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  });
+  @override
+  Map<String, dynamic> toJson() {
+    return {
+      '__className__': 'Event',
+      if (id != null) 'id': id?.toJson(),
+      'tenantId': tenantId.toJson(),
+      if (tenant != null) 'tenant': tenant?.toJson(),
+      'clientId': clientId.toJson(),
+      if (client != null) 'client': client?.toJson(),
+      'type': type,
+      'date': date.toJson(),
+      if (place != null) 'place': place,
+      'status': status.toJson(),
+      if (coordinatorUserId != null)
+        'coordinatorUserId': coordinatorUserId?.toJson(),
+      if (coordinator != null) 'coordinator': coordinator?.toJson(),
+      if (quoteFormId != null) 'quoteFormId': quoteFormId?.toJson(),
+      if (quoteForm != null) 'quoteForm': quoteForm?.toJson(),
+      'portalToken': portalToken,
+      'createdAt': createdAt.toJson(),
+      'updatedAt': updatedAt.toJson(),
+    };
+  }
+
+  @override
+  Map<String, dynamic> toJsonForProtocol() {
+    return {
+      '__className__': 'Event',
+      if (id != null) 'id': id?.toJson(),
+      'tenantId': tenantId.toJson(),
+      if (tenant != null) 'tenant': tenant?.toJsonForProtocol(),
+      'clientId': clientId.toJson(),
+      if (client != null) 'client': client?.toJsonForProtocol(),
+      'type': type,
+      'date': date.toJson(),
+      if (place != null) 'place': place,
+      'status': status.toJson(),
+      if (coordinatorUserId != null)
+        'coordinatorUserId': coordinatorUserId?.toJson(),
+      if (coordinator != null) 'coordinator': coordinator?.toJsonForProtocol(),
+      if (quoteFormId != null) 'quoteFormId': quoteFormId?.toJson(),
+      if (quoteForm != null) 'quoteForm': quoteForm?.toJsonForProtocol(),
+      'portalToken': portalToken,
+      'createdAt': createdAt.toJson(),
+      'updatedAt': updatedAt.toJson(),
+    };
+  }
+
+  @override
+  String toString() {
+    return _isc.SerializationManager.encode(this);
+  }
+}
+
+class _Undefined {}
+
+class _EventImpl extends Event {
+  _EventImpl({
+    _isc.UuidValue? id,
+    required _isc.UuidValue tenantId,
+    _ieya62zs.Tenant? tenant,
+    required _isc.UuidValue clientId,
+    _i5v0s3mz.EventClient? client,
+    required String type,
+    required DateTime date,
+    String? place,
+    _iyv6fwux.EstadoEvento? status,
+    _isc.UuidValue? coordinatorUserId,
+    _ispn7qta.AppUser? coordinator,
+    _isc.UuidValue? quoteFormId,
+    _i7nhazzf.QuoteForm? quoteForm,
+    required String portalToken,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) : super._(
+         id: id,
+         tenantId: tenantId,
+         tenant: tenant,
+         clientId: clientId,
+         client: client,
+         type: type,
+         date: date,
+         place: place,
+         status: status,
+         coordinatorUserId: coordinatorUserId,
+         coordinator: coordinator,
+         quoteFormId: quoteFormId,
+         quoteForm: quoteForm,
+         portalToken: portalToken,
+         createdAt: createdAt,
+         updatedAt: updatedAt,
+       );
+
+  /// Returns a shallow copy of this [Event]
+  /// with some or all fields replaced by the given arguments.
+  @_isc.useResult
+  @override
+  Event copyWith({
+    Object? id = _Undefined,
+    _isc.UuidValue? tenantId,
+    Object? tenant = _Undefined,
+    _isc.UuidValue? clientId,
+    Object? client = _Undefined,
+    String? type,
+    DateTime? date,
+    Object? place = _Undefined,
+    _iyv6fwux.EstadoEvento? status,
+    Object? coordinatorUserId = _Undefined,
+    Object? coordinator = _Undefined,
+    Object? quoteFormId = _Undefined,
+    Object? quoteForm = _Undefined,
+    String? portalToken,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) {
+    return Event(
+      id: id is _isc.UuidValue? ? id : this.id,
+      tenantId: tenantId ?? this.tenantId,
+      tenant: tenant is _ieya62zs.Tenant? ? tenant : this.tenant?.copyWith(),
+      clientId: clientId ?? this.clientId,
+      client: client is _i5v0s3mz.EventClient?
+          ? client
+          : this.client?.copyWith(),
+      type: type ?? this.type,
+      date: date ?? this.date,
+      place: place is String? ? place : this.place,
+      status: status ?? this.status,
+      coordinatorUserId: coordinatorUserId is _isc.UuidValue?
+          ? coordinatorUserId
+          : this.coordinatorUserId,
+      coordinator: coordinator is _ispn7qta.AppUser?
+          ? coordinator
+          : this.coordinator?.copyWith(),
+      quoteFormId: quoteFormId is _isc.UuidValue?
+          ? quoteFormId
+          : this.quoteFormId,
+      quoteForm: quoteForm is _i7nhazzf.QuoteForm?
+          ? quoteForm
+          : this.quoteForm?.copyWith(),
+      portalToken: portalToken ?? this.portalToken,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+}

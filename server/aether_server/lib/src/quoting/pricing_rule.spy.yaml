@@ -1,0 +1,34 @@
+### Regla de precio de un tenant (recargos, descuentos, mínimos de compra).
+### Ver CLAUDE.md sección 6. El filtrado por zona, si aplica, ocurre antes
+### de pasar las reglas al motor de cotización.
+class: PricingRule
+table: pricing_rule
+
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  tenantId: UuidValue
+  tenant: Tenant?, relation(field=tenantId)
+
+  name: String
+  type: TipoPricingRule
+  ### Orden de aplicación sobre el subtotal acumulado; menor primero.
+  orderIndex: int, default=0
+
+  ### Fracción (0.10 = 10%). Para recargoPorcentaje y descuentoPorcentaje.
+  percentageValue: double?
+  ### Centavos. Para descuentoFijo (monto a descontar) y minimoCompra
+  ### (monto mínimo del evento).
+  fixedValue: int?
+
+  ### DateTime.monday(1)..DateTime.sunday(7). Nulo = aplica cualquier día.
+  weekdays: List<int>?
+  ### Nulo = aplica a cualquier tipo de evento.
+  eventTypes: List<String>?
+
+  validFrom: DateTime?
+  validUntil: DateTime?
+  active: bool, default=true
+
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
