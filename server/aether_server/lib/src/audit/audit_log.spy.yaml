@@ -1,0 +1,28 @@
+### Historial de cambios: quién, cuándo, antes y después.
+### Ver CLAUDE.md sección 1, principio 5.
+class: AuditLog
+table: audit_log
+
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  tenantId: UuidValue
+  tenant: Tenant?, relation(field=tenantId)
+
+  ### Nombre de la tabla afectada, p. ej. "quote" o "event".
+  entity: String
+  entityId: UuidValue
+  ### "create", "status_change", "freeze"...
+  action: String
+  ### JSON del estado relevante antes y después del cambio.
+  before: String?
+  after: String?
+
+  ### Nulo mientras no exista autenticación, o para acciones del sistema.
+  userId: UuidValue?
+
+  createdAt: DateTime, default=now
+
+indexes:
+  audit_log_entity_idx:
+    fields: entity, entityId

@@ -81,6 +81,104 @@ class Endpoints extends _is.EndpointDispatch {
                     params['request'],
                   ),
         ),
+        'crear': _is.MethodConnector(
+          name: 'crear',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'request': _is.ParameterDescription(
+              name: 'request',
+              type: _is.getType<_itjv174v.QuoteCalculationRequest>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['quote'] as _iekrs4o0.QuoteEndpoint).crear(
+                session,
+                params['eventId'],
+                params['request'],
+              ),
+        ),
+        'enviar': _is.MethodConnector(
+          name: 'enviar',
+          params: {
+            'tenantId': _is.ParameterDescription(
+              name: 'tenantId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'quoteId': _is.ParameterDescription(
+              name: 'quoteId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['quote'] as _iekrs4o0.QuoteEndpoint).enviar(
+                session,
+                params['tenantId'],
+                params['quoteId'],
+              ),
+        ),
+        'aceptar': _is.MethodConnector(
+          name: 'aceptar',
+          params: {
+            'tenantId': _is.ParameterDescription(
+              name: 'tenantId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'quoteId': _is.ParameterDescription(
+              name: 'quoteId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['quote'] as _iekrs4o0.QuoteEndpoint).aceptar(
+                    session,
+                    params['tenantId'],
+                    params['quoteId'],
+                  ),
+        ),
+        'rechazar': _is.MethodConnector(
+          name: 'rechazar',
+          params: {
+            'tenantId': _is.ParameterDescription(
+              name: 'tenantId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'quoteId': _is.ParameterDescription(
+              name: 'quoteId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['quote'] as _iekrs4o0.QuoteEndpoint).rechazar(
+                    session,
+                    params['tenantId'],
+                    params['quoteId'],
+                  ),
+        ),
       },
     );
   }

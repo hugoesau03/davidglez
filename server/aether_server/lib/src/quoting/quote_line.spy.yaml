@@ -1,0 +1,37 @@
+### Línea de una cotización con nombre y precio copiados del catálogo, para
+### que un cambio posterior al catálogo no altere cotizaciones aceptadas
+### (ver CLAUDE.md sección 1, principio 8).
+class: QuoteLine
+table: quote_line
+
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  tenantId: UuidValue
+  tenant: Tenant?, relation(field=tenantId)
+
+  quoteId: UuidValue
+  quote: Quote?, relation(field=quoteId, onDelete=Cascade)
+
+  ### Ids de referencia al catálogo; los nombres van copiados porque la
+  ### opción o categoría puede desactivarse después.
+  categoryId: UuidValue
+  categoryName: String
+  fieldId: UuidValue
+  fieldLabel: String
+  optionId: UuidValue
+  optionName: String
+  unit: UnidadCobro
+  quantity: int
+
+  ### Centavos.
+  unitPrice: int
+  ### Centavos.
+  amount: int
+  ### Centavos.
+  unitCost: int
+  ### Centavos.
+  totalCost: int
+  inventoryItemId: UuidValue?
+
+  createdAt: DateTime, default=now

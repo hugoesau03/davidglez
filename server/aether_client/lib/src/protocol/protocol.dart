@@ -12,15 +12,21 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+import 'audit/audit_log.dart' as _irpmza1e;
 import 'clients/event_client.dart' as _iq85vlc4;
+import 'common/aether_exception.dart' as _ivercdij;
 import 'events/estado_evento.dart' as _ics8ijw6;
 import 'events/event.dart' as _iq09ghc5;
 import 'greetings/greeting.dart' as _izw8z7ou;
+import 'quoting/estado_cotizacion.dart' as _ivyaz6rr;
 import 'quoting/pricing_rule.dart' as _i8bif7g3;
+import 'quoting/quote.dart' as _iait4rch;
 import 'quoting/quote_calculation_request.dart' as _ik8s2m73;
 import 'quoting/quote_category.dart' as _i57el1nf;
+import 'quoting/quote_detail.dart' as _id8x30rh;
 import 'quoting/quote_field.dart' as _ixwwd44w;
 import 'quoting/quote_form.dart' as _iqn0gqap;
+import 'quoting/quote_line.dart' as _izgkc3y5;
 import 'quoting/quote_option.dart' as _ikdmxwmj;
 import 'quoting/quote_result.dart' as _itvy3a0h;
 import 'quoting/quote_result_adjustment.dart' as _iw6fjhvf;
@@ -33,15 +39,21 @@ import 'quoting/unidad_cobro.dart' as _irft92tb;
 import 'tenants/tenant.dart' as _ioi3f3z7;
 import 'users/app_user.dart' as _iczy18ft;
 import 'users/role.dart' as _ii2q487v;
+export 'audit/audit_log.dart';
 export 'clients/event_client.dart';
+export 'common/aether_exception.dart';
 export 'events/estado_evento.dart';
 export 'events/event.dart';
 export 'greetings/greeting.dart';
+export 'quoting/estado_cotizacion.dart';
 export 'quoting/pricing_rule.dart';
+export 'quoting/quote.dart';
 export 'quoting/quote_calculation_request.dart';
 export 'quoting/quote_category.dart';
+export 'quoting/quote_detail.dart';
 export 'quoting/quote_field.dart';
 export 'quoting/quote_form.dart';
+export 'quoting/quote_line.dart';
 export 'quoting/quote_option.dart';
 export 'quoting/quote_result.dart';
 export 'quoting/quote_result_adjustment.dart';
@@ -90,8 +102,14 @@ class Protocol extends _isc.SerializationManager {
       }
     }
 
+    if (t == _irpmza1e.AuditLog) {
+      return _irpmza1e.AuditLog.fromJson(data) as T;
+    }
     if (t == _iq85vlc4.EventClient) {
       return _iq85vlc4.EventClient.fromJson(data) as T;
+    }
+    if (t == _ivercdij.AetherException) {
+      return _ivercdij.AetherException.fromJson(data) as T;
     }
     if (t == _ics8ijw6.EstadoEvento) {
       return _ics8ijw6.EstadoEvento.fromJson(data) as T;
@@ -102,8 +120,14 @@ class Protocol extends _isc.SerializationManager {
     if (t == _izw8z7ou.Greeting) {
       return _izw8z7ou.Greeting.fromJson(data) as T;
     }
+    if (t == _ivyaz6rr.EstadoCotizacion) {
+      return _ivyaz6rr.EstadoCotizacion.fromJson(data) as T;
+    }
     if (t == _i8bif7g3.PricingRule) {
       return _i8bif7g3.PricingRule.fromJson(data) as T;
+    }
+    if (t == _iait4rch.Quote) {
+      return _iait4rch.Quote.fromJson(data) as T;
     }
     if (t == _ik8s2m73.QuoteCalculationRequest) {
       return _ik8s2m73.QuoteCalculationRequest.fromJson(data) as T;
@@ -111,11 +135,17 @@ class Protocol extends _isc.SerializationManager {
     if (t == _i57el1nf.QuoteCategory) {
       return _i57el1nf.QuoteCategory.fromJson(data) as T;
     }
+    if (t == _id8x30rh.QuoteDetail) {
+      return _id8x30rh.QuoteDetail.fromJson(data) as T;
+    }
     if (t == _ixwwd44w.QuoteField) {
       return _ixwwd44w.QuoteField.fromJson(data) as T;
     }
     if (t == _iqn0gqap.QuoteForm) {
       return _iqn0gqap.QuoteForm.fromJson(data) as T;
+    }
+    if (t == _izgkc3y5.QuoteLine) {
+      return _izgkc3y5.QuoteLine.fromJson(data) as T;
     }
     if (t == _ikdmxwmj.QuoteOption) {
       return _ikdmxwmj.QuoteOption.fromJson(data) as T;
@@ -153,8 +183,15 @@ class Protocol extends _isc.SerializationManager {
     if (t == _ii2q487v.Role) {
       return _ii2q487v.Role.fromJson(data) as T;
     }
+    if (t == _isc.getType<_irpmza1e.AuditLog?>()) {
+      return (data != null ? _irpmza1e.AuditLog.fromJson(data) : null) as T;
+    }
     if (t == _isc.getType<_iq85vlc4.EventClient?>()) {
       return (data != null ? _iq85vlc4.EventClient.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ivercdij.AetherException?>()) {
+      return (data != null ? _ivercdij.AetherException.fromJson(data) : null)
+          as T;
     }
     if (t == _isc.getType<_ics8ijw6.EstadoEvento?>()) {
       return (data != null ? _ics8ijw6.EstadoEvento.fromJson(data) : null) as T;
@@ -165,8 +202,15 @@ class Protocol extends _isc.SerializationManager {
     if (t == _isc.getType<_izw8z7ou.Greeting?>()) {
       return (data != null ? _izw8z7ou.Greeting.fromJson(data) : null) as T;
     }
+    if (t == _isc.getType<_ivyaz6rr.EstadoCotizacion?>()) {
+      return (data != null ? _ivyaz6rr.EstadoCotizacion.fromJson(data) : null)
+          as T;
+    }
     if (t == _isc.getType<_i8bif7g3.PricingRule?>()) {
       return (data != null ? _i8bif7g3.PricingRule.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_iait4rch.Quote?>()) {
+      return (data != null ? _iait4rch.Quote.fromJson(data) : null) as T;
     }
     if (t == _isc.getType<_ik8s2m73.QuoteCalculationRequest?>()) {
       return (data != null
@@ -178,11 +222,17 @@ class Protocol extends _isc.SerializationManager {
       return (data != null ? _i57el1nf.QuoteCategory.fromJson(data) : null)
           as T;
     }
+    if (t == _isc.getType<_id8x30rh.QuoteDetail?>()) {
+      return (data != null ? _id8x30rh.QuoteDetail.fromJson(data) : null) as T;
+    }
     if (t == _isc.getType<_ixwwd44w.QuoteField?>()) {
       return (data != null ? _ixwwd44w.QuoteField.fromJson(data) : null) as T;
     }
     if (t == _isc.getType<_iqn0gqap.QuoteForm?>()) {
       return (data != null ? _iqn0gqap.QuoteForm.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_izgkc3y5.QuoteLine?>()) {
+      return (data != null ? _izgkc3y5.QuoteLine.fromJson(data) : null) as T;
     }
     if (t == _isc.getType<_ikdmxwmj.QuoteOption?>()) {
       return (data != null ? _ikdmxwmj.QuoteOption.fromJson(data) : null) as T;
@@ -281,6 +331,18 @@ class Protocol extends _isc.SerializationManager {
           )
           as T;
     }
+    if (t == List<_iw6fjhvf.QuoteResultAdjustment>) {
+      return (data as List)
+              .map((e) => deserialize<_iw6fjhvf.QuoteResultAdjustment>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_izgkc3y5.QuoteLine>) {
+      return (data as List)
+              .map((e) => deserialize<_izgkc3y5.QuoteLine>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_ig7idhnw.QuoteResultLine>) {
       return (data as List)
               .map((e) => deserialize<_ig7idhnw.QuoteResultLine>(e))
@@ -293,26 +355,26 @@ class Protocol extends _isc.SerializationManager {
               .toList()
           as T;
     }
-    if (t == List<_iw6fjhvf.QuoteResultAdjustment>) {
-      return (data as List)
-              .map((e) => deserialize<_iw6fjhvf.QuoteResultAdjustment>(e))
-              .toList()
-          as T;
-    }
     return super.deserialize<T>(data, t);
   }
 
   static String? getClassNameForType(Type type) {
     return switch (type) {
+      _irpmza1e.AuditLog => 'AuditLog',
       _iq85vlc4.EventClient => 'EventClient',
+      _ivercdij.AetherException => 'AetherException',
       _ics8ijw6.EstadoEvento => 'EstadoEvento',
       _iq09ghc5.Event => 'Event',
       _izw8z7ou.Greeting => 'Greeting',
+      _ivyaz6rr.EstadoCotizacion => 'EstadoCotizacion',
       _i8bif7g3.PricingRule => 'PricingRule',
+      _iait4rch.Quote => 'Quote',
       _ik8s2m73.QuoteCalculationRequest => 'QuoteCalculationRequest',
       _i57el1nf.QuoteCategory => 'QuoteCategory',
+      _id8x30rh.QuoteDetail => 'QuoteDetail',
       _ixwwd44w.QuoteField => 'QuoteField',
       _iqn0gqap.QuoteForm => 'QuoteForm',
+      _izgkc3y5.QuoteLine => 'QuoteLine',
       _ikdmxwmj.QuoteOption => 'QuoteOption',
       _itvy3a0h.QuoteResult => 'QuoteResult',
       _iw6fjhvf.QuoteResultAdjustment => 'QuoteResultAdjustment',
@@ -339,24 +401,36 @@ class Protocol extends _isc.SerializationManager {
     }
 
     switch (data) {
+      case _irpmza1e.AuditLog():
+        return 'AuditLog';
       case _iq85vlc4.EventClient():
         return 'EventClient';
+      case _ivercdij.AetherException():
+        return 'AetherException';
       case _ics8ijw6.EstadoEvento():
         return 'EstadoEvento';
       case _iq09ghc5.Event():
         return 'Event';
       case _izw8z7ou.Greeting():
         return 'Greeting';
+      case _ivyaz6rr.EstadoCotizacion():
+        return 'EstadoCotizacion';
       case _i8bif7g3.PricingRule():
         return 'PricingRule';
+      case _iait4rch.Quote():
+        return 'Quote';
       case _ik8s2m73.QuoteCalculationRequest():
         return 'QuoteCalculationRequest';
       case _i57el1nf.QuoteCategory():
         return 'QuoteCategory';
+      case _id8x30rh.QuoteDetail():
+        return 'QuoteDetail';
       case _ixwwd44w.QuoteField():
         return 'QuoteField';
       case _iqn0gqap.QuoteForm():
         return 'QuoteForm';
+      case _izgkc3y5.QuoteLine():
+        return 'QuoteLine';
       case _ikdmxwmj.QuoteOption():
         return 'QuoteOption';
       case _itvy3a0h.QuoteResult():
@@ -391,8 +465,14 @@ class Protocol extends _isc.SerializationManager {
     if (dataClassName is! String) {
       return super.deserializeByClassName(data);
     }
+    if (dataClassName == 'AuditLog') {
+      return deserialize<_irpmza1e.AuditLog>(data['data']);
+    }
     if (dataClassName == 'EventClient') {
       return deserialize<_iq85vlc4.EventClient>(data['data']);
+    }
+    if (dataClassName == 'AetherException') {
+      return deserialize<_ivercdij.AetherException>(data['data']);
     }
     if (dataClassName == 'EstadoEvento') {
       return deserialize<_ics8ijw6.EstadoEvento>(data['data']);
@@ -403,8 +483,14 @@ class Protocol extends _isc.SerializationManager {
     if (dataClassName == 'Greeting') {
       return deserialize<_izw8z7ou.Greeting>(data['data']);
     }
+    if (dataClassName == 'EstadoCotizacion') {
+      return deserialize<_ivyaz6rr.EstadoCotizacion>(data['data']);
+    }
     if (dataClassName == 'PricingRule') {
       return deserialize<_i8bif7g3.PricingRule>(data['data']);
+    }
+    if (dataClassName == 'Quote') {
+      return deserialize<_iait4rch.Quote>(data['data']);
     }
     if (dataClassName == 'QuoteCalculationRequest') {
       return deserialize<_ik8s2m73.QuoteCalculationRequest>(data['data']);
@@ -412,11 +498,17 @@ class Protocol extends _isc.SerializationManager {
     if (dataClassName == 'QuoteCategory') {
       return deserialize<_i57el1nf.QuoteCategory>(data['data']);
     }
+    if (dataClassName == 'QuoteDetail') {
+      return deserialize<_id8x30rh.QuoteDetail>(data['data']);
+    }
     if (dataClassName == 'QuoteField') {
       return deserialize<_ixwwd44w.QuoteField>(data['data']);
     }
     if (dataClassName == 'QuoteForm') {
       return deserialize<_iqn0gqap.QuoteForm>(data['data']);
+    }
+    if (dataClassName == 'QuoteLine') {
+      return deserialize<_izgkc3y5.QuoteLine>(data['data']);
     }
     if (dataClassName == 'QuoteOption') {
       return deserialize<_ikdmxwmj.QuoteOption>(data['data']);

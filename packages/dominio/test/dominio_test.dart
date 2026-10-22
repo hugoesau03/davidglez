@@ -27,6 +27,70 @@ void main() {
     });
   });
 
+  group('puedeCambiarCotizacion', () {
+    test('sigue borrador → enviada → aceptada | rechazada | vencida', () {
+      expect(
+        puedeCambiarCotizacion(
+          EstadoCotizacion.borrador,
+          EstadoCotizacion.enviada,
+        ),
+        isTrue,
+      );
+      expect(
+        puedeCambiarCotizacion(
+          EstadoCotizacion.enviada,
+          EstadoCotizacion.aceptada,
+        ),
+        isTrue,
+      );
+      expect(
+        puedeCambiarCotizacion(
+          EstadoCotizacion.enviada,
+          EstadoCotizacion.rechazada,
+        ),
+        isTrue,
+      );
+      expect(
+        puedeCambiarCotizacion(
+          EstadoCotizacion.enviada,
+          EstadoCotizacion.vencida,
+        ),
+        isTrue,
+      );
+    });
+
+    test('no permite saltarse el envío ni salir de un estado final', () {
+      expect(
+        puedeCambiarCotizacion(
+          EstadoCotizacion.borrador,
+          EstadoCotizacion.aceptada,
+        ),
+        isFalse,
+      );
+      expect(
+        puedeCambiarCotizacion(
+          EstadoCotizacion.aceptada,
+          EstadoCotizacion.enviada,
+        ),
+        isFalse,
+      );
+      expect(
+        puedeCambiarCotizacion(
+          EstadoCotizacion.rechazada,
+          EstadoCotizacion.aceptada,
+        ),
+        isFalse,
+      );
+      expect(
+        puedeCambiarCotizacion(
+          EstadoCotizacion.vencida,
+          EstadoCotizacion.enviada,
+        ),
+        isFalse,
+      );
+    });
+  });
+
   group('fechas', () {
     test('soloFecha descarta la hora', () {
       final fecha = soloFecha(DateTime(2026, 11, 7, 15, 30));
@@ -34,8 +98,14 @@ void main() {
     });
 
     test('esMismaFecha ignora la hora', () {
-      expect(esMismaFecha(DateTime(2026, 11, 7, 8), DateTime(2026, 11, 7, 20)), isTrue);
-      expect(esMismaFecha(DateTime(2026, 11, 7), DateTime(2026, 11, 8)), isFalse);
+      expect(
+        esMismaFecha(DateTime(2026, 11, 7, 8), DateTime(2026, 11, 7, 20)),
+        isTrue,
+      );
+      expect(
+        esMismaFecha(DateTime(2026, 11, 7), DateTime(2026, 11, 8)),
+        isFalse,
+      );
     });
   });
 }

@@ -1,0 +1,56 @@
+### Una versión de la cotización de un evento. Guarda las respuestas del
+### cliente para poder recalcular y, al aceptarse, los totales congelados
+### (ver CLAUDE.md secciones 1, principio 8, y 6).
+class: Quote
+table: quote
+
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  tenantId: UuidValue
+  tenant: Tenant?, relation(field=tenantId)
+
+  eventId: UuidValue
+  event: Event?, relation(field=eventId)
+
+  formId: UuidValue
+  form: QuoteForm?, relation(field=formId)
+
+  version: int
+  status: EstadoCotizacion, default=borrador
+
+  ### Respuestas del cliente, en el mismo formato que QuoteCalculationRequest.
+  eventDate: DateTime
+  eventType: String
+  guests: int
+  selectedCategoryIds: List<UuidValue>
+  singleAnswers: Map<String, UuidValue>
+  multipleAnswers: Map<String, List<UuidValue>>
+  quantityAnswers: Map<String, Map<String, int>>
+  ivaIncluido: bool
+
+  ### Resultado del último cálculo; congelado desde que se acepta.
+  adjustments: List<QuoteResultAdjustment>
+  ### Centavos.
+  subtotal: int
+  ### Centavos.
+  base: int
+  ### Centavos.
+  iva: int
+  ### Centavos.
+  total: int
+  ### Centavos.
+  estimatedCost: int
+  tables: int
+  tableCapacity: int
+
+  sentAt: DateTime?
+  acceptedAt: DateTime?
+
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+
+indexes:
+  quote_event_version_idx:
+    fields: eventId, version
+    unique: true

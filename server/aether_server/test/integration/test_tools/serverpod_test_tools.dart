@@ -17,6 +17,8 @@ import 'package:aether_server/src/generated/greetings/greeting.dart'
     as _iw2kk83n;
 import 'package:aether_server/src/generated/quoting/quote_calculation_request.dart'
     as _itjv174v;
+import 'package:aether_server/src/generated/quoting/quote_detail.dart'
+    as _iaojro8l;
 import 'package:aether_server/src/generated/quoting/quote_result.dart'
     as _iw0n38jq;
 import 'package:serverpod/serverpod.dart' as _is;
@@ -253,6 +255,146 @@ class _QuoteEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<_iw0n38jq.QuoteResult>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_iaojro8l.QuoteDetail> crear(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue eventId,
+    _itjv174v.QuoteCalculationRequest request,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'quote',
+            method: 'crear',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'quote',
+          methodName: 'crear',
+          parameters: _ist.testObjectToJson({
+            'eventId': eventId,
+            'request': request,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_iaojro8l.QuoteDetail>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_iaojro8l.QuoteDetail> enviar(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue tenantId,
+    _is.UuidValue quoteId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'quote',
+            method: 'enviar',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'quote',
+          methodName: 'enviar',
+          parameters: _ist.testObjectToJson({
+            'tenantId': tenantId,
+            'quoteId': quoteId,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_iaojro8l.QuoteDetail>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_iaojro8l.QuoteDetail> aceptar(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue tenantId,
+    _is.UuidValue quoteId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'quote',
+            method: 'aceptar',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'quote',
+          methodName: 'aceptar',
+          parameters: _ist.testObjectToJson({
+            'tenantId': tenantId,
+            'quoteId': quoteId,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_iaojro8l.QuoteDetail>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_iaojro8l.QuoteDetail> rechazar(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue tenantId,
+    _is.UuidValue quoteId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'quote',
+            method: 'rechazar',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'quote',
+          methodName: 'rechazar',
+          parameters: _ist.testObjectToJson({
+            'tenantId': tenantId,
+            'quoteId': quoteId,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_iaojro8l.QuoteDetail>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

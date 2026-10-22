@@ -1,0 +1,100 @@
+/* AUTOMATICALLY GENERATED CODE DO NOT MODIFY */
+/*   To generate run: "serverpod generate"    */
+
+// ignore_for_file: implementation_imports
+// ignore_for_file: library_private_types_in_public_api
+// ignore_for_file: non_constant_identifier_names
+// ignore_for_file: public_member_api_docs
+// ignore_for_file: type_literal_in_constant_pattern
+// ignore_for_file: use_super_parameters
+// ignore_for_file: invalid_use_of_internal_member
+
+// ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:aether_server/src/generated/protocol.dart' as _ioikxmwd;
+import 'package:serverpod/serverpod.dart' as _is;
+import '../quoting/quote.dart' as _izdj3vb4;
+import '../quoting/quote_line.dart' as _ivyd71sy;
+
+/// Una cotización con sus líneas. Respuesta de los métodos de QuoteEndpoint
+/// que crean o cambian el estado de una cotización.
+abstract class QuoteDetail
+    implements _is.SerializableModel, _is.ProtocolSerialization {
+  QuoteDetail._({
+    required this.quote,
+    required this.lines,
+  });
+
+  factory QuoteDetail({
+    required _izdj3vb4.Quote quote,
+    required List<_ivyd71sy.QuoteLine> lines,
+  }) = _QuoteDetailImpl;
+
+  factory QuoteDetail.fromJson(Map<String, dynamic> jsonSerialization) {
+    return QuoteDetail(
+      quote: _ioikxmwd.Protocol().deserialize<_izdj3vb4.Quote>(
+        jsonSerialization['quote'],
+      ),
+      lines: _ioikxmwd.Protocol().deserialize<List<_ivyd71sy.QuoteLine>>(
+        jsonSerialization['lines'],
+      ),
+    );
+  }
+
+  _izdj3vb4.Quote quote;
+
+  List<_ivyd71sy.QuoteLine> lines;
+
+  /// Returns a shallow copy of this [QuoteDetail]
+  /// with some or all fields replaced by the given arguments.
+  @_is.useResult
+  QuoteDetail copyWith({
+    _izdj3vb4.Quote? quote,
+    List<_ivyd71sy.QuoteLine>? lines,
+  });
+  @override
+  Map<String, dynamic> toJson() {
+    return {
+      '__className__': 'QuoteDetail',
+      'quote': quote.toJson(),
+      'lines': lines.toJson(valueToJson: (v) => v.toJson()),
+    };
+  }
+
+  @override
+  Map<String, dynamic> toJsonForProtocol() {
+    return {
+      '__className__': 'QuoteDetail',
+      'quote': quote.toJsonForProtocol(),
+      'lines': lines.toJson(valueToJson: (v) => v.toJsonForProtocol()),
+    };
+  }
+
+  @override
+  String toString() {
+    return _is.SerializationManager.encode(this);
+  }
+}
+
+class _QuoteDetailImpl extends QuoteDetail {
+  _QuoteDetailImpl({
+    required _izdj3vb4.Quote quote,
+    required List<_ivyd71sy.QuoteLine> lines,
+  }) : super._(
+         quote: quote,
+         lines: lines,
+       );
+
+  /// Returns a shallow copy of this [QuoteDetail]
+  /// with some or all fields replaced by the given arguments.
+  @_is.useResult
+  @override
+  QuoteDetail copyWith({
+    _izdj3vb4.Quote? quote,
+    List<_ivyd71sy.QuoteLine>? lines,
+  }) {
+    return QuoteDetail(
+      quote: quote ?? this.quote.copyWith(),
+      lines: lines ?? this.lines.map((e0) => e0.copyWith()).toList(),
+    );
+  }
+}

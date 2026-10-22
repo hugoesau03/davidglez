@@ -1,0 +1,7 @@
+### Error de negocio que el cliente recibe con su mensaje (no un 500 genérico).
+exception: AetherException
+
+fields:
+  ### "not_found", "invalid_transition", "invalid_request"...
+  code: String
+  message: String

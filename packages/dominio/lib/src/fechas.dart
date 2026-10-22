@@ -5,7 +5,8 @@
 const String zonaHorariaOperacion = 'America/Mexico_City';
 
 /// Trunca un [DateTime] a solo año/mes/día, para usarlo como fecha de evento.
-DateTime soloFecha(DateTime fecha) => DateTime(fecha.year, fecha.month, fecha.day);
+DateTime soloFecha(DateTime fecha) =>
+    DateTime(fecha.year, fecha.month, fecha.day);
 
 bool esMismaFecha(DateTime a, DateTime b) =>
     a.year == b.year && a.month == b.month && a.day == b.day;

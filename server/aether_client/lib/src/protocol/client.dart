@@ -15,6 +15,8 @@ import 'package:aether_client/src/protocol/greetings/greeting.dart'
     as _imeb8z4j;
 import 'package:aether_client/src/protocol/quoting/quote_calculation_request.dart'
     as _ig6cuw8e;
+import 'package:aether_client/src/protocol/quoting/quote_detail.dart'
+    as _iphg37d0;
 import 'package:aether_client/src/protocol/quoting/quote_result.dart'
     as _i50v1oq7;
 import 'package:http/http.dart' as _i85jenna;
@@ -39,11 +41,12 @@ class EndpointGreeting extends _isc.EndpointRef {
       );
 }
 
-/// Calcula cotizaciones por categoría (ver CLAUDE.md sección 6).
+/// Cotizaciones por categoría (ver CLAUDE.md sección 6).
 ///
 /// El servidor siempre recalcula a partir de `packages/cotizador`: nunca
-/// confía en un total que llegue del cliente (ver CLAUDE.md sección 1,
-/// principio 3). Toda consulta se filtra por `tenantId`.
+/// confía en un total que llegue del cliente (principio 3). Toda consulta se
+/// filtra por `tenantId`. Mientras no exista autenticación, el `tenantId`
+/// llega en la petición; con auth saldrá de la sesión.
 /// {@category Endpoint}
 class EndpointQuote extends _isc.EndpointRef {
   EndpointQuote(_isc.EndpointCaller caller) : super(caller);
@@ -51,13 +54,69 @@ class EndpointQuote extends _isc.EndpointRef {
   @override
   String get name => 'quote';
 
-  /// Calcula el precio oficial de una cotización para el [request].
+  /// Precio en vivo, sin guardar nada.
   _ida.Future<_i50v1oq7.QuoteResult> calcular(
     _ig6cuw8e.QuoteCalculationRequest request,
   ) => caller.callServerEndpoint<_i50v1oq7.QuoteResult>(
     'quote',
     'calcular',
     {'request': request},
+  );
+
+  /// Guarda una nueva versión en `borrador` para el evento. La fecha y el
+  /// tipo de evento salen del evento guardado, no del request, para que el
+  /// cliente no pueda esquivar reglas de precio cambiándolos.
+  _ida.Future<_iphg37d0.QuoteDetail> crear(
+    _isc.UuidValue eventId,
+    _ig6cuw8e.QuoteCalculationRequest request,
+  ) => caller.callServerEndpoint<_iphg37d0.QuoteDetail>(
+    'quote',
+    'crear',
+    {
+      'eventId': eventId,
+      'request': request,
+    },
+  );
+
+  /// `borrador → enviada`. Si el evento era prospecto, pasa a cotizado
+  /// (ver CLAUDE.md sección 5).
+  _ida.Future<_iphg37d0.QuoteDetail> enviar(
+    _isc.UuidValue tenantId,
+    _isc.UuidValue quoteId,
+  ) => caller.callServerEndpoint<_iphg37d0.QuoteDetail>(
+    'quote',
+    'enviar',
+    {
+      'tenantId': tenantId,
+      'quoteId': quoteId,
+    },
+  );
+
+  /// `enviada → aceptada`. Recalcula con el catálogo de este momento y
+  /// congela líneas y totales: después ya no se recalcula (principio 8).
+  _ida.Future<_iphg37d0.QuoteDetail> aceptar(
+    _isc.UuidValue tenantId,
+    _isc.UuidValue quoteId,
+  ) => caller.callServerEndpoint<_iphg37d0.QuoteDetail>(
+    'quote',
+    'aceptar',
+    {
+      'tenantId': tenantId,
+      'quoteId': quoteId,
+    },
+  );
+
+  /// `enviada → rechazada`.
+  _ida.Future<_iphg37d0.QuoteDetail> rechazar(
+    _isc.UuidValue tenantId,
+    _isc.UuidValue quoteId,
+  ) => caller.callServerEndpoint<_iphg37d0.QuoteDetail>(
+    'quote',
+    'rechazar',
+    {
+      'tenantId': tenantId,
+      'quoteId': quoteId,
+    },
   );
 }
 

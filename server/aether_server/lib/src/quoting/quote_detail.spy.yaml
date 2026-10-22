@@ -1,0 +1,7 @@
+### Una cotización con sus líneas. Respuesta de los métodos de QuoteEndpoint
+### que crean o cambian el estado de una cotización.
+class: QuoteDetail
+
+fields:
+  quote: Quote
+  lines: List<QuoteLine>

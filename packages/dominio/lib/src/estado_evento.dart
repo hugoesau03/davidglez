@@ -1,5 +1,12 @@
 /// Ciclo de vida del evento (ver CLAUDE.md sección 5).
-enum EstadoEvento { prospecto, cotizado, confirmado, enPlaneacion, realizado, perdido }
+enum EstadoEvento {
+  prospecto,
+  cotizado,
+  confirmado,
+  enPlaneacion,
+  realizado,
+  perdido,
+}
 
 /// Solo estos estados bloquean la fecha del evento en el calendario público.
 const Set<EstadoEvento> estadosQueBloqueanFecha = {
@@ -10,6 +17,20 @@ const Set<EstadoEvento> estadosQueBloqueanFecha = {
 
 /// Estados de una cotización (ver CLAUDE.md sección 6).
 enum EstadoCotizacion { borrador, enviada, aceptada, rechazada, vencida }
+
+/// `borrador → enviada → aceptada | rechazada | vencida`. Los estados finales
+/// no tienen salida: un cambio posterior crea una nueva versión.
+const Map<EstadoCotizacion, Set<EstadoCotizacion>> _transicionesCotizacion = {
+  EstadoCotizacion.borrador: {EstadoCotizacion.enviada},
+  EstadoCotizacion.enviada: {
+    EstadoCotizacion.aceptada,
+    EstadoCotizacion.rechazada,
+    EstadoCotizacion.vencida,
+  },
+};
+
+bool puedeCambiarCotizacion(EstadoCotizacion desde, EstadoCotizacion hacia) =>
+    _transicionesCotizacion[desde]?.contains(hacia) ?? false;
 
 /// Estados de confirmación de asistencia por WhatsApp (ver CLAUDE.md sección 9).
 enum EstadoRsvp {

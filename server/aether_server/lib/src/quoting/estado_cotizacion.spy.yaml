@@ -1,0 +1,10 @@
+### Estados de una cotización. Ver CLAUDE.md sección 6.
+### Las transiciones válidas viven en `packages/dominio`.
+enum: EstadoCotizacion
+serialized: byName
+values:
+  - borrador
+  - enviada
+  - aceptada
+  - rechazada
+  - vencida

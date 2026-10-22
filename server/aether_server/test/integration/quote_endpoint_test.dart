@@ -12,7 +12,11 @@ void main() {
 
         final tenant = await Tenant.db.insertRow(
           session,
-          Tenant(name: 'Boda Feliz', subdomain: 'boda-feliz', ivaIncluido: false),
+          Tenant(
+            name: 'Boda Feliz',
+            subdomain: 'boda-feliz',
+            ivaIncluido: false,
+          ),
         );
 
         final form = await QuoteForm.db.insertRow(
@@ -22,7 +26,11 @@ void main() {
 
         final categoria = await QuoteCategory.db.insertRow(
           session,
-          QuoteCategory(tenantId: tenant.id!, formId: form.id!, name: 'Banquete'),
+          QuoteCategory(
+            tenantId: tenant.id!,
+            formId: form.id!,
+            name: 'Banquete',
+          ),
         );
 
         final campo = await QuoteField.db.insertRow(
@@ -59,7 +67,10 @@ void main() {
           quantityAnswers: const {},
         );
 
-        final resultado = await endpoints.quote.calcular(sessionBuilder, request);
+        final resultado = await endpoints.quote.calcular(
+          sessionBuilder,
+          request,
+        );
 
         expect(resultado.lines, hasLength(1));
         expect(resultado.subtotal, 35000 * 100);
@@ -76,7 +87,11 @@ void main() {
 
         final tenant = await Tenant.db.insertRow(
           session,
-          Tenant(name: 'Boda Feliz 2', subdomain: 'boda-feliz-2', ivaIncluido: false),
+          Tenant(
+            name: 'Boda Feliz 2',
+            subdomain: 'boda-feliz-2',
+            ivaIncluido: false,
+          ),
         );
         final form = await QuoteForm.db.insertRow(
           session,
@@ -84,7 +99,11 @@ void main() {
         );
         final categoria = await QuoteCategory.db.insertRow(
           session,
-          QuoteCategory(tenantId: tenant.id!, formId: form.id!, name: 'Banquete'),
+          QuoteCategory(
+            tenantId: tenant.id!,
+            formId: form.id!,
+            name: 'Banquete',
+          ),
         );
         final campo = await QuoteField.db.insertRow(
           session,
@@ -129,7 +148,10 @@ void main() {
           quantityAnswers: const {},
         );
 
-        final resultado = await endpoints.quote.calcular(sessionBuilder, request);
+        final resultado = await endpoints.quote.calcular(
+          sessionBuilder,
+          request,
+        );
 
         expect(resultado.adjustments, hasLength(1));
         expect(resultado.base, (35000 * 100 * 1.10).round());
