@@ -35,7 +35,8 @@ abstract class Event
     this.coordinator,
     this.quoteFormId,
     this.quoteForm,
-    required this.portalToken,
+    this.portalTokenHash,
+    this.portalTokenExpiresAt,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) : status = status ?? _iyv6fwux.EstadoEvento.prospecto,
@@ -56,7 +57,8 @@ abstract class Event
     _ispn7qta.AppUser? coordinator,
     _isc.UuidValue? quoteFormId,
     _i7nhazzf.QuoteForm? quoteForm,
-    required String portalToken,
+    String? portalTokenHash,
+    DateTime? portalTokenExpiresAt,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) = _EventImpl;
@@ -110,7 +112,12 @@ abstract class Event
           : _i4vlbx5d.Protocol().deserialize<_i7nhazzf.QuoteForm>(
               jsonSerialization['quoteForm'],
             ),
-      portalToken: jsonSerialization['portalToken'] as String,
+      portalTokenHash: jsonSerialization['portalTokenHash'] as String?,
+      portalTokenExpiresAt: jsonSerialization['portalTokenExpiresAt'] == null
+          ? null
+          : _isc.DateTimeJsonExtension.fromJson(
+              jsonSerialization['portalTokenExpiresAt'],
+            ),
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -151,8 +158,11 @@ abstract class Event
 
   _i7nhazzf.QuoteForm? quoteForm;
 
-  /// Token del link mágico del portal del cliente.
-  String portalToken;
+  /// HMAC del token del link del portal; el token en claro solo existe en el
+  /// link que comparte el planeador. Generar uno nuevo revoca el anterior.
+  String? portalTokenHash;
+
+  DateTime? portalTokenExpiresAt;
 
   DateTime createdAt;
 
@@ -175,7 +185,8 @@ abstract class Event
     _ispn7qta.AppUser? coordinator,
     _isc.UuidValue? quoteFormId,
     _i7nhazzf.QuoteForm? quoteForm,
-    String? portalToken,
+    String? portalTokenHash,
+    DateTime? portalTokenExpiresAt,
     DateTime? createdAt,
     DateTime? updatedAt,
   });
@@ -197,7 +208,9 @@ abstract class Event
       if (coordinator != null) 'coordinator': coordinator?.toJson(),
       if (quoteFormId != null) 'quoteFormId': quoteFormId?.toJson(),
       if (quoteForm != null) 'quoteForm': quoteForm?.toJson(),
-      'portalToken': portalToken,
+      if (portalTokenHash != null) 'portalTokenHash': portalTokenHash,
+      if (portalTokenExpiresAt != null)
+        'portalTokenExpiresAt': portalTokenExpiresAt?.toJson(),
       'createdAt': createdAt.toJson(),
       'updatedAt': updatedAt.toJson(),
     };
@@ -221,7 +234,9 @@ abstract class Event
       if (coordinator != null) 'coordinator': coordinator?.toJsonForProtocol(),
       if (quoteFormId != null) 'quoteFormId': quoteFormId?.toJson(),
       if (quoteForm != null) 'quoteForm': quoteForm?.toJsonForProtocol(),
-      'portalToken': portalToken,
+      if (portalTokenHash != null) 'portalTokenHash': portalTokenHash,
+      if (portalTokenExpiresAt != null)
+        'portalTokenExpiresAt': portalTokenExpiresAt?.toJson(),
       'createdAt': createdAt.toJson(),
       'updatedAt': updatedAt.toJson(),
     };
@@ -250,7 +265,8 @@ class _EventImpl extends Event {
     _ispn7qta.AppUser? coordinator,
     _isc.UuidValue? quoteFormId,
     _i7nhazzf.QuoteForm? quoteForm,
-    required String portalToken,
+    String? portalTokenHash,
+    DateTime? portalTokenExpiresAt,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) : super._(
@@ -267,7 +283,8 @@ class _EventImpl extends Event {
          coordinator: coordinator,
          quoteFormId: quoteFormId,
          quoteForm: quoteForm,
-         portalToken: portalToken,
+         portalTokenHash: portalTokenHash,
+         portalTokenExpiresAt: portalTokenExpiresAt,
          createdAt: createdAt,
          updatedAt: updatedAt,
        );
@@ -290,7 +307,8 @@ class _EventImpl extends Event {
     Object? coordinator = _Undefined,
     Object? quoteFormId = _Undefined,
     Object? quoteForm = _Undefined,
-    String? portalToken,
+    Object? portalTokenHash = _Undefined,
+    Object? portalTokenExpiresAt = _Undefined,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -318,7 +336,12 @@ class _EventImpl extends Event {
       quoteForm: quoteForm is _i7nhazzf.QuoteForm?
           ? quoteForm
           : this.quoteForm?.copyWith(),
-      portalToken: portalToken ?? this.portalToken,
+      portalTokenHash: portalTokenHash is String?
+          ? portalTokenHash
+          : this.portalTokenHash,
+      portalTokenExpiresAt: portalTokenExpiresAt is DateTime?
+          ? portalTokenExpiresAt
+          : this.portalTokenExpiresAt,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );

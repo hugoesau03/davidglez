@@ -5,3 +5,6 @@ class: QuoteDetail
 fields:
   quote: Quote
   lines: List<QuoteLine>
+  ### Verdadero si los costos vienen en 0 porque quien consulta no puede
+  ### verlos (coordinadores y cliente, ver CLAUDE.md secciones 4 y 13).
+  costsHidden: bool

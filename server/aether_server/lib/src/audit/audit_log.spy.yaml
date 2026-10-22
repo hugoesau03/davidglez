@@ -18,7 +18,10 @@ fields:
   before: String?
   after: String?
 
-  ### Nulo mientras no exista autenticación, o para acciones del sistema.
+  ### "team" (equipo del planeador), "aether" (super admin), "client" (link
+  ### del portal) o "system".
+  actor: String
+  ### AppUser que hizo el cambio; nulo si fue el cliente o el sistema.
   userId: UuidValue?
 
   createdAt: DateTime, default=now

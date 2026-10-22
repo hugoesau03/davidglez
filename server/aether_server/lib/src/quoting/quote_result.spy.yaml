@@ -20,3 +20,5 @@ fields:
   estimatedCost: int
   tables: int
   tableCapacity: int
+  ### Verdadero si los costos vienen en 0 porque quien consulta no puede verlos.
+  costsHidden: bool

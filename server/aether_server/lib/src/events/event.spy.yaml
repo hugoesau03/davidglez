@@ -24,13 +24,15 @@ fields:
   quoteFormId: UuidValue?
   quoteForm: QuoteForm?, relation(field=quoteFormId)
 
-  ### Token del link mágico del portal del cliente.
-  portalToken: String
+  ### HMAC del token del link del portal; el token en claro solo existe en el
+  ### link que comparte el planeador. Generar uno nuevo revoca el anterior.
+  portalTokenHash: String?
+  portalTokenExpiresAt: DateTime?
 
   createdAt: DateTime, default=now
   updatedAt: DateTime, default=now
 
 indexes:
-  event_portal_token_idx:
-    fields: portalToken
+  event_portal_token_hash_idx:
+    fields: portalTokenHash
     unique: true

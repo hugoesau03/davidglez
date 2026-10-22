@@ -1,17 +1,29 @@
+import 'package:serverpod_auth_idp_server/core.dart';
+import 'package:serverpod_auth_idp_server/providers/email.dart';
+import 'package:serverpod_auth_idp_server/providers/google.dart';
 import 'package:serverpod_cloud_storage/serverpod_cloud_storage.dart';
 
 import 'src/generated/serverpod.dart';
 
 /// The starting point of the Serverpod server.
 void run(List<String> args) async {
-  // Initialize Serverpod. The generated Serverpod class is already connected
-  // with your project's generated code.
   final pod = Serverpod(args);
 
-  // Configure cloud storage.
-  // This setup works with Serverpod Cloud without extra configuration.
-  // If you want to use a custom provider for cloud storage, replace these
-  // with your preferred provider.
+  // El equipo del planeador entra con correo y contraseña o con Google (ver
+  // CLAUDE.md sección 4). El cliente final no usa este módulo: entra con el
+  // link del portal (ver PortalEndpoint).
+  pod.initializeAuthServices(
+    tokenManagerBuilders: [JwtConfigFromPasswords()],
+    identityProviderBuilders: [
+      // En desarrollo los códigos de verificación se imprimen en consola.
+      ServerpodCloudEmailIdpConfig(appDisplayName: 'Aether Eventos'),
+      // Google se activa cuando `googleClientSecret` existe en passwords.yaml
+      // (JSON descargado de Google Cloud Console).
+      if (pod.getPassword('googleClientSecret') != null)
+        GoogleIdpConfigFromPasswords(),
+    ],
+  );
+
   pod.addCloudStorage(
     await ServerpodCloudProvider.private(
       fallback: () => DatabaseCloudStorage('private'),
@@ -23,6 +35,5 @@ void run(List<String> args) async {
     ),
   );
 
-  // Start the server.
   await pod.start();
 }

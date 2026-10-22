@@ -11,6 +11,10 @@
 // ignore_for_file: dead_code, unnecessary_type_check
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
+    as _iacc;
+import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
+    as _iaic;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'audit/audit_log.dart' as _irpmza1e;
 import 'clients/event_client.dart' as _iq85vlc4;
@@ -18,6 +22,8 @@ import 'common/aether_exception.dart' as _ivercdij;
 import 'events/estado_evento.dart' as _ics8ijw6;
 import 'events/event.dart' as _iq09ghc5;
 import 'greetings/greeting.dart' as _izw8z7ou;
+import 'portal/portal_event.dart' as _iky0dzqh;
+import 'portal/portal_link.dart' as _ipilyohc;
 import 'quoting/estado_cotizacion.dart' as _ivyaz6rr;
 import 'quoting/pricing_rule.dart' as _i8bif7g3;
 import 'quoting/quote.dart' as _iait4rch;
@@ -45,6 +51,8 @@ export 'common/aether_exception.dart';
 export 'events/estado_evento.dart';
 export 'events/event.dart';
 export 'greetings/greeting.dart';
+export 'portal/portal_event.dart';
+export 'portal/portal_link.dart';
 export 'quoting/estado_cotizacion.dart';
 export 'quoting/pricing_rule.dart';
 export 'quoting/quote.dart';
@@ -73,7 +81,7 @@ class Protocol extends _isc.SerializationManager {
 
   factory Protocol() => _instance;
 
-  static final Protocol _instance = Protocol._();
+  static final Protocol _instance = Protocol._().._registerHostProtocols();
 
   static String? getClassNameFromObjectJson(dynamic data) {
     if (data is! Map) return null;
@@ -119,6 +127,12 @@ class Protocol extends _isc.SerializationManager {
     }
     if (t == _izw8z7ou.Greeting) {
       return _izw8z7ou.Greeting.fromJson(data) as T;
+    }
+    if (t == _iky0dzqh.PortalEvent) {
+      return _iky0dzqh.PortalEvent.fromJson(data) as T;
+    }
+    if (t == _ipilyohc.PortalLink) {
+      return _ipilyohc.PortalLink.fromJson(data) as T;
     }
     if (t == _ivyaz6rr.EstadoCotizacion) {
       return _ivyaz6rr.EstadoCotizacion.fromJson(data) as T;
@@ -201,6 +215,12 @@ class Protocol extends _isc.SerializationManager {
     }
     if (t == _isc.getType<_izw8z7ou.Greeting?>()) {
       return (data != null ? _izw8z7ou.Greeting.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_iky0dzqh.PortalEvent?>()) {
+      return (data != null ? _iky0dzqh.PortalEvent.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ipilyohc.PortalLink?>()) {
+      return (data != null ? _ipilyohc.PortalLink.fromJson(data) : null) as T;
     }
     if (t == _isc.getType<_ivyaz6rr.EstadoCotizacion?>()) {
       return (data != null ? _ivyaz6rr.EstadoCotizacion.fromJson(data) : null)
@@ -355,6 +375,12 @@ class Protocol extends _isc.SerializationManager {
               .toList()
           as T;
     }
+    try {
+      return _iaic.Protocol().deserialize<T>(data, t);
+    } on _isc.DeserializationTypeNotFoundException catch (_) {}
+    try {
+      return _iacc.Protocol().deserialize<T>(data, t);
+    } on _isc.DeserializationTypeNotFoundException catch (_) {}
     return super.deserialize<T>(data, t);
   }
 
@@ -366,6 +392,8 @@ class Protocol extends _isc.SerializationManager {
       _ics8ijw6.EstadoEvento => 'EstadoEvento',
       _iq09ghc5.Event => 'Event',
       _izw8z7ou.Greeting => 'Greeting',
+      _iky0dzqh.PortalEvent => 'PortalEvent',
+      _ipilyohc.PortalLink => 'PortalLink',
       _ivyaz6rr.EstadoCotizacion => 'EstadoCotizacion',
       _i8bif7g3.PricingRule => 'PricingRule',
       _iait4rch.Quote => 'Quote',
@@ -413,6 +441,10 @@ class Protocol extends _isc.SerializationManager {
         return 'Event';
       case _izw8z7ou.Greeting():
         return 'Greeting';
+      case _iky0dzqh.PortalEvent():
+        return 'PortalEvent';
+      case _ipilyohc.PortalLink():
+        return 'PortalLink';
       case _ivyaz6rr.EstadoCotizacion():
         return 'EstadoCotizacion';
       case _i8bif7g3.PricingRule():
@@ -456,6 +488,18 @@ class Protocol extends _isc.SerializationManager {
       case _ii2q487v.Role():
         return 'Role';
     }
+    className = _iaic.Protocol().getClassNameForObject(data);
+    if (className != null) {
+      return className.contains('.')
+          ? className
+          : 'serverpod_auth_idp.$className';
+    }
+    className = _iacc.Protocol().getClassNameForObject(data);
+    if (className != null) {
+      return className.contains('.')
+          ? className
+          : 'serverpod_auth_core.$className';
+    }
     return null;
   }
 
@@ -482,6 +526,12 @@ class Protocol extends _isc.SerializationManager {
     }
     if (dataClassName == 'Greeting') {
       return deserialize<_izw8z7ou.Greeting>(data['data']);
+    }
+    if (dataClassName == 'PortalEvent') {
+      return deserialize<_iky0dzqh.PortalEvent>(data['data']);
+    }
+    if (dataClassName == 'PortalLink') {
+      return deserialize<_ipilyohc.PortalLink>(data['data']);
     }
     if (dataClassName == 'EstadoCotizacion') {
       return deserialize<_ivyaz6rr.EstadoCotizacion>(data['data']);
@@ -546,7 +596,20 @@ class Protocol extends _isc.SerializationManager {
     if (dataClassName == 'Role') {
       return deserialize<_ii2q487v.Role>(data['data']);
     }
+    if (dataClassName.startsWith('serverpod_auth_idp.')) {
+      data['className'] = dataClassName.substring(19);
+      return _iaic.Protocol().deserializeByClassName(data);
+    }
+    if (dataClassName.startsWith('serverpod_auth_core.')) {
+      data['className'] = dataClassName.substring(20);
+      return _iacc.Protocol().deserializeByClassName(data);
+    }
     return super.deserializeByClassName(data);
+  }
+
+  void _registerHostProtocols() {
+    _iaic.Protocol().registerHostProtocol('aether', this);
+    _iacc.Protocol().registerHostProtocol('aether', this);
   }
 
   @override
@@ -561,6 +624,12 @@ class Protocol extends _isc.SerializationManager {
     if (record == null) {
       return null;
     }
+    try {
+      return _iaic.Protocol().mapRecordToJson(record);
+    } catch (_) {}
+    try {
+      return _iacc.Protocol().mapRecordToJson(record);
+    } catch (_) {}
     throw Exception('Unsupported record type ${record.runtimeType}');
   }
 }

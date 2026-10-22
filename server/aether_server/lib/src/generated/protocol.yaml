@@ -1,8 +1,35 @@
+emailIdp:
+  - login:
+  - startRegistration:
+  - verifyRegistrationCode:
+  - finishRegistration:
+  - startPasswordReset:
+  - verifyPasswordResetCode:
+  - finishPasswordReset:
+  - hasAccount:
+googleIdp:
+  - login:
+  - loginWithCode:
+  - hasAccount:
+jwtRefresh:
+  - refreshAccessToken:
 greeting:
   - hello:
+portal:
+  - miEvento:
+  - calcular:
+  - aceptar:
+  - rechazar:
 quote:
   - calcular:
   - crear:
   - enviar:
   - aceptar:
   - rechazar:
+tenantAdmin:
+  - crearTenant:
+equipo:
+  - yo:
+  - invitar:
+  - desactivar:
+  - generarLinkPortal:

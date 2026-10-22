@@ -1,0 +1,9 @@
+### Link del portal del cliente que el planeador comparte. El token solo se
+### devuelve aquí, una vez; en la base de datos queda su HMAC.
+class: PortalLink
+
+fields:
+  eventId: UuidValue
+  ### Va en la ruta `/mi-evento/:token` de la app.
+  token: String
+  expiresAt: DateTime

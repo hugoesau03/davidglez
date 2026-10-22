@@ -32,6 +32,7 @@ abstract class QuoteResult
     required this.estimatedCost,
     required this.tables,
     required this.tableCapacity,
+    required this.costsHidden,
   });
 
   factory QuoteResult({
@@ -45,6 +46,7 @@ abstract class QuoteResult
     required int estimatedCost,
     required int tables,
     required int tableCapacity,
+    required bool costsHidden,
   }) = _QuoteResultImpl;
 
   factory QuoteResult.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -67,6 +69,9 @@ abstract class QuoteResult
       estimatedCost: jsonSerialization['estimatedCost'] as int,
       tables: jsonSerialization['tables'] as int,
       tableCapacity: jsonSerialization['tableCapacity'] as int,
+      costsHidden: _isc.BoolJsonExtension.fromJson(
+        jsonSerialization['costsHidden'],
+      ),
     );
   }
 
@@ -95,6 +100,9 @@ abstract class QuoteResult
 
   int tableCapacity;
 
+  /// Verdadero si los costos vienen en 0 porque quien consulta no puede verlos.
+  bool costsHidden;
+
   /// Returns a shallow copy of this [QuoteResult]
   /// with some or all fields replaced by the given arguments.
   @_isc.useResult
@@ -109,6 +117,7 @@ abstract class QuoteResult
     int? estimatedCost,
     int? tables,
     int? tableCapacity,
+    bool? costsHidden,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -124,6 +133,7 @@ abstract class QuoteResult
       'estimatedCost': estimatedCost,
       'tables': tables,
       'tableCapacity': tableCapacity,
+      'costsHidden': costsHidden,
     };
   }
 
@@ -143,6 +153,7 @@ abstract class QuoteResult
       'estimatedCost': estimatedCost,
       'tables': tables,
       'tableCapacity': tableCapacity,
+      'costsHidden': costsHidden,
     };
   }
 
@@ -164,6 +175,7 @@ class _QuoteResultImpl extends QuoteResult {
     required int estimatedCost,
     required int tables,
     required int tableCapacity,
+    required bool costsHidden,
   }) : super._(
          lines: lines,
          groups: groups,
@@ -175,6 +187,7 @@ class _QuoteResultImpl extends QuoteResult {
          estimatedCost: estimatedCost,
          tables: tables,
          tableCapacity: tableCapacity,
+         costsHidden: costsHidden,
        );
 
   /// Returns a shallow copy of this [QuoteResult]
@@ -192,6 +205,7 @@ class _QuoteResultImpl extends QuoteResult {
     int? estimatedCost,
     int? tables,
     int? tableCapacity,
+    bool? costsHidden,
   }) {
     return QuoteResult(
       lines: lines ?? this.lines.map((e0) => e0.copyWith()).toList(),
@@ -205,6 +219,7 @@ class _QuoteResultImpl extends QuoteResult {
       estimatedCost: estimatedCost ?? this.estimatedCost,
       tables: tables ?? this.tables,
       tableCapacity: tableCapacity ?? this.tableCapacity,
+      costsHidden: costsHidden ?? this.costsHidden,
     );
   }
 }

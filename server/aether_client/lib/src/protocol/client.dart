@@ -13,15 +13,303 @@
 import 'dart:async' as _ida;
 import 'package:aether_client/src/protocol/greetings/greeting.dart'
     as _imeb8z4j;
+import 'package:aether_client/src/protocol/portal/portal_event.dart'
+    as _ij5lvfnk;
+import 'package:aether_client/src/protocol/portal/portal_link.dart'
+    as _i2fgo7ie;
 import 'package:aether_client/src/protocol/quoting/quote_calculation_request.dart'
     as _ig6cuw8e;
 import 'package:aether_client/src/protocol/quoting/quote_detail.dart'
     as _iphg37d0;
 import 'package:aether_client/src/protocol/quoting/quote_result.dart'
     as _i50v1oq7;
+import 'package:aether_client/src/protocol/tenants/tenant.dart' as _ivairilz;
+import 'package:aether_client/src/protocol/users/app_user.dart' as _ixtuw7mm;
+import 'package:aether_client/src/protocol/users/role.dart' as _i1fubttj;
 import 'package:http/http.dart' as _i85jenna;
+import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
+    as _iacc;
+import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
+    as _iaic;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'protocol.dart' as _il2as5qe;
+
+/// Registro, verificación, login y recuperación de contraseña por correo.
+/// {@category Endpoint}
+class EndpointEmailIdp extends _iaic.EndpointEmailIdpBase {
+  EndpointEmailIdp(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'emailIdp';
+
+  /// Logs in the user and returns a new session.
+  ///
+  /// Throws an [EmailAccountLoginException] in case of errors, with reason:
+  /// - [EmailAccountLoginExceptionReason.invalidCredentials] if the email or
+  ///   password is incorrect.
+  /// - [EmailAccountLoginExceptionReason.tooManyAttempts] if there have been
+  ///   too many failed login attempts.
+  ///
+  /// Throws an [AuthUserBlockedException] if the auth user is blocked.
+  @override
+  _ida.Future<_iacc.AuthSuccess> login({
+    required String email,
+    required String password,
+  }) => caller.callServerEndpoint<_iacc.AuthSuccess>(
+    'emailIdp',
+    'login',
+    {
+      'email': email,
+      'password': password,
+    },
+  );
+
+  /// Starts the registration for a new user account with an email-based login
+  /// associated to it.
+  ///
+  /// Upon successful completion of this method, an email will have been
+  /// sent to [email] with a verification link, which the user must open to
+  /// complete the registration.
+  ///
+  /// Always returns a account request ID, which can be used to complete the
+  /// registration. If the email is already registered, the returned ID will not
+  /// be valid.
+  @override
+  _ida.Future<_isc.UuidValue> startRegistration({required String email}) =>
+      caller.callServerEndpoint<_isc.UuidValue>(
+        'emailIdp',
+        'startRegistration',
+        {'email': email},
+      );
+
+  /// Verifies an account request code and returns a token
+  /// that can be used to complete the account creation.
+  ///
+  /// Throws an [EmailAccountRequestException] in case of errors, with reason:
+  /// - [EmailAccountRequestExceptionReason.expired] if the account request has
+  ///   already expired.
+  /// - [EmailAccountRequestExceptionReason.policyViolation] if the password
+  ///   does not comply with the password policy.
+  /// - [EmailAccountRequestExceptionReason.invalid] if no request exists
+  ///   for the given [accountRequestId] or [verificationCode] is invalid.
+  @override
+  _ida.Future<String> verifyRegistrationCode({
+    required _isc.UuidValue accountRequestId,
+    required String verificationCode,
+  }) => caller.callServerEndpoint<String>(
+    'emailIdp',
+    'verifyRegistrationCode',
+    {
+      'accountRequestId': accountRequestId,
+      'verificationCode': verificationCode,
+    },
+  );
+
+  /// Completes a new account registration, creating a new auth user with a
+  /// profile and attaching the given email account to it.
+  ///
+  /// Throws an [EmailAccountRequestException] in case of errors, with reason:
+  /// - [EmailAccountRequestExceptionReason.expired] if the account request has
+  ///   already expired.
+  /// - [EmailAccountRequestExceptionReason.policyViolation] if the password
+  ///   does not comply with the password policy.
+  /// - [EmailAccountRequestExceptionReason.invalid] if the [registrationToken]
+  ///   is invalid.
+  ///
+  /// Throws an [AuthUserBlockedException] if the auth user is blocked.
+  ///
+  /// Returns a session for the newly created user.
+  @override
+  _ida.Future<_iacc.AuthSuccess> finishRegistration({
+    required String registrationToken,
+    required String password,
+  }) => caller.callServerEndpoint<_iacc.AuthSuccess>(
+    'emailIdp',
+    'finishRegistration',
+    {
+      'registrationToken': registrationToken,
+      'password': password,
+    },
+  );
+
+  /// Requests a password reset for [email].
+  ///
+  /// If the email address is registered, an email with reset instructions will
+  /// be send out. If the email is unknown, this method will have no effect.
+  ///
+  /// Always returns a password reset request ID, which can be used to complete
+  /// the reset. If the email is not registered, the returned ID will not be
+  /// valid.
+  ///
+  /// Throws an [EmailAccountPasswordResetException] in case of errors, with reason:
+  /// - [EmailAccountPasswordResetExceptionReason.tooManyAttempts] if the user has
+  ///   made too many attempts trying to request a password reset.
+  ///
+  @override
+  _ida.Future<_isc.UuidValue> startPasswordReset({required String email}) =>
+      caller.callServerEndpoint<_isc.UuidValue>(
+        'emailIdp',
+        'startPasswordReset',
+        {'email': email},
+      );
+
+  /// Verifies a password reset code and returns a finishPasswordResetToken
+  /// that can be used to finish the password reset.
+  ///
+  /// Throws an [EmailAccountPasswordResetException] in case of errors, with reason:
+  /// - [EmailAccountPasswordResetExceptionReason.expired] if the password reset
+  ///   request has already expired.
+  /// - [EmailAccountPasswordResetExceptionReason.tooManyAttempts] if the user has
+  ///   made too many attempts trying to verify the password reset.
+  /// - [EmailAccountPasswordResetExceptionReason.invalid] if no request exists
+  ///   for the given [passwordResetRequestId] or [verificationCode] is invalid.
+  ///
+  /// If multiple steps are required to complete the password reset, this endpoint
+  /// should be overridden to return credentials for the next step instead
+  /// of the credentials for setting the password.
+  @override
+  _ida.Future<String> verifyPasswordResetCode({
+    required _isc.UuidValue passwordResetRequestId,
+    required String verificationCode,
+  }) => caller.callServerEndpoint<String>(
+    'emailIdp',
+    'verifyPasswordResetCode',
+    {
+      'passwordResetRequestId': passwordResetRequestId,
+      'verificationCode': verificationCode,
+    },
+  );
+
+  /// Completes a password reset request by setting a new password.
+  ///
+  /// The [verificationCode] returned from [verifyPasswordResetCode] is used to
+  /// validate the password reset request.
+  ///
+  /// Throws an [EmailAccountPasswordResetException] in case of errors, with reason:
+  /// - [EmailAccountPasswordResetExceptionReason.expired] if the password reset
+  ///   request has already expired.
+  /// - [EmailAccountPasswordResetExceptionReason.policyViolation] if the new
+  ///   password does not comply with the password policy.
+  /// - [EmailAccountPasswordResetExceptionReason.invalid] if no request exists
+  ///   for the given [passwordResetRequestId] or [verificationCode] is invalid.
+  ///
+  /// Throws an [AuthUserBlockedException] if the auth user is blocked.
+  @override
+  _ida.Future<void> finishPasswordReset({
+    required String finishPasswordResetToken,
+    required String newPassword,
+  }) => caller.callServerEndpoint<void>(
+    'emailIdp',
+    'finishPasswordReset',
+    {
+      'finishPasswordResetToken': finishPasswordResetToken,
+      'newPassword': newPassword,
+    },
+  );
+
+  @override
+  _ida.Future<bool> hasAccount() => caller.callServerEndpoint<bool>(
+    'emailIdp',
+    'hasAccount',
+    {},
+  );
+}
+
+/// Login con Google (requiere `googleClientSecret` en passwords.yaml).
+/// {@category Endpoint}
+class EndpointGoogleIdp extends _iaic.EndpointGoogleIdpBase {
+  EndpointGoogleIdp(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'googleIdp';
+
+  /// Validates a Google ID token and either logs in the associated user or
+  /// creates a new user account if the Google account ID is not yet known.
+  ///
+  /// If a new user is created an associated [UserProfile] is also created.
+  @override
+  _ida.Future<_iacc.AuthSuccess> login({
+    required String idToken,
+    required String? accessToken,
+  }) => caller.callServerEndpoint<_iacc.AuthSuccess>(
+    'googleIdp',
+    'login',
+    {
+      'idToken': idToken,
+      'accessToken': accessToken,
+    },
+  );
+
+  /// Validates a Google authorization code from the web OAuth2 PKCE flow and
+  /// either logs in the associated user or creates a new account.
+  ///
+  /// This is the web counterpart of [login], which accepts an ID token directly
+  /// (used on native platforms via the `google_sign_in` package).
+  ///
+  /// If a new user is created an associated [UserProfile] is also created.
+  @override
+  _ida.Future<_iacc.AuthSuccess> loginWithCode({
+    required String code,
+    required String codeVerifier,
+    required String redirectUri,
+  }) => caller.callServerEndpoint<_iacc.AuthSuccess>(
+    'googleIdp',
+    'loginWithCode',
+    {
+      'code': code,
+      'codeVerifier': codeVerifier,
+      'redirectUri': redirectUri,
+    },
+  );
+
+  @override
+  _ida.Future<bool> hasAccount() => caller.callServerEndpoint<bool>(
+    'googleIdp',
+    'hasAccount',
+    {},
+  );
+}
+
+/// Renovación automática del JWT desde el cliente.
+/// {@category Endpoint}
+class EndpointJwtRefresh extends _iacc.EndpointRefreshJwtTokens {
+  EndpointJwtRefresh(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'jwtRefresh';
+
+  /// Creates a new token pair for the given [refreshToken].
+  ///
+  /// If [refreshToken] is omitted, cookie-mode web clients fall back to the
+  /// configured HttpOnly refresh cookie. When neither source is present this
+  /// throws [RefreshTokenNotFoundException], the same public "no usable refresh
+  /// credential" exception used for unknown refresh tokens.
+  ///
+  /// Can throw the following exceptions:
+  /// -[RefreshTokenMalformedException]: refresh token is malformed and could
+  ///   not be parsed. Not expected to happen for tokens issued by the server.
+  /// -[RefreshTokenNotFoundException]: refresh token is unknown to the server.
+  ///   Either the token was deleted or generated by a different server.
+  /// -[RefreshTokenExpiredException]: refresh token has expired. Will happen
+  ///   only if it has not been used within configured `refreshTokenLifetime`.
+  /// -[RefreshTokenInvalidSecretException]: refresh token is incorrect, meaning
+  ///   it does not refer to the current secret refresh token. This indicates
+  ///   either a malfunctioning client or a malicious attempt by someone who has
+  ///   obtained the refresh token. In this case the underlying refresh token
+  ///   will be deleted, and access to it will expire fully when the last access
+  ///   token is elapsed.
+  ///
+  /// This endpoint is unauthenticated, meaning the client won't include any
+  /// authentication information with the call.
+  @override
+  _ida.Future<_iacc.AuthSuccess> refreshAccessToken({String? refreshToken}) =>
+      caller.callServerEndpoint<_iacc.AuthSuccess>(
+        'jwtRefresh',
+        'refreshAccessToken',
+        {'refreshToken': refreshToken},
+        authenticated: false,
+      );
+}
 
 /// This is an example endpoint that returns a greeting message through
 /// its [hello] method.
@@ -41,12 +329,68 @@ class EndpointGreeting extends _isc.EndpointRef {
       );
 }
 
-/// Cotizaciones por categoría (ver CLAUDE.md sección 6).
-///
-/// El servidor siempre recalcula a partir de `packages/cotizador`: nunca
-/// confía en un total que llegue del cliente (principio 3). Toda consulta se
-/// filtra por `tenantId`. Mientras no exista autenticación, el `tenantId`
-/// llega en la petición; con auth saldrá de la sesión.
+/// Portal del cliente final: entra con el link que comparte el planeador,
+/// sin cuenta ni contraseña (ver CLAUDE.md secciones 1, regla 6, y 13).
+/// El tenant y el evento salen del token, nunca de los parámetros. El
+/// cliente nunca ve costos.
+/// {@category Endpoint}
+class EndpointPortal extends _isc.EndpointRef {
+  EndpointPortal(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'portal';
+
+  /// Su evento, la marca del planeador y la cotización vigente.
+  _ida.Future<_ij5lvfnk.PortalEvent> miEvento(String token) =>
+      caller.callServerEndpoint<_ij5lvfnk.PortalEvent>(
+        'portal',
+        'miEvento',
+        {'token': token},
+      );
+
+  /// Precio en vivo mientras el cliente arma su cotización.
+  _ida.Future<_i50v1oq7.QuoteResult> calcular(
+    String token,
+    _ig6cuw8e.QuoteCalculationRequest request,
+  ) => caller.callServerEndpoint<_i50v1oq7.QuoteResult>(
+    'portal',
+    'calcular',
+    {
+      'token': token,
+      'request': request,
+    },
+  );
+
+  /// El cliente acepta la cotización que le enviaron.
+  _ida.Future<_iphg37d0.QuoteDetail> aceptar(
+    String token,
+    _isc.UuidValue quoteId,
+  ) => caller.callServerEndpoint<_iphg37d0.QuoteDetail>(
+    'portal',
+    'aceptar',
+    {
+      'token': token,
+      'quoteId': quoteId,
+    },
+  );
+
+  /// El cliente rechaza la cotización que le enviaron.
+  _ida.Future<_iphg37d0.QuoteDetail> rechazar(
+    String token,
+    _isc.UuidValue quoteId,
+  ) => caller.callServerEndpoint<_iphg37d0.QuoteDetail>(
+    'portal',
+    'rechazar',
+    {
+      'token': token,
+      'quoteId': quoteId,
+    },
+  );
+}
+
+/// Cotizaciones desde el panel del planeador. Requiere sesión del equipo; el
+/// tenant sale de la sesión. Los coordinadores solo operan sus eventos
+/// asignados y no ven costos (ver CLAUDE.md sección 4).
 /// {@category Endpoint}
 class EndpointQuote extends _isc.EndpointRef {
   EndpointQuote(_isc.EndpointCaller caller) : super(caller);
@@ -63,9 +407,7 @@ class EndpointQuote extends _isc.EndpointRef {
     {'request': request},
   );
 
-  /// Guarda una nueva versión en `borrador` para el evento. La fecha y el
-  /// tipo de evento salen del evento guardado, no del request, para que el
-  /// cliente no pueda esquivar reglas de precio cambiándolos.
+  /// Guarda una nueva versión en borrador para el evento.
   _ida.Future<_iphg37d0.QuoteDetail> crear(
     _isc.UuidValue eventId,
     _ig6cuw8e.QuoteCalculationRequest request,
@@ -78,46 +420,117 @@ class EndpointQuote extends _isc.EndpointRef {
     },
   );
 
-  /// `borrador → enviada`. Si el evento era prospecto, pasa a cotizado
-  /// (ver CLAUDE.md sección 5).
-  _ida.Future<_iphg37d0.QuoteDetail> enviar(
-    _isc.UuidValue tenantId,
-    _isc.UuidValue quoteId,
-  ) => caller.callServerEndpoint<_iphg37d0.QuoteDetail>(
-    'quote',
-    'enviar',
-    {
-      'tenantId': tenantId,
-      'quoteId': quoteId,
-    },
-  );
+  /// `borrador → enviada`, congelando precios.
+  _ida.Future<_iphg37d0.QuoteDetail> enviar(_isc.UuidValue quoteId) =>
+      caller.callServerEndpoint<_iphg37d0.QuoteDetail>(
+        'quote',
+        'enviar',
+        {'quoteId': quoteId},
+      );
 
-  /// `enviada → aceptada`. Recalcula con el catálogo de este momento y
-  /// congela líneas y totales: después ya no se recalcula (principio 8).
-  _ida.Future<_iphg37d0.QuoteDetail> aceptar(
-    _isc.UuidValue tenantId,
-    _isc.UuidValue quoteId,
-  ) => caller.callServerEndpoint<_iphg37d0.QuoteDetail>(
-    'quote',
-    'aceptar',
-    {
-      'tenantId': tenantId,
-      'quoteId': quoteId,
-    },
-  );
+  /// `enviada → aceptada`, cuando el cliente acepta fuera del portal.
+  _ida.Future<_iphg37d0.QuoteDetail> aceptar(_isc.UuidValue quoteId) =>
+      caller.callServerEndpoint<_iphg37d0.QuoteDetail>(
+        'quote',
+        'aceptar',
+        {'quoteId': quoteId},
+      );
 
   /// `enviada → rechazada`.
-  _ida.Future<_iphg37d0.QuoteDetail> rechazar(
-    _isc.UuidValue tenantId,
-    _isc.UuidValue quoteId,
-  ) => caller.callServerEndpoint<_iphg37d0.QuoteDetail>(
-    'quote',
-    'rechazar',
+  _ida.Future<_iphg37d0.QuoteDetail> rechazar(_isc.UuidValue quoteId) =>
+      caller.callServerEndpoint<_iphg37d0.QuoteDetail>(
+        'quote',
+        'rechazar',
+        {'quoteId': quoteId},
+      );
+}
+
+/// Alta de planeadores. Solo el super admin de Aether; vive aparte de los
+/// endpoints de tenant (ver CLAUDE.md sección 4).
+/// {@category Endpoint}
+class EndpointTenantAdmin extends _isc.EndpointRef {
+  EndpointTenantAdmin(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'tenantAdmin';
+
+  /// Crea un tenant y la invitación de su primer administrador.
+  _ida.Future<_ivairilz.Tenant> crearTenant(
+    String nombre,
+    String subdominio,
+    String emailAdmin,
+    String nombreAdmin,
+  ) => caller.callServerEndpoint<_ivairilz.Tenant>(
+    'tenantAdmin',
+    'crearTenant',
     {
-      'tenantId': tenantId,
-      'quoteId': quoteId,
+      'nombre': nombre,
+      'subdominio': subdominio,
+      'emailAdmin': emailAdmin,
+      'nombreAdmin': nombreAdmin,
     },
   );
+}
+
+/// Cuenta propia, invitaciones al equipo y links del portal.
+/// {@category Endpoint}
+class EndpointEquipo extends _isc.EndpointRef {
+  EndpointEquipo(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'equipo';
+
+  /// El AppUser de la sesión. La primera llamada tras iniciar sesión vincula
+  /// la cuenta con la invitación que tenga el mismo correo.
+  _ida.Future<_ixtuw7mm.AppUser> yo() =>
+      caller.callServerEndpoint<_ixtuw7mm.AppUser>(
+        'equipo',
+        'yo',
+        {},
+      );
+
+  /// Invita a alguien al equipo del tenant. Solo el admin del planeador.
+  _ida.Future<_ixtuw7mm.AppUser> invitar(
+    String email,
+    String nombre,
+    _i1fubttj.Role rol,
+  ) => caller.callServerEndpoint<_ixtuw7mm.AppUser>(
+    'equipo',
+    'invitar',
+    {
+      'email': email,
+      'nombre': nombre,
+      'rol': rol,
+    },
+  );
+
+  /// Quita el acceso a alguien del equipo sin borrar su historial.
+  _ida.Future<_ixtuw7mm.AppUser> desactivar(_isc.UuidValue appUserId) =>
+      caller.callServerEndpoint<_ixtuw7mm.AppUser>(
+        'equipo',
+        'desactivar',
+        {'appUserId': appUserId},
+      );
+
+  /// Genera el link del portal del cliente para compartirlo por WhatsApp.
+  /// Generar uno nuevo invalida el anterior.
+  _ida.Future<_i2fgo7ie.PortalLink> generarLinkPortal(_isc.UuidValue eventId) =>
+      caller.callServerEndpoint<_i2fgo7ie.PortalLink>(
+        'equipo',
+        'generarLinkPortal',
+        {'eventId': eventId},
+      );
+}
+
+class Modules {
+  Modules(Client client) {
+    serverpod_auth_idp = _iaic.Caller(client);
+    serverpod_auth_core = _iacc.Caller(client);
+  }
+
+  late final _iaic.Caller serverpod_auth_idp;
+
+  late final _iacc.Caller serverpod_auth_core;
 }
 
 class Client extends _isc.ServerpodClientShared {
@@ -147,20 +560,50 @@ class Client extends _isc.ServerpodClientShared {
              disconnectStreamsOnLostInternetConnection,
          httpClientOverride: httpClientOverride,
        ) {
+    emailIdp = EndpointEmailIdp(this);
+    googleIdp = EndpointGoogleIdp(this);
+    jwtRefresh = EndpointJwtRefresh(this);
     greeting = EndpointGreeting(this);
+    portal = EndpointPortal(this);
     quote = EndpointQuote(this);
+    tenantAdmin = EndpointTenantAdmin(this);
+    equipo = EndpointEquipo(this);
+    modules = Modules(this);
   }
+
+  late final EndpointEmailIdp emailIdp;
+
+  late final EndpointGoogleIdp googleIdp;
+
+  late final EndpointJwtRefresh jwtRefresh;
 
   late final EndpointGreeting greeting;
 
+  late final EndpointPortal portal;
+
   late final EndpointQuote quote;
+
+  late final EndpointTenantAdmin tenantAdmin;
+
+  late final EndpointEquipo equipo;
+
+  late final Modules modules;
 
   @override
   Map<String, _isc.EndpointRef> get endpointRefLookup => {
+    'emailIdp': emailIdp,
+    'googleIdp': googleIdp,
+    'jwtRefresh': jwtRefresh,
     'greeting': greeting,
+    'portal': portal,
     'quote': quote,
+    'tenantAdmin': tenantAdmin,
+    'equipo': equipo,
   };
 
   @override
-  Map<String, _isc.ModuleEndpointCaller> get moduleLookup => {};
+  Map<String, _isc.ModuleEndpointCaller> get moduleLookup => {
+    'serverpod_auth_idp': modules.serverpod_auth_idp,
+    'serverpod_auth_core': modules.serverpod_auth_core,
+  };
 }

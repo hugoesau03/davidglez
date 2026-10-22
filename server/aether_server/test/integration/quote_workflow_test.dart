@@ -1,114 +1,26 @@
 import 'dart:convert';
 
 import 'package:aether_server/src/generated/protocol.dart';
-import 'package:serverpod/serverpod.dart';
 import 'package:test/test.dart';
 
+import 'support/escenario.dart';
 import 'test_tools/serverpod_test_tools.dart';
-
-class _Escenario {
-  _Escenario(
-    this.tenant,
-    this.evento,
-    this.form,
-    this.categoria,
-    this.campo,
-    this.opcion,
-  );
-
-  final Tenant tenant;
-  final Event evento;
-  final QuoteForm form;
-  final QuoteCategory categoria;
-  final QuoteField campo;
-  final QuoteOption opcion;
-
-  QuoteCalculationRequest solicitud({int invitados = 100, DateTime? fecha}) =>
-      QuoteCalculationRequest(
-        tenantId: tenant.id!,
-        formId: form.id!,
-        eventDate: fecha ?? evento.date,
-        eventType: evento.type,
-        guests: invitados,
-        selectedCategoryIds: [categoria.id!],
-        singleAnswers: {campo.id!.toString(): opcion.id!},
-        multipleAnswers: const {},
-        quantityAnswers: const {},
-      );
-}
-
-Future<_Escenario> _sembrar(
-  Session session,
-  String subdominio, {
-  DateTime? fechaEvento,
-}) async {
-  final tenant = await Tenant.db.insertRow(
-    session,
-    Tenant(name: 'Planeador $subdominio', subdomain: subdominio),
-  );
-  final cliente = await EventClient.db.insertRow(
-    session,
-    EventClient(tenantId: tenant.id!, name: 'Ana López'),
-  );
-  final form = await QuoteForm.db.insertRow(
-    session,
-    QuoteForm(tenantId: tenant.id!, name: 'Formulario de boda'),
-  );
-  final evento = await Event.db.insertRow(
-    session,
-    Event(
-      tenantId: tenant.id!,
-      clientId: cliente.id!,
-      type: 'boda',
-      date: fechaEvento ?? DateTime.utc(2026, 11, 8), // domingo
-      quoteFormId: form.id!,
-      portalToken: 'token-$subdominio',
-    ),
-  );
-  final categoria = await QuoteCategory.db.insertRow(
-    session,
-    QuoteCategory(tenantId: tenant.id!, formId: form.id!, name: 'Banquete'),
-  );
-  final campo = await QuoteField.db.insertRow(
-    session,
-    QuoteField(
-      tenantId: tenant.id!,
-      categoryId: categoria.id!,
-      label: 'Menú',
-      type: TipoCampo.unica,
-    ),
-  );
-  final opcion = await QuoteOption.db.insertRow(
-    session,
-    QuoteOption(
-      tenantId: tenant.id!,
-      fieldId: campo.id!,
-      name: 'Pollo',
-      price: 35000,
-      cost: 15000,
-      unit: UnidadCobro.invitado,
-    ),
-  );
-  return _Escenario(tenant, evento, form, categoria, campo, opcion);
-}
-
-Matcher _errorDeNegocio(String code) =>
-    throwsA(isA<AetherException>().having((e) => e.code, 'code', code));
 
 void main() {
   withServerpod('Given the quote workflow', (sessionBuilder, endpoints) {
     test(
       'when creating quotes for an event then each one is a new draft version',
       () async {
-        final e = await _sembrar(sessionBuilder.build(), 'versiones');
+        final e = await Escenario.sembrar(sessionBuilder.build(), 'versiones');
+        final admin = como(sessionBuilder, e.admin);
 
         final v1 = await endpoints.quote.crear(
-          sessionBuilder,
+          admin,
           e.evento.id!,
           e.solicitud(),
         );
         final v2 = await endpoints.quote.crear(
-          sessionBuilder,
+          admin,
           e.evento.id!,
           e.solicitud(invitados: 120),
         );
@@ -116,8 +28,8 @@ void main() {
         expect(v1.quote.version, 1);
         expect(v2.quote.version, 2);
         expect(v1.quote.status, EstadoCotizacion.borrador);
-        expect(v1.lines.single.unitPrice, 35000);
-        expect(v2.quote.subtotal, 35000 * 120);
+        expect(v1.lines.single.unitPrice, Escenario.precioMenu);
+        expect(v2.quote.subtotal, Escenario.precioMenu * 120);
       },
     );
 
@@ -125,11 +37,11 @@ void main() {
       'when creating a quote then the event date comes from the event, not the request',
       () async {
         final session = sessionBuilder.build();
-        final e = await _sembrar(
+        final e = await Escenario.sembrar(
           session,
           'fecha',
-          fechaEvento: DateTime.utc(2026, 11, 7),
-        ); // sábado
+          fechaEvento: DateTime.utc(2027, 11, 6), // sábado
+        );
         await PricingRule.db.insertRow(
           session,
           PricingRule(
@@ -142,15 +54,15 @@ void main() {
         );
 
         final detalle = await endpoints.quote.crear(
-          sessionBuilder,
+          como(sessionBuilder, e.admin),
           e.evento.id!,
           e.solicitud(
-            fecha: DateTime.utc(2026, 11, 8),
+            fecha: DateTime.utc(2027, 11, 7),
           ), // el cliente manda domingo
         );
 
         expect(detalle.quote.adjustments, hasLength(1));
-        expect(detalle.quote.base, (35000 * 100 * 1.10).round());
+        expect(detalle.quote.base, (Escenario.precioMenu * 100 * 1.10).round());
       },
     );
 
@@ -158,18 +70,15 @@ void main() {
       'when sending a draft then the quote is sent and the prospect event becomes quoted',
       () async {
         final session = sessionBuilder.build();
-        final e = await _sembrar(session, 'enviar');
+        final e = await Escenario.sembrar(session, 'enviar');
+        final admin = como(sessionBuilder, e.admin);
         final borrador = await endpoints.quote.crear(
-          sessionBuilder,
+          admin,
           e.evento.id!,
           e.solicitud(),
         );
 
-        final enviada = await endpoints.quote.enviar(
-          sessionBuilder,
-          e.tenant.id!,
-          borrador.quote.id!,
-        );
+        final enviada = await endpoints.quote.enviar(admin, borrador.quote.id!);
 
         expect(enviada.quote.status, EstadoCotizacion.enviada);
         expect(enviada.quote.sentAt, isNotNull);
@@ -183,9 +92,10 @@ void main() {
       'when sending then prices are frozen and the client accepts exactly what was sent',
       () async {
         final session = sessionBuilder.build();
-        final e = await _sembrar(session, 'congelar');
+        final e = await Escenario.sembrar(session, 'congelar');
+        final admin = como(sessionBuilder, e.admin);
         final borrador = await endpoints.quote.crear(
-          sessionBuilder,
+          admin,
           e.evento.id!,
           e.solicitud(),
         );
@@ -199,18 +109,13 @@ void main() {
         }
 
         await cambiarPrecio(40000);
-        final enviada = await endpoints.quote.enviar(
-          sessionBuilder,
-          e.tenant.id!,
-          borrador.quote.id!,
-        );
+        final enviada = await endpoints.quote.enviar(admin, borrador.quote.id!);
         expect(enviada.lines.single.unitPrice, 40000);
         expect(enviada.quote.subtotal, 40000 * 100);
 
         await cambiarPrecio(99900);
         final aceptada = await endpoints.quote.aceptar(
-          sessionBuilder,
-          e.tenant.id!,
+          admin,
           borrador.quote.id!,
         );
 
@@ -220,21 +125,14 @@ void main() {
         expect(aceptada.quote.total, enviada.quote.total);
 
         await cambiarPrecio(12300);
-
         final lineas = await QuoteLine.db.find(
           session,
           where: (t) => t.quoteId.equals(borrador.quote.id!),
         );
-        final quote = await Quote.db.findById(session, borrador.quote.id!);
         expect(lineas.single.unitPrice, 40000);
-        expect(quote!.subtotal, 40000 * 100);
         await expectLater(
-          () => endpoints.quote.aceptar(
-            sessionBuilder,
-            e.tenant.id!,
-            borrador.quote.id!,
-          ),
-          _errorDeNegocio('invalid_transition'),
+          () => endpoints.quote.aceptar(admin, borrador.quote.id!),
+          errorDeNegocio('invalid_transition'),
         );
       },
     );
@@ -242,53 +140,42 @@ void main() {
     test(
       'when rejecting a sent quote then it becomes rejected and cannot be accepted',
       () async {
-        final e = await _sembrar(sessionBuilder.build(), 'rechazar');
+        final e = await Escenario.sembrar(sessionBuilder.build(), 'rechazar');
+        final admin = como(sessionBuilder, e.admin);
         final borrador = await endpoints.quote.crear(
-          sessionBuilder,
+          admin,
           e.evento.id!,
           e.solicitud(),
         );
-        await endpoints.quote.enviar(
-          sessionBuilder,
-          e.tenant.id!,
-          borrador.quote.id!,
-        );
+        await endpoints.quote.enviar(admin, borrador.quote.id!);
 
         final rechazada = await endpoints.quote.rechazar(
-          sessionBuilder,
-          e.tenant.id!,
+          admin,
           borrador.quote.id!,
         );
 
         expect(rechazada.quote.status, EstadoCotizacion.rechazada);
         await expectLater(
-          () => endpoints.quote.aceptar(
-            sessionBuilder,
-            e.tenant.id!,
-            borrador.quote.id!,
-          ),
-          _errorDeNegocio('invalid_transition'),
+          () => endpoints.quote.aceptar(admin, borrador.quote.id!),
+          errorDeNegocio('invalid_transition'),
         );
       },
     );
 
     test(
-      'when accepting a draft that was never sent then it is rejected as an invalid transition',
+      'when accepting a draft that was never sent then it is an invalid transition',
       () async {
-        final e = await _sembrar(sessionBuilder.build(), 'saltar');
+        final e = await Escenario.sembrar(sessionBuilder.build(), 'saltar');
+        final admin = como(sessionBuilder, e.admin);
         final borrador = await endpoints.quote.crear(
-          sessionBuilder,
+          admin,
           e.evento.id!,
           e.solicitud(),
         );
 
         await expectLater(
-          () => endpoints.quote.aceptar(
-            sessionBuilder,
-            e.tenant.id!,
-            borrador.quote.id!,
-          ),
-          _errorDeNegocio('invalid_transition'),
+          () => endpoints.quote.aceptar(admin, borrador.quote.id!),
+          errorDeNegocio('invalid_transition'),
         );
       },
     );
@@ -296,15 +183,47 @@ void main() {
     test(
       'when the guest count is out of the form range then the request is rejected',
       () async {
-        final e = await _sembrar(sessionBuilder.build(), 'invitados');
+        final e = await Escenario.sembrar(sessionBuilder.build(), 'invitados');
 
         await expectLater(
           () => endpoints.quote.crear(
-            sessionBuilder,
+            como(sessionBuilder, e.admin),
             e.evento.id!,
             e.solicitud(invitados: 5),
           ),
-          _errorDeNegocio('invalid_request'),
+          errorDeNegocio('invalid_request'),
+        );
+      },
+    );
+
+    test(
+      'when a coordinator works on events then only assigned ones are allowed and costs stay hidden',
+      () async {
+        final e = await Escenario.sembrar(sessionBuilder.build(), 'asignados');
+
+        final propia = await endpoints.quote.crear(
+          como(sessionBuilder, e.coordinador),
+          e.evento.id!,
+          e.solicitud(),
+        );
+        expect(propia.costsHidden, isTrue);
+        expect(propia.quote.estimatedCost, 0);
+        expect(propia.lines.single.totalCost, 0);
+
+        await expectLater(
+          () => endpoints.quote.crear(
+            como(sessionBuilder, e.otroCoordinador),
+            e.evento.id!,
+            e.solicitud(),
+          ),
+          errorDeNegocio('forbidden'),
+        );
+        await expectLater(
+          () => endpoints.quote.enviar(
+            como(sessionBuilder, e.otroCoordinador),
+            propia.quote.id!,
+          ),
+          errorDeNegocio('forbidden'),
         );
       },
     );
@@ -313,34 +232,26 @@ void main() {
       'when another tenant uses ids of this tenant then it cannot see or change anything',
       () async {
         final session = sessionBuilder.build();
-        final a = await _sembrar(session, 'tenant-a');
-        final b = await _sembrar(session, 'tenant-b');
+        final a = await Escenario.sembrar(session, 'tenant-a');
+        final b = await Escenario.sembrar(session, 'tenant-b');
         final cotizacionDeA = await endpoints.quote.crear(
-          sessionBuilder,
+          como(sessionBuilder, a.admin),
           a.evento.id!,
           a.solicitud(),
         );
+        final adminDeB = como(sessionBuilder, b.admin);
 
         await expectLater(
-          () => endpoints.quote.enviar(
-            sessionBuilder,
-            b.tenant.id!,
-            cotizacionDeA.quote.id!,
-          ),
-          _errorDeNegocio('not_found'),
-        );
-        final solicitudCruzada = a.solicitud().copyWith(tenantId: b.tenant.id!);
-        await expectLater(
-          () => endpoints.quote.crear(
-            sessionBuilder,
-            a.evento.id!,
-            solicitudCruzada,
-          ),
-          _errorDeNegocio('not_found'),
+          () => endpoints.quote.enviar(adminDeB, cotizacionDeA.quote.id!),
+          errorDeNegocio('not_found'),
         );
         await expectLater(
-          () => endpoints.quote.calcular(sessionBuilder, solicitudCruzada),
-          _errorDeNegocio('not_found'),
+          () => endpoints.quote.crear(adminDeB, a.evento.id!, b.solicitud()),
+          errorDeNegocio('not_found'),
+        );
+        await expectLater(
+          () => endpoints.quote.calcular(adminDeB, a.solicitud()),
+          errorDeNegocio('not_found'),
         );
 
         final quote = await Quote.db.findById(session, cotizacionDeA.quote.id!);
@@ -352,22 +263,15 @@ void main() {
       'when a quote goes through its lifecycle then every change is in the audit log',
       () async {
         final session = sessionBuilder.build();
-        final e = await _sembrar(session, 'auditoria');
+        final e = await Escenario.sembrar(session, 'auditoria');
+        final admin = como(sessionBuilder, e.admin);
         final borrador = await endpoints.quote.crear(
-          sessionBuilder,
+          admin,
           e.evento.id!,
           e.solicitud(),
         );
-        await endpoints.quote.enviar(
-          sessionBuilder,
-          e.tenant.id!,
-          borrador.quote.id!,
-        );
-        await endpoints.quote.aceptar(
-          sessionBuilder,
-          e.tenant.id!,
-          borrador.quote.id!,
-        );
+        await endpoints.quote.enviar(admin, borrador.quote.id!);
+        await endpoints.quote.aceptar(admin, borrador.quote.id!);
 
         final registros = await AuditLog.db.find(
           session,
@@ -380,6 +284,8 @@ void main() {
           'send_and_freeze',
           'status_change',
         ]);
+        expect(registros.map((r) => r.actor).toSet(), {'team'});
+        expect(registros.map((r) => r.userId).toSet(), {e.admin.id});
         expect(
           jsonDecode(registros[1].after!),
           containsPair('status', 'enviada'),

@@ -13,14 +13,15 @@
 import 'package:aether_server/src/generated/protocol.dart' as _ioikxmwd;
 import 'package:serverpod/serverpod.dart' as _is;
 
-/// Entrada de `QuoteEndpoint.calcular`. Las respuestas dinámicas del motor
-/// (String | List<String> | Map<String,int> en `packages/cotizador`) se
-/// reparten aquí en tres mapas estáticos, uno por tipo de campo, con los
-/// ids de campo y opción como texto (son UUID).
+/// Respuestas del cliente a un formulario de cotización. El tenant sale de
+/// la sesión (equipo) o del link del portal (cliente), nunca del request.
+///
+/// Las respuestas dinámicas del motor (String | List<String> | Map<String,int>
+/// en `packages/cotizador`) se reparten en tres mapas estáticos, uno por tipo
+/// de campo, con los ids de campo y opción como texto (son UUID).
 abstract class QuoteCalculationRequest
     implements _is.SerializableModel, _is.ProtocolSerialization {
   QuoteCalculationRequest._({
-    required this.tenantId,
     required this.formId,
     required this.eventDate,
     required this.eventType,
@@ -33,7 +34,6 @@ abstract class QuoteCalculationRequest
   });
 
   factory QuoteCalculationRequest({
-    required _is.UuidValue tenantId,
     required _is.UuidValue formId,
     required DateTime eventDate,
     required String eventType,
@@ -49,9 +49,6 @@ abstract class QuoteCalculationRequest
     Map<String, dynamic> jsonSerialization,
   ) {
     return QuoteCalculationRequest(
-      tenantId: _is.UuidValueJsonExtension.fromJson(
-        jsonSerialization['tenantId'],
-      ),
       formId: _is.UuidValueJsonExtension.fromJson(jsonSerialization['formId']),
       eventDate: _is.DateTimeJsonExtension.fromJson(
         jsonSerialization['eventDate'],
@@ -80,10 +77,9 @@ abstract class QuoteCalculationRequest
     );
   }
 
-  _is.UuidValue tenantId;
-
   _is.UuidValue formId;
 
+  /// Al cotizar para un evento guardado, se ignoran y se usan los del evento.
   DateTime eventDate;
 
   String eventType;
@@ -108,7 +104,6 @@ abstract class QuoteCalculationRequest
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
   QuoteCalculationRequest copyWith({
-    _is.UuidValue? tenantId,
     _is.UuidValue? formId,
     DateTime? eventDate,
     String? eventType,
@@ -123,7 +118,6 @@ abstract class QuoteCalculationRequest
   Map<String, dynamic> toJson() {
     return {
       '__className__': 'QuoteCalculationRequest',
-      'tenantId': tenantId.toJson(),
       'formId': formId.toJson(),
       'eventDate': eventDate.toJson(),
       'eventType': eventType,
@@ -144,7 +138,6 @@ abstract class QuoteCalculationRequest
   Map<String, dynamic> toJsonForProtocol() {
     return {
       '__className__': 'QuoteCalculationRequest',
-      'tenantId': tenantId.toJson(),
       'formId': formId.toJson(),
       'eventDate': eventDate.toJson(),
       'eventType': eventType,
@@ -171,7 +164,6 @@ class _Undefined {}
 
 class _QuoteCalculationRequestImpl extends QuoteCalculationRequest {
   _QuoteCalculationRequestImpl({
-    required _is.UuidValue tenantId,
     required _is.UuidValue formId,
     required DateTime eventDate,
     required String eventType,
@@ -182,7 +174,6 @@ class _QuoteCalculationRequestImpl extends QuoteCalculationRequest {
     required Map<String, Map<String, int>> quantityAnswers,
     bool? ivaIncluido,
   }) : super._(
-         tenantId: tenantId,
          formId: formId,
          eventDate: eventDate,
          eventType: eventType,
@@ -199,7 +190,6 @@ class _QuoteCalculationRequestImpl extends QuoteCalculationRequest {
   @_is.useResult
   @override
   QuoteCalculationRequest copyWith({
-    _is.UuidValue? tenantId,
     _is.UuidValue? formId,
     DateTime? eventDate,
     String? eventType,
@@ -211,7 +201,6 @@ class _QuoteCalculationRequestImpl extends QuoteCalculationRequest {
     Object? ivaIncluido = _Undefined,
   }) {
     return QuoteCalculationRequest(
-      tenantId: tenantId ?? this.tenantId,
       formId: formId ?? this.formId,
       eventDate: eventDate ?? this.eventDate,
       eventType: eventType ?? this.eventType,

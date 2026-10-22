@@ -16,6 +16,8 @@ dependencies:
     path: ../../packages/cotizador
   dominio:
     path: ../../packages/dominio
+  serverpod_auth_idp_server: 4.0.4
+  crypto: ^3.0.7
 
 dev_dependencies:
   lints: '>=3.0.0 <7.0.0'

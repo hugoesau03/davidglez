@@ -16,29 +16,38 @@ import '../tenants/tenant.dart' as _ieya62zs;
 import '../users/role.dart' as _il2z27yj;
 
 /// Usuario del sistema: equipo del planeador o super admin de Aether.
-/// Ver CLAUDE.md sección 4. El cliente final no es un AppUser: entra por
-/// link mágico al portal, sin cuenta ni contraseña (sección 1, regla 6).
+/// Ver CLAUDE.md sección 4. El cliente final no es un AppUser: entra con el
+/// link del portal, sin cuenta ni contraseña (sección 1, regla 6).
+///
+/// Un admin crea el AppUser con el correo de la persona (invitación); la
+/// primera vez que esa persona inicia sesión con ese correo verificado, su
+/// cuenta del módulo de auth queda vinculada por `authUserId`.
 abstract class AppUser
     implements _isc.SerializableModel, _isc.ProtocolSerialization {
   AppUser._({
     this.id,
     this.tenantId,
     this.tenant,
+    this.authUserId,
     required this.email,
     required this.name,
     required this.role,
+    bool? active,
     DateTime? createdAt,
     DateTime? updatedAt,
-  }) : createdAt = createdAt ?? DateTime.now(),
+  }) : active = active ?? true,
+       createdAt = createdAt ?? DateTime.now(),
        updatedAt = updatedAt ?? DateTime.now();
 
   factory AppUser({
     _isc.UuidValue? id,
     _isc.UuidValue? tenantId,
     _ieya62zs.Tenant? tenant,
+    _isc.UuidValue? authUserId,
     required String email,
     required String name,
     required _il2z27yj.Role role,
+    bool? active,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) = _AppUserImpl;
@@ -56,9 +65,17 @@ abstract class AppUser
           : _i4vlbx5d.Protocol().deserialize<_ieya62zs.Tenant>(
               jsonSerialization['tenant'],
             ),
+      authUserId: jsonSerialization['authUserId'] == null
+          ? null
+          : _isc.UuidValueJsonExtension.fromJson(
+              jsonSerialization['authUserId'],
+            ),
       email: jsonSerialization['email'] as String,
       name: jsonSerialization['name'] as String,
       role: _il2z27yj.Role.fromJson((jsonSerialization['role'] as String)),
+      active: jsonSerialization['active'] == null
+          ? null
+          : _isc.BoolJsonExtension.fromJson(jsonSerialization['active']),
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -78,11 +95,18 @@ abstract class AppUser
 
   _ieya62zs.Tenant? tenant;
 
+  /// `AuthUser` del módulo serverpod_auth; nulo hasta el primer inicio de sesión.
+  _isc.UuidValue? authUserId;
+
+  /// En minúsculas.
   String email;
 
   String name;
 
   _il2z27yj.Role role;
+
+  /// Falso = sin acceso, sin borrar su historial.
+  bool active;
 
   DateTime createdAt;
 
@@ -95,9 +119,11 @@ abstract class AppUser
     _isc.UuidValue? id,
     _isc.UuidValue? tenantId,
     _ieya62zs.Tenant? tenant,
+    _isc.UuidValue? authUserId,
     String? email,
     String? name,
     _il2z27yj.Role? role,
+    bool? active,
     DateTime? createdAt,
     DateTime? updatedAt,
   });
@@ -108,9 +134,11 @@ abstract class AppUser
       if (id != null) 'id': id?.toJson(),
       if (tenantId != null) 'tenantId': tenantId?.toJson(),
       if (tenant != null) 'tenant': tenant?.toJson(),
+      if (authUserId != null) 'authUserId': authUserId?.toJson(),
       'email': email,
       'name': name,
       'role': role.toJson(),
+      'active': active,
       'createdAt': createdAt.toJson(),
       'updatedAt': updatedAt.toJson(),
     };
@@ -123,9 +151,11 @@ abstract class AppUser
       if (id != null) 'id': id?.toJson(),
       if (tenantId != null) 'tenantId': tenantId?.toJson(),
       if (tenant != null) 'tenant': tenant?.toJsonForProtocol(),
+      if (authUserId != null) 'authUserId': authUserId?.toJson(),
       'email': email,
       'name': name,
       'role': role.toJson(),
+      'active': active,
       'createdAt': createdAt.toJson(),
       'updatedAt': updatedAt.toJson(),
     };
@@ -144,18 +174,22 @@ class _AppUserImpl extends AppUser {
     _isc.UuidValue? id,
     _isc.UuidValue? tenantId,
     _ieya62zs.Tenant? tenant,
+    _isc.UuidValue? authUserId,
     required String email,
     required String name,
     required _il2z27yj.Role role,
+    bool? active,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) : super._(
          id: id,
          tenantId: tenantId,
          tenant: tenant,
+         authUserId: authUserId,
          email: email,
          name: name,
          role: role,
+         active: active,
          createdAt: createdAt,
          updatedAt: updatedAt,
        );
@@ -168,9 +202,11 @@ class _AppUserImpl extends AppUser {
     Object? id = _Undefined,
     Object? tenantId = _Undefined,
     Object? tenant = _Undefined,
+    Object? authUserId = _Undefined,
     String? email,
     String? name,
     _il2z27yj.Role? role,
+    bool? active,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -178,9 +214,11 @@ class _AppUserImpl extends AppUser {
       id: id is _isc.UuidValue? ? id : this.id,
       tenantId: tenantId is _isc.UuidValue? ? tenantId : this.tenantId,
       tenant: tenant is _ieya62zs.Tenant? ? tenant : this.tenant?.copyWith(),
+      authUserId: authUserId is _isc.UuidValue? ? authUserId : this.authUserId,
       email: email ?? this.email,
       name: name ?? this.name,
       role: role ?? this.role,
+      active: active ?? this.active,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );

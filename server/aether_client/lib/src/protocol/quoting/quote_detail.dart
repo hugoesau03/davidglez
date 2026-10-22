@@ -22,11 +22,13 @@ abstract class QuoteDetail
   QuoteDetail._({
     required this.quote,
     required this.lines,
+    required this.costsHidden,
   });
 
   factory QuoteDetail({
     required _izdj3vb4.Quote quote,
     required List<_ivyd71sy.QuoteLine> lines,
+    required bool costsHidden,
   }) = _QuoteDetailImpl;
 
   factory QuoteDetail.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -37,6 +39,9 @@ abstract class QuoteDetail
       lines: _i4vlbx5d.Protocol().deserialize<List<_ivyd71sy.QuoteLine>>(
         jsonSerialization['lines'],
       ),
+      costsHidden: _isc.BoolJsonExtension.fromJson(
+        jsonSerialization['costsHidden'],
+      ),
     );
   }
 
@@ -44,12 +49,17 @@ abstract class QuoteDetail
 
   List<_ivyd71sy.QuoteLine> lines;
 
+  /// Verdadero si los costos vienen en 0 porque quien consulta no puede
+  /// verlos (coordinadores y cliente, ver CLAUDE.md secciones 4 y 13).
+  bool costsHidden;
+
   /// Returns a shallow copy of this [QuoteDetail]
   /// with some or all fields replaced by the given arguments.
   @_isc.useResult
   QuoteDetail copyWith({
     _izdj3vb4.Quote? quote,
     List<_ivyd71sy.QuoteLine>? lines,
+    bool? costsHidden,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -57,6 +67,7 @@ abstract class QuoteDetail
       '__className__': 'QuoteDetail',
       'quote': quote.toJson(),
       'lines': lines.toJson(valueToJson: (v) => v.toJson()),
+      'costsHidden': costsHidden,
     };
   }
 
@@ -66,6 +77,7 @@ abstract class QuoteDetail
       '__className__': 'QuoteDetail',
       'quote': quote.toJsonForProtocol(),
       'lines': lines.toJson(valueToJson: (v) => v.toJsonForProtocol()),
+      'costsHidden': costsHidden,
     };
   }
 
@@ -79,9 +91,11 @@ class _QuoteDetailImpl extends QuoteDetail {
   _QuoteDetailImpl({
     required _izdj3vb4.Quote quote,
     required List<_ivyd71sy.QuoteLine> lines,
+    required bool costsHidden,
   }) : super._(
          quote: quote,
          lines: lines,
+         costsHidden: costsHidden,
        );
 
   /// Returns a shallow copy of this [QuoteDetail]
@@ -91,10 +105,12 @@ class _QuoteDetailImpl extends QuoteDetail {
   QuoteDetail copyWith({
     _izdj3vb4.Quote? quote,
     List<_ivyd71sy.QuoteLine>? lines,
+    bool? costsHidden,
   }) {
     return QuoteDetail(
       quote: quote ?? this.quote.copyWith(),
       lines: lines ?? this.lines.map((e0) => e0.copyWith()).toList(),
+      costsHidden: costsHidden ?? this.costsHidden,
     );
   }
 }

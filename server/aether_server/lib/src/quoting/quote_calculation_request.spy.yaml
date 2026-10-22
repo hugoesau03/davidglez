@@ -1,12 +1,14 @@
-### Entrada de `QuoteEndpoint.calcular`. Las respuestas dinámicas del motor
-### (String | List<String> | Map<String,int> en `packages/cotizador`) se
-### reparten aquí en tres mapas estáticos, uno por tipo de campo, con los
-### ids de campo y opción como texto (son UUID).
+### Respuestas del cliente a un formulario de cotización. El tenant sale de
+### la sesión (equipo) o del link del portal (cliente), nunca del request.
+###
+### Las respuestas dinámicas del motor (String | List<String> | Map<String,int>
+### en `packages/cotizador`) se reparten en tres mapas estáticos, uno por tipo
+### de campo, con los ids de campo y opción como texto (son UUID).
 class: QuoteCalculationRequest
 
 fields:
-  tenantId: UuidValue
   formId: UuidValue
+  ### Al cotizar para un evento guardado, se ignoran y se usan los del evento.
   eventDate: DateTime
   eventType: String
   guests: int

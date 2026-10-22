@@ -1,6 +1,10 @@
 ### Usuario del sistema: equipo del planeador o super admin de Aether.
-### Ver CLAUDE.md sección 4. El cliente final no es un AppUser: entra por
-### link mágico al portal, sin cuenta ni contraseña (sección 1, regla 6).
+### Ver CLAUDE.md sección 4. El cliente final no es un AppUser: entra con el
+### link del portal, sin cuenta ni contraseña (sección 1, regla 6).
+###
+### Un admin crea el AppUser con el correo de la persona (invitación); la
+### primera vez que esa persona inicia sesión con ese correo verificado, su
+### cuenta del módulo de auth queda vinculada por `authUserId`.
 class: AppUser
 table: app_user
 
@@ -11,9 +15,15 @@ fields:
   tenantId: UuidValue?
   tenant: Tenant?, relation(field=tenantId)
 
+  ### `AuthUser` del módulo serverpod_auth; nulo hasta el primer inicio de sesión.
+  authUserId: UuidValue?
+
+  ### En minúsculas.
   email: String
   name: String
   role: Role
+  ### Falso = sin acceso, sin borrar su historial.
+  active: bool, default=true
 
   createdAt: DateTime, default=now
   updatedAt: DateTime, default=now
@@ -21,4 +31,7 @@ fields:
 indexes:
   app_user_email_idx:
     fields: email
+    unique: true
+  app_user_auth_user_idx:
+    fields: authUserId
     unique: true

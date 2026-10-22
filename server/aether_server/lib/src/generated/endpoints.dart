@@ -12,18 +12,51 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:aether_server/src/generated/quoting/quote_calculation_request.dart'
     as _itjv174v;
+import 'package:aether_server/src/generated/users/role.dart' as _itrtqemb;
 import 'package:serverpod/serverpod.dart' as _is;
+import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
+    as _iacs;
+import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
+    as _iais;
+import '../auth/auth_endpoints.dart' as _iv2b7hcx;
 import '../greetings/greeting_endpoint.dart' as _il624ik7;
+import '../portal/portal_endpoint.dart' as _iten501y;
 import '../quoting/quote_endpoint.dart' as _iekrs4o0;
+import '../tenants/tenant_admin_endpoint.dart' as _i5h0u35m;
+import '../users/equipo_endpoint.dart' as _iuli17l9;
 
 class Endpoints extends _is.EndpointDispatch {
   @override
   void initializeEndpoints(_is.Server server) {
     var endpoints = <String, _is.Endpoint>{
+      'emailIdp': _iv2b7hcx.EmailIdpEndpoint()
+        ..initialize(
+          server,
+          'emailIdp',
+          null,
+        ),
+      'googleIdp': _iv2b7hcx.GoogleIdpEndpoint()
+        ..initialize(
+          server,
+          'googleIdp',
+          null,
+        ),
+      'jwtRefresh': _iv2b7hcx.JwtRefreshEndpoint()
+        ..initialize(
+          server,
+          'jwtRefresh',
+          null,
+        ),
       'greeting': _il624ik7.GreetingEndpoint()
         ..initialize(
           server,
           'greeting',
+          null,
+        ),
+      'portal': _iten501y.PortalEndpoint()
+        ..initialize(
+          server,
+          'portal',
           null,
         ),
       'quote': _iekrs4o0.QuoteEndpoint()
@@ -32,7 +65,297 @@ class Endpoints extends _is.EndpointDispatch {
           'quote',
           null,
         ),
+      'tenantAdmin': _i5h0u35m.TenantAdminEndpoint()
+        ..initialize(
+          server,
+          'tenantAdmin',
+          null,
+        ),
+      'equipo': _iuli17l9.EquipoEndpoint()
+        ..initialize(
+          server,
+          'equipo',
+          null,
+        ),
     };
+    connectors['emailIdp'] = _is.EndpointConnector(
+      name: 'emailIdp',
+      endpoint: endpoints['emailIdp']!,
+      methodConnectors: {
+        'login': _is.MethodConnector(
+          name: 'login',
+          params: {
+            'email': _is.ParameterDescription(
+              name: 'email',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'password': _is.ParameterDescription(
+              name: 'password',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['emailIdp'] as _iv2b7hcx.EmailIdpEndpoint).login(
+                    session,
+                    email: params['email'],
+                    password: params['password'],
+                  ),
+        ),
+        'startRegistration': _is.MethodConnector(
+          name: 'startRegistration',
+          params: {
+            'email': _is.ParameterDescription(
+              name: 'email',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['emailIdp'] as _iv2b7hcx.EmailIdpEndpoint)
+                  .startRegistration(
+                    session,
+                    email: params['email'],
+                  ),
+        ),
+        'verifyRegistrationCode': _is.MethodConnector(
+          name: 'verifyRegistrationCode',
+          params: {
+            'accountRequestId': _is.ParameterDescription(
+              name: 'accountRequestId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'verificationCode': _is.ParameterDescription(
+              name: 'verificationCode',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['emailIdp'] as _iv2b7hcx.EmailIdpEndpoint)
+                  .verifyRegistrationCode(
+                    session,
+                    accountRequestId: params['accountRequestId'],
+                    verificationCode: params['verificationCode'],
+                  ),
+        ),
+        'finishRegistration': _is.MethodConnector(
+          name: 'finishRegistration',
+          params: {
+            'registrationToken': _is.ParameterDescription(
+              name: 'registrationToken',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'password': _is.ParameterDescription(
+              name: 'password',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['emailIdp'] as _iv2b7hcx.EmailIdpEndpoint)
+                  .finishRegistration(
+                    session,
+                    registrationToken: params['registrationToken'],
+                    password: params['password'],
+                  ),
+        ),
+        'startPasswordReset': _is.MethodConnector(
+          name: 'startPasswordReset',
+          params: {
+            'email': _is.ParameterDescription(
+              name: 'email',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['emailIdp'] as _iv2b7hcx.EmailIdpEndpoint)
+                  .startPasswordReset(
+                    session,
+                    email: params['email'],
+                  ),
+        ),
+        'verifyPasswordResetCode': _is.MethodConnector(
+          name: 'verifyPasswordResetCode',
+          params: {
+            'passwordResetRequestId': _is.ParameterDescription(
+              name: 'passwordResetRequestId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'verificationCode': _is.ParameterDescription(
+              name: 'verificationCode',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['emailIdp'] as _iv2b7hcx.EmailIdpEndpoint)
+                  .verifyPasswordResetCode(
+                    session,
+                    passwordResetRequestId: params['passwordResetRequestId'],
+                    verificationCode: params['verificationCode'],
+                  ),
+        ),
+        'finishPasswordReset': _is.MethodConnector(
+          name: 'finishPasswordReset',
+          params: {
+            'finishPasswordResetToken': _is.ParameterDescription(
+              name: 'finishPasswordResetToken',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'newPassword': _is.ParameterDescription(
+              name: 'newPassword',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['emailIdp'] as _iv2b7hcx.EmailIdpEndpoint)
+                  .finishPasswordReset(
+                    session,
+                    finishPasswordResetToken:
+                        params['finishPasswordResetToken'],
+                    newPassword: params['newPassword'],
+                  ),
+        ),
+        'hasAccount': _is.MethodConnector(
+          name: 'hasAccount',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['emailIdp'] as _iv2b7hcx.EmailIdpEndpoint)
+                  .hasAccount(session),
+        ),
+      },
+    );
+    connectors['googleIdp'] = _is.EndpointConnector(
+      name: 'googleIdp',
+      endpoint: endpoints['googleIdp']!,
+      methodConnectors: {
+        'login': _is.MethodConnector(
+          name: 'login',
+          params: {
+            'idToken': _is.ParameterDescription(
+              name: 'idToken',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'accessToken': _is.ParameterDescription(
+              name: 'accessToken',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['googleIdp'] as _iv2b7hcx.GoogleIdpEndpoint).login(
+                    session,
+                    idToken: params['idToken'],
+                    accessToken: params['accessToken'],
+                  ),
+        ),
+        'loginWithCode': _is.MethodConnector(
+          name: 'loginWithCode',
+          params: {
+            'code': _is.ParameterDescription(
+              name: 'code',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'codeVerifier': _is.ParameterDescription(
+              name: 'codeVerifier',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'redirectUri': _is.ParameterDescription(
+              name: 'redirectUri',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['googleIdp'] as _iv2b7hcx.GoogleIdpEndpoint)
+                  .loginWithCode(
+                    session,
+                    code: params['code'],
+                    codeVerifier: params['codeVerifier'],
+                    redirectUri: params['redirectUri'],
+                  ),
+        ),
+        'hasAccount': _is.MethodConnector(
+          name: 'hasAccount',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['googleIdp'] as _iv2b7hcx.GoogleIdpEndpoint)
+                  .hasAccount(session),
+        ),
+      },
+    );
+    connectors['jwtRefresh'] = _is.EndpointConnector(
+      name: 'jwtRefresh',
+      endpoint: endpoints['jwtRefresh']!,
+      methodConnectors: {
+        'refreshAccessToken': _is.MethodConnector(
+          name: 'refreshAccessToken',
+          params: {
+            'refreshToken': _is.ParameterDescription(
+              name: 'refreshToken',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['jwtRefresh'] as _iv2b7hcx.JwtRefreshEndpoint)
+                      .refreshAccessToken(
+                        session,
+                        refreshToken: params['refreshToken'],
+                      ),
+        ),
+      },
+    );
     connectors['greeting'] = _is.EndpointConnector(
       name: 'greeting',
       endpoint: endpoints['greeting']!,
@@ -54,6 +377,106 @@ class Endpoints extends _is.EndpointDispatch {
                   (endpoints['greeting'] as _il624ik7.GreetingEndpoint).hello(
                     session,
                     params['name'],
+                  ),
+        ),
+      },
+    );
+    connectors['portal'] = _is.EndpointConnector(
+      name: 'portal',
+      endpoint: endpoints['portal']!,
+      methodConnectors: {
+        'miEvento': _is.MethodConnector(
+          name: 'miEvento',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['portal'] as _iten501y.PortalEndpoint).miEvento(
+                    session,
+                    params['token'],
+                  ),
+        ),
+        'calcular': _is.MethodConnector(
+          name: 'calcular',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'request': _is.ParameterDescription(
+              name: 'request',
+              type: _is.getType<_itjv174v.QuoteCalculationRequest>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['portal'] as _iten501y.PortalEndpoint).calcular(
+                    session,
+                    params['token'],
+                    params['request'],
+                  ),
+        ),
+        'aceptar': _is.MethodConnector(
+          name: 'aceptar',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'quoteId': _is.ParameterDescription(
+              name: 'quoteId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['portal'] as _iten501y.PortalEndpoint).aceptar(
+                    session,
+                    params['token'],
+                    params['quoteId'],
+                  ),
+        ),
+        'rechazar': _is.MethodConnector(
+          name: 'rechazar',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'quoteId': _is.ParameterDescription(
+              name: 'quoteId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['portal'] as _iten501y.PortalEndpoint).rechazar(
+                    session,
+                    params['token'],
+                    params['quoteId'],
                   ),
         ),
       },
@@ -108,11 +531,6 @@ class Endpoints extends _is.EndpointDispatch {
         'enviar': _is.MethodConnector(
           name: 'enviar',
           params: {
-            'tenantId': _is.ParameterDescription(
-              name: 'tenantId',
-              type: _is.getType<_is.UuidValue>(),
-              nullable: false,
-            ),
             'quoteId': _is.ParameterDescription(
               name: 'quoteId',
               type: _is.getType<_is.UuidValue>(),
@@ -125,18 +543,12 @@ class Endpoints extends _is.EndpointDispatch {
                 Map<String, dynamic> params,
               ) async => (endpoints['quote'] as _iekrs4o0.QuoteEndpoint).enviar(
                 session,
-                params['tenantId'],
                 params['quoteId'],
               ),
         ),
         'aceptar': _is.MethodConnector(
           name: 'aceptar',
           params: {
-            'tenantId': _is.ParameterDescription(
-              name: 'tenantId',
-              type: _is.getType<_is.UuidValue>(),
-              nullable: false,
-            ),
             'quoteId': _is.ParameterDescription(
               name: 'quoteId',
               type: _is.getType<_is.UuidValue>(),
@@ -150,18 +562,12 @@ class Endpoints extends _is.EndpointDispatch {
               ) async =>
                   (endpoints['quote'] as _iekrs4o0.QuoteEndpoint).aceptar(
                     session,
-                    params['tenantId'],
                     params['quoteId'],
                   ),
         ),
         'rechazar': _is.MethodConnector(
           name: 'rechazar',
           params: {
-            'tenantId': _is.ParameterDescription(
-              name: 'tenantId',
-              type: _is.getType<_is.UuidValue>(),
-              nullable: false,
-            ),
             'quoteId': _is.ParameterDescription(
               name: 'quoteId',
               type: _is.getType<_is.UuidValue>(),
@@ -175,11 +581,143 @@ class Endpoints extends _is.EndpointDispatch {
               ) async =>
                   (endpoints['quote'] as _iekrs4o0.QuoteEndpoint).rechazar(
                     session,
-                    params['tenantId'],
                     params['quoteId'],
                   ),
         ),
       },
     );
+    connectors['tenantAdmin'] = _is.EndpointConnector(
+      name: 'tenantAdmin',
+      endpoint: endpoints['tenantAdmin']!,
+      methodConnectors: {
+        'crearTenant': _is.MethodConnector(
+          name: 'crearTenant',
+          params: {
+            'nombre': _is.ParameterDescription(
+              name: 'nombre',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'subdominio': _is.ParameterDescription(
+              name: 'subdominio',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'emailAdmin': _is.ParameterDescription(
+              name: 'emailAdmin',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'nombreAdmin': _is.ParameterDescription(
+              name: 'nombreAdmin',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['tenantAdmin'] as _i5h0u35m.TenantAdminEndpoint)
+                      .crearTenant(
+                        session,
+                        params['nombre'],
+                        params['subdominio'],
+                        params['emailAdmin'],
+                        params['nombreAdmin'],
+                      ),
+        ),
+      },
+    );
+    connectors['equipo'] = _is.EndpointConnector(
+      name: 'equipo',
+      endpoint: endpoints['equipo']!,
+      methodConnectors: {
+        'yo': _is.MethodConnector(
+          name: 'yo',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['equipo'] as _iuli17l9.EquipoEndpoint).yo(session),
+        ),
+        'invitar': _is.MethodConnector(
+          name: 'invitar',
+          params: {
+            'email': _is.ParameterDescription(
+              name: 'email',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'nombre': _is.ParameterDescription(
+              name: 'nombre',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'rol': _is.ParameterDescription(
+              name: 'rol',
+              type: _is.getType<_itrtqemb.Role>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['equipo'] as _iuli17l9.EquipoEndpoint).invitar(
+                    session,
+                    params['email'],
+                    params['nombre'],
+                    params['rol'],
+                  ),
+        ),
+        'desactivar': _is.MethodConnector(
+          name: 'desactivar',
+          params: {
+            'appUserId': _is.ParameterDescription(
+              name: 'appUserId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['equipo'] as _iuli17l9.EquipoEndpoint).desactivar(
+                    session,
+                    params['appUserId'],
+                  ),
+        ),
+        'generarLinkPortal': _is.MethodConnector(
+          name: 'generarLinkPortal',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['equipo'] as _iuli17l9.EquipoEndpoint)
+                  .generarLinkPortal(
+                    session,
+                    params['eventId'],
+                  ),
+        ),
+      },
+    );
+    modules['serverpod_auth_idp'] = _iais.Endpoints()
+      ..initializeEndpoints(server);
+    modules['serverpod_auth_core'] = _iacs.Endpoints()
+      ..initializeEndpoints(server);
   }
 }

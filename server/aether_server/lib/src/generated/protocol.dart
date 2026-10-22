@@ -13,12 +13,18 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/protocol.dart' as _isp;
 import 'package:serverpod/serverpod.dart' as _is;
+import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
+    as _iacs;
+import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
+    as _iais;
 import 'audit/audit_log.dart' as _irpmza1e;
 import 'clients/event_client.dart' as _iq85vlc4;
 import 'common/aether_exception.dart' as _ivercdij;
 import 'events/estado_evento.dart' as _ics8ijw6;
 import 'events/event.dart' as _iq09ghc5;
 import 'greetings/greeting.dart' as _izw8z7ou;
+import 'portal/portal_event.dart' as _iky0dzqh;
+import 'portal/portal_link.dart' as _ipilyohc;
 import 'quoting/estado_cotizacion.dart' as _ivyaz6rr;
 import 'quoting/pricing_rule.dart' as _i8bif7g3;
 import 'quoting/quote.dart' as _iait4rch;
@@ -46,6 +52,8 @@ export 'common/aether_exception.dart';
 export 'events/estado_evento.dart';
 export 'events/event.dart';
 export 'greetings/greeting.dart';
+export 'portal/portal_event.dart';
+export 'portal/portal_link.dart';
 export 'quoting/estado_cotizacion.dart';
 export 'quoting/pricing_rule.dart';
 export 'quoting/quote.dart';
@@ -73,7 +81,7 @@ class Protocol extends _is.DatabaseSerializationManager {
 
   factory Protocol() => _instance;
 
-  static final Protocol _instance = Protocol._();
+  static final Protocol _instance = Protocol._().._registerHostProtocols();
 
   static List<_isp.TableDefinition> get targetTableDefinitions => [
     _isp.TableDefinition(
@@ -96,6 +104,12 @@ class Protocol extends _is.DatabaseSerializationManager {
           dartType: 'UuidValue?',
         ),
         _isp.ColumnDefinition(
+          name: 'authUserId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: true,
+          dartType: 'UuidValue?',
+        ),
+        _isp.ColumnDefinition(
           name: 'email',
           columnType: _isp.ColumnType.text,
           isNullable: false,
@@ -112,6 +126,13 @@ class Protocol extends _is.DatabaseSerializationManager {
           columnType: _isp.ColumnType.text,
           isNullable: false,
           dartType: 'protocol:Role',
+        ),
+        _isp.ColumnDefinition(
+          name: 'active',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'true',
         ),
         _isp.ColumnDefinition(
           name: 'createdAt',
@@ -148,6 +169,19 @@ class Protocol extends _is.DatabaseSerializationManager {
             _isp.IndexElementDefinition(
               type: _isp.IndexElementDefinitionType.column,
               definition: 'email',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+        _isp.IndexDefinition(
+          indexName: 'app_user_auth_user_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'authUserId',
             ),
           ],
           type: 'btree',
@@ -205,6 +239,12 @@ class Protocol extends _is.DatabaseSerializationManager {
           columnType: _isp.ColumnType.text,
           isNullable: true,
           dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'actor',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
         ),
         _isp.ColumnDefinition(
           name: 'userId',
@@ -316,10 +356,16 @@ class Protocol extends _is.DatabaseSerializationManager {
           dartType: 'UuidValue?',
         ),
         _isp.ColumnDefinition(
-          name: 'portalToken',
+          name: 'portalTokenHash',
           columnType: _isp.ColumnType.text,
-          isNullable: false,
-          dartType: 'String',
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'portalTokenExpiresAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
         ),
         _isp.ColumnDefinition(
           name: 'createdAt',
@@ -380,12 +426,12 @@ class Protocol extends _is.DatabaseSerializationManager {
       ],
       indexes: [
         _isp.IndexDefinition(
-          indexName: 'event_portal_token_idx',
+          indexName: 'event_portal_token_hash_idx',
           tableSpace: null,
           elements: [
             _isp.IndexElementDefinition(
               type: _isp.IndexElementDefinitionType.column,
-              definition: 'portalToken',
+              definition: 'portalTokenHash',
             ),
           ],
           type: 'btree',
@@ -1430,6 +1476,8 @@ class Protocol extends _is.DatabaseSerializationManager {
       ],
       managed: true,
     ),
+    ..._iais.Protocol.targetTableDefinitions,
+    ..._iacs.Protocol.targetTableDefinitions,
     ..._isp.Protocol.targetTableDefinitions,
   ];
 
@@ -1477,6 +1525,12 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (t == _izw8z7ou.Greeting) {
       return _izw8z7ou.Greeting.fromJson(data) as T;
+    }
+    if (t == _iky0dzqh.PortalEvent) {
+      return _iky0dzqh.PortalEvent.fromJson(data) as T;
+    }
+    if (t == _ipilyohc.PortalLink) {
+      return _ipilyohc.PortalLink.fromJson(data) as T;
     }
     if (t == _ivyaz6rr.EstadoCotizacion) {
       return _ivyaz6rr.EstadoCotizacion.fromJson(data) as T;
@@ -1559,6 +1613,12 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (t == _is.getType<_izw8z7ou.Greeting?>()) {
       return (data != null ? _izw8z7ou.Greeting.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_iky0dzqh.PortalEvent?>()) {
+      return (data != null ? _iky0dzqh.PortalEvent.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ipilyohc.PortalLink?>()) {
+      return (data != null ? _ipilyohc.PortalLink.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_ivyaz6rr.EstadoCotizacion?>()) {
       return (data != null ? _ivyaz6rr.EstadoCotizacion.fromJson(data) : null)
@@ -1712,6 +1772,12 @@ class Protocol extends _is.DatabaseSerializationManager {
           as T;
     }
     try {
+      return _iais.Protocol().deserialize<T>(data, t);
+    } on _is.DeserializationTypeNotFoundException catch (_) {}
+    try {
+      return _iacs.Protocol().deserialize<T>(data, t);
+    } on _is.DeserializationTypeNotFoundException catch (_) {}
+    try {
       return _isp.Protocol().deserialize<T>(data, t);
     } on _is.DeserializationTypeNotFoundException catch (_) {}
     return super.deserialize<T>(data, t);
@@ -1725,6 +1791,8 @@ class Protocol extends _is.DatabaseSerializationManager {
       _ics8ijw6.EstadoEvento => 'EstadoEvento',
       _iq09ghc5.Event => 'Event',
       _izw8z7ou.Greeting => 'Greeting',
+      _iky0dzqh.PortalEvent => 'PortalEvent',
+      _ipilyohc.PortalLink => 'PortalLink',
       _ivyaz6rr.EstadoCotizacion => 'EstadoCotizacion',
       _i8bif7g3.PricingRule => 'PricingRule',
       _iait4rch.Quote => 'Quote',
@@ -1772,6 +1840,10 @@ class Protocol extends _is.DatabaseSerializationManager {
         return 'Event';
       case _izw8z7ou.Greeting():
         return 'Greeting';
+      case _iky0dzqh.PortalEvent():
+        return 'PortalEvent';
+      case _ipilyohc.PortalLink():
+        return 'PortalLink';
       case _ivyaz6rr.EstadoCotizacion():
         return 'EstadoCotizacion';
       case _i8bif7g3.PricingRule():
@@ -1815,6 +1887,18 @@ class Protocol extends _is.DatabaseSerializationManager {
       case _ii2q487v.Role():
         return 'Role';
     }
+    className = _iais.Protocol().getClassNameForObject(data);
+    if (className != null) {
+      return className.contains('.')
+          ? className
+          : 'serverpod_auth_idp.$className';
+    }
+    className = _iacs.Protocol().getClassNameForObject(data);
+    if (className != null) {
+      return className.contains('.')
+          ? className
+          : 'serverpod_auth_core.$className';
+    }
     className = _isp.Protocol().getClassNameForObject(data);
     if (className != null) {
       return className.contains('.') ? className : 'serverpod.$className';
@@ -1845,6 +1929,12 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (dataClassName == 'Greeting') {
       return deserialize<_izw8z7ou.Greeting>(data['data']);
+    }
+    if (dataClassName == 'PortalEvent') {
+      return deserialize<_iky0dzqh.PortalEvent>(data['data']);
+    }
+    if (dataClassName == 'PortalLink') {
+      return deserialize<_ipilyohc.PortalLink>(data['data']);
     }
     if (dataClassName == 'EstadoCotizacion') {
       return deserialize<_ivyaz6rr.EstadoCotizacion>(data['data']);
@@ -1909,6 +1999,14 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (dataClassName == 'Role') {
       return deserialize<_ii2q487v.Role>(data['data']);
     }
+    if (dataClassName.startsWith('serverpod_auth_idp.')) {
+      data['className'] = dataClassName.substring(19);
+      return _iais.Protocol().deserializeByClassName(data);
+    }
+    if (dataClassName.startsWith('serverpod_auth_core.')) {
+      data['className'] = dataClassName.substring(20);
+      return _iacs.Protocol().deserializeByClassName(data);
+    }
     if (dataClassName.startsWith('serverpod.')) {
       data['className'] = dataClassName.substring(10);
       return _isp.Protocol().deserializeByClassName(data);
@@ -1916,8 +2014,25 @@ class Protocol extends _is.DatabaseSerializationManager {
     return super.deserializeByClassName(data);
   }
 
+  void _registerHostProtocols() {
+    _iais.Protocol().registerHostProtocol('aether', this);
+    _iacs.Protocol().registerHostProtocol('aether', this);
+  }
+
   @override
   _is.Table? getTableForType(Type t) {
+    {
+      var table = _iais.Protocol().getTableForType(t);
+      if (table != null) {
+        return table;
+      }
+    }
+    {
+      var table = _iacs.Protocol().getTableForType(t);
+      if (table != null) {
+        return table;
+      }
+    }
     {
       var table = _isp.Protocol().getTableForType(t);
       if (table != null) {
@@ -1970,7 +2085,10 @@ class Protocol extends _is.DatabaseSerializationManager {
       return null;
     }
     try {
-      return _isp.Protocol().mapRecordToJson(record);
+      return _iais.Protocol().mapRecordToJson(record);
+    } catch (_) {}
+    try {
+      return _iacs.Protocol().mapRecordToJson(record);
     } catch (_) {}
     throw Exception('Unsupported record type ${record.runtimeType}');
   }

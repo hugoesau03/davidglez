@@ -1,0 +1,223 @@
+/* AUTOMATICALLY GENERATED CODE DO NOT MODIFY */
+/*   To generate run: "serverpod generate"    */
+
+// ignore_for_file: implementation_imports
+// ignore_for_file: library_private_types_in_public_api
+// ignore_for_file: non_constant_identifier_names
+// ignore_for_file: public_member_api_docs
+// ignore_for_file: type_literal_in_constant_pattern
+// ignore_for_file: use_super_parameters
+// ignore_for_file: invalid_use_of_internal_member
+
+// ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:aether_server/src/generated/protocol.dart' as _ioikxmwd;
+import 'package:serverpod/serverpod.dart' as _is;
+import '../events/estado_evento.dart' as _iyv6fwux;
+import '../quoting/quote_detail.dart' as _i238bdgt;
+
+/// Lo que el cliente ve de su evento en el portal. Nunca incluye costos ni
+/// datos de otros clientes (ver CLAUDE.md sección 13).
+abstract class PortalEvent
+    implements _is.SerializableModel, _is.ProtocolSerialization {
+  PortalEvent._({
+    required this.eventId,
+    required this.tenantName,
+    this.logoUrl,
+    this.primaryColor,
+    this.secondaryColor,
+    required this.eventType,
+    required this.date,
+    this.place,
+    required this.status,
+    this.quoteFormId,
+    this.quote,
+  });
+
+  factory PortalEvent({
+    required _is.UuidValue eventId,
+    required String tenantName,
+    String? logoUrl,
+    String? primaryColor,
+    String? secondaryColor,
+    required String eventType,
+    required DateTime date,
+    String? place,
+    required _iyv6fwux.EstadoEvento status,
+    _is.UuidValue? quoteFormId,
+    _i238bdgt.QuoteDetail? quote,
+  }) = _PortalEventImpl;
+
+  factory PortalEvent.fromJson(Map<String, dynamic> jsonSerialization) {
+    return PortalEvent(
+      eventId: _is.UuidValueJsonExtension.fromJson(
+        jsonSerialization['eventId'],
+      ),
+      tenantName: jsonSerialization['tenantName'] as String,
+      logoUrl: jsonSerialization['logoUrl'] as String?,
+      primaryColor: jsonSerialization['primaryColor'] as String?,
+      secondaryColor: jsonSerialization['secondaryColor'] as String?,
+      eventType: jsonSerialization['eventType'] as String,
+      date: _is.DateTimeJsonExtension.fromJson(jsonSerialization['date']),
+      place: jsonSerialization['place'] as String?,
+      status: _iyv6fwux.EstadoEvento.fromJson(
+        (jsonSerialization['status'] as String),
+      ),
+      quoteFormId: jsonSerialization['quoteFormId'] == null
+          ? null
+          : _is.UuidValueJsonExtension.fromJson(
+              jsonSerialization['quoteFormId'],
+            ),
+      quote: jsonSerialization['quote'] == null
+          ? null
+          : _ioikxmwd.Protocol().deserialize<_i238bdgt.QuoteDetail>(
+              jsonSerialization['quote'],
+            ),
+    );
+  }
+
+  _is.UuidValue eventId;
+
+  String tenantName;
+
+  String? logoUrl;
+
+  String? primaryColor;
+
+  String? secondaryColor;
+
+  String eventType;
+
+  DateTime date;
+
+  String? place;
+
+  _iyv6fwux.EstadoEvento status;
+
+  _is.UuidValue? quoteFormId;
+
+  /// Última versión enviada o aceptada; nulo si el planeador no ha enviado ninguna.
+  _i238bdgt.QuoteDetail? quote;
+
+  /// Returns a shallow copy of this [PortalEvent]
+  /// with some or all fields replaced by the given arguments.
+  @_is.useResult
+  PortalEvent copyWith({
+    _is.UuidValue? eventId,
+    String? tenantName,
+    String? logoUrl,
+    String? primaryColor,
+    String? secondaryColor,
+    String? eventType,
+    DateTime? date,
+    String? place,
+    _iyv6fwux.EstadoEvento? status,
+    _is.UuidValue? quoteFormId,
+    _i238bdgt.QuoteDetail? quote,
+  });
+  @override
+  Map<String, dynamic> toJson() {
+    return {
+      '__className__': 'PortalEvent',
+      'eventId': eventId.toJson(),
+      'tenantName': tenantName,
+      if (logoUrl != null) 'logoUrl': logoUrl,
+      if (primaryColor != null) 'primaryColor': primaryColor,
+      if (secondaryColor != null) 'secondaryColor': secondaryColor,
+      'eventType': eventType,
+      'date': date.toJson(),
+      if (place != null) 'place': place,
+      'status': status.toJson(),
+      if (quoteFormId != null) 'quoteFormId': quoteFormId?.toJson(),
+      if (quote != null) 'quote': quote?.toJson(),
+    };
+  }
+
+  @override
+  Map<String, dynamic> toJsonForProtocol() {
+    return {
+      '__className__': 'PortalEvent',
+      'eventId': eventId.toJson(),
+      'tenantName': tenantName,
+      if (logoUrl != null) 'logoUrl': logoUrl,
+      if (primaryColor != null) 'primaryColor': primaryColor,
+      if (secondaryColor != null) 'secondaryColor': secondaryColor,
+      'eventType': eventType,
+      'date': date.toJson(),
+      if (place != null) 'place': place,
+      'status': status.toJson(),
+      if (quoteFormId != null) 'quoteFormId': quoteFormId?.toJson(),
+      if (quote != null) 'quote': quote?.toJsonForProtocol(),
+    };
+  }
+
+  @override
+  String toString() {
+    return _is.SerializationManager.encode(this);
+  }
+}
+
+class _Undefined {}
+
+class _PortalEventImpl extends PortalEvent {
+  _PortalEventImpl({
+    required _is.UuidValue eventId,
+    required String tenantName,
+    String? logoUrl,
+    String? primaryColor,
+    String? secondaryColor,
+    required String eventType,
+    required DateTime date,
+    String? place,
+    required _iyv6fwux.EstadoEvento status,
+    _is.UuidValue? quoteFormId,
+    _i238bdgt.QuoteDetail? quote,
+  }) : super._(
+         eventId: eventId,
+         tenantName: tenantName,
+         logoUrl: logoUrl,
+         primaryColor: primaryColor,
+         secondaryColor: secondaryColor,
+         eventType: eventType,
+         date: date,
+         place: place,
+         status: status,
+         quoteFormId: quoteFormId,
+         quote: quote,
+       );
+
+  /// Returns a shallow copy of this [PortalEvent]
+  /// with some or all fields replaced by the given arguments.
+  @_is.useResult
+  @override
+  PortalEvent copyWith({
+    _is.UuidValue? eventId,
+    String? tenantName,
+    Object? logoUrl = _Undefined,
+    Object? primaryColor = _Undefined,
+    Object? secondaryColor = _Undefined,
+    String? eventType,
+    DateTime? date,
+    Object? place = _Undefined,
+    _iyv6fwux.EstadoEvento? status,
+    Object? quoteFormId = _Undefined,
+    Object? quote = _Undefined,
+  }) {
+    return PortalEvent(
+      eventId: eventId ?? this.eventId,
+      tenantName: tenantName ?? this.tenantName,
+      logoUrl: logoUrl is String? ? logoUrl : this.logoUrl,
+      primaryColor: primaryColor is String? ? primaryColor : this.primaryColor,
+      secondaryColor: secondaryColor is String?
+          ? secondaryColor
+          : this.secondaryColor,
+      eventType: eventType ?? this.eventType,
+      date: date ?? this.date,
+      place: place is String? ? place : this.place,
+      status: status ?? this.status,
+      quoteFormId: quoteFormId is _is.UuidValue?
+          ? quoteFormId
+          : this.quoteFormId,
+      quote: quote is _i238bdgt.QuoteDetail? ? quote : this.quote?.copyWith(),
+    );
+  }
+}

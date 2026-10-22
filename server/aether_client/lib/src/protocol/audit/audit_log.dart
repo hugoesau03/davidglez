@@ -27,6 +27,7 @@ abstract class AuditLog
     required this.action,
     this.before,
     this.after,
+    required this.actor,
     this.userId,
     DateTime? createdAt,
   }) : createdAt = createdAt ?? DateTime.now();
@@ -40,6 +41,7 @@ abstract class AuditLog
     required String action,
     String? before,
     String? after,
+    required String actor,
     _isc.UuidValue? userId,
     DateTime? createdAt,
   }) = _AuditLogImpl;
@@ -64,6 +66,7 @@ abstract class AuditLog
       action: jsonSerialization['action'] as String,
       before: jsonSerialization['before'] as String?,
       after: jsonSerialization['after'] as String?,
+      actor: jsonSerialization['actor'] as String,
       userId: jsonSerialization['userId'] == null
           ? null
           : _isc.UuidValueJsonExtension.fromJson(jsonSerialization['userId']),
@@ -95,7 +98,11 @@ abstract class AuditLog
 
   String? after;
 
-  /// Nulo mientras no exista autenticación, o para acciones del sistema.
+  /// "team" (equipo del planeador), "aether" (super admin), "client" (link
+  /// del portal) o "system".
+  String actor;
+
+  /// AppUser que hizo el cambio; nulo si fue el cliente o el sistema.
   _isc.UuidValue? userId;
 
   DateTime createdAt;
@@ -112,6 +119,7 @@ abstract class AuditLog
     String? action,
     String? before,
     String? after,
+    String? actor,
     _isc.UuidValue? userId,
     DateTime? createdAt,
   });
@@ -127,6 +135,7 @@ abstract class AuditLog
       'action': action,
       if (before != null) 'before': before,
       if (after != null) 'after': after,
+      'actor': actor,
       if (userId != null) 'userId': userId?.toJson(),
       'createdAt': createdAt.toJson(),
     };
@@ -144,6 +153,7 @@ abstract class AuditLog
       'action': action,
       if (before != null) 'before': before,
       if (after != null) 'after': after,
+      'actor': actor,
       if (userId != null) 'userId': userId?.toJson(),
       'createdAt': createdAt.toJson(),
     };
@@ -167,6 +177,7 @@ class _AuditLogImpl extends AuditLog {
     required String action,
     String? before,
     String? after,
+    required String actor,
     _isc.UuidValue? userId,
     DateTime? createdAt,
   }) : super._(
@@ -178,6 +189,7 @@ class _AuditLogImpl extends AuditLog {
          action: action,
          before: before,
          after: after,
+         actor: actor,
          userId: userId,
          createdAt: createdAt,
        );
@@ -195,6 +207,7 @@ class _AuditLogImpl extends AuditLog {
     String? action,
     Object? before = _Undefined,
     Object? after = _Undefined,
+    String? actor,
     Object? userId = _Undefined,
     DateTime? createdAt,
   }) {
@@ -207,6 +220,7 @@ class _AuditLogImpl extends AuditLog {
       action: action ?? this.action,
       before: before is String? ? before : this.before,
       after: after is String? ? after : this.after,
+      actor: actor ?? this.actor,
       userId: userId is _isc.UuidValue? ? userId : this.userId,
       createdAt: createdAt ?? this.createdAt,
     );

@@ -1,0 +1,100 @@
+import 'package:serverpod/serverpod.dart';
+
+import '../audit/auditoria.dart';
+import '../generated/protocol.dart';
+import '../quoting/cotizaciones.dart';
+import 'portal_tokens.dart';
+
+/// Portal del cliente final: entra con el link que comparte el planeador,
+/// sin cuenta ni contraseña (ver CLAUDE.md secciones 1, regla 6, y 13).
+/// El tenant y el evento salen del token, nunca de los parámetros. El
+/// cliente nunca ve costos.
+class PortalEndpoint extends Endpoint {
+  static const _cotizaciones = Cotizaciones();
+
+  /// Su evento, la marca del planeador y la cotización vigente.
+  Future<PortalEvent> miEvento(Session session, String token) async {
+    final evento = await _eventoDelToken(session, token);
+    final tenant = (await Tenant.db.findById(session, evento.tenantId))!;
+    return PortalEvent(
+      eventId: evento.id!,
+      tenantName: tenant.name,
+      logoUrl: tenant.logoUrl,
+      primaryColor: tenant.primaryColor,
+      secondaryColor: tenant.secondaryColor,
+      eventType: evento.type,
+      date: evento.date,
+      place: evento.place,
+      status: evento.status,
+      quoteFormId: evento.quoteFormId,
+      quote: await _cotizaciones.visibleParaCliente(session, evento),
+    );
+  }
+
+  /// Precio en vivo mientras el cliente arma su cotización.
+  Future<QuoteResult> calcular(
+    Session session,
+    String token,
+    QuoteCalculationRequest request,
+  ) async {
+    final evento = await _eventoDelToken(session, token);
+    return _cotizaciones.calcular(
+      session,
+      evento.tenantId,
+      _cotizaciones.paraEvento(evento, request),
+      veCostos: false,
+    );
+  }
+
+  /// El cliente acepta la cotización que le enviaron.
+  Future<QuoteDetail> aceptar(
+    Session session,
+    String token,
+    UuidValue quoteId,
+  ) => _resolver(session, token, quoteId, EstadoCotizacion.aceptada);
+
+  /// El cliente rechaza la cotización que le enviaron.
+  Future<QuoteDetail> rechazar(
+    Session session,
+    String token,
+    UuidValue quoteId,
+  ) => _resolver(session, token, quoteId, EstadoCotizacion.rechazada);
+
+  Future<QuoteDetail> _resolver(
+    Session session,
+    String token,
+    UuidValue quoteId,
+    EstadoCotizacion estado,
+  ) async {
+    final evento = await _eventoDelToken(session, token);
+    return _cotizaciones.resolver(
+      session,
+      evento.tenantId,
+      quoteId,
+      estado,
+      actor: const Actor.cliente(),
+      veCostos: false,
+      eventId: evento.id!,
+    );
+  }
+
+  Future<Event> _eventoDelToken(Session session, String token) async {
+    final evento = token.isEmpty
+        ? null
+        : await Event.db.findFirstRow(
+            session,
+            where: (t) =>
+                t.portalTokenHash.equals(hashDeTokenDePortal(session, token)),
+          );
+    final vencido =
+        evento?.portalTokenExpiresAt?.isBefore(DateTime.now().toUtc()) ?? true;
+    if (evento == null || vencido) {
+      throw AetherException(
+        code: 'invalid_link',
+        message:
+            'Este link no es válido o ya venció. Pide uno nuevo a tu planeador.',
+      );
+    }
+    return evento;
+  }
+}

@@ -1,0 +1,19 @@
+### Lo que el cliente ve de su evento en el portal. Nunca incluye costos ni
+### datos de otros clientes (ver CLAUDE.md sección 13).
+class: PortalEvent
+
+fields:
+  eventId: UuidValue
+  tenantName: String
+  logoUrl: String?
+  primaryColor: String?
+  secondaryColor: String?
+
+  eventType: String
+  date: DateTime
+  place: String?
+  status: EstadoEvento
+  quoteFormId: UuidValue?
+
+  ### Última versión enviada o aceptada; nulo si el planeador no ha enviado ninguna.
+  quote: QuoteDetail?
