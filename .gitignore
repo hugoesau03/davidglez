@@ -1,0 +1,47 @@
+# Dart / Flutter
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+*.g.dart.bak
+pubspec.lock
+!/pubspec.lock
+
+# Melos / pub workspace
+.melos_tool/
+
+# Flutter platform build output
+app/android/.gradle/
+app/android/local.properties
+app/ios/Pods/
+app/ios/.symlinks/
+app/ios/Flutter/Flutter.framework
+app/ios/Flutter/Flutter.podspec
+app/web/dgen_build_options.yaml
+
+# Serverpod
+server/aether_server/.dart_tool/
+server/aether_server/config/passwords.yaml
+server/aether_client/.dart_tool/
+
+# Node / Next.js
+web/node_modules/
+web/.next/
+web/out/
+web/.env*.local
+
+# Secrets y entornos locales
+.env
+.env.local
+*.local.yaml
+
+# IDE
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+
+# Sistema
+.DS_Store
+Thumbs.db

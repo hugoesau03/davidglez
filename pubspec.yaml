@@ -1,0 +1,53 @@
+name: aether_eventos
+publish_to: none
+
+environment:
+  sdk: ^3.12.2
+
+dev_dependencies:
+  melos: ^8.9.0
+
+workspace:
+  - app
+  - packages/cotizador
+  - packages/dominio
+  - packages/ui
+  - packages/l10n
+  - server/aether_server
+  - server/aether_client
+
+melos:
+  name: aether_eventos
+
+  scripts:
+    analyze:
+      description: Analiza todos los paquetes del monorepo (app, packages, server).
+      exec:
+        command: dart analyze . --fatal-infos
+        failFast: true
+
+    test:dart:
+      description: Pruebas de paquetes Dart puro (cotizador, dominio, server).
+      exec:
+        command: dart test
+      packageFilters:
+        flutter: false
+        dirExists: test
+
+    test:flutter:
+      description: Pruebas de paquetes y app Flutter (ui, l10n, app).
+      exec:
+        command: flutter test
+      packageFilters:
+        flutter: true
+        dirExists: test
+
+    test:
+      run: melos run test:dart && melos run test:flutter
+      description: Todas las pruebas del monorepo.
+
+    format:
+      description: Verifica formato en todos los paquetes.
+      exec:
+        command: dart format --set-exit-if-changed .
+        failFast: true

@@ -1,0 +1,44 @@
+services:
+  # Development services
+  postgres:
+    image: ghcr.io/serverpod/postgres:16
+    ports:
+      - "8090:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: aether
+      POSTGRES_PASSWORD: "-o8WJc5kVLqsGyFK9LPJCiQeoKbaeXsg"
+    volumes:
+      - aether_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:6.2.6
+    ports:
+      - "8091:6379"
+    command: redis-server --requirepass "xyopgJ_BSDgbmHtWelCmlCocXT3Wd-CX"
+    environment:
+      - REDIS_REPLICATION_MODE=master
+
+  # Test services
+  postgres_test:
+    image: ghcr.io/serverpod/postgres:16
+    ports:
+      - "9090:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: aether_test
+      POSTGRES_PASSWORD: "qhhujmQ1jb6Ozpzmvg42kQ16J-BHLed6"
+    volumes:
+      - aether_test_data:/var/lib/postgresql/data
+
+  redis_test:
+    image: redis:6.2.6
+    ports:
+      - "9091:6379"
+    command: redis-server --requirepass "x5aw8xLlSAAylx90AxdHXY8vMYHfImNl"
+    environment:
+      - REDIS_REPLICATION_MODE=master
+
+volumes:
+  aether_data:
+  aether_test_data:

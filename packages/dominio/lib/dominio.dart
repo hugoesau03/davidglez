@@ -1,0 +1,8 @@
+/// Reglas compartidas sin dependencias de Aether Eventos: estados, roles,
+/// formato MXN y fechas (ver CLAUDE.md sección 1 y 3).
+library;
+
+export 'src/estado_evento.dart';
+export 'src/fechas.dart';
+export 'src/moneda.dart';
+export 'src/rol.dart';
