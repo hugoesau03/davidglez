@@ -17,7 +17,7 @@ Este archivo es la fuente de verdad para desarrollar el proyecto. Léelo complet
 5. **Historial de todo.** Cambios de cotización, estado, pagos y respuestas se registran en `audit_log` con quién, cuándo, antes y después.
 6. **Mobile-first para el cliente final.** El cliente entra desde un link de WhatsApp a la versión web, sin descargar app ni crear contraseña (link mágico o código por WhatsApp/SMS). Si tiene la app instalada, el mismo link la abre.
 7. **Lo lento o externo va a la cola.** Mensajes de WhatsApp, correos, recordatorios y vencimientos nunca se ejecutan dentro de la petición del usuario: se encolan y se reintentan.
-8. **Precios congelados.** Al aceptarse una cotización, sus líneas se copian con el precio de ese momento. Un cambio posterior al catálogo no altera cotizaciones aceptadas.
+8. **Precios congelados.** Al enviarse una cotización, sus líneas se copian con el precio de ese momento, para que el cliente acepte exactamente el total que vio. Un cambio posterior al catálogo no altera cotizaciones enviadas ni aceptadas; si el planeador quiere otro precio, manda una versión nueva.
 
 ---
 
@@ -237,7 +237,7 @@ Requisitos del motor:
 1. El cliente ajusta su cotización en el portal (borrador local con precio en vivo).
 2. Envía el cambio, que queda como `pendiente` con su descripción legible y el nuevo total.
 3. El planeador aprueba o rechaza desde el panel. Al aprobar se crea una nueva versión de la cotización.
-4. Estados de la cotización: `borrador → enviada → aceptada | rechazada | vencida`. Al aceptarse se congela.
+4. Estados de la cotización: `borrador → enviada → aceptada | rechazada | vencida`. Al enviarse se congela.
 
 ---
 

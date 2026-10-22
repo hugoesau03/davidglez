@@ -180,7 +180,7 @@ void main() {
     );
 
     test(
-      'when accepting then prices are frozen at that moment and later catalog changes do not alter it',
+      'when sending then prices are frozen and the client accepts exactly what was sent',
       () async {
         final session = sessionBuilder.build();
         final e = await _sembrar(session, 'congelar');
@@ -189,16 +189,25 @@ void main() {
           e.evento.id!,
           e.solicitud(),
         );
-        await endpoints.quote.enviar(
+
+        Future<void> cambiarPrecio(int precio) async {
+          final opcion = await QuoteOption.db.findById(session, e.opcion.id!);
+          await QuoteOption.db.updateRow(
+            session,
+            opcion!.copyWith(price: precio),
+          );
+        }
+
+        await cambiarPrecio(40000);
+        final enviada = await endpoints.quote.enviar(
           sessionBuilder,
           e.tenant.id!,
           borrador.quote.id!,
         );
+        expect(enviada.lines.single.unitPrice, 40000);
+        expect(enviada.quote.subtotal, 40000 * 100);
 
-        await QuoteOption.db.updateRow(
-          session,
-          e.opcion.copyWith(price: 40000),
-        );
+        await cambiarPrecio(99900);
         final aceptada = await endpoints.quote.aceptar(
           sessionBuilder,
           e.tenant.id!,
@@ -208,16 +217,9 @@ void main() {
         expect(aceptada.quote.status, EstadoCotizacion.aceptada);
         expect(aceptada.quote.acceptedAt, isNotNull);
         expect(aceptada.lines.single.unitPrice, 40000);
-        expect(aceptada.quote.subtotal, 40000 * 100);
+        expect(aceptada.quote.total, enviada.quote.total);
 
-        final opcionActual = await QuoteOption.db.findById(
-          session,
-          e.opcion.id!,
-        );
-        await QuoteOption.db.updateRow(
-          session,
-          opcionActual!.copyWith(price: 99900),
-        );
+        await cambiarPrecio(12300);
 
         final lineas = await QuoteLine.db.find(
           session,
@@ -375,10 +377,14 @@ void main() {
 
         expect(registros.map((r) => r.action), [
           'create',
+          'send_and_freeze',
           'status_change',
-          'accept_and_freeze',
         ]);
-        expect(jsonDecode(registros[1].after!), {'status': 'enviada'});
+        expect(
+          jsonDecode(registros[1].after!),
+          containsPair('status', 'enviada'),
+        );
+        expect(jsonDecode(registros[2].after!), {'status': 'aceptada'});
         final eventoAuditado = await AuditLog.db.find(
           session,
           where: (t) =>

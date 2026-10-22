@@ -102,7 +102,9 @@ class QuoteEndpoint extends Endpoint {
     });
   }
 
-  /// `borrador → enviada`. Si el evento era prospecto, pasa a cotizado
+  /// `borrador → enviada`. Recalcula con el catálogo de este momento y
+  /// congela líneas y totales, para que el cliente acepte exactamente lo que
+  /// vio (principio 8). Si el evento era prospecto, pasa a cotizado
   /// (ver CLAUDE.md sección 5).
   Future<QuoteDetail> enviar(
     Session session,
@@ -113,17 +115,40 @@ class QuoteEndpoint extends Endpoint {
       final quote = await _cotizacionDelTenant(session, tenantId, quoteId, tx);
       _validarTransicion(quote.status, EstadoCotizacion.enviada);
 
+      final (cotizacion, _) = await _cotizar(session, _solicitudDe(quote));
+
+      await QuoteLine.db.deleteWhere(
+        session,
+        where: (t) => t.quoteId.equals(quote.id!) & t.tenantId.equals(tenantId),
+        transaction: tx,
+      );
+
       final ahora = DateTime.now().toUtc();
       final enviada = await Quote.db.updateRow(
         session,
-        quote.copyWith(
+        _conTotales(quote, cotizacion).copyWith(
           status: EstadoCotizacion.enviada,
           sentAt: ahora,
           updatedAt: ahora,
         ),
         transaction: tx,
       );
-      await _auditarCambioDeEstado(session, quote, enviada, tx);
+      final lineas = await QuoteLine.db.insert(
+        session,
+        _lineasDe(enviada, cotizacion),
+        transaction: tx,
+      );
+
+      await registrarAuditoria(
+        session,
+        tenantId: tenantId,
+        entity: 'quote',
+        entityId: quote.id!,
+        action: 'send_and_freeze',
+        before: _resumen(quote),
+        after: _resumen(enviada),
+        transaction: tx,
+      );
 
       final evento = await Event.db.findFirstRow(
         session,
@@ -148,15 +173,12 @@ class QuoteEndpoint extends Endpoint {
         );
       }
 
-      return QuoteDetail(
-        quote: enviada,
-        lines: await _lineasGuardadas(session, enviada, tx),
-      );
+      return QuoteDetail(quote: enviada, lines: lineas);
     });
   }
 
-  /// `enviada → aceptada`. Recalcula con el catálogo de este momento y
-  /// congela líneas y totales: después ya no se recalcula (principio 8).
+  /// `enviada → aceptada`. No recalcula: los precios ya se congelaron al
+  /// enviar.
   Future<QuoteDetail> aceptar(
     Session session,
     UuidValue tenantId,
@@ -166,42 +188,22 @@ class QuoteEndpoint extends Endpoint {
       final quote = await _cotizacionDelTenant(session, tenantId, quoteId, tx);
       _validarTransicion(quote.status, EstadoCotizacion.aceptada);
 
-      final (cotizacion, _) = await _cotizar(session, _solicitudDe(quote));
-
-      await QuoteLine.db.deleteWhere(
-        session,
-        where: (t) => t.quoteId.equals(quote.id!) & t.tenantId.equals(tenantId),
-        transaction: tx,
-      );
-
       final ahora = DateTime.now().toUtc();
       final aceptada = await Quote.db.updateRow(
         session,
-        _conTotales(quote, cotizacion).copyWith(
+        quote.copyWith(
           status: EstadoCotizacion.aceptada,
           acceptedAt: ahora,
           updatedAt: ahora,
         ),
         transaction: tx,
       );
-      final lineas = await QuoteLine.db.insert(
-        session,
-        _lineasDe(aceptada, cotizacion),
-        transaction: tx,
-      );
+      await _auditarCambioDeEstado(session, quote, aceptada, tx);
 
-      await registrarAuditoria(
-        session,
-        tenantId: tenantId,
-        entity: 'quote',
-        entityId: quote.id!,
-        action: 'accept_and_freeze',
-        before: _resumen(quote),
-        after: _resumen(aceptada),
-        transaction: tx,
+      return QuoteDetail(
+        quote: aceptada,
+        lines: await _lineasGuardadas(session, aceptada, tx),
       );
-
-      return QuoteDetail(quote: aceptada, lines: lineas);
     });
   }
 
