@@ -1,5 +1,4 @@
 import 'package:aether_client/aether_client.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
@@ -92,7 +91,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                   ),
-                  if (kDebugMode) ...[
+                  if (entradaDemo) ...[
                     const SizedBox(height: 32),
                     OutlinedButton(
                       onPressed: _entrarComoDemo,

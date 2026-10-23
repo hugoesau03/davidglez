@@ -15,6 +15,11 @@ Future<void> inicializarServidor() async {
   unawaited(client.auth.initialize());
 }
 
+/// Botón "Entrar como demo": solo si la app se compila con
+/// `--dart-define=DEMO_LOGIN=true`. El servidor además lo rechaza fuera de
+/// desarrollo.
+const bool entradaDemo = bool.fromEnvironment('DEMO_LOGIN');
+
 /// Google solo aparece si la app se compila con su clientId
 /// (`--dart-define=GOOGLE_CLIENT_ID=...`).
 const bool googleConfigurado = String.fromEnvironment('GOOGLE_CLIENT_ID') != '';
