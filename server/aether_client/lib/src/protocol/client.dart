@@ -311,6 +311,24 @@ class EndpointJwtRefresh extends _iacc.EndpointRefreshJwtTokens {
       );
 }
 
+/// Atajos solo para desarrollo local. Fuera del modo `development` todo
+/// aquí se rechaza.
+/// {@category Endpoint}
+class EndpointDev extends _isc.EndpointRef {
+  EndpointDev(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'dev';
+
+  /// Inicia sesión como el admin del planeador demo, creándolo si no existe.
+  _ida.Future<_iacc.AuthSuccess> entrarComoDemo() =>
+      caller.callServerEndpoint<_iacc.AuthSuccess>(
+        'dev',
+        'entrarComoDemo',
+        {},
+      );
+}
+
 /// This is an example endpoint that returns a greeting message through
 /// its [hello] method.
 /// {@category Endpoint}
@@ -563,6 +581,7 @@ class Client extends _isc.ServerpodClientShared {
     emailIdp = EndpointEmailIdp(this);
     googleIdp = EndpointGoogleIdp(this);
     jwtRefresh = EndpointJwtRefresh(this);
+    dev = EndpointDev(this);
     greeting = EndpointGreeting(this);
     portal = EndpointPortal(this);
     quote = EndpointQuote(this);
@@ -576,6 +595,8 @@ class Client extends _isc.ServerpodClientShared {
   late final EndpointGoogleIdp googleIdp;
 
   late final EndpointJwtRefresh jwtRefresh;
+
+  late final EndpointDev dev;
 
   late final EndpointGreeting greeting;
 
@@ -594,6 +615,7 @@ class Client extends _isc.ServerpodClientShared {
     'emailIdp': emailIdp,
     'googleIdp': googleIdp,
     'jwtRefresh': jwtRefresh,
+    'dev': dev,
     'greeting': greeting,
     'portal': portal,
     'quote': quote,

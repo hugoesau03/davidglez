@@ -19,6 +19,7 @@ import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
 import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _iais;
 import '../auth/auth_endpoints.dart' as _iv2b7hcx;
+import '../dev/dev_endpoint.dart' as _ifx9z153;
 import '../greetings/greeting_endpoint.dart' as _il624ik7;
 import '../portal/portal_endpoint.dart' as _iten501y;
 import '../quoting/quote_endpoint.dart' as _iekrs4o0;
@@ -45,6 +46,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'jwtRefresh',
+          null,
+        ),
+      'dev': _ifx9z153.DevEndpoint()
+        ..initialize(
+          server,
+          'dev',
           null,
         ),
       'greeting': _il624ik7.GreetingEndpoint()
@@ -353,6 +360,22 @@ class Endpoints extends _is.EndpointDispatch {
                         session,
                         refreshToken: params['refreshToken'],
                       ),
+        ),
+      },
+    );
+    connectors['dev'] = _is.EndpointConnector(
+      name: 'dev',
+      endpoint: endpoints['dev']!,
+      methodConnectors: {
+        'entrarComoDemo': _is.MethodConnector(
+          name: 'entrarComoDemo',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['dev'] as _ifx9z153.DevEndpoint)
+                  .entrarComoDemo(session),
         ),
       },
     );

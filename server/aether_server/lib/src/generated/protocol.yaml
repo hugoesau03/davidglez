@@ -13,6 +13,8 @@ googleIdp:
   - hasAccount:
 jwtRefresh:
   - refreshAccessToken:
+dev:
+  - entrarComoDemo:
 greeting:
   - hello:
 portal:

@@ -1,4 +1,5 @@
 import 'package:aether_client/aether_client.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
@@ -27,6 +28,20 @@ class _LoginScreenState extends State<LoginScreen> {
       setState(() => _error = e.message);
     } catch (_) {
       await client.auth.signOutDevice();
+      setState(
+        () => _error = 'No pudimos conectar con el servidor. Intenta de nuevo.',
+      );
+    }
+  }
+
+  /// Atajo de desarrollo: entra como el admin del planeador demo.
+  Future<void> _entrarComoDemo() async {
+    try {
+      await client.auth.updateSignedInUser(await client.dev.entrarComoDemo());
+      await _confirmarInvitacion();
+    } on AetherException catch (e) {
+      setState(() => _error = e.message);
+    } catch (_) {
       setState(
         () => _error = 'No pudimos conectar con el servidor. Intenta de nuevo.',
       );
@@ -77,6 +92,13 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                   ),
+                  if (kDebugMode) ...[
+                    const SizedBox(height: 32),
+                    OutlinedButton(
+                      onPressed: _entrarComoDemo,
+                      child: const Text('Entrar como demo (solo desarrollo)'),
+                    ),
+                  ],
                 ],
               ),
             ),
