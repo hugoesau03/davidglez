@@ -13,3 +13,10 @@ final tableroProvider = FutureProvider.autoDispose<TableroResumen>(
 final eventosProvider = FutureProvider.autoDispose<List<EventSummary>>(
   (ref) => client.eventos.listar(),
 );
+
+/// Clientes filtrados por el texto del buscador ('' = todos).
+final clientesProvider = FutureProvider.autoDispose
+    .family<List<ClienteResumen>, String>(
+      (ref, busqueda) =>
+          client.clientes.listar(busqueda.isEmpty ? null : busqueda),
+    );

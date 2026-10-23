@@ -13,6 +13,8 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
 import 'dart:io' as _idi;
+import 'package:aether_server/src/generated/clients/cliente_resumen.dart'
+    as _idno51sr;
 import 'package:aether_server/src/generated/events/event_summary.dart'
     as _iu6rzzj2;
 import 'package:aether_server/src/generated/greetings/greeting.dart'
@@ -175,6 +177,8 @@ class TestEndpoints {
 
   late final _JwtRefreshEndpoint jwtRefresh;
 
+  late final _ClientesEndpoint clientes;
+
   late final _DevEndpoint dev;
 
   late final _EventosEndpoint eventos;
@@ -208,6 +212,10 @@ class _InternalTestEndpoints extends TestEndpoints
       serializationManager,
     );
     jwtRefresh = _JwtRefreshEndpoint(
+      endpoints,
+      serializationManager,
+    );
+    clientes = _ClientesEndpoint(
       endpoints,
       serializationManager,
     );
@@ -667,6 +675,48 @@ class _JwtRefreshEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<_iacs.AuthSuccess>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
+class _ClientesEndpoint {
+  _ClientesEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<List<_idno51sr.ClienteResumen>> listar(
+    _ist.TestSessionBuilder sessionBuilder,
+    String? busqueda,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'clientes',
+            method: 'listar',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'clientes',
+          methodName: 'listar',
+          parameters: _ist.testObjectToJson({'busqueda': busqueda}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_idno51sr.ClienteResumen>>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

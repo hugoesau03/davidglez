@@ -13,6 +13,8 @@ googleIdp:
   - hasAccount:
 jwtRefresh:
   - refreshAccessToken:
+clientes:
+  - listar:
 dev:
   - entrarComoDemo:
 eventos:

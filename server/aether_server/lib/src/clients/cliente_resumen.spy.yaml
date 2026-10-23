@@ -1,0 +1,13 @@
+### Un renglón de la lista de clientes del panel.
+class: ClienteResumen
+
+fields:
+  id: UuidValue
+  name: String
+  phone: String?
+  email: String?
+  origin: String?
+  eventCount: int
+  ### Próximo evento que no esté perdido ni realizado.
+  nextEventDate: DateTime?
+  nextEventType: String?

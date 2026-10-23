@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'features/auth/presentation/login_screen.dart';
 import 'features/checkin/presentation/checkin_screen.dart';
 import 'features/invitados/presentation/invitado_screen.dart';
+import 'features/panel/presentation/clientes_screen.dart';
 import 'features/panel/presentation/eventos_screen.dart';
 import 'features/panel/presentation/mas_screen.dart';
 import 'features/panel/presentation/seccion_pendiente_screen.dart';
@@ -67,10 +68,14 @@ GoRouter crearRouter({
             builder: (context, state) => const EventosScreen(),
           ),
           GoRoute(
+            path: '/panel/clientes',
+            builder: (context, state) => const ClientesScreen(),
+          ),
+          GoRoute(
             path: '/panel/mas',
             builder: (context, state) => const MasScreen(),
           ),
-          for (final s in seccionesPanel.skip(2))
+          for (final s in seccionesPanel.skip(3))
             GoRoute(
               path: s.ruta,
               builder: (context, state) =>

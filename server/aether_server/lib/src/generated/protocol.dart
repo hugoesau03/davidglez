@@ -11,6 +11,8 @@
 // ignore_for_file: dead_code, unnecessary_type_check
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:aether_server/src/generated/clients/cliente_resumen.dart'
+    as _idno51sr;
 import 'package:aether_server/src/generated/events/event_summary.dart'
     as _iu6rzzj2;
 import 'package:serverpod/protocol.dart' as _isp;
@@ -20,6 +22,7 @@ import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
 import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _iais;
 import 'audit/audit_log.dart' as _irpmza1e;
+import 'clients/cliente_resumen.dart' as _ifjmp15z;
 import 'clients/event_client.dart' as _iq85vlc4;
 import 'common/aether_exception.dart' as _ivercdij;
 import 'events/estado_evento.dart' as _ics8ijw6;
@@ -52,6 +55,7 @@ import 'tenants/tenant.dart' as _ioi3f3z7;
 import 'users/app_user.dart' as _iczy18ft;
 import 'users/role.dart' as _ii2q487v;
 export 'audit/audit_log.dart';
+export 'clients/cliente_resumen.dart';
 export 'clients/event_client.dart';
 export 'common/aether_exception.dart';
 export 'events/estado_evento.dart';
@@ -1519,6 +1523,9 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _irpmza1e.AuditLog) {
       return _irpmza1e.AuditLog.fromJson(data) as T;
     }
+    if (t == _ifjmp15z.ClienteResumen) {
+      return _ifjmp15z.ClienteResumen.fromJson(data) as T;
+    }
     if (t == _iq85vlc4.EventClient) {
       return _iq85vlc4.EventClient.fromJson(data) as T;
     }
@@ -1614,6 +1621,10 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (t == _is.getType<_irpmza1e.AuditLog?>()) {
       return (data != null ? _irpmza1e.AuditLog.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ifjmp15z.ClienteResumen?>()) {
+      return (data != null ? _ifjmp15z.ClienteResumen.fromJson(data) : null)
+          as T;
     }
     if (t == _is.getType<_iq85vlc4.EventClient?>()) {
       return (data != null ? _iq85vlc4.EventClient.fromJson(data) : null) as T;
@@ -1805,6 +1816,12 @@ class Protocol extends _is.DatabaseSerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_idno51sr.ClienteResumen>) {
+      return (data as List)
+              .map((e) => deserialize<_idno51sr.ClienteResumen>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_iu6rzzj2.EventSummary>) {
       return (data as List)
               .map((e) => deserialize<_iu6rzzj2.EventSummary>(e))
@@ -1826,6 +1843,7 @@ class Protocol extends _is.DatabaseSerializationManager {
   static String? getClassNameForType(Type type) {
     return switch (type) {
       _irpmza1e.AuditLog => 'AuditLog',
+      _ifjmp15z.ClienteResumen => 'ClienteResumen',
       _iq85vlc4.EventClient => 'EventClient',
       _ivercdij.AetherException => 'AetherException',
       _ics8ijw6.EstadoEvento => 'EstadoEvento',
@@ -1873,6 +1891,8 @@ class Protocol extends _is.DatabaseSerializationManager {
     switch (data) {
       case _irpmza1e.AuditLog():
         return 'AuditLog';
+      case _ifjmp15z.ClienteResumen():
+        return 'ClienteResumen';
       case _iq85vlc4.EventClient():
         return 'EventClient';
       case _ivercdij.AetherException():
@@ -1963,6 +1983,9 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (dataClassName == 'AuditLog') {
       return deserialize<_irpmza1e.AuditLog>(data['data']);
+    }
+    if (dataClassName == 'ClienteResumen') {
+      return deserialize<_ifjmp15z.ClienteResumen>(data['data']);
     }
     if (dataClassName == 'EventClient') {
       return deserialize<_iq85vlc4.EventClient>(data['data']);

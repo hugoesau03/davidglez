@@ -11,6 +11,8 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
+import 'package:aether_client/src/protocol/clients/cliente_resumen.dart'
+    as _itdv92bm;
 import 'package:aether_client/src/protocol/events/event_summary.dart'
     as _ih14735f;
 import 'package:aether_client/src/protocol/greetings/greeting.dart'
@@ -312,6 +314,25 @@ class EndpointJwtRefresh extends _iacc.EndpointRefreshJwtTokens {
         'refreshAccessToken',
         {'refreshToken': refreshToken},
         authenticated: false,
+      );
+}
+
+/// Clientes del planeador para el panel.
+/// {@category Endpoint}
+class EndpointClientes extends _isc.EndpointRef {
+  EndpointClientes(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'clientes';
+
+  /// Clientes del tenant de la sesión por nombre, con cuántos eventos tienen
+  /// y el próximo. [busqueda] filtra por nombre, teléfono o correo. El
+  /// coordinador solo ve los clientes de sus eventos asignados.
+  _ida.Future<List<_itdv92bm.ClienteResumen>> listar(String? busqueda) =>
+      caller.callServerEndpoint<List<_itdv92bm.ClienteResumen>>(
+        'clientes',
+        'listar',
+        {'busqueda': busqueda},
       );
 }
 
@@ -621,6 +642,7 @@ class Client extends _isc.ServerpodClientShared {
     emailIdp = EndpointEmailIdp(this);
     googleIdp = EndpointGoogleIdp(this);
     jwtRefresh = EndpointJwtRefresh(this);
+    clientes = EndpointClientes(this);
     dev = EndpointDev(this);
     eventos = EndpointEventos(this);
     greeting = EndpointGreeting(this);
@@ -637,6 +659,8 @@ class Client extends _isc.ServerpodClientShared {
   late final EndpointGoogleIdp googleIdp;
 
   late final EndpointJwtRefresh jwtRefresh;
+
+  late final EndpointClientes clientes;
 
   late final EndpointDev dev;
 
@@ -661,6 +685,7 @@ class Client extends _isc.ServerpodClientShared {
     'emailIdp': emailIdp,
     'googleIdp': googleIdp,
     'jwtRefresh': jwtRefresh,
+    'clientes': clientes,
     'dev': dev,
     'eventos': eventos,
     'greeting': greeting,

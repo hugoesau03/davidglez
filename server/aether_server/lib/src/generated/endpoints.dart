@@ -19,6 +19,7 @@ import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
 import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _iais;
 import '../auth/auth_endpoints.dart' as _iv2b7hcx;
+import '../clients/clientes_endpoint.dart' as _i51p46jk;
 import '../dev/dev_endpoint.dart' as _ifx9z153;
 import '../events/eventos_endpoint.dart' as _i2ft9i3g;
 import '../greetings/greeting_endpoint.dart' as _il624ik7;
@@ -48,6 +49,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'jwtRefresh',
+          null,
+        ),
+      'clientes': _i51p46jk.ClientesEndpoint()
+        ..initialize(
+          server,
+          'clientes',
           null,
         ),
       'dev': _ifx9z153.DevEndpoint()
@@ -374,6 +381,31 @@ class Endpoints extends _is.EndpointDispatch {
                         session,
                         refreshToken: params['refreshToken'],
                       ),
+        ),
+      },
+    );
+    connectors['clientes'] = _is.EndpointConnector(
+      name: 'clientes',
+      endpoint: endpoints['clientes']!,
+      methodConnectors: {
+        'listar': _is.MethodConnector(
+          name: 'listar',
+          params: {
+            'busqueda': _is.ParameterDescription(
+              name: 'busqueda',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['clientes'] as _i51p46jk.ClientesEndpoint).listar(
+                    session,
+                    params['busqueda'],
+                  ),
         ),
       },
     );
