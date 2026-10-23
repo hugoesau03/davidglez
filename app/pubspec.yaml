@@ -50,6 +50,8 @@ dependencies:
     path: ../packages/l10n
   aether_client:
     path: ../server/aether_client
+  serverpod_flutter: 4.0.4
+  serverpod_auth_idp_flutter: 4.0.4
 
 dev_dependencies:
   flutter_test:
