@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:go_router/go_router.dart';
 import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
+import 'package:ui/ui.dart';
 
 import 'router.dart';
 import 'shared/servidor.dart';
@@ -21,23 +22,28 @@ Future<void> main() async {
 }
 
 class AetherApp extends StatelessWidget {
-  const AetherApp({super.key, required this.router});
+  const AetherApp({
+    super.key,
+    required this.router,
+    this.familiaFuente = 'Inter',
+  });
 
   final GoRouter router;
+
+  /// Fuente de Google Fonts; nulo usa la del sistema (pruebas sin red).
+  final String? familiaFuente;
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
       title: 'Aether Eventos',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+      theme: temaAether(brillo: Brightness.light, familiaFuente: familiaFuente),
+      darkTheme: temaAether(
+        brillo: Brightness.dark,
+        familiaFuente: familiaFuente,
       ),
-      darkTheme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.deepPurple,
-          brightness: Brightness.dark,
-        ),
-      ),
+      themeMode: ThemeMode.dark,
+      debugShowCheckedModeBanner: false,
       routerConfig: router,
     );
   }

@@ -487,6 +487,7 @@ Una tarea está terminada cuando:
 
 - **Especificación técnica** (documento vivo): roles, ciclo de vida, módulos, modelo de datos, arquitectura, integraciones, fases y riesgos.
 - **Propuesta al cliente:** alcance comercial por fases.
+- **Especificación UX/UI** (`Especificación UX_UI de Aether Eventos.png`, en la raíz del repo): cómo debe verse cada pantalla de la página web (W1–W5), el panel (P1–P21), el portal del cliente (C1–C5), el invitado, el check-in (K1) y los temas claro y oscuro. Es la referencia visual obligatoria.
 - **Demo interactivo "Aether Eventos":** prototipo navegable con página web, panel (tablero, eventos, formularios, agenda, inventario, rentabilidad), portal con cotizador por categorías, WhatsApp RSVP y check-in. Úsalo como referencia de flujos y pantallas, no como código base.
 
 ## 18. Decisiones del negocio

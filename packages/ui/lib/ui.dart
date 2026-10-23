@@ -1,5 +1,4 @@
-/// A Calculator.
-class Calculator {
-  /// Returns [value] plus 1.
-  int addOne(int value) => value + 1;
-}
+/// Widgets y tema compartidos de Aether Eventos (ver CLAUDE.md sección 3).
+library;
+
+export 'src/tema.dart';

@@ -7,7 +7,10 @@ void main() {
   testWidgets('la ruta inicial muestra la pantalla de inicio', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
-        child: AetherApp(router: crearRouter(estaAutenticado: () => false)),
+        child: AetherApp(
+          router: crearRouter(estaAutenticado: () => false),
+          familiaFuente: null,
+        ),
       ),
     );
 
