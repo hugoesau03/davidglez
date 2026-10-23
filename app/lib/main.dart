@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:go_router/go_router.dart';
 import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
 
@@ -8,6 +9,9 @@ import 'shared/servidor.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // En web, `/mi-evento/abc` en vez de `/#/mi-evento/abc`, para que los links
+  // del portal y del registro se abran directo.
+  usePathUrlStrategy();
   await inicializarServidor();
   final router = crearRouter(
     estaAutenticado: () => client.auth.isAuthenticated,

@@ -4,11 +4,11 @@ const textosCorreo = EmailSignInTexts(
   title: 'Inicia sesión con tu correo',
   forgotPassword: '¿Olvidaste tu contraseña?',
   signIn: 'Iniciar sesión',
-  dontHaveAnAccount: '¿Primera vez aquí?',
+  dontHaveAnAccount: '¿Primera vez aquí? ',
   signUp: 'Crear cuenta',
   signUpTitle: 'Crea tu cuenta con el correo de tu invitación',
   continueAction: 'Continuar',
-  alreadyHaveAnAccount: '¿Ya tienes cuenta?',
+  alreadyHaveAnAccount: '¿Ya tienes cuenta? ',
   verifyAccountTitle: 'Verifica tu cuenta',
   verifyResetCodeTitle: 'Verifica el código',
   verificationMessage:
