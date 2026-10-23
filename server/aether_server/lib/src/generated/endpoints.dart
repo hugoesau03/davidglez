@@ -20,6 +20,7 @@ import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _iais;
 import '../auth/auth_endpoints.dart' as _iv2b7hcx;
 import '../dev/dev_endpoint.dart' as _ifx9z153;
+import '../events/eventos_endpoint.dart' as _i2ft9i3g;
 import '../greetings/greeting_endpoint.dart' as _il624ik7;
 import '../portal/portal_endpoint.dart' as _iten501y;
 import '../quoting/quote_endpoint.dart' as _iekrs4o0;
@@ -52,6 +53,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'dev',
+          null,
+        ),
+      'eventos': _i2ft9i3g.EventosEndpoint()
+        ..initialize(
+          server,
+          'eventos',
           null,
         ),
       'greeting': _il624ik7.GreetingEndpoint()
@@ -376,6 +383,22 @@ class Endpoints extends _is.EndpointDispatch {
                 Map<String, dynamic> params,
               ) async => (endpoints['dev'] as _ifx9z153.DevEndpoint)
                   .entrarComoDemo(session),
+        ),
+      },
+    );
+    connectors['eventos'] = _is.EndpointConnector(
+      name: 'eventos',
+      endpoint: endpoints['eventos']!,
+      methodConnectors: {
+        'listar': _is.MethodConnector(
+          name: 'listar',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['eventos'] as _i2ft9i3g.EventosEndpoint)
+                  .listar(session),
         ),
       },
     );

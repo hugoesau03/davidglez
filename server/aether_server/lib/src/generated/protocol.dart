@@ -11,6 +11,8 @@
 // ignore_for_file: dead_code, unnecessary_type_check
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:aether_server/src/generated/events/event_summary.dart'
+    as _iu6rzzj2;
 import 'package:serverpod/protocol.dart' as _isp;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
@@ -22,6 +24,7 @@ import 'clients/event_client.dart' as _iq85vlc4;
 import 'common/aether_exception.dart' as _ivercdij;
 import 'events/estado_evento.dart' as _ics8ijw6;
 import 'events/event.dart' as _iq09ghc5;
+import 'events/event_summary.dart' as _i41vm8xm;
 import 'greetings/greeting.dart' as _izw8z7ou;
 import 'portal/portal_event.dart' as _iky0dzqh;
 import 'portal/portal_link.dart' as _ipilyohc;
@@ -51,6 +54,7 @@ export 'clients/event_client.dart';
 export 'common/aether_exception.dart';
 export 'events/estado_evento.dart';
 export 'events/event.dart';
+export 'events/event_summary.dart';
 export 'greetings/greeting.dart';
 export 'portal/portal_event.dart';
 export 'portal/portal_link.dart';
@@ -1523,6 +1527,9 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _iq09ghc5.Event) {
       return _iq09ghc5.Event.fromJson(data) as T;
     }
+    if (t == _i41vm8xm.EventSummary) {
+      return _i41vm8xm.EventSummary.fromJson(data) as T;
+    }
     if (t == _izw8z7ou.Greeting) {
       return _izw8z7ou.Greeting.fromJson(data) as T;
     }
@@ -1610,6 +1617,9 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (t == _is.getType<_iq09ghc5.Event?>()) {
       return (data != null ? _iq09ghc5.Event.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_i41vm8xm.EventSummary?>()) {
+      return (data != null ? _i41vm8xm.EventSummary.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_izw8z7ou.Greeting?>()) {
       return (data != null ? _izw8z7ou.Greeting.fromJson(data) : null) as T;
@@ -1771,6 +1781,12 @@ class Protocol extends _is.DatabaseSerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_iu6rzzj2.EventSummary>) {
+      return (data as List)
+              .map((e) => deserialize<_iu6rzzj2.EventSummary>(e))
+              .toList()
+          as T;
+    }
     try {
       return _iais.Protocol().deserialize<T>(data, t);
     } on _is.DeserializationTypeNotFoundException catch (_) {}
@@ -1790,6 +1806,7 @@ class Protocol extends _is.DatabaseSerializationManager {
       _ivercdij.AetherException => 'AetherException',
       _ics8ijw6.EstadoEvento => 'EstadoEvento',
       _iq09ghc5.Event => 'Event',
+      _i41vm8xm.EventSummary => 'EventSummary',
       _izw8z7ou.Greeting => 'Greeting',
       _iky0dzqh.PortalEvent => 'PortalEvent',
       _ipilyohc.PortalLink => 'PortalLink',
@@ -1838,6 +1855,8 @@ class Protocol extends _is.DatabaseSerializationManager {
         return 'EstadoEvento';
       case _iq09ghc5.Event():
         return 'Event';
+      case _i41vm8xm.EventSummary():
+        return 'EventSummary';
       case _izw8z7ou.Greeting():
         return 'Greeting';
       case _iky0dzqh.PortalEvent():
@@ -1926,6 +1945,9 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (dataClassName == 'Event') {
       return deserialize<_iq09ghc5.Event>(data['data']);
+    }
+    if (dataClassName == 'EventSummary') {
+      return deserialize<_i41vm8xm.EventSummary>(data['data']);
     }
     if (dataClassName == 'Greeting') {
       return deserialize<_izw8z7ou.Greeting>(data['data']);

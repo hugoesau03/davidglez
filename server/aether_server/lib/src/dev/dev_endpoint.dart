@@ -58,6 +58,7 @@ class DevEndpoint extends Endpoint {
           transaction: tx,
         );
       }
+      await _sembrarEventosDemo(session, tenant.id!, tx);
       return admin.authUserId!;
     });
 
@@ -66,5 +67,61 @@ class DevEndpoint extends Endpoint {
       authUserId: authUserId,
       method: 'dev',
     );
+  }
+
+  Future<void> _sembrarEventosDemo(
+    Session session,
+    UuidValue tenantId,
+    Transaction tx,
+  ) async {
+    final yaHay = await Event.db.count(
+      session,
+      where: (t) => t.tenantId.equals(tenantId),
+      transaction: tx,
+    );
+    if (yaHay > 0) return;
+
+    final ejemplos = [
+      (
+        'Ana y Luis',
+        'boda',
+        DateTime.utc(2026, 12, 12),
+        'Hacienda San Gabriel',
+        EstadoEvento.confirmado,
+      ),
+      (
+        'Familia Ramírez',
+        'xv_anos',
+        DateTime.utc(2027, 2, 20),
+        'Salón Los Arcos',
+        EstadoEvento.cotizado,
+      ),
+      (
+        'Empresa Norte',
+        'empresarial',
+        DateTime.utc(2027, 4, 5),
+        null,
+        EstadoEvento.prospecto,
+      ),
+    ];
+    for (final (cliente, tipo, fecha, lugar, estado) in ejemplos) {
+      final c = await EventClient.db.insertRow(
+        session,
+        EventClient(tenantId: tenantId, name: cliente, origin: 'demo'),
+        transaction: tx,
+      );
+      await Event.db.insertRow(
+        session,
+        Event(
+          tenantId: tenantId,
+          clientId: c.id!,
+          type: tipo,
+          date: fecha,
+          place: lugar,
+          status: estado,
+        ),
+        transaction: tx,
+      );
+    }
   }
 }

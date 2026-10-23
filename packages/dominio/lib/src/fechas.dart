@@ -10,3 +10,26 @@ DateTime soloFecha(DateTime fecha) =>
 
 bool esMismaFecha(DateTime a, DateTime b) =>
     a.year == b.year && a.month == b.month && a.day == b.day;
+
+const _mesesCortos = [
+  'ene',
+  'feb',
+  'mar',
+  'abr',
+  'may',
+  'jun',
+  'jul',
+  'ago',
+  'sep',
+  'oct',
+  'nov',
+  'dic',
+];
+
+/// Fecha de evento como "12 dic 2026". Las fechas de evento viajan como
+/// medianoche UTC; se usa la parte UTC para no mostrar el día anterior en
+/// la hora de México.
+String formatoFechaEvento(DateTime fecha) {
+  final f = fecha.toUtc();
+  return '${f.day} ${_mesesCortos[f.month - 1]} ${f.year}';
+}

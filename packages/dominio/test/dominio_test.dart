@@ -91,6 +91,13 @@ void main() {
     });
   });
 
+  group('formatoFechaEvento', () {
+    test('usa meses en español y la fecha UTC del evento', () {
+      expect(formatoFechaEvento(DateTime.utc(2026, 12, 12)), '12 dic 2026');
+      expect(formatoFechaEvento(DateTime.utc(2027, 1, 1)), '1 ene 2027');
+    });
+  });
+
   group('fechas', () {
     test('soloFecha descarta la hora', () {
       final fecha = soloFecha(DateTime(2026, 11, 7, 15, 30));

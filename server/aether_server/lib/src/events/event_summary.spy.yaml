@@ -1,0 +1,10 @@
+### Un renglón de la lista de eventos del panel.
+class: EventSummary
+
+fields:
+  id: UuidValue
+  type: String
+  date: DateTime
+  place: String?
+  status: EstadoEvento
+  clientName: String

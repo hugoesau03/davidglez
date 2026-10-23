@@ -13,6 +13,8 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
 import 'dart:io' as _idi;
+import 'package:aether_server/src/generated/events/event_summary.dart'
+    as _iu6rzzj2;
 import 'package:aether_server/src/generated/greetings/greeting.dart'
     as _iw2kk83n;
 import 'package:aether_server/src/generated/portal/portal_event.dart'
@@ -173,6 +175,8 @@ class TestEndpoints {
 
   late final _DevEndpoint dev;
 
+  late final _EventosEndpoint eventos;
+
   late final _GreetingEndpoint greeting;
 
   late final _PortalEndpoint portal;
@@ -204,6 +208,10 @@ class _InternalTestEndpoints extends TestEndpoints
       serializationManager,
     );
     dev = _DevEndpoint(
+      endpoints,
+      serializationManager,
+    );
+    eventos = _EventosEndpoint(
       endpoints,
       serializationManager,
     );
@@ -692,6 +700,47 @@ class _DevEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<_iacs.AuthSuccess>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
+class _EventosEndpoint {
+  _EventosEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<List<_iu6rzzj2.EventSummary>> listar(
+    _ist.TestSessionBuilder sessionBuilder,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'eventos',
+            method: 'listar',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'eventos',
+          methodName: 'listar',
+          parameters: _ist.testObjectToJson({}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_iu6rzzj2.EventSummary>>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

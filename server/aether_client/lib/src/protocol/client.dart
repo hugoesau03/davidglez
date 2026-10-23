@@ -11,6 +11,8 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
+import 'package:aether_client/src/protocol/events/event_summary.dart'
+    as _ih14735f;
 import 'package:aether_client/src/protocol/greetings/greeting.dart'
     as _imeb8z4j;
 import 'package:aether_client/src/protocol/portal/portal_event.dart'
@@ -329,6 +331,24 @@ class EndpointDev extends _isc.EndpointRef {
       );
 }
 
+/// Eventos del planeador para el panel (ver CLAUDE.md sección 8).
+/// {@category Endpoint}
+class EndpointEventos extends _isc.EndpointRef {
+  EndpointEventos(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'eventos';
+
+  /// Eventos del tenant de la sesión, del más próximo al más lejano. El
+  /// coordinador solo ve los que tiene asignados.
+  _ida.Future<List<_ih14735f.EventSummary>> listar() =>
+      caller.callServerEndpoint<List<_ih14735f.EventSummary>>(
+        'eventos',
+        'listar',
+        {},
+      );
+}
+
 /// This is an example endpoint that returns a greeting message through
 /// its [hello] method.
 /// {@category Endpoint}
@@ -582,6 +602,7 @@ class Client extends _isc.ServerpodClientShared {
     googleIdp = EndpointGoogleIdp(this);
     jwtRefresh = EndpointJwtRefresh(this);
     dev = EndpointDev(this);
+    eventos = EndpointEventos(this);
     greeting = EndpointGreeting(this);
     portal = EndpointPortal(this);
     quote = EndpointQuote(this);
@@ -597,6 +618,8 @@ class Client extends _isc.ServerpodClientShared {
   late final EndpointJwtRefresh jwtRefresh;
 
   late final EndpointDev dev;
+
+  late final EndpointEventos eventos;
 
   late final EndpointGreeting greeting;
 
@@ -616,6 +639,7 @@ class Client extends _isc.ServerpodClientShared {
     'googleIdp': googleIdp,
     'jwtRefresh': jwtRefresh,
     'dev': dev,
+    'eventos': eventos,
     'greeting': greeting,
     'portal': portal,
     'quote': quote,
