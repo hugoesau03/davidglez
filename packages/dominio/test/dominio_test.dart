@@ -91,6 +91,15 @@ void main() {
     });
   });
 
+  group('formatoPesos', () {
+    test('redondea a pesos y quita los centavos', () {
+      expect(formatoPesos(12500000), r'$125,000');
+      expect(formatoPesos(12500049), r'$125,000');
+      expect(formatoPesos(12500050), r'$125,001');
+      expect(formatoPesos(0), r'$0');
+    });
+  });
+
   group('formatoFechaEvento', () {
     test('usa meses en español y la fecha UTC del evento', () {
       expect(formatoFechaEvento(DateTime.utc(2026, 12, 12)), '12 dic 2026');

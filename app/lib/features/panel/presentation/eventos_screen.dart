@@ -2,33 +2,33 @@ import 'package:aether_client/aether_client.dart';
 import 'package:dominio/dominio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
+import 'package:ui/ui.dart';
 
-import '../../../shared/servidor.dart';
-import '../data/eventos_provider.dart';
+import '../data/panel_providers.dart';
 import 'etiquetas_evento.dart';
 
-class PanelScreen extends ConsumerWidget {
-  const PanelScreen({super.key});
+class EventosScreen extends ConsumerWidget {
+  const EventosScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final eventos = ref.watch(eventosProvider);
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Eventos'),
-        actions: [
-          TextButton(
-            onPressed: () => client.auth.signOutDevice(),
-            child: const Text('Cerrar sesión'),
-          ),
-        ],
-      ),
+      appBar: AppBar(title: const Text('Eventos')),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 900),
           child: eventos.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading: () => ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                for (var i = 0; i < 4; i++)
+                  const Padding(
+                    padding: EdgeInsets.only(bottom: 8),
+                    child: Esqueleto(alto: 68, radio: 16),
+                  ),
+              ],
+            ),
             error: (_, _) => _Mensaje(
               texto: 'No pudimos cargar los eventos.',
               accion: TextButton(

@@ -30,6 +30,8 @@ quote:
   - enviar:
   - aceptar:
   - rechazar:
+tablero:
+  - resumen:
 tenantAdmin:
   - crearTenant:
 equipo:

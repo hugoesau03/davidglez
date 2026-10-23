@@ -1,0 +1,11 @@
+### Un evento de la lista "Próximos eventos" del tablero.
+class: ProximoEvento
+
+fields:
+  id: UuidValue
+  type: String
+  date: DateTime
+  clientName: String
+  status: EstadoEvento
+  ### De la última versión de su cotización; nulo si aún no tiene.
+  guests: int?

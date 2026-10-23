@@ -1,0 +1,12 @@
+### Indicadores del tablero del panel (ver especificación UX/UI, dashboard).
+class: TableroResumen
+
+fields:
+  ### Confirmados o en planeación.
+  activeEvents: int
+  prospects: int
+  completedEvents: int
+  ### Centavos. Total de cotizaciones aceptadas este mes (mientras no exista
+  ### el módulo de pagos). Nulo para quien no ve montos (coordinador).
+  monthRevenue: int?
+  upcoming: List<ProximoEvento>

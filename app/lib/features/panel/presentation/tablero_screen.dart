@@ -1,0 +1,339 @@
+import 'package:aether_client/aether_client.dart';
+import 'package:dominio/dominio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
+import 'package:ui/ui.dart';
+
+import '../../../shared/servidor.dart';
+import '../data/panel_providers.dart';
+import 'etiquetas_evento.dart';
+
+/// Tablero del planeador: saludo, indicadores y próximos eventos.
+class TableroScreen extends ConsumerWidget {
+  const TableroScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final yo = ref.watch(yoProvider).value;
+    final resumen = ref.watch(tableroProvider);
+    final textos = Theme.of(context).textTheme;
+    final colores = Theme.of(context).colorScheme;
+
+    return SafeArea(
+      child: RefreshIndicator(
+        onRefresh: () => ref.refresh(tableroProvider.future),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          children: [
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 960),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _Encabezado(nombre: yo?.name),
+                    const SizedBox(height: 16),
+                    Text(
+                      yo == null ? 'Hola' : 'Hola, ${_primerNombre(yo.name)}',
+                      style: textos.headlineMedium,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Resumen de tu actividad',
+                      style: textos.bodyLarge?.copyWith(
+                        color: colores.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    resumen.when(
+                      loading: () => const _CargandoTablero(),
+                      error: (_, _) => _ErrorTablero(
+                        onReintentar: () => ref.invalidate(tableroProvider),
+                      ),
+                      data: (r) => _ContenidoTablero(resumen: r),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _primerNombre(String nombre) =>
+      nombre.trim().split(RegExp(r'\s+')).first;
+}
+
+class _Encabezado extends StatelessWidget {
+  const _Encabezado({required this.nombre});
+
+  final String? nombre;
+
+  @override
+  Widget build(BuildContext context) {
+    final colores = Theme.of(context).colorScheme;
+    return Row(
+      children: [
+        // En escritorio el logo ya está en el menú lateral.
+        if (MediaQuery.sizeOf(context).width < 840) const Destello(),
+        const Spacer(),
+        const IconButton(
+          onPressed: null,
+          tooltip: 'Avisos (próximamente)',
+          icon: Icon(Icons.notifications_none),
+        ),
+        const SizedBox(width: 4),
+        PopupMenuButton<void>(
+          tooltip: 'Mi cuenta',
+          offset: const Offset(0, 44),
+          itemBuilder: (_) => [
+            PopupMenuItem(
+              onTap: () => client.auth.signOutDevice(),
+              child: const Text('Cerrar sesión'),
+            ),
+          ],
+          child: CircleAvatar(
+            radius: 18,
+            backgroundColor: colores.primary,
+            foregroundColor: colores.onPrimary,
+            child: Text(_iniciales(nombre ?? '')),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+String _iniciales(String nombre) {
+  final partes = nombre.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
+  return partes.take(2).map((p) => p[0].toUpperCase()).join();
+}
+
+class _ContenidoTablero extends StatelessWidget {
+  const _ContenidoTablero({required this.resumen});
+
+  final TableroResumen resumen;
+
+  @override
+  Widget build(BuildContext context) {
+    final indicadores = [
+      _Indicador(etiqueta: 'Eventos activos', valor: '${resumen.activeEvents}'),
+      _Indicador(etiqueta: 'Prospectos', valor: '${resumen.prospects}'),
+      if (resumen.monthRevenue != null)
+        _Indicador(
+          etiqueta: 'Ingresos del mes',
+          valor: formatoPesos(resumen.monthRevenue!),
+          icono: Icons.payments_outlined,
+        ),
+      _Indicador(
+        etiqueta: 'Eventos realizados',
+        valor: '${resumen.completedEvents}',
+      ),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Cuadricula(hijos: indicadores),
+        const SizedBox(height: 20),
+        _ProximosEventos(eventos: resumen.upcoming),
+      ],
+    );
+  }
+}
+
+/// Dos columnas en celular y cuatro en pantallas anchas.
+class _Cuadricula extends StatelessWidget {
+  const _Cuadricula({required this.hijos});
+
+  final List<Widget> hijos;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, medidas) {
+        final columnas = medidas.maxWidth >= 720 ? 4 : 2;
+        const espacio = 12.0;
+        final ancho = (medidas.maxWidth - espacio * (columnas - 1)) / columnas;
+        return Wrap(
+          spacing: espacio,
+          runSpacing: espacio,
+          children: [for (final h in hijos) SizedBox(width: ancho, child: h)],
+        );
+      },
+    );
+  }
+}
+
+/// Tarjeta clara sobre el fondo oscuro, como en la especificación.
+class _Indicador extends StatelessWidget {
+  const _Indicador({required this.etiqueta, required this.valor, this.icono});
+
+  final String etiqueta;
+  final String valor;
+  final IconData? icono;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final oscuro = tema.brightness == Brightness.dark;
+    final fondo = oscuro
+        ? const Color(0xFFF9FAFC)
+        : tema.colorScheme.surfaceContainer;
+    const texto = Color(0xFF0D1827);
+    const textoSuave = Color(0xFF5D6878);
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: fondo,
+        borderRadius: BorderRadius.circular(14),
+        border: oscuro ? null : Border.all(color: tema.colorScheme.outline),
+      ),
+      child: Row(
+        children: [
+          if (icono != null) ...[
+            Icon(icono, color: const Color(0xFF2E9E6B)),
+            const SizedBox(width: 10),
+          ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  etiqueta,
+                  style: tema.textTheme.bodyMedium?.copyWith(color: textoSuave),
+                ),
+                const SizedBox(height: 6),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    valor,
+                    style: tema.textTheme.headlineSmall?.copyWith(color: texto),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProximosEventos extends StatelessWidget {
+  const _ProximosEventos({required this.eventos});
+
+  final List<ProximoEvento> eventos;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final oscuro = tema.brightness == Brightness.dark;
+    final fondo = oscuro
+        ? const Color(0xFFF9FAFC)
+        : tema.colorScheme.surfaceContainer;
+    const texto = Color(0xFF0D1827);
+    const textoSuave = Color(0xFF5D6878);
+
+    return Container(
+      decoration: BoxDecoration(
+        color: fondo,
+        borderRadius: BorderRadius.circular(16),
+        border: oscuro ? null : Border.all(color: tema.colorScheme.outline),
+      ),
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+            child: Text(
+              'Próximos eventos',
+              style: tema.textTheme.titleMedium?.copyWith(
+                color: texto,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          if (eventos.isEmpty)
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: Text(
+                'Aún no tienes eventos próximos. Aparecerán aquí cuando registres uno o llegue un prospecto.',
+                style: TextStyle(color: textoSuave),
+              ),
+            ),
+          for (final e in eventos)
+            ListTile(
+              leading: CircleAvatar(
+                backgroundColor: tema.colorScheme.primary.withValues(
+                  alpha: 0.12,
+                ),
+                foregroundColor: tema.colorScheme.primary,
+                child: Text(_iniciales(e.clientName)),
+              ),
+              title: Text(
+                '${etiquetaTipoEvento(e.type)} · ${e.clientName}',
+                style: const TextStyle(
+                  color: texto,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              subtitle: Text(
+                [
+                  formatoFechaEvento(e.date),
+                  if (e.guests != null) '${e.guests} invitados',
+                ].join(' · '),
+                style: const TextStyle(color: textoSuave),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CargandoTablero extends StatelessWidget {
+  const _CargandoTablero();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Cuadricula(
+          hijos: [
+            for (var i = 0; i < 4; i++) const Esqueleto(alto: 84, radio: 14),
+          ],
+        ),
+        const SizedBox(height: 20),
+        const Esqueleto(alto: 200, radio: 16),
+      ],
+    );
+  }
+}
+
+class _ErrorTablero extends StatelessWidget {
+  const _ErrorTablero({required this.onReintentar});
+
+  final VoidCallback onReintentar;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        const SizedBox(height: 24),
+        const Text(
+          'No pudimos cargar tu resumen. Revisa tu conexión e intenta de nuevo.',
+        ),
+        const SizedBox(height: 8),
+        TextButton(onPressed: onReintentar, child: const Text('Reintentar')),
+      ],
+    );
+  }
+}

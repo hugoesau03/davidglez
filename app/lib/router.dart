@@ -4,7 +4,12 @@ import 'package:go_router/go_router.dart';
 import 'features/auth/presentation/login_screen.dart';
 import 'features/checkin/presentation/checkin_screen.dart';
 import 'features/invitados/presentation/invitado_screen.dart';
-import 'features/panel/presentation/panel_screen.dart';
+import 'features/panel/presentation/eventos_screen.dart';
+import 'features/panel/presentation/mas_screen.dart';
+import 'features/panel/presentation/seccion_pendiente_screen.dart';
+import 'features/panel/presentation/secciones.dart';
+import 'features/panel/presentation/shell_panel.dart';
+import 'features/panel/presentation/tablero_screen.dart';
 import 'features/portal/presentation/portal_screen.dart';
 import 'features/registro/presentation/registro_screen.dart';
 import 'shared/home_screen.dart';
@@ -49,7 +54,30 @@ GoRouter crearRouter({
         builder: (context, state) =>
             InvitadoScreen(token: state.pathParameters['token']!),
       ),
-      GoRoute(path: '/panel', builder: (context, state) => const PanelScreen()),
+      ShellRoute(
+        builder: (context, state, child) =>
+            ShellPanel(ruta: state.matchedLocation, child: child),
+        routes: [
+          GoRoute(
+            path: '/panel',
+            builder: (context, state) => const TableroScreen(),
+          ),
+          GoRoute(
+            path: '/panel/eventos',
+            builder: (context, state) => const EventosScreen(),
+          ),
+          GoRoute(
+            path: '/panel/mas',
+            builder: (context, state) => const MasScreen(),
+          ),
+          for (final s in seccionesPanel.skip(2))
+            GoRoute(
+              path: s.ruta,
+              builder: (context, state) =>
+                  SeccionPendienteScreen(titulo: s.etiqueta),
+            ),
+        ],
+      ),
       GoRoute(
         path: '/checkin/:evento',
         builder: (context, state) =>

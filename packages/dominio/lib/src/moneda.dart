@@ -22,3 +22,11 @@ String formatoMxn(int centavos) {
   final centavosTexto = centavosRestantes.toString().padLeft(2, '0');
   return '$signo\$$buffer.$centavosTexto';
 }
+
+/// Pesos redondeados sin centavos, p. ej. `12500049` -> `"$125,000"`. Es el
+/// formato de las pantallas (indicadores, totales en tarjetas).
+String formatoPesos(int centavos) {
+  final redondeado = (centavos / 100).round() * 100;
+  final texto = formatoMxn(redondeado);
+  return texto.substring(0, texto.length - 3);
+}

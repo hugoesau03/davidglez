@@ -1,0 +1,95 @@
+import 'package:serverpod/serverpod.dart';
+
+import '../auth/contexto.dart';
+import '../generated/protocol.dart';
+
+/// Resumen del tablero del planeador.
+class TableroEndpoint extends Endpoint {
+  static const _cuantosProximos = 5;
+
+  @override
+  bool get requireLogin => true;
+
+  /// Indicadores y próximos eventos del tenant de la sesión. El coordinador
+  /// solo cuenta sus eventos asignados y no recibe montos.
+  Future<TableroResumen> resumen(Session session) async {
+    final ctx = await requerirEquipo(session);
+    final soloAsignados = ctx.usuario.role == Role.coordinador;
+
+    Expression<dynamic> delEquipo(EventTable t) => soloAsignados
+        ? t.tenantId.equals(ctx.tenantId) &
+              t.coordinatorUserId.equals(ctx.userId)
+        : t.tenantId.equals(ctx.tenantId);
+
+    Future<int> contar(Set<EstadoEvento> estados) => Event.db.count(
+      session,
+      where: (t) => delEquipo(t) & t.status.inSet(estados),
+    );
+
+    final ahora = DateTime.now().toUtc();
+    final hoy = DateTime.utc(ahora.year, ahora.month, ahora.day);
+
+    final proximos = await Event.db.find(
+      session,
+      where: (t) =>
+          delEquipo(t) &
+          (t.date >= hoy) &
+          t.status.notInSet({EstadoEvento.perdido, EstadoEvento.realizado}),
+      orderBy: (t) => t.date,
+      limit: _cuantosProximos,
+      include: Event.include(client: EventClient.include()),
+    );
+
+    return TableroResumen(
+      activeEvents: await contar({
+        EstadoEvento.confirmado,
+        EstadoEvento.enPlaneacion,
+      }),
+      prospects: await contar({EstadoEvento.prospecto}),
+      completedEvents: await contar({EstadoEvento.realizado}),
+      monthRevenue: ctx.veCostos
+          ? await _ingresosDelMes(session, ctx.tenantId, ahora)
+          : null,
+      upcoming: [
+        for (final e in proximos)
+          ProximoEvento(
+            id: e.id!,
+            type: e.type,
+            date: e.date,
+            clientName: e.client?.name ?? '',
+            status: e.status,
+            guests: await _invitados(session, ctx.tenantId, e.id!),
+          ),
+      ],
+    );
+  }
+
+  Future<int> _ingresosDelMes(
+    Session session,
+    UuidValue tenantId,
+    DateTime ahora,
+  ) async {
+    final inicioMes = DateTime.utc(ahora.year, ahora.month);
+    final aceptadas = await Quote.db.find(
+      session,
+      where: (t) =>
+          t.tenantId.equals(tenantId) &
+          t.status.equals(EstadoCotizacion.aceptada) &
+          (t.acceptedAt >= inicioMes),
+    );
+    return aceptadas.fold<int>(0, (suma, q) => suma + q.total);
+  }
+
+  Future<int?> _invitados(
+    Session session,
+    UuidValue tenantId,
+    UuidValue eventId,
+  ) async {
+    final ultima = await Quote.db.findFirstRow(
+      session,
+      where: (t) => t.eventId.equals(eventId) & t.tenantId.equals(tenantId),
+      orderByList: (t) => [t.version.desc()],
+    );
+    return ultima?.guests;
+  }
+}

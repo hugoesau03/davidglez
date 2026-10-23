@@ -24,6 +24,7 @@ import '../events/eventos_endpoint.dart' as _i2ft9i3g;
 import '../greetings/greeting_endpoint.dart' as _il624ik7;
 import '../portal/portal_endpoint.dart' as _iten501y;
 import '../quoting/quote_endpoint.dart' as _iekrs4o0;
+import '../tablero/tablero_endpoint.dart' as _isvp2l6f;
 import '../tenants/tenant_admin_endpoint.dart' as _i5h0u35m;
 import '../users/equipo_endpoint.dart' as _iuli17l9;
 
@@ -77,6 +78,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'quote',
+          null,
+        ),
+      'tablero': _isvp2l6f.TableroEndpoint()
+        ..initialize(
+          server,
+          'tablero',
           null,
         ),
       'tenantAdmin': _i5h0u35m.TenantAdminEndpoint()
@@ -629,6 +636,22 @@ class Endpoints extends _is.EndpointDispatch {
                     session,
                     params['quoteId'],
                   ),
+        ),
+      },
+    );
+    connectors['tablero'] = _is.EndpointConnector(
+      name: 'tablero',
+      endpoint: endpoints['tablero']!,
+      methodConnectors: {
+        'resumen': _is.MethodConnector(
+          name: 'resumen',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['tablero'] as _isvp2l6f.TableroEndpoint)
+                  .resumen(session),
         ),
       },
     );

@@ -1,4 +1,6 @@
 /// Widgets y tema compartidos de Aether Eventos (ver CLAUDE.md sección 3).
 library;
 
+export 'src/destello.dart';
+export 'src/esqueleto.dart';
 export 'src/tema.dart';

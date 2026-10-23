@@ -27,6 +27,8 @@ import 'package:aether_server/src/generated/quoting/quote_detail.dart'
     as _iaojro8l;
 import 'package:aether_server/src/generated/quoting/quote_result.dart'
     as _iw0n38jq;
+import 'package:aether_server/src/generated/tablero/tablero_resumen.dart'
+    as _ipfgqatg;
 import 'package:aether_server/src/generated/tenants/tenant.dart' as _ianmq7xa;
 import 'package:aether_server/src/generated/users/app_user.dart' as _i380hysa;
 import 'package:aether_server/src/generated/users/role.dart' as _itrtqemb;
@@ -183,6 +185,8 @@ class TestEndpoints {
 
   late final _QuoteEndpoint quote;
 
+  late final _TableroEndpoint tablero;
+
   late final _TenantAdminEndpoint tenantAdmin;
 
   late final _EquipoEndpoint equipo;
@@ -224,6 +228,10 @@ class _InternalTestEndpoints extends TestEndpoints
       serializationManager,
     );
     quote = _QuoteEndpoint(
+      endpoints,
+      serializationManager,
+    );
+    tablero = _TableroEndpoint(
       endpoints,
       serializationManager,
     );
@@ -1100,6 +1108,47 @@ class _QuoteEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<_iaojro8l.QuoteDetail>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
+class _TableroEndpoint {
+  _TableroEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<_ipfgqatg.TableroResumen> resumen(
+    _ist.TestSessionBuilder sessionBuilder,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'tablero',
+            method: 'resumen',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'tablero',
+          methodName: 'resumen',
+          parameters: _ist.testObjectToJson({}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_ipfgqatg.TableroResumen>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

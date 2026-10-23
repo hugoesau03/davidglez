@@ -150,10 +150,42 @@ ThemeData temaAether({
       style: TextButton.styleFrom(foregroundColor: paleta.primario),
     ),
     dividerTheme: DividerThemeData(color: c.borde, space: 1),
+    navigationRailTheme: NavigationRailThemeData(
+      backgroundColor: _nav.fondo,
+      indicatorColor: paleta.primario.withValues(alpha: 0.12),
+      selectedIconTheme: IconThemeData(color: paleta.primario),
+      unselectedIconTheme: IconThemeData(color: _nav.texto),
+      selectedLabelTextStyle: textos.labelLarge?.copyWith(
+        color: paleta.primario,
+        fontWeight: FontWeight.w600,
+      ),
+      unselectedLabelTextStyle: textos.labelLarge?.copyWith(color: _nav.texto),
+    ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: c.tarjeta,
-      indicatorColor: paleta.primario.withValues(alpha: 0.16),
+      backgroundColor: _nav.fondo,
+      indicatorColor: paleta.primario.withValues(alpha: 0.12),
       elevation: 0,
+      iconTheme: WidgetStateProperty.resolveWith(
+        (estados) => IconThemeData(
+          color: estados.contains(WidgetState.selected)
+              ? paleta.primario
+              : _nav.texto,
+        ),
+      ),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (estados) => textos.labelMedium?.copyWith(
+          color: estados.contains(WidgetState.selected)
+              ? paleta.primario
+              : _nav.texto,
+          fontWeight: estados.contains(WidgetState.selected)
+              ? FontWeight.w600
+              : FontWeight.w500,
+        ),
+      ),
     ),
   );
 }
+
+/// La navegación (barra inferior y menú lateral) es blanca en ambos temas,
+/// como en la especificación del dashboard.
+const _nav = (fondo: Color(0xFFFFFFFF), texto: Color(0xFF5D6878));

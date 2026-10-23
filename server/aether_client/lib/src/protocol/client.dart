@@ -25,6 +25,8 @@ import 'package:aether_client/src/protocol/quoting/quote_detail.dart'
     as _iphg37d0;
 import 'package:aether_client/src/protocol/quoting/quote_result.dart'
     as _i50v1oq7;
+import 'package:aether_client/src/protocol/tablero/tablero_resumen.dart'
+    as _ixkxqf6p;
 import 'package:aether_client/src/protocol/tenants/tenant.dart' as _ivairilz;
 import 'package:aether_client/src/protocol/users/app_user.dart' as _ixtuw7mm;
 import 'package:aether_client/src/protocol/users/role.dart' as _i1fubttj;
@@ -483,6 +485,24 @@ class EndpointQuote extends _isc.EndpointRef {
       );
 }
 
+/// Resumen del tablero del planeador.
+/// {@category Endpoint}
+class EndpointTablero extends _isc.EndpointRef {
+  EndpointTablero(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'tablero';
+
+  /// Indicadores y próximos eventos del tenant de la sesión. El coordinador
+  /// solo cuenta sus eventos asignados y no recibe montos.
+  _ida.Future<_ixkxqf6p.TableroResumen> resumen() =>
+      caller.callServerEndpoint<_ixkxqf6p.TableroResumen>(
+        'tablero',
+        'resumen',
+        {},
+      );
+}
+
 /// Alta de planeadores. Solo el super admin de Aether; vive aparte de los
 /// endpoints de tenant (ver CLAUDE.md sección 4).
 /// {@category Endpoint}
@@ -606,6 +626,7 @@ class Client extends _isc.ServerpodClientShared {
     greeting = EndpointGreeting(this);
     portal = EndpointPortal(this);
     quote = EndpointQuote(this);
+    tablero = EndpointTablero(this);
     tenantAdmin = EndpointTenantAdmin(this);
     equipo = EndpointEquipo(this);
     modules = Modules(this);
@@ -627,6 +648,8 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointQuote quote;
 
+  late final EndpointTablero tablero;
+
   late final EndpointTenantAdmin tenantAdmin;
 
   late final EndpointEquipo equipo;
@@ -643,6 +666,7 @@ class Client extends _isc.ServerpodClientShared {
     'greeting': greeting,
     'portal': portal,
     'quote': quote,
+    'tablero': tablero,
     'tenantAdmin': tenantAdmin,
     'equipo': equipo,
   };
