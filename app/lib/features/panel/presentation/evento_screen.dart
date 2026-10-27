@@ -11,6 +11,7 @@ import 'dialogo_link_portal.dart';
 import 'etiquetas_evento.dart';
 import 'seccion_avisos.dart';
 import 'seccion_cotizaciones.dart';
+import 'seccion_invitados.dart';
 import 'seccion_pagos.dart';
 import 'seccion_pendientes.dart';
 
@@ -163,6 +164,8 @@ class _Contenido extends ConsumerWidget {
           SeccionPagos(eventoId: evento.id),
           const SizedBox(height: 16),
         ],
+        SeccionInvitados(eventoId: evento.id),
+        const SizedBox(height: 16),
         SeccionPendientes(eventoId: evento.id),
         const SizedBox(height: 16),
         SeccionAvisos(eventoId: evento.id),

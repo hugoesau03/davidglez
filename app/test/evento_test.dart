@@ -17,6 +17,7 @@ Widget _app(
     eventoDetalleProvider.overrideWith((ref, id) async => detalle),
     avisosProvider.overrideWith((ref, id) async => avisos),
     cotizacionesProvider.overrideWith((ref, id) async => const []),
+    invitadosProvider.overrideWith((ref, id) async => const []),
     tareasProvider.overrideWith((ref, id) async => const []),
     yoProvider.overrideWith(
       (ref) async => AppUser(

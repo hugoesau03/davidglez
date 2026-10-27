@@ -1,0 +1,124 @@
+import 'package:aether_app/features/panel/data/panel_providers.dart';
+import 'package:aether_app/features/panel/presentation/seccion_invitados.dart';
+import 'package:aether_client/aether_client.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ui/ui.dart';
+
+final _id = UuidValue.fromString('01a1662e-18a6-7d46-ab6f-34358e4a0337');
+
+InvitadoInfo _info() => InvitadoInfo(
+  guest: Guest(
+    id: _id,
+    tenantId: _id,
+    eventId: _id,
+    name: 'Ana López',
+    seatsAssigned: 4,
+    seatsConfirmed: 3,
+    tableLabel: '3',
+    rsvp: EstadoRsvp.confirmado,
+  ),
+  token: 'id.firma',
+  entered: 0,
+);
+
+class _Falsa implements GestionInvitados {
+  List<NuevoInvitado>? agregados;
+  bool eliminado = false;
+
+  @override
+  Future<void> agregar(UuidValue e, List<NuevoInvitado> n) async =>
+      agregados = n;
+
+  @override
+  Future<void> eliminar(UuidValue e, UuidValue i) async => eliminado = true;
+}
+
+Widget _app(List<InvitadoInfo> lista, [GestionInvitados? gestion]) =>
+    ProviderScope(
+      overrides: [
+        invitadosProvider.overrideWith((ref, id) async => lista),
+        if (gestion != null)
+          gestionInvitadosProvider.overrideWithValue(gestion),
+      ],
+      child: MaterialApp(
+        theme: temaAether(brillo: Brightness.dark, familiaFuente: null),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: SeccionInvitados(eventoId: _id, base: 'https://x.mx'),
+          ),
+        ),
+      ),
+    );
+
+void main() {
+  testWidgets('sin invitados lo explica', (tester) async {
+    await tester.pumpWidget(_app([]));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Aún no hay invitados.'), findsOneWidget);
+  });
+
+  testWidgets('resume invitaciones, lugares y confirmados', (tester) async {
+    await tester.pumpWidget(_app([_info()]));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('1 invitaciones · 4 lugares · 3 confirmados'),
+      findsOneWidget,
+    );
+    expect(find.text('Confirmado · 3 de 4 lugares · Mesa 3'), findsOneWidget);
+  });
+
+  testWidgets('pegar filas de Excel agrega los invitados', (tester) async {
+    final falsa = _Falsa();
+    await tester.pumpWidget(_app([], falsa));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Agregar'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byType(TextField),
+      'Ana López, 5512345678, 4, 3\nBeto',
+    );
+    await tester.pump();
+    expect(find.text('2 invitaciones listas'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Agregar'));
+    await tester.pumpAndSettle();
+
+    expect(falsa.agregados?.map((n) => n.name), ['Ana López', 'Beto']);
+    expect(falsa.agregados?.first.seats, 4);
+  });
+
+  testWidgets('una fila inválida bloquea el alta y dice por qué', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app([]));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Agregar'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Ana,,99');
+    await tester.pump();
+
+    expect(find.text('Línea 1: lugares debe ser de 1 a 50.'), findsOneWidget);
+    expect(
+      tester
+          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Agregar'))
+          .onPressed,
+      isNull,
+    );
+  });
+
+  testWidgets('eliminar llama al servidor', (tester) async {
+    final falsa = _Falsa();
+    await tester.pumpWidget(_app([_info()], falsa));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Eliminar invitado'));
+    await tester.pumpAndSettle();
+
+    expect(falsa.eliminado, isTrue);
+  });
+}

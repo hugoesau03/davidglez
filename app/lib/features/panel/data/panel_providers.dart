@@ -350,3 +350,28 @@ final guardarArticuloProvider =
             ref.invalidate(inventarioProvider);
           },
     );
+
+final invitadosProvider = FutureProvider.autoDispose
+    .family<List<InvitadoInfo>, UuidValue>(
+      (ref, eventoId) => client.invitados.listar(eventoId),
+    );
+
+class GestionInvitados {
+  GestionInvitados(this._ref);
+
+  final Ref _ref;
+
+  Future<void> agregar(UuidValue eventoId, List<NuevoInvitado> nuevos) async {
+    await client.invitados.agregar(eventoId, nuevos);
+    _ref.invalidate(invitadosProvider(eventoId));
+  }
+
+  Future<void> eliminar(UuidValue eventoId, UuidValue invitadoId) async {
+    await client.invitados.eliminar(invitadoId);
+    _ref.invalidate(invitadosProvider(eventoId));
+  }
+}
+
+final gestionInvitadosProvider = Provider<GestionInvitados>(
+  GestionInvitados.new,
+);
