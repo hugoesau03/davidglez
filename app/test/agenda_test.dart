@@ -194,4 +194,37 @@ void main() {
       isNull,
     );
   });
+
+  testWidgets('el calendario marca los días con citas y lista el elegido', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_app([_cita()]));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Calendario'));
+    await tester.pumpAndSettle();
+
+    expect(find.bySemanticsLabel('5, 1 cita'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('5, 1 cita'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('5 de marzo'), findsOneWidget);
+    expect(find.text('Degustación · Menú de boda'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('6'));
+    await tester.pumpAndSettle();
+    expect(find.text('No hay citas este día.'), findsOneWidget);
+  });
+
+  test('citasPorDia agrupa por día y omite canceladas', () {
+    final r = citasPorDia([
+      _cita(),
+      _cita(estado: EstadoCita.cancelada),
+    ], DateTime(2027, 3));
+    expect(r.keys, [5]);
+    expect(r[5], hasLength(1));
+  });
 }

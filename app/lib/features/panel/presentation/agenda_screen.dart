@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/panel_providers.dart';
-import 'calendario_eventos.dart' show mesesDelAnio;
+import 'calendario_eventos.dart' show celdasDelMes, mesesDelAnio;
 import 'etiquetas_evento.dart';
 
 String etiquetaTipoCita(TipoCita t) => switch (t) {
@@ -32,7 +32,7 @@ String etiquetaConfirmacion(ConfirmacionCita c) => switch (c) {
 String horaTexto(DateTime t) =>
     '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
-enum VistaAgenda { dia, semana, lista }
+enum VistaAgenda { dia, semana, lista, calendario }
 
 /// Rango [desde, hasta) de la vista en torno a [ancla] (hora local). La
 /// semana empieza en lunes y la lista cubre el mes.
@@ -50,7 +50,7 @@ RangoAgenda rangoDeAgenda(VistaAgenda vista, DateTime ancla) {
         hasta: DateTime(lunes.year, lunes.month, lunes.day + 7),
       );
     }(),
-    VistaAgenda.lista => (
+    VistaAgenda.lista || VistaAgenda.calendario => (
       desde: DateTime(dia.year, dia.month),
       hasta: DateTime(dia.year, dia.month + 1),
     ),
@@ -65,7 +65,8 @@ DateTime moverAncla(VistaAgenda vista, DateTime ancla, int pasos) =>
         ancla.month,
         ancla.day + 7 * pasos,
       ),
-      VistaAgenda.lista => DateTime(ancla.year, ancla.month + pasos),
+      VistaAgenda.lista ||
+      VistaAgenda.calendario => DateTime(ancla.year, ancla.month + pasos),
     };
 
 String tituloDeRango(VistaAgenda vista, RangoAgenda r) => switch (vista) {
@@ -75,7 +76,8 @@ String tituloDeRango(VistaAgenda vista, RangoAgenda r) => switch (vista) {
     '${r.desde.day} ${mesesDelAnio[r.desde.month - 1]} – '
         '${r.hasta.subtract(const Duration(days: 1)).day} '
         '${mesesDelAnio[r.hasta.subtract(const Duration(days: 1)).month - 1]}',
-  VistaAgenda.lista => '${mesesDelAnio[r.desde.month - 1]} ${r.desde.year}',
+  VistaAgenda.lista || VistaAgenda.calendario =>
+    '${mesesDelAnio[r.desde.month - 1]} ${r.desde.year}',
 };
 
 /// Agenda de citas: visitas, degustaciones, pruebas y juntas, en vista de
@@ -248,6 +250,10 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                 ButtonSegment(value: VistaAgenda.dia, label: Text('Día')),
                 ButtonSegment(value: VistaAgenda.semana, label: Text('Semana')),
                 ButtonSegment(value: VistaAgenda.lista, label: Text('Lista')),
+                ButtonSegment(
+                  value: VistaAgenda.calendario,
+                  label: Text('Calendario'),
+                ),
               ],
               selected: {_vista},
               onSelectionChanged: (v) => setState(() => _vista = v.first),
@@ -262,7 +268,15 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                   child: const Text('No pudimos cargar la agenda. Reintentar'),
                 ),
               ),
-              data: (lista) => lista.isEmpty
+              data: (lista) => _vista == VistaAgenda.calendario
+                  ? _CalendarioCitas(
+                      mes: rango.desde,
+                      citas: lista,
+                      tarjeta: _tarjeta,
+                      diaInicial: _ancla,
+                      alElegirDia: (d) => setState(() => _ancla = d),
+                    )
+                  : lista.isEmpty
                   ? Center(
                       child: Text(
                         _vista == VistaAgenda.lista
@@ -500,6 +514,164 @@ class _DialogoCitaState extends State<DialogoCita> {
           child: Text(mover ? 'Mover' : 'Agendar'),
         ),
       ],
+    );
+  }
+}
+
+/// Citas del mes agrupadas por día del mes (hora local); sin canceladas.
+Map<int, List<CitaInfo>> citasPorDia(List<CitaInfo> citas, DateTime mes) {
+  final porDia = <int, List<CitaInfo>>{};
+  for (final c in citas) {
+    if (c.appointment.status == EstadoCita.cancelada) continue;
+    final f = c.appointment.startsAt.toLocal();
+    if (f.year == mes.year && f.month == mes.month) {
+      porDia.putIfAbsent(f.day, () => []).add(c);
+    }
+  }
+  return porDia;
+}
+
+/// Vista de calendario mensual: cada día con sus citas; al tocar un día se
+/// listan abajo con sus acciones.
+class _CalendarioCitas extends StatelessWidget {
+  const _CalendarioCitas({
+    required this.mes,
+    required this.citas,
+    required this.tarjeta,
+    required this.diaInicial,
+    required this.alElegirDia,
+  });
+
+  final DateTime mes;
+  final List<CitaInfo> citas;
+  final Widget Function(CitaInfo) tarjeta;
+  final DateTime diaInicial;
+  final ValueChanged<DateTime> alElegirDia;
+
+  @override
+  Widget build(BuildContext context) {
+    final porDia = citasPorDia(citas, mes);
+    final celdas = celdasDelMes(mes.year, mes.month);
+    while (celdas.length % 7 != 0) {
+      celdas.add(null);
+    }
+    final tema = Theme.of(context);
+    final seleccionado =
+        diaInicial.year == mes.year && diaInicial.month == mes.month
+        ? diaInicial.day
+        : null;
+    final delDia = seleccionado == null
+        ? const <CitaInfo>[]
+        : (porDia[seleccionado] ?? const <CitaInfo>[]);
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(8, 0, 8, 96),
+      children: [
+        Row(
+          children: [
+            for (final d in const ['L', 'M', 'M', 'J', 'V', 'S', 'D'])
+              Expanded(child: Center(child: Text(d))),
+          ],
+        ),
+        for (var f = 0; f < celdas.length ~/ 7; f++)
+          Row(
+            children: [
+              for (var c = 0; c < 7; c++)
+                Expanded(
+                  child: _CeldaDia(
+                    dia: celdas[f * 7 + c]?.day,
+                    citas: porDia[celdas[f * 7 + c]?.day] ?? const [],
+                    seleccionada: celdas[f * 7 + c]?.day == seleccionado,
+                    alTocar: celdas[f * 7 + c] == null
+                        ? null
+                        : () => alElegirDia(
+                            DateTime(
+                              mes.year,
+                              mes.month,
+                              celdas[f * 7 + c]!.day,
+                            ),
+                          ),
+                  ),
+                ),
+            ],
+          ),
+        const SizedBox(height: 12),
+        if (seleccionado != null)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Text(
+              '$seleccionado de ${mesesDelAnio[mes.month - 1].toLowerCase()}',
+              style: tema.textTheme.titleSmall,
+            ),
+          ),
+        if (seleccionado != null && delDia.isEmpty)
+          const Padding(
+            padding: EdgeInsets.all(8),
+            child: Text('No hay citas este día.'),
+          ),
+        for (final c in delDia) tarjeta(c),
+      ],
+    );
+  }
+}
+
+class _CeldaDia extends StatelessWidget {
+  const _CeldaDia({
+    required this.dia,
+    required this.citas,
+    required this.seleccionada,
+    required this.alTocar,
+  });
+
+  final int? dia;
+  final List<CitaInfo> citas;
+  final bool seleccionada;
+  final VoidCallback? alTocar;
+
+  @override
+  Widget build(BuildContext context) {
+    if (dia == null) return const SizedBox(height: 64);
+    final tema = Theme.of(context);
+    final etiqueta = citas.isEmpty
+        ? '$dia'
+        : '$dia, ${citas.length == 1 ? '1 cita' : '${citas.length} citas'}';
+    return Semantics(
+      label: etiqueta,
+      button: true,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: alTocar,
+        child: Container(
+          height: 64,
+          margin: const EdgeInsets.all(1),
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: seleccionada ? tema.colorScheme.primaryContainer : null,
+            border: Border.all(color: tema.colorScheme.outlineVariant),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('$dia', style: tema.textTheme.labelSmall),
+              if (citas.isNotEmpty)
+                Container(
+                  margin: const EdgeInsets.only(top: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  decoration: BoxDecoration(
+                    color: tema.colorScheme.primary,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    '${citas.length}',
+                    style: tema.textTheme.labelSmall?.copyWith(
+                      color: tema.colorScheme.onPrimary,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
