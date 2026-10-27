@@ -34,6 +34,13 @@ final crearEventoProvider =
 final eventoDetalleProvider = FutureProvider.autoDispose
     .family<EventDetail, UuidValue>((ref, id) => client.eventos.detalle(id));
 
+/// Genera el link del portal del cliente (revoca el anterior).
+final generarLinkPortalProvider =
+    Provider<Future<PortalLink> Function(UuidValue)>(
+      (ref) =>
+          (id) => client.equipo.generarLinkPortal(id),
+    );
+
 /// Cambio de etapa de un evento; los tests lo reemplazan por uno falso.
 final cambiarEtapaProvider =
     Provider<Future<EventDetail> Function(UuidValue, EstadoEvento, String?)>(

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
 
 import '../data/panel_providers.dart';
+import 'dialogo_link_portal.dart';
 import 'etiquetas_evento.dart';
 
 /// Expediente de un evento (P5 · Resumen). Las demás pestañas se agregan
@@ -122,6 +123,14 @@ class _Contenido extends ConsumerWidget {
                 onPressed: () => _cambiar(context, ref, EstadoEvento.prospecto),
                 child: const Text('Reabrir'),
               ),
+            OutlinedButton.icon(
+              onPressed: () => showDialog<void>(
+                context: context,
+                builder: (_) => DialogoLinkPortal(evento: evento),
+              ),
+              icon: const Icon(Icons.link),
+              label: const Text('Link del portal'),
+            ),
           ],
         ),
         const SizedBox(height: 16),
