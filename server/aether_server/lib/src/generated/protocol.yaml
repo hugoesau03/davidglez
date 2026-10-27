@@ -35,6 +35,11 @@ eventos:
   - cambiarEtapa:
 greeting:
   - hello:
+pagos:
+  - resumen:
+  - agregar:
+  - registrarPago:
+  - eliminar:
 portal:
   - miEvento:
   - formulario:

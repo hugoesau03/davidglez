@@ -44,6 +44,10 @@ import 'events/event_detail.dart' as _indy3di7;
 import 'events/event_summary.dart' as _i41vm8xm;
 import 'events/nuevo_evento.dart' as _ibq7acxb;
 import 'greetings/greeting.dart' as _izw8z7ou;
+import 'pagos/estado_pago.dart' as _ieh7k6ww;
+import 'pagos/event_payment.dart' as _iekxjly3;
+import 'pagos/portal_pago.dart' as _iaq5my6s;
+import 'pagos/resumen_pagos.dart' as _imo4jhrw;
 import 'portal/portal_event.dart' as _iky0dzqh;
 import 'portal/portal_link.dart' as _ipilyohc;
 import 'quoting/campo_completo.dart' as _iaukd4dh;
@@ -92,6 +96,10 @@ export 'events/event_detail.dart';
 export 'events/event_summary.dart';
 export 'events/nuevo_evento.dart';
 export 'greetings/greeting.dart';
+export 'pagos/estado_pago.dart';
+export 'pagos/event_payment.dart';
+export 'pagos/portal_pago.dart';
+export 'pagos/resumen_pagos.dart';
 export 'portal/portal_event.dart';
 export 'portal/portal_link.dart';
 export 'quoting/campo_completo.dart';
@@ -670,6 +678,122 @@ class Protocol extends _is.DatabaseSerializationManager {
         ),
       ],
       indexes: [],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'event_payment',
+      dartName: 'EventPayment',
+      schema: 'public',
+      module: 'aether',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isp.ColumnDefinition(
+          name: 'tenantId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'eventId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'concept',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'amount',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'dueDate',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+        ),
+        _isp.ColumnDefinition(
+          name: 'status',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'protocol:EstadoPago',
+          columnDefault: '\'pendiente\'',
+        ),
+        _isp.ColumnDefinition(
+          name: 'method',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'paidAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+        _isp.ColumnDefinition(
+          name: 'updatedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'event_payment_fk_0',
+          columns: ['tenantId'],
+          referenceTable: 'tenant',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'event_payment_fk_1',
+          columns: ['eventId'],
+          referenceTable: 'event',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'event_payment_event_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'eventId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
       managed: true,
     ),
     _isp.TableDefinition(
@@ -1944,6 +2068,18 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _izw8z7ou.Greeting) {
       return _izw8z7ou.Greeting.fromJson(data) as T;
     }
+    if (t == _ieh7k6ww.EstadoPago) {
+      return _ieh7k6ww.EstadoPago.fromJson(data) as T;
+    }
+    if (t == _iekxjly3.EventPayment) {
+      return _iekxjly3.EventPayment.fromJson(data) as T;
+    }
+    if (t == _iaq5my6s.PortalPago) {
+      return _iaq5my6s.PortalPago.fromJson(data) as T;
+    }
+    if (t == _imo4jhrw.ResumenPagos) {
+      return _imo4jhrw.ResumenPagos.fromJson(data) as T;
+    }
     if (t == _iky0dzqh.PortalEvent) {
       return _iky0dzqh.PortalEvent.fromJson(data) as T;
     }
@@ -2091,6 +2227,18 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _is.getType<_izw8z7ou.Greeting?>()) {
       return (data != null ? _izw8z7ou.Greeting.fromJson(data) : null) as T;
     }
+    if (t == _is.getType<_ieh7k6ww.EstadoPago?>()) {
+      return (data != null ? _ieh7k6ww.EstadoPago.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_iekxjly3.EventPayment?>()) {
+      return (data != null ? _iekxjly3.EventPayment.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_iaq5my6s.PortalPago?>()) {
+      return (data != null ? _iaq5my6s.PortalPago.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_imo4jhrw.ResumenPagos?>()) {
+      return (data != null ? _imo4jhrw.ResumenPagos.fromJson(data) : null) as T;
+    }
     if (t == _is.getType<_iky0dzqh.PortalEvent?>()) {
       return (data != null ? _iky0dzqh.PortalEvent.fromJson(data) : null) as T;
     }
@@ -2204,6 +2352,12 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _is.getType<_ii2q487v.Role?>()) {
       return (data != null ? _ii2q487v.Role.fromJson(data) : null) as T;
     }
+    if (t == List<_iekxjly3.EventPayment>) {
+      return (data as List)
+              .map((e) => deserialize<_iekxjly3.EventPayment>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_ihg11vp8.PortalAviso>) {
       return (data as List)
               .map((e) => deserialize<_ihg11vp8.PortalAviso>(e))
@@ -2213,6 +2367,12 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == List<_iqyf0d7h.PortalTarea>) {
       return (data as List)
               .map((e) => deserialize<_iqyf0d7h.PortalTarea>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_iaq5my6s.PortalPago>) {
+      return (data as List)
+              .map((e) => deserialize<_iaq5my6s.PortalPago>(e))
               .toList()
           as T;
     }
@@ -2386,6 +2546,10 @@ class Protocol extends _is.DatabaseSerializationManager {
       _i41vm8xm.EventSummary => 'EventSummary',
       _ibq7acxb.NuevoEvento => 'NuevoEvento',
       _izw8z7ou.Greeting => 'Greeting',
+      _ieh7k6ww.EstadoPago => 'EstadoPago',
+      _iekxjly3.EventPayment => 'EventPayment',
+      _iaq5my6s.PortalPago => 'PortalPago',
+      _imo4jhrw.ResumenPagos => 'ResumenPagos',
       _iky0dzqh.PortalEvent => 'PortalEvent',
       _ipilyohc.PortalLink => 'PortalLink',
       _iaukd4dh.CampoCompleto => 'CampoCompleto',
@@ -2464,6 +2628,14 @@ class Protocol extends _is.DatabaseSerializationManager {
         return 'NuevoEvento';
       case _izw8z7ou.Greeting():
         return 'Greeting';
+      case _ieh7k6ww.EstadoPago():
+        return 'EstadoPago';
+      case _iekxjly3.EventPayment():
+        return 'EventPayment';
+      case _iaq5my6s.PortalPago():
+        return 'PortalPago';
+      case _imo4jhrw.ResumenPagos():
+        return 'ResumenPagos';
       case _iky0dzqh.PortalEvent():
         return 'PortalEvent';
       case _ipilyohc.PortalLink():
@@ -2601,6 +2773,18 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (dataClassName == 'Greeting') {
       return deserialize<_izw8z7ou.Greeting>(data['data']);
+    }
+    if (dataClassName == 'EstadoPago') {
+      return deserialize<_ieh7k6ww.EstadoPago>(data['data']);
+    }
+    if (dataClassName == 'EventPayment') {
+      return deserialize<_iekxjly3.EventPayment>(data['data']);
+    }
+    if (dataClassName == 'PortalPago') {
+      return deserialize<_iaq5my6s.PortalPago>(data['data']);
+    }
+    if (dataClassName == 'ResumenPagos') {
+      return deserialize<_imo4jhrw.ResumenPagos>(data['data']);
     }
     if (dataClassName == 'PortalEvent') {
       return deserialize<_iky0dzqh.PortalEvent>(data['data']);
@@ -2749,6 +2933,8 @@ class Protocol extends _is.DatabaseSerializationManager {
         return _iq85vlc4.EventClient.t;
       case _iq09ghc5.Event:
         return _iq09ghc5.Event.t;
+      case _iekxjly3.EventPayment:
+        return _iekxjly3.EventPayment.t;
       case _i8bif7g3.PricingRule:
         return _i8bif7g3.PricingRule.t;
       case _iait4rch.Quote:

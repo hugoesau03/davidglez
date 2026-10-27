@@ -1,0 +1,6 @@
+### Estado de un pago del plan de pagos.
+enum: EstadoPago
+serialized: byName
+values:
+  - pendiente
+  - pagado

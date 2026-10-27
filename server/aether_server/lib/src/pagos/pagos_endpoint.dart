@@ -1,0 +1,209 @@
+import 'package:dominio/dominio.dart' as dom;
+import 'package:serverpod/serverpod.dart';
+
+import '../audit/auditoria.dart';
+import '../auth/contexto.dart';
+import '../events/eventos.dart';
+import '../generated/protocol.dart';
+
+/// Totales del plan de pagos. [hoy] llega como parámetro para que sea una
+/// función pura (los vencidos son los pendientes con fecha anterior a hoy).
+ResumenPagos resumirPagos(List<EventPayment> pagos, DateTime hoy) {
+  final dia = dom.fechaParaServidor(hoy);
+  var planeado = 0;
+  var pagado = 0;
+  var vencido = 0;
+  for (final p in pagos) {
+    planeado += p.amount;
+    if (p.status == EstadoPago.pagado) {
+      pagado += p.amount;
+    } else if (p.dueDate.toUtc().isBefore(dia)) {
+      vencido += p.amount;
+    }
+  }
+  return ResumenPagos(
+    payments: ordenarPagos(pagos),
+    planned: planeado,
+    paid: pagado,
+    pending: planeado - pagado,
+    overdue: vencido,
+  );
+}
+
+/// Por fecha límite; a igualdad, por orden de creación.
+List<EventPayment> ordenarPagos(List<EventPayment> pagos) {
+  final lista = [...pagos];
+  lista.sort((a, b) {
+    final porFecha = a.dueDate.compareTo(b.dueDate);
+    return porFecha != 0 ? porFecha : a.createdAt.compareTo(b.createdAt);
+  });
+  return lista;
+}
+
+/// Plan de pagos de un evento (P7, ver CLAUDE.md sección 8). Es información
+/// financiera: solo el admin la ve y la edita.
+class PagosEndpoint extends Endpoint {
+  @override
+  bool get requireLogin => true;
+
+  Future<ContextoEquipo> _admin(Session session) =>
+      requerirEquipo(session, roles: {Role.adminPlaneador});
+
+  Future<ResumenPagos> resumen(Session session, UuidValue eventId) async {
+    final ctx = await _admin(session);
+    await eventoOperable(session, ctx, eventId);
+    return _resumen(session, ctx, eventId);
+  }
+
+  Future<ResumenPagos> agregar(
+    Session session,
+    UuidValue eventId,
+    String concept,
+    int amount,
+    DateTime dueDate,
+  ) async {
+    final ctx = await _admin(session);
+    await eventoOperable(session, ctx, eventId);
+    final concepto = concept.trim();
+    if (concepto.isEmpty) {
+      throw _invalida('Escribe el concepto del pago.');
+    }
+    if (amount <= 0) throw _invalida('El monto debe ser mayor a cero.');
+
+    await session.db.transaction((tx) async {
+      final pago = await EventPayment.db.insertRow(
+        session,
+        EventPayment(
+          tenantId: ctx.tenantId,
+          eventId: eventId,
+          concept: concepto,
+          amount: amount,
+          dueDate: dom.fechaParaServidor(dueDate.toUtc()),
+        ),
+        transaction: tx,
+      );
+      await _auditar(session, ctx, tx, pago.id!, 'create', null, {
+        'eventId': eventId.toString(),
+        'concept': concepto,
+        'amount': amount,
+      });
+    });
+    return _resumen(session, ctx, eventId);
+  }
+
+  /// Registra que el cliente pagó. Por defecto, hoy.
+  Future<ResumenPagos> registrarPago(
+    Session session,
+    UuidValue paymentId,
+    String method,
+    DateTime? paidAt,
+  ) async {
+    final ctx = await _admin(session);
+    final pago = await _pago(session, ctx, paymentId);
+    if (pago.status == EstadoPago.pagado) {
+      throw AetherException(
+        code: 'invalid_transition',
+        message: 'Este pago ya está registrado.',
+      );
+    }
+    final metodo = method.trim();
+    if (metodo.isEmpty) throw _invalida('Indica cómo pagó el cliente.');
+
+    final fecha = (paidAt ?? DateTime.now()).toUtc();
+    await session.db.transaction((tx) async {
+      await EventPayment.db.updateRow(
+        session,
+        pago.copyWith(
+          status: EstadoPago.pagado,
+          method: metodo,
+          paidAt: fecha,
+          updatedAt: DateTime.now().toUtc(),
+        ),
+        transaction: tx,
+      );
+      await _auditar(
+        session,
+        ctx,
+        tx,
+        pago.id!,
+        'paid',
+        {'status': pago.status.name},
+        {'status': 'pagado', 'method': metodo, 'amount': pago.amount},
+      );
+    });
+    return _resumen(session, ctx, pago.eventId);
+  }
+
+  /// Quita un pago que aún no se ha cobrado (un pagado no se borra).
+  Future<ResumenPagos> eliminar(Session session, UuidValue paymentId) async {
+    final ctx = await _admin(session);
+    final pago = await _pago(session, ctx, paymentId);
+    if (pago.status == EstadoPago.pagado) {
+      throw _invalida('Un pago registrado no se puede eliminar.');
+    }
+    await session.db.transaction((tx) async {
+      await EventPayment.db.deleteRow(session, pago, transaction: tx);
+      await _auditar(
+        session,
+        ctx,
+        tx,
+        pago.id!,
+        'delete',
+        {'concept': pago.concept, 'amount': pago.amount},
+        null,
+      );
+    });
+    return _resumen(session, ctx, pago.eventId);
+  }
+
+  Future<ResumenPagos> _resumen(
+    Session session,
+    ContextoEquipo ctx,
+    UuidValue eventId,
+  ) async => resumirPagos(
+    await EventPayment.db.find(
+      session,
+      where: (t) => t.eventId.equals(eventId) & t.tenantId.equals(ctx.tenantId),
+    ),
+    DateTime.now(),
+  );
+
+  Future<EventPayment> _pago(
+    Session session,
+    ContextoEquipo ctx,
+    UuidValue id,
+  ) async {
+    final p = await EventPayment.db.findFirstRow(
+      session,
+      where: (t) => t.id.equals(id) & t.tenantId.equals(ctx.tenantId),
+    );
+    if (p == null) {
+      throw AetherException(code: 'not_found', message: 'El pago no existe.');
+    }
+    await eventoOperable(session, ctx, p.eventId);
+    return p;
+  }
+
+  Future<void> _auditar(
+    Session session,
+    ContextoEquipo ctx,
+    Transaction tx,
+    UuidValue id,
+    String action,
+    Map<String, Object?>? before,
+    Map<String, Object?>? after,
+  ) => registrarAuditoria(
+    session,
+    tenantId: ctx.tenantId,
+    actor: Actor.equipo(ctx.userId),
+    entity: 'event_payment',
+    entityId: id,
+    action: action,
+    before: before,
+    after: after,
+    transaction: tx,
+  );
+
+  AetherException _invalida(String mensaje) =>
+      AetherException(code: 'invalid_request', message: mensaje);
+}

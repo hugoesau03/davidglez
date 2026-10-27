@@ -1,0 +1,30 @@
+### Un pago del plan de pagos de un evento. Ver CLAUDE.md secciones 5 y 11.
+### Montos en centavos.
+class: EventPayment
+table: event_payment
+
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  tenantId: UuidValue
+  tenant: Tenant?, relation(field=tenantId)
+
+  eventId: UuidValue
+  event: Event?, relation(field=eventId)
+
+  concept: String
+  amount: int
+  ### Fecha límite, sin hora.
+  dueDate: DateTime
+
+  status: EstadoPago, default=pendiente
+  ### "efectivo", "transferencia", "tarjeta"...
+  method: String?
+  paidAt: DateTime?
+
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+
+indexes:
+  event_payment_event_idx:
+    fields: eventId

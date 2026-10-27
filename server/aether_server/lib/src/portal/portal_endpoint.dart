@@ -4,6 +4,7 @@ import '../audit/auditoria.dart';
 import '../generated/protocol.dart';
 import '../quoting/cotizaciones.dart';
 import '../cambios/cambios_endpoint.dart';
+import '../pagos/pagos_endpoint.dart';
 import '../quoting/formulario_arbol.dart';
 import '../tasks/tareas_endpoint.dart';
 import 'portal_tokens.dart';
@@ -52,6 +53,22 @@ class PortalEndpoint extends Endpoint {
           PortalTarea(title: t.title, dueDate: t.dueDate, done: t.done),
       ],
       pendingChange: await cambioPendienteDelCliente(session, evento),
+      payments: [
+        for (final p in ordenarPagos(
+          await EventPayment.db.find(
+            session,
+            where: (t) =>
+                t.eventId.equals(evento.id!) &
+                t.tenantId.equals(evento.tenantId),
+          ),
+        ))
+          PortalPago(
+            concept: p.concept,
+            amount: p.amount,
+            dueDate: p.dueDate,
+            paid: p.status == EstadoPago.pagado,
+          ),
+      ],
     );
   }
 

@@ -23,3 +23,5 @@ fields:
   tasks: List<PortalTarea>
   ### Su propuesta de cotización en revisión, si hay una.
   pendingChange: PortalCambio?
+  ### Su plan de pagos, por fecha límite.
+  payments: List<PortalPago>

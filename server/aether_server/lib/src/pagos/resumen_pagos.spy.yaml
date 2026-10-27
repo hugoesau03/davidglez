@@ -1,0 +1,11 @@
+### Plan de pagos de un evento con sus totales, para el panel (P7).
+class: ResumenPagos
+
+fields:
+  payments: List<EventPayment>
+  ### Suma de todos los pagos del plan.
+  planned: int
+  paid: int
+  pending: int
+  ### Pagos pendientes con fecha límite ya vencida.
+  overdue: int

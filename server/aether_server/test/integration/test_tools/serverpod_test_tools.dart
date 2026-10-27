@@ -33,6 +33,8 @@ import 'package:aether_server/src/generated/events/nuevo_evento.dart'
     as _il48ax7r;
 import 'package:aether_server/src/generated/greetings/greeting.dart'
     as _iw2kk83n;
+import 'package:aether_server/src/generated/pagos/resumen_pagos.dart'
+    as _iwmpgsj5;
 import 'package:aether_server/src/generated/portal/portal_event.dart'
     as _i4gndjtt;
 import 'package:aether_server/src/generated/portal/portal_link.dart'
@@ -220,6 +222,8 @@ class TestEndpoints {
 
   late final _GreetingEndpoint greeting;
 
+  late final _PagosEndpoint pagos;
+
   late final _PortalEndpoint portal;
 
   late final _FormulariosEndpoint formularios;
@@ -281,6 +285,10 @@ class _InternalTestEndpoints extends TestEndpoints
       serializationManager,
     );
     greeting = _GreetingEndpoint(
+      endpoints,
+      serializationManager,
+    );
+    pagos = _PagosEndpoint(
       endpoints,
       serializationManager,
     );
@@ -1291,6 +1299,155 @@ class _GreetingEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<_iw2kk83n.Greeting>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
+class _PagosEndpoint {
+  _PagosEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<_iwmpgsj5.ResumenPagos> resumen(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue eventId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'pagos',
+            method: 'resumen',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'pagos',
+          methodName: 'resumen',
+          parameters: _ist.testObjectToJson({'eventId': eventId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_iwmpgsj5.ResumenPagos>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_iwmpgsj5.ResumenPagos> agregar(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue eventId,
+    String concept,
+    int amount,
+    DateTime dueDate,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'pagos',
+            method: 'agregar',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'pagos',
+          methodName: 'agregar',
+          parameters: _ist.testObjectToJson({
+            'eventId': eventId,
+            'concept': concept,
+            'amount': amount,
+            'dueDate': dueDate,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_iwmpgsj5.ResumenPagos>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_iwmpgsj5.ResumenPagos> registrarPago(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue paymentId,
+    String method,
+    DateTime? paidAt,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'pagos',
+            method: 'registrarPago',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'pagos',
+          methodName: 'registrarPago',
+          parameters: _ist.testObjectToJson({
+            'paymentId': paymentId,
+            'method': method,
+            'paidAt': paidAt,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_iwmpgsj5.ResumenPagos>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_iwmpgsj5.ResumenPagos> eliminar(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue paymentId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'pagos',
+            method: 'eliminar',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'pagos',
+          methodName: 'eliminar',
+          parameters: _ist.testObjectToJson({'paymentId': paymentId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_iwmpgsj5.ResumenPagos>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

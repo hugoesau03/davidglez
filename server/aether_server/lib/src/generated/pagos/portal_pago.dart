@@ -1,0 +1,116 @@
+/* AUTOMATICALLY GENERATED CODE DO NOT MODIFY */
+/*   To generate run: "serverpod generate"    */
+
+// ignore_for_file: implementation_imports
+// ignore_for_file: library_private_types_in_public_api
+// ignore_for_file: non_constant_identifier_names
+// ignore_for_file: public_member_api_docs
+// ignore_for_file: type_literal_in_constant_pattern
+// ignore_for_file: use_super_parameters
+// ignore_for_file: invalid_use_of_internal_member
+
+// ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:serverpod/serverpod.dart' as _is;
+
+/// Un pago tal como lo ve el cliente en su portal.
+abstract class PortalPago
+    implements _is.SerializableModel, _is.ProtocolSerialization {
+  PortalPago._({
+    required this.concept,
+    required this.amount,
+    required this.dueDate,
+    required this.paid,
+  });
+
+  factory PortalPago({
+    required String concept,
+    required int amount,
+    required DateTime dueDate,
+    required bool paid,
+  }) = _PortalPagoImpl;
+
+  factory PortalPago.fromJson(Map<String, dynamic> jsonSerialization) {
+    return PortalPago(
+      concept: jsonSerialization['concept'] as String,
+      amount: jsonSerialization['amount'] as int,
+      dueDate: _is.DateTimeJsonExtension.fromJson(jsonSerialization['dueDate']),
+      paid: _is.BoolJsonExtension.fromJson(jsonSerialization['paid']),
+    );
+  }
+
+  String concept;
+
+  int amount;
+
+  DateTime dueDate;
+
+  bool paid;
+
+  /// Returns a shallow copy of this [PortalPago]
+  /// with some or all fields replaced by the given arguments.
+  @_is.useResult
+  PortalPago copyWith({
+    String? concept,
+    int? amount,
+    DateTime? dueDate,
+    bool? paid,
+  });
+  @override
+  Map<String, dynamic> toJson() {
+    return {
+      '__className__': 'PortalPago',
+      'concept': concept,
+      'amount': amount,
+      'dueDate': dueDate.toJson(),
+      'paid': paid,
+    };
+  }
+
+  @override
+  Map<String, dynamic> toJsonForProtocol() {
+    return {
+      '__className__': 'PortalPago',
+      'concept': concept,
+      'amount': amount,
+      'dueDate': dueDate.toJson(),
+      'paid': paid,
+    };
+  }
+
+  @override
+  String toString() {
+    return _is.SerializationManager.encode(this);
+  }
+}
+
+class _PortalPagoImpl extends PortalPago {
+  _PortalPagoImpl({
+    required String concept,
+    required int amount,
+    required DateTime dueDate,
+    required bool paid,
+  }) : super._(
+         concept: concept,
+         amount: amount,
+         dueDate: dueDate,
+         paid: paid,
+       );
+
+  /// Returns a shallow copy of this [PortalPago]
+  /// with some or all fields replaced by the given arguments.
+  @_is.useResult
+  @override
+  PortalPago copyWith({
+    String? concept,
+    int? amount,
+    DateTime? dueDate,
+    bool? paid,
+  }) {
+    return PortalPago(
+      concept: concept ?? this.concept,
+      amount: amount ?? this.amount,
+      dueDate: dueDate ?? this.dueDate,
+      paid: paid ?? this.paid,
+    );
+  }
+}

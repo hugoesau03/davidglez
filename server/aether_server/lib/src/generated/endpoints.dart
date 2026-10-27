@@ -42,6 +42,7 @@ import '../clients/clientes_endpoint.dart' as _i51p46jk;
 import '../dev/dev_endpoint.dart' as _ifx9z153;
 import '../events/eventos_endpoint.dart' as _i2ft9i3g;
 import '../greetings/greeting_endpoint.dart' as _il624ik7;
+import '../pagos/pagos_endpoint.dart' as _iydou7lv;
 import '../portal/portal_endpoint.dart' as _iten501y;
 import '../quoting/formularios_endpoint.dart' as _ijd8igof;
 import '../quoting/quote_endpoint.dart' as _iekrs4o0;
@@ -113,6 +114,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'greeting',
+          null,
+        ),
+      'pagos': _iydou7lv.PagosEndpoint()
+        ..initialize(
+          server,
+          'pagos',
           null,
         ),
       'portal': _iten501y.PortalEndpoint()
@@ -762,6 +769,118 @@ class Endpoints extends _is.EndpointDispatch {
                   (endpoints['greeting'] as _il624ik7.GreetingEndpoint).hello(
                     session,
                     params['name'],
+                  ),
+        ),
+      },
+    );
+    connectors['pagos'] = _is.EndpointConnector(
+      name: 'pagos',
+      endpoint: endpoints['pagos']!,
+      methodConnectors: {
+        'resumen': _is.MethodConnector(
+          name: 'resumen',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['pagos'] as _iydou7lv.PagosEndpoint).resumen(
+                    session,
+                    params['eventId'],
+                  ),
+        ),
+        'agregar': _is.MethodConnector(
+          name: 'agregar',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'concept': _is.ParameterDescription(
+              name: 'concept',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'amount': _is.ParameterDescription(
+              name: 'amount',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'dueDate': _is.ParameterDescription(
+              name: 'dueDate',
+              type: _is.getType<DateTime>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['pagos'] as _iydou7lv.PagosEndpoint).agregar(
+                    session,
+                    params['eventId'],
+                    params['concept'],
+                    params['amount'],
+                    params['dueDate'],
+                  ),
+        ),
+        'registrarPago': _is.MethodConnector(
+          name: 'registrarPago',
+          params: {
+            'paymentId': _is.ParameterDescription(
+              name: 'paymentId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'method': _is.ParameterDescription(
+              name: 'method',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'paidAt': _is.ParameterDescription(
+              name: 'paidAt',
+              type: _is.getType<DateTime?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['pagos'] as _iydou7lv.PagosEndpoint).registrarPago(
+                    session,
+                    params['paymentId'],
+                    params['method'],
+                    params['paidAt'],
+                  ),
+        ),
+        'eliminar': _is.MethodConnector(
+          name: 'eliminar',
+          params: {
+            'paymentId': _is.ParameterDescription(
+              name: 'paymentId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['pagos'] as _iydou7lv.PagosEndpoint).eliminar(
+                    session,
+                    params['paymentId'],
                   ),
         ),
       },

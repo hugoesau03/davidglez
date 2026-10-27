@@ -31,6 +31,8 @@ import 'package:aether_client/src/protocol/events/nuevo_evento.dart'
     as _ivppy0ii;
 import 'package:aether_client/src/protocol/greetings/greeting.dart'
     as _imeb8z4j;
+import 'package:aether_client/src/protocol/pagos/resumen_pagos.dart'
+    as _ivh9d8o5;
 import 'package:aether_client/src/protocol/portal/portal_event.dart'
     as _ij5lvfnk;
 import 'package:aether_client/src/protocol/portal/portal_link.dart'
@@ -547,6 +549,62 @@ class EndpointGreeting extends _isc.EndpointRef {
       );
 }
 
+/// Plan de pagos de un evento (P7, ver CLAUDE.md sección 8). Es información
+/// financiera: solo el admin la ve y la edita.
+/// {@category Endpoint}
+class EndpointPagos extends _isc.EndpointRef {
+  EndpointPagos(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'pagos';
+
+  _ida.Future<_ivh9d8o5.ResumenPagos> resumen(_isc.UuidValue eventId) =>
+      caller.callServerEndpoint<_ivh9d8o5.ResumenPagos>(
+        'pagos',
+        'resumen',
+        {'eventId': eventId},
+      );
+
+  _ida.Future<_ivh9d8o5.ResumenPagos> agregar(
+    _isc.UuidValue eventId,
+    String concept,
+    int amount,
+    DateTime dueDate,
+  ) => caller.callServerEndpoint<_ivh9d8o5.ResumenPagos>(
+    'pagos',
+    'agregar',
+    {
+      'eventId': eventId,
+      'concept': concept,
+      'amount': amount,
+      'dueDate': dueDate,
+    },
+  );
+
+  /// Registra que el cliente pagó. Por defecto, hoy.
+  _ida.Future<_ivh9d8o5.ResumenPagos> registrarPago(
+    _isc.UuidValue paymentId,
+    String method,
+    DateTime? paidAt,
+  ) => caller.callServerEndpoint<_ivh9d8o5.ResumenPagos>(
+    'pagos',
+    'registrarPago',
+    {
+      'paymentId': paymentId,
+      'method': method,
+      'paidAt': paidAt,
+    },
+  );
+
+  /// Quita un pago que aún no se ha cobrado (un pagado no se borra).
+  _ida.Future<_ivh9d8o5.ResumenPagos> eliminar(_isc.UuidValue paymentId) =>
+      caller.callServerEndpoint<_ivh9d8o5.ResumenPagos>(
+        'pagos',
+        'eliminar',
+        {'paymentId': paymentId},
+      );
+}
+
 /// Portal del cliente final: entra con el link que comparte el planeador,
 /// sin cuenta ni contraseña (ver CLAUDE.md secciones 1, regla 6, y 13).
 /// El tenant y el evento salen del token, nunca de los parámetros. El
@@ -1001,6 +1059,7 @@ class Client extends _isc.ServerpodClientShared {
     dev = EndpointDev(this);
     eventos = EndpointEventos(this);
     greeting = EndpointGreeting(this);
+    pagos = EndpointPagos(this);
     portal = EndpointPortal(this);
     formularios = EndpointFormularios(this);
     quote = EndpointQuote(this);
@@ -1032,6 +1091,8 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointGreeting greeting;
 
+  late final EndpointPagos pagos;
+
   late final EndpointPortal portal;
 
   late final EndpointFormularios formularios;
@@ -1062,6 +1123,7 @@ class Client extends _isc.ServerpodClientShared {
     'dev': dev,
     'eventos': eventos,
     'greeting': greeting,
+    'pagos': pagos,
     'portal': portal,
     'formularios': formularios,
     'quote': quote,

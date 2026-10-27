@@ -1,0 +1,8 @@
+### Un pago tal como lo ve el cliente en su portal.
+class: PortalPago
+
+fields:
+  concept: String
+  amount: int
+  dueDate: DateTime
+  paid: bool
