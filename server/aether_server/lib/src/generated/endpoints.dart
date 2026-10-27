@@ -2353,6 +2353,17 @@ class Endpoints extends _is.EndpointDispatch {
                   (endpoints['rentabilidad'] as _itajiy33.RentabilidadEndpoint)
                       .reporte(session),
         ),
+        'porCategoria': _is.MethodConnector(
+          name: 'porCategoria',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['rentabilidad'] as _itajiy33.RentabilidadEndpoint)
+                      .porCategoria(session),
+        ),
         'costos': _is.MethodConnector(
           name: 'costos',
           params: {

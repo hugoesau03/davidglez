@@ -64,10 +64,55 @@ CostosEvento _costos({bool conCosto = true}) => CostosEvento(
 );
 
 void main() {
+  test('filtrarPorPeriodo recorta por año, trimestre y mes', () {
+    RentabilidadEvento f(DateTime d) => _fila().copyWith(date: d);
+    final filas = [
+      f(DateTime.utc(2027, 5, 10)),
+      f(DateTime.utc(2027, 6, 1)),
+      f(DateTime.utc(2027, 8, 1)),
+      f(DateTime.utc(2026, 5, 10)),
+    ];
+    final hoy = DateTime.utc(2027, 5, 20);
+    expect(
+      filtrarPorPeriodo(filas, PeriodoRentabilidad.todo, hoy),
+      hasLength(4),
+    );
+    expect(
+      filtrarPorPeriodo(filas, PeriodoRentabilidad.anio, hoy),
+      hasLength(3),
+    );
+    expect(
+      filtrarPorPeriodo(filas, PeriodoRentabilidad.trimestre, hoy),
+      hasLength(2),
+    );
+    expect(
+      filtrarPorPeriodo(filas, PeriodoRentabilidad.mes, hoy),
+      hasLength(1),
+    );
+  });
+
+  test('resumenPorTipo suma y ordena por utilidad; el CSV trae los montos', () {
+    final filas = [
+      _fila(margen: 1000000),
+      _fila(margen: 500000).copyWith(type: 'xv_anos'),
+      _fila(margen: 200000),
+    ];
+    final r = resumenPorTipo(filas);
+    expect(r.first.tipo, 'boda');
+    expect(r.first.utilidad, 1200000);
+    final csv = csvDeRentabilidad(filas).split(String.fromCharCode(10));
+    expect(csv.first, startsWith('Cliente,Tipo'));
+    expect(csv[1], contains('estimado'));
+    expect(csv[1], contains('10000.00'));
+  });
+
   testWidgets('sin cotizaciones aceptadas lo explica', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [rentabilidadProvider.overrideWith((ref) async => [])],
+        overrides: [
+          rentabilidadProvider.overrideWith((ref) async => []),
+          rentabilidadCategoriasProvider.overrideWith((ref) async => []),
+        ],
         child: const MaterialApp(home: RentabilidadScreen()),
       ),
     );
@@ -81,6 +126,7 @@ void main() {
       ProviderScope(
         overrides: [
           rentabilidadProvider.overrideWith((ref) async => [_fila()]),
+          rentabilidadCategoriasProvider.overrideWith((ref) async => []),
         ],
         child: const MaterialApp(home: RentabilidadScreen()),
       ),

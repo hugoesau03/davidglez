@@ -172,5 +172,33 @@ void main() {
         );
       },
     );
+
+    test('when quotes are accepted then profit is split by category', () async {
+      final session = sessionBuilder.build();
+      final e = await Escenario.sembrar(session, 'rent-cat');
+      final admin = como(sessionBuilder, e.admin);
+      await aceptarCotizacion(e);
+
+      final cats = await endpoints.rentabilidad.porCategoria(admin);
+
+      expect(cats.single.name, e.categoria.name);
+      expect(cats.single.income, Escenario.precioMenu * 100);
+      expect(cats.single.cost, Escenario.costoMenu * 100);
+      await expectLater(
+        () => endpoints.rentabilidad.porCategoria(
+          como(sessionBuilder, e.coordinador),
+        ),
+        _lanza('forbidden'),
+      );
+      expect(
+        await endpoints.rentabilidad.porCategoria(
+          como(
+            sessionBuilder,
+            (await Escenario.sembrar(session, 'rent-cat-otro')).admin,
+          ),
+        ),
+        isEmpty,
+      );
+    });
   });
 }

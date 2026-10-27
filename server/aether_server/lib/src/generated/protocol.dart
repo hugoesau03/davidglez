@@ -42,6 +42,8 @@ import 'package:aether_server/src/generated/quoting/quote_form.dart'
     as _i3hv0ip0;
 import 'package:aether_server/src/generated/registro/categoria_publica.dart'
     as _ir6x94oc;
+import 'package:aether_server/src/generated/rentabilidad/rentabilidad_categoria.dart'
+    as _i0k1o6hr;
 import 'package:aether_server/src/generated/rentabilidad/rentabilidad_evento.dart'
     as _i8aq2b9j;
 import 'package:aether_server/src/generated/tasks/event_task.dart' as _isjyrsny;
@@ -123,6 +125,7 @@ import 'registro/registro_prospecto.dart' as _itzvd3du;
 import 'registro/sitio_publico.dart' as _iyrb2u8u;
 import 'rentabilidad/costos_evento.dart' as _im77vymh;
 import 'rentabilidad/event_cost.dart' as _ih0olfkz;
+import 'rentabilidad/rentabilidad_categoria.dart' as _isrrizqd;
 import 'rentabilidad/rentabilidad_evento.dart' as _i3k4bv3q;
 import 'tablero/proximo_evento.dart' as _indk6jky;
 import 'tablero/tablero_resumen.dart' as _id9l33lp;
@@ -206,6 +209,7 @@ export 'registro/registro_prospecto.dart';
 export 'registro/sitio_publico.dart';
 export 'rentabilidad/costos_evento.dart';
 export 'rentabilidad/event_cost.dart';
+export 'rentabilidad/rentabilidad_categoria.dart';
 export 'rentabilidad/rentabilidad_evento.dart';
 export 'tablero/proximo_evento.dart';
 export 'tablero/tablero_resumen.dart';
@@ -3451,6 +3455,9 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _ih0olfkz.EventCost) {
       return _ih0olfkz.EventCost.fromJson(data) as T;
     }
+    if (t == _isrrizqd.RentabilidadCategoria) {
+      return _isrrizqd.RentabilidadCategoria.fromJson(data) as T;
+    }
     if (t == _i3k4bv3q.RentabilidadEvento) {
       return _i3k4bv3q.RentabilidadEvento.fromJson(data) as T;
     }
@@ -3733,6 +3740,12 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (t == _is.getType<_ih0olfkz.EventCost?>()) {
       return (data != null ? _ih0olfkz.EventCost.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_isrrizqd.RentabilidadCategoria?>()) {
+      return (data != null
+              ? _isrrizqd.RentabilidadCategoria.fromJson(data)
+              : null)
+          as T;
     }
     if (t == _is.getType<_i3k4bv3q.RentabilidadEvento?>()) {
       return (data != null ? _i3k4bv3q.RentabilidadEvento.fromJson(data) : null)
@@ -4038,6 +4051,12 @@ class Protocol extends _is.DatabaseSerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_i0k1o6hr.RentabilidadCategoria>) {
+      return (data as List)
+              .map((e) => deserialize<_i0k1o6hr.RentabilidadCategoria>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_isjyrsny.EventTask>) {
       return (data as List)
               .map((e) => deserialize<_isjyrsny.EventTask>(e))
@@ -4135,6 +4154,7 @@ class Protocol extends _is.DatabaseSerializationManager {
       _iyrb2u8u.SitioPublico => 'SitioPublico',
       _im77vymh.CostosEvento => 'CostosEvento',
       _ih0olfkz.EventCost => 'EventCost',
+      _isrrizqd.RentabilidadCategoria => 'RentabilidadCategoria',
       _i3k4bv3q.RentabilidadEvento => 'RentabilidadEvento',
       _indk6jky.ProximoEvento => 'ProximoEvento',
       _id9l33lp.TableroResumen => 'TableroResumen',
@@ -4303,6 +4323,8 @@ class Protocol extends _is.DatabaseSerializationManager {
         return 'CostosEvento';
       case _ih0olfkz.EventCost():
         return 'EventCost';
+      case _isrrizqd.RentabilidadCategoria():
+        return 'RentabilidadCategoria';
       case _i3k4bv3q.RentabilidadEvento():
         return 'RentabilidadEvento';
       case _indk6jky.ProximoEvento():
@@ -4565,6 +4587,9 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (dataClassName == 'EventCost') {
       return deserialize<_ih0olfkz.EventCost>(data['data']);
+    }
+    if (dataClassName == 'RentabilidadCategoria') {
+      return deserialize<_isrrizqd.RentabilidadCategoria>(data['data']);
     }
     if (dataClassName == 'RentabilidadEvento') {
       return deserialize<_i3k4bv3q.RentabilidadEvento>(data['data']);

@@ -94,6 +94,8 @@ import 'package:aether_client/src/protocol/rentabilidad/costos_evento.dart'
     as _i1uerzec;
 import 'package:aether_client/src/protocol/rentabilidad/event_cost.dart'
     as _icbd0v55;
+import 'package:aether_client/src/protocol/rentabilidad/rentabilidad_categoria.dart'
+    as _i5qax756;
 import 'package:aether_client/src/protocol/rentabilidad/rentabilidad_evento.dart'
     as _is6ryc1g;
 import 'package:aether_client/src/protocol/tablero/tablero_resumen.dart'
@@ -1381,6 +1383,15 @@ class EndpointRentabilidad extends _isc.EndpointRef {
       caller.callServerEndpoint<List<_is6ryc1g.RentabilidadEvento>>(
         'rentabilidad',
         'reporte',
+        {},
+      );
+
+  /// Ingreso y costo estimado por categoría, sumando la versión aceptada más
+  /// reciente de cada evento. Los costos reales no se reparten por categoría.
+  _ida.Future<List<_i5qax756.RentabilidadCategoria>> porCategoria() =>
+      caller.callServerEndpoint<List<_i5qax756.RentabilidadCategoria>>(
+        'rentabilidad',
+        'porCategoria',
         {},
       );
 

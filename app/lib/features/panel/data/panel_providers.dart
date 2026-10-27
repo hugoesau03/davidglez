@@ -594,3 +594,8 @@ T? datoSiCargo<T>(AsyncValue<T> v) => switch (v) {
   AsyncData(:final value) => value,
   _ => null,
 };
+
+final rentabilidadCategoriasProvider =
+    FutureProvider.autoDispose<List<RentabilidadCategoria>>(
+      (ref) => client.rentabilidad.porCategoria(),
+    );

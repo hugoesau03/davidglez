@@ -110,6 +110,7 @@ registro:
   - registrar:
 rentabilidad:
   - reporte:
+  - porCategoria:
   - costos:
   - agregarCosto:
   - marcarCostoPagado:

@@ -1,0 +1,9 @@
+### Ingreso y costo estimado por categoria de cotizacion (P19).
+class: RentabilidadCategoria
+
+fields:
+  name: String
+  ### Centavos, sin IVA, de las cotizaciones aceptadas.
+  income: int
+  ### Costo estimado con el costo de cada opcion.
+  cost: int

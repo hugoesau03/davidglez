@@ -98,6 +98,8 @@ import 'package:aether_server/src/generated/rentabilidad/costos_evento.dart'
     as _igzr2h0n;
 import 'package:aether_server/src/generated/rentabilidad/event_cost.dart'
     as _i9paojwd;
+import 'package:aether_server/src/generated/rentabilidad/rentabilidad_categoria.dart'
+    as _i0k1o6hr;
 import 'package:aether_server/src/generated/rentabilidad/rentabilidad_evento.dart'
     as _i8aq2b9j;
 import 'package:aether_server/src/generated/tablero/tablero_resumen.dart'
@@ -3580,6 +3582,36 @@ class _RentabilidadEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<List<_i8aq2b9j.RentabilidadEvento>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<List<_i0k1o6hr.RentabilidadCategoria>> porCategoria(
+    _ist.TestSessionBuilder sessionBuilder,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'rentabilidad',
+            method: 'porCategoria',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'rentabilidad',
+          methodName: 'porCategoria',
+          parameters: _ist.testObjectToJson({}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_i0k1o6hr.RentabilidadCategoria>>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

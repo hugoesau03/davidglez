@@ -75,6 +75,44 @@ class RentabilidadEndpoint extends Endpoint {
     ];
   }
 
+  /// Ingreso y costo estimado por categoría, sumando la versión aceptada más
+  /// reciente de cada evento. Los costos reales no se reparten por categoría.
+  Future<List<RentabilidadCategoria>> porCategoria(Session session) async {
+    final ctx = await _admin(session);
+    final aceptadas = await Quote.db.find(
+      session,
+      where: (t) =>
+          t.tenantId.equals(ctx.tenantId) &
+          t.status.equals(EstadoCotizacion.aceptada),
+      orderByList: (t) => [t.version.desc()],
+    );
+    final ultimas = <UuidValue, Quote>{};
+    for (final q in aceptadas) {
+      ultimas.putIfAbsent(q.eventId, () => q);
+    }
+    if (ultimas.isEmpty) return [];
+    final lineas = await QuoteLine.db.find(
+      session,
+      where: (t) =>
+          t.tenantId.equals(ctx.tenantId) &
+          t.quoteId.inSet({for (final q in ultimas.values) q.id!}),
+    );
+    final ingreso = <String, int>{};
+    final costo = <String, int>{};
+    for (final l in lineas) {
+      ingreso[l.categoryName] = (ingreso[l.categoryName] ?? 0) + l.amount;
+      costo[l.categoryName] = (costo[l.categoryName] ?? 0) + l.totalCost;
+    }
+    return [
+      for (final n in ingreso.keys)
+        RentabilidadCategoria(
+          name: n,
+          income: ingreso[n]!,
+          cost: costo[n] ?? 0,
+        ),
+    ]..sort((a, b) => (b.income - b.cost).compareTo(a.income - a.cost));
+  }
+
   Future<CostosEvento> costos(Session session, UuidValue eventId) async {
     final ctx = await _admin(session);
     await eventoOperable(session, ctx, eventId);
