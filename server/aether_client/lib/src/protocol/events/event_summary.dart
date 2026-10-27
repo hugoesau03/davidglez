@@ -23,6 +23,12 @@ abstract class EventSummary
     this.place,
     required this.status,
     required this.clientName,
+    this.clientPhone,
+    this.guests,
+    this.coordinatorId,
+    this.coordinatorName,
+    this.quotedTotal,
+    this.paidAmount,
   });
 
   factory EventSummary({
@@ -32,6 +38,12 @@ abstract class EventSummary
     String? place,
     required _iyv6fwux.EstadoEvento status,
     required String clientName,
+    String? clientPhone,
+    int? guests,
+    _isc.UuidValue? coordinatorId,
+    String? coordinatorName,
+    int? quotedTotal,
+    int? paidAmount,
   }) = _EventSummaryImpl;
 
   factory EventSummary.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -44,6 +56,16 @@ abstract class EventSummary
         (jsonSerialization['status'] as String),
       ),
       clientName: jsonSerialization['clientName'] as String,
+      clientPhone: jsonSerialization['clientPhone'] as String?,
+      guests: jsonSerialization['guests'] as int?,
+      coordinatorId: jsonSerialization['coordinatorId'] == null
+          ? null
+          : _isc.UuidValueJsonExtension.fromJson(
+              jsonSerialization['coordinatorId'],
+            ),
+      coordinatorName: jsonSerialization['coordinatorName'] as String?,
+      quotedTotal: jsonSerialization['quotedTotal'] as int?,
+      paidAmount: jsonSerialization['paidAmount'] as int?,
     );
   }
 
@@ -59,6 +81,21 @@ abstract class EventSummary
 
   String clientName;
 
+  String? clientPhone;
+
+  int? guests;
+
+  _isc.UuidValue? coordinatorId;
+
+  String? coordinatorName;
+
+  /// Centavos de la última cotización enviada o aceptada; nulo si no hay o
+  /// si quien consulta no ve montos (coordinador).
+  int? quotedTotal;
+
+  /// Centavos ya pagados; nulo para quien no ve montos.
+  int? paidAmount;
+
   /// Returns a shallow copy of this [EventSummary]
   /// with some or all fields replaced by the given arguments.
   @_isc.useResult
@@ -69,6 +106,12 @@ abstract class EventSummary
     String? place,
     _iyv6fwux.EstadoEvento? status,
     String? clientName,
+    String? clientPhone,
+    int? guests,
+    _isc.UuidValue? coordinatorId,
+    String? coordinatorName,
+    int? quotedTotal,
+    int? paidAmount,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -80,6 +123,12 @@ abstract class EventSummary
       if (place != null) 'place': place,
       'status': status.toJson(),
       'clientName': clientName,
+      if (clientPhone != null) 'clientPhone': clientPhone,
+      if (guests != null) 'guests': guests,
+      if (coordinatorId != null) 'coordinatorId': coordinatorId?.toJson(),
+      if (coordinatorName != null) 'coordinatorName': coordinatorName,
+      if (quotedTotal != null) 'quotedTotal': quotedTotal,
+      if (paidAmount != null) 'paidAmount': paidAmount,
     };
   }
 
@@ -93,6 +142,12 @@ abstract class EventSummary
       if (place != null) 'place': place,
       'status': status.toJson(),
       'clientName': clientName,
+      if (clientPhone != null) 'clientPhone': clientPhone,
+      if (guests != null) 'guests': guests,
+      if (coordinatorId != null) 'coordinatorId': coordinatorId?.toJson(),
+      if (coordinatorName != null) 'coordinatorName': coordinatorName,
+      if (quotedTotal != null) 'quotedTotal': quotedTotal,
+      if (paidAmount != null) 'paidAmount': paidAmount,
     };
   }
 
@@ -112,6 +167,12 @@ class _EventSummaryImpl extends EventSummary {
     String? place,
     required _iyv6fwux.EstadoEvento status,
     required String clientName,
+    String? clientPhone,
+    int? guests,
+    _isc.UuidValue? coordinatorId,
+    String? coordinatorName,
+    int? quotedTotal,
+    int? paidAmount,
   }) : super._(
          id: id,
          type: type,
@@ -119,6 +180,12 @@ class _EventSummaryImpl extends EventSummary {
          place: place,
          status: status,
          clientName: clientName,
+         clientPhone: clientPhone,
+         guests: guests,
+         coordinatorId: coordinatorId,
+         coordinatorName: coordinatorName,
+         quotedTotal: quotedTotal,
+         paidAmount: paidAmount,
        );
 
   /// Returns a shallow copy of this [EventSummary]
@@ -132,6 +199,12 @@ class _EventSummaryImpl extends EventSummary {
     Object? place = _Undefined,
     _iyv6fwux.EstadoEvento? status,
     String? clientName,
+    Object? clientPhone = _Undefined,
+    Object? guests = _Undefined,
+    Object? coordinatorId = _Undefined,
+    Object? coordinatorName = _Undefined,
+    Object? quotedTotal = _Undefined,
+    Object? paidAmount = _Undefined,
   }) {
     return EventSummary(
       id: id ?? this.id,
@@ -140,6 +213,16 @@ class _EventSummaryImpl extends EventSummary {
       place: place is String? ? place : this.place,
       status: status ?? this.status,
       clientName: clientName ?? this.clientName,
+      clientPhone: clientPhone is String? ? clientPhone : this.clientPhone,
+      guests: guests is int? ? guests : this.guests,
+      coordinatorId: coordinatorId is _isc.UuidValue?
+          ? coordinatorId
+          : this.coordinatorId,
+      coordinatorName: coordinatorName is String?
+          ? coordinatorName
+          : this.coordinatorName,
+      quotedTotal: quotedTotal is int? ? quotedTotal : this.quotedTotal,
+      paidAmount: paidAmount is int? ? paidAmount : this.paidAmount,
     );
   }
 }

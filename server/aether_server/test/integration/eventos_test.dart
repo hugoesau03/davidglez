@@ -263,5 +263,44 @@ void main() {
         );
       },
     );
+
+    test(
+      'when listing then admin sees quoted and paid totals and the coordinator does not',
+      () async {
+        final session = sessionBuilder.build();
+        final e = await Escenario.sembrar(session, 'lista-montos');
+        final admin = como(sessionBuilder, e.admin);
+        final borrador = await endpoints.quote.crear(
+          admin,
+          e.evento.id!,
+          e.solicitud(),
+        );
+        final enviada = await endpoints.quote.enviar(admin, borrador.quote.id!);
+        final plan = await endpoints.pagos.agregar(
+          admin,
+          e.evento.id!,
+          'Anticipo',
+          100000,
+          DateTime.utc(2027),
+        );
+        await endpoints.pagos.registrarPago(
+          admin,
+          plan.payments.single.id!,
+          'efectivo',
+          null,
+        );
+
+        final fila = (await endpoints.eventos.listar(admin)).single;
+        expect(fila.quotedTotal, enviada.quote.total);
+        expect(fila.paidAmount, 100000);
+        expect(fila.coordinatorName, isNotNull);
+
+        final coord = (await endpoints.eventos.listar(
+          como(sessionBuilder, e.coordinador),
+        )).single;
+        expect(coord.quotedTotal, isNull);
+        expect(coord.paidAmount, isNull);
+      },
+    );
   });
 }

@@ -35,6 +35,46 @@ class EventosEndpoint extends Endpoint {
       include: Event.include(client: EventClient.include()),
     );
 
+    final cotizado = <UuidValue, int>{};
+    final pagado = <UuidValue, int>{};
+    if (ctx.veCostos && eventos.isNotEmpty) {
+      final quotes = await Quote.db.find(
+        session,
+        where: (t) =>
+            t.tenantId.equals(ctx.tenantId) &
+            t.status.inSet({
+              EstadoCotizacion.aceptada,
+              EstadoCotizacion.enviada,
+            }),
+        orderByList: (t) => [t.version.asc()],
+      );
+      // La versión más reciente; una aceptada manda sobre una enviada.
+      final aceptadas = <UuidValue>{};
+      for (final q in quotes) {
+        if (aceptadas.contains(q.eventId) &&
+            q.status != EstadoCotizacion.aceptada) {
+          continue;
+        }
+        if (q.status == EstadoCotizacion.aceptada) aceptadas.add(q.eventId);
+        cotizado[q.eventId] = q.total;
+      }
+      for (final p in await EventPayment.db.find(
+        session,
+        where: (t) =>
+            t.tenantId.equals(ctx.tenantId) &
+            t.status.equals(EstadoPago.pagado),
+      )) {
+        pagado[p.eventId] = (pagado[p.eventId] ?? 0) + p.amount;
+      }
+    }
+    final coordinadores = {
+      for (final u in await AppUser.db.find(
+        session,
+        where: (t) => t.tenantId.equals(ctx.tenantId),
+      ))
+        u.id!: u.name,
+    };
+
     return [
       for (final e in eventos)
         EventSummary(
@@ -44,6 +84,12 @@ class EventosEndpoint extends Endpoint {
           place: e.place,
           status: e.status,
           clientName: e.client?.name ?? '',
+          clientPhone: e.client?.phone,
+          guests: e.guests,
+          coordinatorId: e.coordinatorUserId,
+          coordinatorName: coordinadores[e.coordinatorUserId],
+          quotedTotal: ctx.veCostos ? cotizado[e.id] : null,
+          paidAmount: ctx.veCostos ? (pagado[e.id] ?? 0) : null,
         ),
     ];
   }

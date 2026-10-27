@@ -8,3 +8,12 @@ fields:
   place: String?
   status: EstadoEvento
   clientName: String
+  clientPhone: String?
+  guests: int?
+  coordinatorId: UuidValue?
+  coordinatorName: String?
+  ### Centavos de la última cotización enviada o aceptada; nulo si no hay o
+  ### si quien consulta no ve montos (coordinador).
+  quotedTotal: int?
+  ### Centavos ya pagados; nulo para quien no ve montos.
+  paidAmount: int?
