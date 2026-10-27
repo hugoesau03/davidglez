@@ -13,6 +13,8 @@
 import 'dart:async' as _ida;
 import 'package:aether_client/src/protocol/clients/cliente_resumen.dart'
     as _itdv92bm;
+import 'package:aether_client/src/protocol/events/estado_evento.dart'
+    as _iz7jucg9;
 import 'package:aether_client/src/protocol/events/event_detail.dart'
     as _ipwrled8;
 import 'package:aether_client/src/protocol/events/event_summary.dart'
@@ -391,6 +393,22 @@ class EndpointEventos extends _isc.EndpointRef {
         'detalle',
         {'eventId': eventId},
       );
+
+  /// Mueve el evento a otra etapa si el flujo lo permite (ver CLAUDE.md
+  /// sección 5). Para marcarlo como Perdido se exige el motivo.
+  _ida.Future<_ipwrled8.EventDetail> cambiarEtapa(
+    _isc.UuidValue eventId,
+    _iz7jucg9.EstadoEvento hacia,
+    String? motivo,
+  ) => caller.callServerEndpoint<_ipwrled8.EventDetail>(
+    'eventos',
+    'cambiarEtapa',
+    {
+      'eventId': eventId,
+      'hacia': hacia,
+      'motivo': motivo,
+    },
+  );
 }
 
 /// This is an example endpoint that returns a greeting message through

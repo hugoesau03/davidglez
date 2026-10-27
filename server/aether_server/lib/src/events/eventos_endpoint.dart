@@ -1,3 +1,4 @@
+import 'package:dominio/dominio.dart' as dom;
 import 'package:serverpod/serverpod.dart';
 
 import '../audit/auditoria.dart';
@@ -163,5 +164,59 @@ class EventosEndpoint extends Endpoint {
       coordinatorName: evento.coordinator?.name,
       quoteFormName: evento.quoteForm?.name,
     );
+  }
+
+  /// Mueve el evento a otra etapa si el flujo lo permite (ver CLAUDE.md
+  /// sección 5). Para marcarlo como Perdido se exige el motivo.
+  Future<EventDetail> cambiarEtapa(
+    Session session,
+    UuidValue eventId,
+    EstadoEvento hacia,
+    String? motivo,
+  ) async {
+    final ctx = await requerirEquipo(session);
+    final evento = await eventoOperable(session, ctx, eventId);
+
+    final permitida = dom.puedeCambiarEvento(
+      dom.EstadoEvento.values.byName(evento.status.name),
+      dom.EstadoEvento.values.byName(hacia.name),
+    );
+    if (!permitida) {
+      throw AetherException(
+        code: 'invalid_transition',
+        message:
+            'Un evento en "${evento.status.name}" no puede pasar a "${hacia.name}".',
+      );
+    }
+    final razon = motivo?.trim();
+    if (hacia == EstadoEvento.perdido && (razon == null || razon.isEmpty)) {
+      throw AetherException(
+        code: 'invalid_request',
+        message: 'Indica el motivo por el que se perdió el evento.',
+      );
+    }
+
+    await session.db.transaction((tx) async {
+      await Event.db.updateRow(
+        session,
+        evento.copyWith(status: hacia, updatedAt: DateTime.now().toUtc()),
+        transaction: tx,
+      );
+      await registrarAuditoria(
+        session,
+        tenantId: ctx.tenantId,
+        actor: Actor.equipo(ctx.userId),
+        entity: 'event',
+        entityId: evento.id!,
+        action: 'status_change',
+        before: {'status': evento.status.name},
+        after: {
+          'status': hacia.name,
+          if (hacia == EstadoEvento.perdido) 'reason': razon,
+        },
+        transaction: tx,
+      );
+    });
+    return detalle(session, eventId);
   }
 }

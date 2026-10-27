@@ -15,6 +15,8 @@ import 'dart:async' as _ida;
 import 'dart:io' as _idi;
 import 'package:aether_server/src/generated/clients/cliente_resumen.dart'
     as _idno51sr;
+import 'package:aether_server/src/generated/events/estado_evento.dart'
+    as _id1ioi0p;
 import 'package:aether_server/src/generated/events/event_detail.dart'
     as _itohpejv;
 import 'package:aether_server/src/generated/events/event_summary.dart'
@@ -857,6 +859,43 @@ class _EventosEndpoint {
           endpointPath: 'eventos',
           methodName: 'detalle',
           parameters: _ist.testObjectToJson({'eventId': eventId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_itohpejv.EventDetail>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_itohpejv.EventDetail> cambiarEtapa(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue eventId,
+    _id1ioi0p.EstadoEvento hacia,
+    String? motivo,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'eventos',
+            method: 'cambiarEtapa',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'eventos',
+          methodName: 'cambiarEtapa',
+          parameters: _ist.testObjectToJson({
+            'eventId': eventId,
+            'hacia': hacia,
+            'motivo': motivo,
+          }),
           serializationManager: _serializationManager,
         );
         var _localReturnValue =

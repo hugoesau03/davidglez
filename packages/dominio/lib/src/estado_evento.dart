@@ -15,6 +15,33 @@ const Set<EstadoEvento> estadosQueBloqueanFecha = {
   EstadoEvento.realizado,
 };
 
+/// `Prospecto → Cotizado → Confirmado → En planeación → Realizado`. Solo se
+/// pierde un evento que aún no se confirma, y un perdido se puede reabrir
+/// (ver CLAUDE.md sección 5).
+const Map<EstadoEvento, Set<EstadoEvento>> _transicionesEvento = {
+  EstadoEvento.prospecto: {
+    EstadoEvento.cotizado,
+    EstadoEvento.confirmado,
+    EstadoEvento.perdido,
+  },
+  EstadoEvento.cotizado: {EstadoEvento.confirmado, EstadoEvento.perdido},
+  EstadoEvento.confirmado: {EstadoEvento.enPlaneacion},
+  EstadoEvento.enPlaneacion: {EstadoEvento.realizado},
+  EstadoEvento.perdido: {EstadoEvento.prospecto, EstadoEvento.cotizado},
+};
+
+bool puedeCambiarEvento(EstadoEvento desde, EstadoEvento hacia) =>
+    _transicionesEvento[desde]?.contains(hacia) ?? false;
+
+/// La etapa que sigue en el flujo normal; nula si no hay (realizado, perdido).
+EstadoEvento? siguienteEtapa(EstadoEvento actual) => switch (actual) {
+  EstadoEvento.prospecto => EstadoEvento.cotizado,
+  EstadoEvento.cotizado => EstadoEvento.confirmado,
+  EstadoEvento.confirmado => EstadoEvento.enPlaneacion,
+  EstadoEvento.enPlaneacion => EstadoEvento.realizado,
+  EstadoEvento.realizado || EstadoEvento.perdido => null,
+};
+
 /// Estados de una cotización (ver CLAUDE.md sección 6).
 enum EstadoCotizacion { borrador, enviada, aceptada, rechazada, vencida }
 

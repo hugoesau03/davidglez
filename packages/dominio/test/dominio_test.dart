@@ -141,4 +141,43 @@ void main() {
       expect(textoDiasParaEvento(-3), 'Hace 3 días');
     });
   });
+
+  group('etapas del evento', () {
+    test('permite avanzar, perder antes de confirmar y reabrir', () {
+      expect(
+        puedeCambiarEvento(EstadoEvento.prospecto, EstadoEvento.cotizado),
+        isTrue,
+      );
+      expect(
+        puedeCambiarEvento(EstadoEvento.cotizado, EstadoEvento.perdido),
+        isTrue,
+      );
+      expect(
+        puedeCambiarEvento(EstadoEvento.perdido, EstadoEvento.cotizado),
+        isTrue,
+      );
+    });
+
+    test('no permite saltos hacia atrás ni perder un evento confirmado', () {
+      expect(
+        puedeCambiarEvento(EstadoEvento.confirmado, EstadoEvento.perdido),
+        isFalse,
+      );
+      expect(
+        puedeCambiarEvento(EstadoEvento.realizado, EstadoEvento.prospecto),
+        isFalse,
+      );
+      expect(
+        puedeCambiarEvento(EstadoEvento.cotizado, EstadoEvento.cotizado),
+        isFalse,
+      );
+    });
+
+    test('siguienteEtapa sigue el flujo normal', () {
+      expect(siguienteEtapa(EstadoEvento.prospecto), EstadoEvento.cotizado);
+      expect(siguienteEtapa(EstadoEvento.enPlaneacion), EstadoEvento.realizado);
+      expect(siguienteEtapa(EstadoEvento.realizado), isNull);
+      expect(siguienteEtapa(EstadoEvento.perdido), isNull);
+    });
+  });
 }

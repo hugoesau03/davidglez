@@ -21,6 +21,7 @@ eventos:
   - listar:
   - crear:
   - detalle:
+  - cambiarEtapa:
 greeting:
   - hello:
 portal:

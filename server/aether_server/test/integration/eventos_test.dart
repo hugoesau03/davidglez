@@ -188,5 +188,80 @@ void main() {
         );
       },
     );
+    test(
+      'when the event moves to the next stage then it is saved and audited',
+      () async {
+        final session = sessionBuilder.build();
+        final e = await Escenario.sembrar(session, 'etapa');
+
+        final detalle = await endpoints.eventos.cambiarEtapa(
+          como(sessionBuilder, e.admin),
+          e.evento.id!,
+          EstadoEvento.confirmado,
+          null,
+        );
+
+        expect(detalle.status, EstadoEvento.confirmado);
+        final auditoria = await AuditLog.db.find(
+          session,
+          where: (t) =>
+              t.entityId.equals(e.evento.id!) &
+              t.action.equals('status_change'),
+        );
+        expect(auditoria, hasLength(1));
+      },
+    );
+
+    test(
+      'when the stage change is not allowed then it is rejected',
+      () async {
+        final e = await Escenario.sembrar(
+          sessionBuilder.build(),
+          'etapa-invalida',
+        );
+
+        expect(
+          () => endpoints.eventos.cambiarEtapa(
+            como(sessionBuilder, e.admin),
+            e.evento.id!,
+            EstadoEvento.realizado,
+            null,
+          ),
+          throwsA(
+            isA<AetherException>().having(
+              (x) => x.code,
+              'code',
+              'invalid_transition',
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'when an event is marked lost without a reason then it is rejected',
+      () async {
+        final e = await Escenario.sembrar(
+          sessionBuilder.build(),
+          'etapa-perdido',
+        );
+
+        expect(
+          () => endpoints.eventos.cambiarEtapa(
+            como(sessionBuilder, e.admin),
+            e.evento.id!,
+            EstadoEvento.perdido,
+            ' ',
+          ),
+          throwsA(
+            isA<AetherException>().having(
+              (x) => x.code,
+              'code',
+              'invalid_request',
+            ),
+          ),
+        );
+      },
+    );
   });
 }

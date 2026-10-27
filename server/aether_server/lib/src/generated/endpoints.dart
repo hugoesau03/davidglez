@@ -10,6 +10,8 @@
 // ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:aether_server/src/generated/events/estado_evento.dart'
+    as _id1ioi0p;
 import 'package:aether_server/src/generated/events/nuevo_evento.dart'
     as _il48ax7r;
 import 'package:aether_server/src/generated/quoting/quote_calculation_request.dart'
@@ -477,6 +479,37 @@ class Endpoints extends _is.EndpointDispatch {
                   (endpoints['eventos'] as _i2ft9i3g.EventosEndpoint).detalle(
                     session,
                     params['eventId'],
+                  ),
+        ),
+        'cambiarEtapa': _is.MethodConnector(
+          name: 'cambiarEtapa',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'hacia': _is.ParameterDescription(
+              name: 'hacia',
+              type: _is.getType<_id1ioi0p.EstadoEvento>(),
+              nullable: false,
+            ),
+            'motivo': _is.ParameterDescription(
+              name: 'motivo',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['eventos'] as _i2ft9i3g.EventosEndpoint)
+                  .cambiarEtapa(
+                    session,
+                    params['eventId'],
+                    params['hacia'],
+                    params['motivo'],
                   ),
         ),
       },
