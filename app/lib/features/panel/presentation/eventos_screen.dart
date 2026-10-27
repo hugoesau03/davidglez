@@ -1,5 +1,5 @@
 import 'package:aether_client/aether_client.dart';
-import 'package:dominio/dominio.dart';
+import 'package:dominio/dominio.dart' show formatoFechaEvento;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,12 +7,21 @@ import 'package:ui/ui.dart';
 
 import '../data/panel_providers.dart';
 import 'etiquetas_evento.dart';
+import 'filtro_eventos.dart';
 
-class EventosScreen extends ConsumerWidget {
+class EventosScreen extends ConsumerStatefulWidget {
   const EventosScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<EventosScreen> createState() => _EventosScreenState();
+}
+
+class _EventosScreenState extends ConsumerState<EventosScreen> {
+  String _busqueda = '';
+  FiltroEtapa _filtro = const FiltroEtapa.activos();
+
+  @override
+  Widget build(BuildContext context) {
     final eventos = ref.watch(eventosProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('Eventos')),
@@ -45,20 +54,100 @@ class EventosScreen extends ConsumerWidget {
                 child: const Text('Reintentar'),
               ),
             ),
-            data: (lista) => lista.isEmpty
-                ? const _Mensaje(texto: 'Aún no hay eventos.')
-                : RefreshIndicator(
-                    onRefresh: () => ref.refresh(eventosProvider.future),
-                    child: ListView.separated(
-                      padding: const EdgeInsets.all(16),
-                      itemCount: lista.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 8),
-                      itemBuilder: (_, i) => _TarjetaEvento(evento: lista[i]),
-                    ),
+            data: (lista) {
+              final visibles = filtrarEventos(
+                lista,
+                busqueda: _busqueda,
+                filtro: _filtro,
+              );
+              return Column(
+                children: [
+                  _Filtros(
+                    filtro: _filtro,
+                    alBuscar: (t) => setState(() => _busqueda = t),
+                    alFiltrar: (f) => setState(() => _filtro = f),
                   ),
+                  Expanded(
+                    child: visibles.isEmpty
+                        ? _Mensaje(
+                            texto: lista.isEmpty
+                                ? 'Aún no hay eventos.'
+                                : 'Ningún evento coincide con el filtro.',
+                          )
+                        : RefreshIndicator(
+                            onRefresh: () =>
+                                ref.refresh(eventosProvider.future),
+                            child: ListView.separated(
+                              padding: const EdgeInsets.all(16),
+                              itemCount: visibles.length,
+                              separatorBuilder: (_, _) =>
+                                  const SizedBox(height: 8),
+                              itemBuilder: (_, i) =>
+                                  _TarjetaEvento(evento: visibles[i]),
+                            ),
+                          ),
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ),
+    );
+  }
+}
+
+class _Filtros extends StatelessWidget {
+  const _Filtros({
+    required this.filtro,
+    required this.alBuscar,
+    required this.alFiltrar,
+  });
+
+  final FiltroEtapa filtro;
+  final ValueChanged<String> alBuscar;
+  final ValueChanged<FiltroEtapa> alFiltrar;
+
+  @override
+  Widget build(BuildContext context) {
+    final opciones = <(String, FiltroEtapa)>[
+      ('Activos', const FiltroEtapa.activos()),
+      ('Todos', const FiltroEtapa.todos()),
+      for (final e in EstadoEvento.values)
+        (etiquetaEstadoEvento(e), FiltroEtapa.etapa(e)),
+    ];
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          child: TextField(
+            onChanged: alBuscar,
+            textInputAction: TextInputAction.search,
+            decoration: const InputDecoration(
+              hintText: 'Cliente o lugar',
+              prefixIcon: Icon(Icons.search),
+            ),
+          ),
+        ),
+        SizedBox(
+          height: 48,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            children: [
+              for (final (texto, f) in opciones)
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    label: Text(texto),
+                    selected: filtro == f,
+                    onSelected: (_) => alFiltrar(f),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
