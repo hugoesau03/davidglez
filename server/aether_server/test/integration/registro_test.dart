@@ -55,6 +55,13 @@ void main() {
         expect(cliente.phone, '+525512345678');
         expect(cliente.origin, 'link_registro');
 
+        final detalle = await endpoints.eventos.detalle(
+          como(sessionBuilder, e.admin),
+          link.eventId,
+        );
+        expect(detalle.guests, 120);
+        expect(detalle.notes, 'Prefiero sábado');
+
         final portal = await endpoints.portal.miEvento(
           sessionBuilder,
           link.token,

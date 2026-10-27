@@ -141,9 +141,14 @@ class _Contenido extends ConsumerWidget {
             children: [
               _Dato('Fecha', dom.formatoFechaEvento(evento.date)),
               _Dato('Lugar', evento.place),
+              _Dato(
+                'Invitados',
+                evento.guests == null ? null : '${evento.guests}',
+              ),
               _Dato('Cliente', contacto),
               _Dato('Coordinador', evento.coordinatorName),
               _Dato('Formulario de cotización', evento.quoteFormName),
+              _Dato('Comentarios del cliente', evento.notes),
             ],
           ),
         ),

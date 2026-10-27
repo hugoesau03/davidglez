@@ -163,6 +163,8 @@ class EventosEndpoint extends Endpoint {
       clientEmail: cliente?.email,
       coordinatorName: evento.coordinator?.name,
       quoteFormName: evento.quoteForm?.name,
+      guests: evento.guests,
+      notes: evento.notes,
     );
   }
 

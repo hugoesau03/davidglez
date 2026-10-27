@@ -12,3 +12,5 @@ fields:
   clientEmail: String?
   coordinatorName: String?
   quoteFormName: String?
+  guests: int?
+  notes: String?

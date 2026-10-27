@@ -40,6 +40,8 @@ void main() {
           clientName: 'Ana López',
           clientPhone: '5512345678',
           coordinatorName: 'Marta',
+          guests: 120,
+          notes: 'Prefiero sábado',
         ),
       ),
     );
@@ -52,6 +54,8 @@ void main() {
     expect(find.text('Jardín Las Rosas'), findsOneWidget);
     expect(find.text('5512345678'), findsOneWidget);
     expect(find.text('Marta'), findsOneWidget);
+    expect(find.text('120'), findsOneWidget);
+    expect(find.text('Prefiero sábado'), findsOneWidget);
     expect(find.text('Sin definir'), findsOneWidget);
   });
 

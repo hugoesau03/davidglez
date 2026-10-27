@@ -27,6 +27,8 @@ abstract class EventDetail
     this.clientEmail,
     this.coordinatorName,
     this.quoteFormName,
+    this.guests,
+    this.notes,
   });
 
   factory EventDetail({
@@ -40,6 +42,8 @@ abstract class EventDetail
     String? clientEmail,
     String? coordinatorName,
     String? quoteFormName,
+    int? guests,
+    String? notes,
   }) = _EventDetailImpl;
 
   factory EventDetail.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -56,6 +60,8 @@ abstract class EventDetail
       clientEmail: jsonSerialization['clientEmail'] as String?,
       coordinatorName: jsonSerialization['coordinatorName'] as String?,
       quoteFormName: jsonSerialization['quoteFormName'] as String?,
+      guests: jsonSerialization['guests'] as int?,
+      notes: jsonSerialization['notes'] as String?,
     );
   }
 
@@ -79,6 +85,10 @@ abstract class EventDetail
 
   String? quoteFormName;
 
+  int? guests;
+
+  String? notes;
+
   /// Returns a shallow copy of this [EventDetail]
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
@@ -93,6 +103,8 @@ abstract class EventDetail
     String? clientEmail,
     String? coordinatorName,
     String? quoteFormName,
+    int? guests,
+    String? notes,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -108,6 +120,8 @@ abstract class EventDetail
       if (clientEmail != null) 'clientEmail': clientEmail,
       if (coordinatorName != null) 'coordinatorName': coordinatorName,
       if (quoteFormName != null) 'quoteFormName': quoteFormName,
+      if (guests != null) 'guests': guests,
+      if (notes != null) 'notes': notes,
     };
   }
 
@@ -125,6 +139,8 @@ abstract class EventDetail
       if (clientEmail != null) 'clientEmail': clientEmail,
       if (coordinatorName != null) 'coordinatorName': coordinatorName,
       if (quoteFormName != null) 'quoteFormName': quoteFormName,
+      if (guests != null) 'guests': guests,
+      if (notes != null) 'notes': notes,
     };
   }
 
@@ -148,6 +164,8 @@ class _EventDetailImpl extends EventDetail {
     String? clientEmail,
     String? coordinatorName,
     String? quoteFormName,
+    int? guests,
+    String? notes,
   }) : super._(
          id: id,
          type: type,
@@ -159,6 +177,8 @@ class _EventDetailImpl extends EventDetail {
          clientEmail: clientEmail,
          coordinatorName: coordinatorName,
          quoteFormName: quoteFormName,
+         guests: guests,
+         notes: notes,
        );
 
   /// Returns a shallow copy of this [EventDetail]
@@ -176,6 +196,8 @@ class _EventDetailImpl extends EventDetail {
     Object? clientEmail = _Undefined,
     Object? coordinatorName = _Undefined,
     Object? quoteFormName = _Undefined,
+    Object? guests = _Undefined,
+    Object? notes = _Undefined,
   }) {
     return EventDetail(
       id: id ?? this.id,
@@ -192,6 +214,8 @@ class _EventDetailImpl extends EventDetail {
       quoteFormName: quoteFormName is String?
           ? quoteFormName
           : this.quoteFormName,
+      guests: guests is int? ? guests : this.guests,
+      notes: notes is String? ? notes : this.notes,
     );
   }
 }
