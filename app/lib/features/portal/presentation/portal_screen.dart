@@ -108,6 +108,17 @@ class _Portal extends StatelessWidget {
                   ],
                 ),
               ),
+              if (evento.announcements.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                Text('Avisos', style: tema.textTheme.titleMedium),
+                for (final a in evento.announcements)
+                  Card(
+                    child: ListTile(
+                      title: Text(a.title),
+                      subtitle: Text(a.body),
+                    ),
+                  ),
+              ],
               if (cotizacion != null) ...[
                 const SizedBox(height: 16),
                 Card(

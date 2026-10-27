@@ -8,6 +8,7 @@ import 'package:ui/ui.dart';
 import '../data/panel_providers.dart';
 import 'dialogo_link_portal.dart';
 import 'etiquetas_evento.dart';
+import 'seccion_avisos.dart';
 
 /// Expediente de un evento (P5 · Resumen). Las demás pestañas se agregan
 /// conforme existan sus módulos.
@@ -145,6 +146,8 @@ class _Contenido extends ConsumerWidget {
             ],
           ),
         ),
+        const SizedBox(height: 16),
+        SeccionAvisos(eventoId: evento.id),
       ],
     );
   }

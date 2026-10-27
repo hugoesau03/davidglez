@@ -7,7 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 final _id = UuidValue.fromString('01a1662e-18a6-7d46-ab6f-34358e4a0337');
 
-PortalEvent _evento({QuoteDetail? cotizacion}) => PortalEvent(
+PortalEvent _evento({
+  QuoteDetail? cotizacion,
+  List<PortalAviso> avisos = const [],
+}) => PortalEvent(
   eventId: _id,
   tenantName: 'Eventos Aurora',
   primaryColor: '#C2185B',
@@ -16,6 +19,7 @@ PortalEvent _evento({QuoteDetail? cotizacion}) => PortalEvent(
   place: 'Jardín Las Rosas',
   status: EstadoEvento.confirmado,
   quote: cotizacion,
+  announcements: avisos,
 );
 
 Quote _cotizacion() => Quote(
@@ -100,5 +104,26 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Este link no es válido o ya venció.'), findsOneWidget);
+  });
+
+  testWidgets('muestra los avisos del planeador', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        (_) async => _evento(
+          avisos: [
+            PortalAviso(
+              title: 'Prueba de menú',
+              body: 'Será el 5 de noviembre.',
+              createdAt: DateTime.utc(2026, 10, 20),
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Avisos'), findsOneWidget);
+    expect(find.text('Prueba de menú'), findsOneWidget);
+    expect(find.text('Será el 5 de noviembre.'), findsOneWidget);
   });
 }

@@ -11,9 +11,11 @@ final _id = UuidValue.fromString('01a1662e-18a6-7d46-ab6f-34358e4a0337');
 Widget _app(
   EventDetail detalle, [
   Future<EventDetail> Function(UuidValue, EstadoEvento, String?)? cambiar,
+  List<Announcement> avisos = const [],
 ]) => ProviderScope(
   overrides: [
     eventoDetalleProvider.overrideWith((ref, id) async => detalle),
+    avisosProvider.overrideWith((ref, id) async => avisos),
     if (cambiar != null) cambiarEtapaProvider.overrideWithValue(cambiar),
   ],
   child: MaterialApp(

@@ -51,3 +51,27 @@ final cambiarEtapaProvider =
         return detalle;
       },
     );
+
+final avisosProvider = FutureProvider.autoDispose
+    .family<List<Announcement>, UuidValue>(
+      (ref, eventoId) => client.avisos.listar(eventoId),
+    );
+
+/// Publica un aviso; los tests lo reemplazan por uno falso.
+final crearAvisoProvider =
+    Provider<Future<Announcement> Function(UuidValue, String, String)>(
+      (ref) => (eventoId, titulo, mensaje) async {
+        final aviso = await client.avisos.crear(eventoId, titulo, mensaje);
+        ref.invalidate(avisosProvider(eventoId));
+        return aviso;
+      },
+    );
+
+/// Elimina un aviso del evento [eventoId].
+final eliminarAvisoProvider =
+    Provider<Future<void> Function(UuidValue, UuidValue)>(
+      (ref) => (eventoId, avisoId) async {
+        await client.avisos.eliminar(avisoId);
+        ref.invalidate(avisosProvider(eventoId));
+      },
+    );
