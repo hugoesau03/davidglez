@@ -20,9 +20,7 @@ import 'features/panel/presentation/nuevo_evento_screen.dart';
 import 'features/panel/presentation/reglas_screen.dart';
 import 'features/panel/presentation/prueba_cliente_screen.dart';
 import 'features/panel/presentation/rentabilidad_screen.dart';
-import 'features/panel/presentation/seccion_pendiente_screen.dart';
 import 'features/panel/presentation/usuarios_screen.dart';
-import 'features/panel/presentation/secciones.dart';
 import 'features/panel/presentation/shell_panel.dart';
 import 'features/panel/presentation/tablero_screen.dart';
 import 'features/portal/presentation/cotizador_screen.dart';
@@ -34,20 +32,6 @@ import 'shared/home_screen.dart';
 /// Rutas de la única app Flutter (web + Android + iOS). Deben funcionar
 /// como links directos en web y como deep links en nativo (ver CLAUDE.md
 /// secciones 3 y 10).
-///
-/// Secciones del panel que ya tienen su pantalla; el resto muestra el aviso
-/// de "pendiente".
-const _rutasImplementadas = {
-  '/panel/configuracion',
-  '/panel/formularios',
-  '/panel/agenda',
-  '/panel/inventario',
-  '/panel/rentabilidad',
-  '/panel/reglas',
-  '/panel/usuarios',
-  '/panel/ajustes',
-  '/checkin',
-};
 
 /// `/panel` exige sesión del equipo; quien ya tiene sesión no ve el login.
 String? redireccionPorSesion(String ruta, bool autenticado) {
@@ -176,13 +160,6 @@ GoRouter crearRouter({
               formId: UuidValue.fromString(state.pathParameters['id']!),
             ),
           ),
-          for (final s in seccionesPanel.skip(3))
-            if (!_rutasImplementadas.contains(s.ruta))
-              GoRoute(
-                path: s.ruta,
-                builder: (context, state) =>
-                    SeccionPendienteScreen(titulo: s.etiqueta),
-              ),
         ],
       ),
       GoRoute(
