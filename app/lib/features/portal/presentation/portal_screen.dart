@@ -108,6 +108,30 @@ class _Portal extends StatelessWidget {
                   ],
                 ),
               ),
+              if (evento.tasks.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                Text('Pendientes', style: tema.textTheme.titleMedium),
+                Card(
+                  child: Column(
+                    children: [
+                      for (final t in evento.tasks)
+                        ListTile(
+                          leading: Icon(
+                            t.done
+                                ? Icons.check_circle
+                                : Icons.radio_button_unchecked,
+                          ),
+                          title: Text(t.title),
+                          subtitle: t.dueDate == null
+                              ? null
+                              : Text(
+                                  'Para el ${dom.formatoFechaEvento(t.dueDate!)}',
+                                ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
               if (evento.announcements.isNotEmpty) ...[
                 const SizedBox(height: 16),
                 Text('Avisos', style: tema.textTheme.titleMedium),

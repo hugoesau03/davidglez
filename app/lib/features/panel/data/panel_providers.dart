@@ -75,3 +75,35 @@ final eliminarAvisoProvider =
         ref.invalidate(avisosProvider(eventoId));
       },
     );
+
+final tareasProvider = FutureProvider.autoDispose
+    .family<List<EventTask>, UuidValue>(
+      (ref, eventoId) => client.tareas.listar(eventoId),
+    );
+
+/// Agrega un pendiente (con fecha límite opcional).
+final crearTareaProvider =
+    Provider<Future<EventTask> Function(UuidValue, String, DateTime?)>(
+      (ref) => (eventoId, titulo, vence) async {
+        final tarea = await client.tareas.crear(eventoId, titulo, vence);
+        ref.invalidate(tareasProvider(eventoId));
+        return tarea;
+      },
+    );
+
+/// Marca o desmarca un pendiente del evento [eventoId].
+final marcarTareaProvider =
+    Provider<Future<void> Function(UuidValue, UuidValue, bool)>(
+      (ref) => (eventoId, tareaId, hecha) async {
+        await client.tareas.marcar(tareaId, hecha);
+        ref.invalidate(tareasProvider(eventoId));
+      },
+    );
+
+final eliminarTareaProvider =
+    Provider<Future<void> Function(UuidValue, UuidValue)>(
+      (ref) => (eventoId, tareaId) async {
+        await client.tareas.eliminar(tareaId);
+        ref.invalidate(tareasProvider(eventoId));
+      },
+    );

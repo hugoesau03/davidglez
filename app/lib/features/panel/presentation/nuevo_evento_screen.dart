@@ -1,5 +1,6 @@
 import 'package:aether_client/aether_client.dart';
-import 'package:dominio/dominio.dart' show formatoFechaEvento;
+import 'package:dominio/dominio.dart'
+    show fechaParaServidor, formatoFechaEvento;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -74,7 +75,7 @@ class _NuevoEventoScreenState extends ConsumerState<NuevoEventoScreen> {
           clientName: _nombre.text.trim(),
           clientPhone: _telefono.text.trim(),
           type: _tipo!,
-          date: _fecha!,
+          date: fechaParaServidor(_fecha!),
           place: lugar.isEmpty ? null : lugar,
           status: _etapa,
         ),

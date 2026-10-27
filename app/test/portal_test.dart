@@ -10,6 +10,7 @@ final _id = UuidValue.fromString('01a1662e-18a6-7d46-ab6f-34358e4a0337');
 PortalEvent _evento({
   QuoteDetail? cotizacion,
   List<PortalAviso> avisos = const [],
+  List<PortalTarea> tareas = const [],
 }) => PortalEvent(
   eventId: _id,
   tenantName: 'Eventos Aurora',
@@ -20,6 +21,7 @@ PortalEvent _evento({
   status: EstadoEvento.confirmado,
   quote: cotizacion,
   announcements: avisos,
+  tasks: tareas,
 );
 
 Quote _cotizacion() => Quote(
@@ -125,5 +127,29 @@ void main() {
     expect(find.text('Avisos'), findsOneWidget);
     expect(find.text('Prueba de menú'), findsOneWidget);
     expect(find.text('Será el 5 de noviembre.'), findsOneWidget);
+  });
+
+  testWidgets('muestra los pendientes con su fecha límite', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        (_) async => _evento(
+          tareas: [
+            PortalTarea(
+              title: 'Elegir el menú',
+              dueDate: DateTime.utc(2026, 11, 5),
+              done: false,
+            ),
+            PortalTarea(title: 'Enviar lista de invitados', done: true),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pendientes'), findsOneWidget);
+    expect(find.text('Elegir el menú'), findsOneWidget);
+    expect(find.text('Para el 5 nov 2026'), findsOneWidget);
+    expect(find.byIcon(Icons.check_circle), findsOneWidget);
+    expect(find.byIcon(Icons.radio_button_unchecked), findsOneWidget);
   });
 }
