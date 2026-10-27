@@ -62,6 +62,8 @@ import 'package:aether_server/src/generated/modulos/modulo_portal.dart'
     as _i0znrgz2;
 import 'package:aether_server/src/generated/pagos/resumen_pagos.dart'
     as _iwmpgsj5;
+import 'package:aether_server/src/generated/portal/portal_cita.dart'
+    as _itgucjm9;
 import 'package:aether_server/src/generated/portal/portal_event.dart'
     as _i4gndjtt;
 import 'package:aether_server/src/generated/portal/portal_link.dart'
@@ -2603,6 +2605,74 @@ class _PortalEndpoint {
     });
   }
 
+  _ida.Future<void> marcarAvisosLeidos(
+    _ist.TestSessionBuilder sessionBuilder,
+    String token,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'portal',
+            method: 'marcarAvisosLeidos',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'portal',
+          methodName: 'marcarAvisosLeidos',
+          parameters: _ist.testObjectToJson({'token': token}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<void>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_itgucjm9.PortalCita> responderCita(
+    _ist.TestSessionBuilder sessionBuilder,
+    String token,
+    _is.UuidValue appointmentId,
+    bool confirma,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'portal',
+            method: 'responderCita',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'portal',
+          methodName: 'responderCita',
+          parameters: _ist.testObjectToJson({
+            'token': token,
+            'appointmentId': appointmentId,
+            'confirma': confirma,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_itgucjm9.PortalCita>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
   _ida.Future<_iwngn64j.FormularioCompleto> formulario(
     _ist.TestSessionBuilder sessionBuilder,
     String token,
@@ -2833,6 +2903,146 @@ class _PortalEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<List<_i9fd2d08.InvitadoInfo>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<List<_i9fd2d08.InvitadoInfo>> actualizarInvitado(
+    _ist.TestSessionBuilder sessionBuilder,
+    String token,
+    _is.UuidValue guestId,
+    String name,
+    String? phone,
+    int seats,
+    String? tableLabel,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'portal',
+            method: 'actualizarInvitado',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'portal',
+          methodName: 'actualizarInvitado',
+          parameters: _ist.testObjectToJson({
+            'token': token,
+            'guestId': guestId,
+            'name': name,
+            'phone': phone,
+            'seats': seats,
+            'tableLabel': tableLabel,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_i9fd2d08.InvitadoInfo>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<List<_i9fd2d08.InvitadoInfo>> eliminarInvitado(
+    _ist.TestSessionBuilder sessionBuilder,
+    String token,
+    _is.UuidValue guestId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'portal',
+            method: 'eliminarInvitado',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'portal',
+          methodName: 'eliminarInvitado',
+          parameters: _ist.testObjectToJson({
+            'token': token,
+            'guestId': guestId,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_i9fd2d08.InvitadoInfo>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<int> enviarInvitaciones(
+    _ist.TestSessionBuilder sessionBuilder,
+    String token,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'portal',
+            method: 'enviarInvitaciones',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'portal',
+          methodName: 'enviarInvitaciones',
+          parameters: _ist.testObjectToJson({'token': token}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<int>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<int> recordarPendientes(
+    _ist.TestSessionBuilder sessionBuilder,
+    String token,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'portal',
+            method: 'recordarPendientes',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'portal',
+          methodName: 'recordarPendientes',
+          parameters: _ist.testObjectToJson({'token': token}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<int>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

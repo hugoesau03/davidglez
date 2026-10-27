@@ -75,6 +75,8 @@ pagos:
   - eliminar:
 portal:
   - miEvento:
+  - marcarAvisosLeidos:
+  - responderCita:
   - formulario:
   - enviarCambio:
   - calcular:
@@ -82,6 +84,10 @@ portal:
   - rechazar:
   - invitados:
   - agregarInvitados:
+  - actualizarInvitado:
+  - eliminarInvitado:
+  - enviarInvitaciones:
+  - recordarPendientes:
 programa:
   - listar:
   - agregar:

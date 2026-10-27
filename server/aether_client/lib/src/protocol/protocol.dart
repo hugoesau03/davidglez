@@ -93,6 +93,7 @@ import 'pagos/estado_pago.dart' as _ieh7k6ww;
 import 'pagos/event_payment.dart' as _iekxjly3;
 import 'pagos/portal_pago.dart' as _iaq5my6s;
 import 'pagos/resumen_pagos.dart' as _imo4jhrw;
+import 'portal/portal_cita.dart' as _iom3rwv9;
 import 'portal/portal_event.dart' as _iky0dzqh;
 import 'portal/portal_link.dart' as _ipilyohc;
 import 'programa/portal_programa.dart' as _i6bn16bk;
@@ -177,6 +178,7 @@ export 'pagos/estado_pago.dart';
 export 'pagos/event_payment.dart';
 export 'pagos/portal_pago.dart';
 export 'pagos/resumen_pagos.dart';
+export 'portal/portal_cita.dart';
 export 'portal/portal_event.dart';
 export 'portal/portal_link.dart';
 export 'programa/portal_programa.dart';
@@ -376,6 +378,9 @@ class Protocol extends _isc.SerializationManager {
     }
     if (t == _imo4jhrw.ResumenPagos) {
       return _imo4jhrw.ResumenPagos.fromJson(data) as T;
+    }
+    if (t == _iom3rwv9.PortalCita) {
+      return _iom3rwv9.PortalCita.fromJson(data) as T;
     }
     if (t == _iky0dzqh.PortalEvent) {
       return _iky0dzqh.PortalEvent.fromJson(data) as T;
@@ -646,6 +651,9 @@ class Protocol extends _isc.SerializationManager {
     if (t == _isc.getType<_imo4jhrw.ResumenPagos?>()) {
       return (data != null ? _imo4jhrw.ResumenPagos.fromJson(data) : null) as T;
     }
+    if (t == _isc.getType<_iom3rwv9.PortalCita?>()) {
+      return (data != null ? _iom3rwv9.PortalCita.fromJson(data) : null) as T;
+    }
     if (t == _isc.getType<_iky0dzqh.PortalEvent?>()) {
       return (data != null ? _iky0dzqh.PortalEvent.fromJson(data) : null) as T;
     }
@@ -804,6 +812,12 @@ class Protocol extends _isc.SerializationManager {
       return (data != null ? _ia7484zq.WhatsappMessage.fromJson(data) : null)
           as T;
     }
+    if (t == List<_i6bn16bk.PortalPrograma>) {
+      return (data as List)
+              .map((e) => deserialize<_i6bn16bk.PortalPrograma>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_iekxjly3.EventPayment>) {
       return (data as List)
               .map((e) => deserialize<_iekxjly3.EventPayment>(e))
@@ -831,12 +845,6 @@ class Protocol extends _isc.SerializationManager {
     if (t == List<_i1cpljdb.PortalModulo>) {
       return (data as List)
               .map((e) => deserialize<_i1cpljdb.PortalModulo>(e))
-              .toList()
-          as T;
-    }
-    if (t == List<_i6bn16bk.PortalPrograma>) {
-      return (data as List)
-              .map((e) => deserialize<_i6bn16bk.PortalPrograma>(e))
               .toList()
           as T;
     }
@@ -1137,6 +1145,7 @@ class Protocol extends _isc.SerializationManager {
       _iekxjly3.EventPayment => 'EventPayment',
       _iaq5my6s.PortalPago => 'PortalPago',
       _imo4jhrw.ResumenPagos => 'ResumenPagos',
+      _iom3rwv9.PortalCita => 'PortalCita',
       _iky0dzqh.PortalEvent => 'PortalEvent',
       _ipilyohc.PortalLink => 'PortalLink',
       _i6bn16bk.PortalPrograma => 'PortalPrograma',
@@ -1275,6 +1284,8 @@ class Protocol extends _isc.SerializationManager {
         return 'PortalPago';
       case _imo4jhrw.ResumenPagos():
         return 'ResumenPagos';
+      case _iom3rwv9.PortalCita():
+        return 'PortalCita';
       case _iky0dzqh.PortalEvent():
         return 'PortalEvent';
       case _ipilyohc.PortalLink():
@@ -1504,6 +1515,9 @@ class Protocol extends _isc.SerializationManager {
     }
     if (dataClassName == 'ResumenPagos') {
       return deserialize<_imo4jhrw.ResumenPagos>(data['data']);
+    }
+    if (dataClassName == 'PortalCita') {
+      return deserialize<_iom3rwv9.PortalCita>(data['data']);
     }
     if (dataClassName == 'PortalEvent') {
       return deserialize<_iky0dzqh.PortalEvent>(data['data']);

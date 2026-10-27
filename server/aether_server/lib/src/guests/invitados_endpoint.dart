@@ -5,8 +5,9 @@ import '../audit/auditoria.dart';
 import '../auth/contexto.dart';
 import '../events/eventos.dart';
 import '../generated/protocol.dart';
-import '../whatsapp/cola_whatsapp.dart';
+import '../programa/programa_endpoint.dart' show ordenarPrograma;
 import 'invitados.dart';
+import 'invitados_servicio.dart';
 
 /// Un invitado a cargar, sin id (alta manual o importación CSV).
 Guest invitadoNuevo(
@@ -61,101 +62,29 @@ class InvitadosEndpoint extends Endpoint {
   }
 
   /// Agrega varios invitados de una vez (uno solo, o una importación CSV).
-  /// Si alguno es inválido no se guarda ninguno.
+  /// Si alguno es inválido o repetido no se guarda ninguno.
   Future<List<InvitadoInfo>> agregar(
     Session session,
     UuidValue eventId,
     List<NuevoInvitado> invitados,
   ) async {
     final ctx = await requerirEquipo(session);
-    await eventoOperable(session, ctx, eventId);
-    if (invitados.isEmpty || invitados.length > 1000) {
-      throw AetherException(
-        code: 'invalid_request',
-        message: 'Agrega de 1 a 1000 invitados por vez.',
-      );
-    }
-    final nuevos = [
-      for (final i in invitados)
-        invitadoNuevo(
-          ctx.tenantId,
-          eventId,
-          i.name,
-          i.phone,
-          i.seats,
-          i.tableLabel,
-        ),
-    ];
-    await session.db.transaction((tx) async {
-      final guardados = await Guest.db.insert(session, nuevos, transaction: tx);
-      await registrarAuditoria(
-        session,
-        tenantId: ctx.tenantId,
-        actor: Actor.equipo(ctx.userId),
-        entity: 'guest',
-        entityId: guardados.first.id!,
-        action: 'create',
-        after: {'eventId': eventId.toString(), 'count': guardados.length},
-        transaction: tx,
-      );
-    });
+    final evento = await eventoOperable(session, ctx, eventId);
+    await agregarInvitadosAlEvento(
+      session,
+      evento,
+      invitados,
+      Actor.equipo(ctx.userId),
+    );
     return infoDeInvitados(session, ctx.tenantId, eventId);
   }
 
   /// Encola la invitación por WhatsApp para quienes tienen teléfono, no
-  /// pidieron BAJA y aún no la reciben. Devuelve cuántas encoló; el envío real
-  /// lo hace la cola. Repetirlo no duplica mensajes.
+  /// pidieron BAJA y aún no la reciben.
   Future<int> enviarInvitaciones(Session session, UuidValue eventId) async {
     final ctx = await requerirEquipo(session);
     final evento = await eventoOperable(session, ctx, eventId);
-    final base = session.passwords['appBaseUrl'] ?? 'http://localhost:5000';
-    final pendientes = await Guest.db.find(
-      session,
-      where: (t) =>
-          t.eventId.equals(eventId) &
-          t.tenantId.equals(ctx.tenantId) &
-          t.rsvp.equals(EstadoRsvp.pendiente) &
-          t.optOut.equals(false) &
-          t.phone.notEquals(null),
-    );
-    if (pendientes.isEmpty) return 0;
-    await session.db.transaction((tx) async {
-      for (final g in pendientes) {
-        await encolarWhatsapp(
-          session,
-          tenantId: ctx.tenantId,
-          telefono: g.phone!,
-          plantilla: 'invitacion_evento',
-          parametros: [
-            g.name,
-            evento.type,
-            '$base/invitado/${tokenDeInvitado(session, g.id!)}',
-          ],
-          guestId: g.id,
-          eventId: eventId,
-          transaction: tx,
-        );
-        await Guest.db.updateRow(
-          session,
-          g.copyWith(
-            rsvp: EstadoRsvp.enviado,
-            updatedAt: DateTime.now().toUtc(),
-          ),
-          transaction: tx,
-        );
-      }
-      await registrarAuditoria(
-        session,
-        tenantId: ctx.tenantId,
-        actor: Actor.equipo(ctx.userId),
-        entity: 'guest',
-        entityId: pendientes.first.id!,
-        action: 'invite_queued',
-        after: {'eventId': eventId.toString(), 'count': pendientes.length},
-        transaction: tx,
-      );
-    });
-    return pendientes.length;
+    return encolarInvitaciones(session, evento, Actor.equipo(ctx.userId));
   }
 
   /// Edita un invitado: nombre, teléfono, lugares y mesa.
@@ -168,111 +97,42 @@ class InvitadosEndpoint extends Endpoint {
     String? tableLabel,
   ) async {
     final ctx = await requerirEquipo(session);
-    final g = await Guest.db.findFirstRow(
+    final evento = await _eventoDelInvitado(session, ctx, guestId);
+    return actualizarInvitadoDelEvento(
       session,
-      where: (t) => t.id.equals(guestId) & t.tenantId.equals(ctx.tenantId),
-    );
-    if (g == null) {
-      throw AetherException(
-        code: 'not_found',
-        message: 'El invitado no existe.',
-      );
-    }
-    await eventoOperable(session, ctx, g.eventId);
-    final nuevo = invitadoNuevo(
-      ctx.tenantId,
-      g.eventId,
+      evento,
+      guestId,
       name,
       phone,
       seats,
       tableLabel,
+      Actor.equipo(ctx.userId),
     );
-    if (g.seatsConfirmed != null && seats < g.seatsConfirmed!) {
-      throw AetherException(
-        code: 'invalid_request',
-        message: 'Ya confirmó ${g.seatsConfirmed} lugares.',
-      );
-    }
-    await session.db.transaction((tx) async {
-      await Guest.db.updateRow(
-        session,
-        g.copyWith(
-          name: nuevo.name,
-          phone: nuevo.phone,
-          seatsAssigned: nuevo.seatsAssigned,
-          tableLabel: nuevo.tableLabel,
-          updatedAt: DateTime.now().toUtc(),
-        ),
-        transaction: tx,
-      );
-      await registrarAuditoria(
-        session,
-        tenantId: ctx.tenantId,
-        actor: Actor.equipo(ctx.userId),
-        entity: 'guest',
-        entityId: g.id!,
-        action: 'update',
-        before: {'seats': g.seatsAssigned, 'table': g.tableLabel},
-        after: {'seats': seats, 'table': nuevo.tableLabel},
-        transaction: tx,
-      );
-    });
-    return (await infoDeInvitados(
-      session,
-      ctx.tenantId,
-      g.eventId,
-    )).firstWhere((i) => i.guest.id == g.id);
   }
 
-  /// Recordatorio por WhatsApp a quienes ya recibieron la invitación y no
-  /// han respondido. Devuelve cuántos encoló.
+  /// Recordatorio por WhatsApp a quienes no han respondido.
   Future<int> recordarPendientes(Session session, UuidValue eventId) async {
     final ctx = await requerirEquipo(session);
     final evento = await eventoOperable(session, ctx, eventId);
-    final base = session.passwords['appBaseUrl'] ?? 'http://localhost:5000';
-    final sinResponder = await Guest.db.find(
-      session,
-      where: (t) =>
-          t.eventId.equals(eventId) &
-          t.tenantId.equals(ctx.tenantId) &
-          t.rsvp.equals(EstadoRsvp.enviado) &
-          t.optOut.equals(false) &
-          t.phone.notEquals(null),
-    );
-    if (sinResponder.isEmpty) return 0;
-    await session.db.transaction((tx) async {
-      for (final g in sinResponder) {
-        await encolarWhatsapp(
-          session,
-          tenantId: ctx.tenantId,
-          telefono: g.phone!,
-          plantilla: 'recordatorio_invitacion',
-          parametros: [
-            g.name,
-            evento.type,
-            '$base/invitado/${tokenDeInvitado(session, g.id!)}',
-          ],
-          guestId: g.id,
-          eventId: eventId,
-          transaction: tx,
-        );
-      }
-      await registrarAuditoria(
-        session,
-        tenantId: ctx.tenantId,
-        actor: Actor.equipo(ctx.userId),
-        entity: 'guest',
-        entityId: sinResponder.first.id!,
-        action: 'reminder_queued',
-        after: {'eventId': eventId.toString(), 'count': sinResponder.length},
-        transaction: tx,
-      );
-    });
-    return sinResponder.length;
+    return encolarRecordatorios(session, evento, Actor.equipo(ctx.userId));
   }
 
   Future<void> eliminar(Session session, UuidValue guestId) async {
     final ctx = await requerirEquipo(session);
+    final evento = await _eventoDelInvitado(session, ctx, guestId);
+    await eliminarInvitadoDelEvento(
+      session,
+      evento,
+      guestId,
+      Actor.equipo(ctx.userId),
+    );
+  }
+
+  Future<Event> _eventoDelInvitado(
+    Session session,
+    ContextoEquipo ctx,
+    UuidValue guestId,
+  ) async {
     final g = await Guest.db.findFirstRow(
       session,
       where: (t) => t.id.equals(guestId) & t.tenantId.equals(ctx.tenantId),
@@ -283,25 +143,7 @@ class InvitadosEndpoint extends Endpoint {
         message: 'El invitado no existe.',
       );
     }
-    await eventoOperable(session, ctx, g.eventId);
-    await session.db.transaction((tx) async {
-      await GuestCheckin.db.deleteWhere(
-        session,
-        where: (t) => t.guestId.equals(guestId),
-        transaction: tx,
-      );
-      await Guest.db.deleteRow(session, g, transaction: tx);
-      await registrarAuditoria(
-        session,
-        tenantId: ctx.tenantId,
-        actor: Actor.equipo(ctx.userId),
-        entity: 'guest',
-        entityId: guestId,
-        action: 'delete',
-        before: {'name': g.name},
-        transaction: tx,
-      );
-    });
+    return eventoOperable(session, ctx, g.eventId);
   }
 }
 
@@ -361,6 +203,21 @@ class RsvpEndpoint extends Endpoint {
       seatsAssigned: g.seatsAssigned,
       rsvp: g.rsvp,
       seatsConfirmed: g.seatsConfirmed,
+      tableLabel: g.tableLabel,
+      program: [
+        for (final p in ordenarPrograma(
+          await ProgramItem.db.find(
+            session,
+            where: (t) =>
+                t.eventId.equals(g.eventId) & t.tenantId.equals(g.tenantId),
+          ),
+        ))
+          PortalPrograma(
+            minuteOfDay: p.minuteOfDay,
+            title: p.title,
+            notes: p.notes,
+          ),
+      ],
       token: token,
     );
   }

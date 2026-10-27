@@ -11,5 +11,8 @@ fields:
   seatsAssigned: int
   rsvp: EstadoRsvp
   seatsConfirmed: int?
+  tableLabel: String?
+  ### Programa del día, si el planeador lo armó.
+  program: List<PortalPrograma>
   ### El token, para mostrar el QR de entrada.
   token: String

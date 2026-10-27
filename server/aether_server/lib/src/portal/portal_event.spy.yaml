@@ -29,3 +29,10 @@ fields:
   modules: List<PortalModulo>
   ### Programa del día, por hora; vacío si el módulo está apagado.
   program: List<PortalPrograma>
+  ### Próxima cita con el planeador, si hay.
+  nextAppointment: PortalCita?
+  ### Anticipo sugerido (centavos) mientras el evento no se confirma y aún no
+  ### hay plan de pagos.
+  depositHint: int?
+  ### Lugares totales que puede repartir entre sus invitados; nulo = sin tope.
+  guestsQuota: int?

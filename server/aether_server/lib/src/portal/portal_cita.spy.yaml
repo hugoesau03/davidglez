@@ -1,0 +1,11 @@
+### La proxima cita del cliente, tal como la ve en su portal.
+class: PortalCita
+
+fields:
+  id: UuidValue
+  type: TipoCita
+  title: String
+  ### Inicio en UTC.
+  startsAt: DateTime
+  place: String?
+  confirmation: ConfirmacionCita

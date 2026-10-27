@@ -17,6 +17,7 @@ import '../cambios/portal_cambio.dart' as _i4ui72lk;
 import '../events/estado_evento.dart' as _iyv6fwux;
 import '../modulos/portal_modulo.dart' as _ix3go2un;
 import '../pagos/portal_pago.dart' as _i4iiaelf;
+import '../portal/portal_cita.dart' as _iv834iyp;
 import '../programa/portal_programa.dart' as _i2cdtsvh;
 import '../quoting/quote_detail.dart' as _i238bdgt;
 import '../tasks/portal_tarea.dart' as _ix09i6mc;
@@ -43,6 +44,9 @@ abstract class PortalEvent
     required this.payments,
     required this.modules,
     required this.program,
+    this.nextAppointment,
+    this.depositHint,
+    this.guestsQuota,
   });
 
   factory PortalEvent({
@@ -63,6 +67,9 @@ abstract class PortalEvent
     required List<_i4iiaelf.PortalPago> payments,
     required List<_ix3go2un.PortalModulo> modules,
     required List<_i2cdtsvh.PortalPrograma> program,
+    _iv834iyp.PortalCita? nextAppointment,
+    int? depositHint,
+    int? guestsQuota,
   }) = _PortalEventImpl;
 
   factory PortalEvent.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -111,6 +118,13 @@ abstract class PortalEvent
       program: _i4vlbx5d.Protocol().deserialize<List<_i2cdtsvh.PortalPrograma>>(
         jsonSerialization['program'],
       ),
+      nextAppointment: jsonSerialization['nextAppointment'] == null
+          ? null
+          : _i4vlbx5d.Protocol().deserialize<_iv834iyp.PortalCita>(
+              jsonSerialization['nextAppointment'],
+            ),
+      depositHint: jsonSerialization['depositHint'] as int?,
+      guestsQuota: jsonSerialization['guestsQuota'] as int?,
     );
   }
 
@@ -155,6 +169,16 @@ abstract class PortalEvent
   /// Programa del día, por hora; vacío si el módulo está apagado.
   List<_i2cdtsvh.PortalPrograma> program;
 
+  /// Próxima cita con el planeador, si hay.
+  _iv834iyp.PortalCita? nextAppointment;
+
+  /// Anticipo sugerido (centavos) mientras el evento no se confirma y aún no
+  /// hay plan de pagos.
+  int? depositHint;
+
+  /// Lugares totales que puede repartir entre sus invitados; nulo = sin tope.
+  int? guestsQuota;
+
   /// Returns a shallow copy of this [PortalEvent]
   /// with some or all fields replaced by the given arguments.
   @_isc.useResult
@@ -176,6 +200,9 @@ abstract class PortalEvent
     List<_i4iiaelf.PortalPago>? payments,
     List<_ix3go2un.PortalModulo>? modules,
     List<_i2cdtsvh.PortalPrograma>? program,
+    _iv834iyp.PortalCita? nextAppointment,
+    int? depositHint,
+    int? guestsQuota,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -198,6 +225,9 @@ abstract class PortalEvent
       'payments': payments.toJson(valueToJson: (v) => v.toJson()),
       'modules': modules.toJson(valueToJson: (v) => v.toJson()),
       'program': program.toJson(valueToJson: (v) => v.toJson()),
+      if (nextAppointment != null) 'nextAppointment': nextAppointment?.toJson(),
+      if (depositHint != null) 'depositHint': depositHint,
+      if (guestsQuota != null) 'guestsQuota': guestsQuota,
     };
   }
 
@@ -225,6 +255,10 @@ abstract class PortalEvent
       'payments': payments.toJson(valueToJson: (v) => v.toJsonForProtocol()),
       'modules': modules.toJson(valueToJson: (v) => v.toJsonForProtocol()),
       'program': program.toJson(valueToJson: (v) => v.toJsonForProtocol()),
+      if (nextAppointment != null)
+        'nextAppointment': nextAppointment?.toJsonForProtocol(),
+      if (depositHint != null) 'depositHint': depositHint,
+      if (guestsQuota != null) 'guestsQuota': guestsQuota,
     };
   }
 
@@ -255,6 +289,9 @@ class _PortalEventImpl extends PortalEvent {
     required List<_i4iiaelf.PortalPago> payments,
     required List<_ix3go2un.PortalModulo> modules,
     required List<_i2cdtsvh.PortalPrograma> program,
+    _iv834iyp.PortalCita? nextAppointment,
+    int? depositHint,
+    int? guestsQuota,
   }) : super._(
          eventId: eventId,
          tenantName: tenantName,
@@ -273,6 +310,9 @@ class _PortalEventImpl extends PortalEvent {
          payments: payments,
          modules: modules,
          program: program,
+         nextAppointment: nextAppointment,
+         depositHint: depositHint,
+         guestsQuota: guestsQuota,
        );
 
   /// Returns a shallow copy of this [PortalEvent]
@@ -297,6 +337,9 @@ class _PortalEventImpl extends PortalEvent {
     List<_i4iiaelf.PortalPago>? payments,
     List<_ix3go2un.PortalModulo>? modules,
     List<_i2cdtsvh.PortalPrograma>? program,
+    Object? nextAppointment = _Undefined,
+    Object? depositHint = _Undefined,
+    Object? guestsQuota = _Undefined,
   }) {
     return PortalEvent(
       eventId: eventId ?? this.eventId,
@@ -324,6 +367,11 @@ class _PortalEventImpl extends PortalEvent {
       payments: payments ?? this.payments.map((e0) => e0.copyWith()).toList(),
       modules: modules ?? this.modules.map((e0) => e0.copyWith()).toList(),
       program: program ?? this.program.map((e0) => e0.copyWith()).toList(),
+      nextAppointment: nextAppointment is _iv834iyp.PortalCita?
+          ? nextAppointment
+          : this.nextAppointment?.copyWith(),
+      depositHint: depositHint is int? ? depositHint : this.depositHint,
+      guestsQuota: guestsQuota is int? ? guestsQuota : this.guestsQuota,
     );
   }
 }

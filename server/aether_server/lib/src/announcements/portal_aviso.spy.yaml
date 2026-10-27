@@ -2,6 +2,8 @@
 class: PortalAviso
 
 fields:
+  id: UuidValue
+  unread: bool
   title: String
   body: String
   createdAt: DateTime

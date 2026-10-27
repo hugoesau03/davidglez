@@ -29,6 +29,7 @@ abstract class Announcement
     required this.title,
     required this.body,
     this.createdByUserId,
+    this.readByClientAt,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) : createdAt = createdAt ?? DateTime.now(),
@@ -43,6 +44,7 @@ abstract class Announcement
     required String title,
     required String body,
     _is.UuidValue? createdByUserId,
+    DateTime? readByClientAt,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) = _AnnouncementImpl;
@@ -75,6 +77,11 @@ abstract class Announcement
           : _is.UuidValueJsonExtension.fromJson(
               jsonSerialization['createdByUserId'],
             ),
+      readByClientAt: jsonSerialization['readByClientAt'] == null
+          ? null
+          : _is.DateTimeJsonExtension.fromJson(
+              jsonSerialization['readByClientAt'],
+            ),
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _is.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -105,6 +112,9 @@ abstract class Announcement
 
   _is.UuidValue? createdByUserId;
 
+  /// Cuando el cliente lo abrió en su portal; nulo = sin leer.
+  DateTime? readByClientAt;
+
   DateTime createdAt;
 
   DateTime updatedAt;
@@ -124,6 +134,7 @@ abstract class Announcement
     String? title,
     String? body,
     _is.UuidValue? createdByUserId,
+    DateTime? readByClientAt,
     DateTime? createdAt,
     DateTime? updatedAt,
   });
@@ -139,6 +150,7 @@ abstract class Announcement
       'title': title,
       'body': body,
       if (createdByUserId != null) 'createdByUserId': createdByUserId?.toJson(),
+      if (readByClientAt != null) 'readByClientAt': readByClientAt?.toJson(),
       'createdAt': createdAt.toJson(),
       'updatedAt': updatedAt.toJson(),
     };
@@ -156,6 +168,7 @@ abstract class Announcement
       'title': title,
       'body': body,
       if (createdByUserId != null) 'createdByUserId': createdByUserId?.toJson(),
+      if (readByClientAt != null) 'readByClientAt': readByClientAt?.toJson(),
       'createdAt': createdAt.toJson(),
       'updatedAt': updatedAt.toJson(),
     };
@@ -207,6 +220,7 @@ class _AnnouncementImpl extends Announcement {
     required String title,
     required String body,
     _is.UuidValue? createdByUserId,
+    DateTime? readByClientAt,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) : super._(
@@ -218,6 +232,7 @@ class _AnnouncementImpl extends Announcement {
          title: title,
          body: body,
          createdByUserId: createdByUserId,
+         readByClientAt: readByClientAt,
          createdAt: createdAt,
          updatedAt: updatedAt,
        );
@@ -235,6 +250,7 @@ class _AnnouncementImpl extends Announcement {
     String? title,
     String? body,
     Object? createdByUserId = _Undefined,
+    Object? readByClientAt = _Undefined,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -249,6 +265,9 @@ class _AnnouncementImpl extends Announcement {
       createdByUserId: createdByUserId is _is.UuidValue?
           ? createdByUserId
           : this.createdByUserId,
+      readByClientAt: readByClientAt is DateTime?
+          ? readByClientAt
+          : this.readByClientAt,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -287,6 +306,12 @@ class AnnouncementUpdateTable extends _is.UpdateTable<AnnouncementTable> {
     value,
   );
 
+  _is.ColumnValue<DateTime, DateTime> readByClientAt(DateTime? value) =>
+      _is.ColumnValue(
+        table.readByClientAt,
+        value,
+      );
+
   _is.ColumnValue<DateTime, DateTime> createdAt(DateTime value) =>
       _is.ColumnValue(
         table.createdAt,
@@ -323,6 +348,10 @@ class AnnouncementTable extends _is.Table<_is.UuidValue?> {
       'createdByUserId',
       this,
     );
+    readByClientAt = _is.ColumnDateTime(
+      'readByClientAt',
+      this,
+    );
     createdAt = _is.ColumnDateTime(
       'createdAt',
       this,
@@ -350,6 +379,9 @@ class AnnouncementTable extends _is.Table<_is.UuidValue?> {
   late final _is.ColumnString body;
 
   late final _is.ColumnUuid createdByUserId;
+
+  /// Cuando el cliente lo abrió en su portal; nulo = sin leer.
+  late final _is.ColumnDateTime readByClientAt;
 
   late final _is.ColumnDateTime createdAt;
 
@@ -389,6 +421,7 @@ class AnnouncementTable extends _is.Table<_is.UuidValue?> {
     title,
     body,
     createdByUserId,
+    readByClientAt,
     createdAt,
     updatedAt,
   ];

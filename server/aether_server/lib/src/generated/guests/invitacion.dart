@@ -10,8 +10,10 @@
 // ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:aether_server/src/generated/protocol.dart' as _ioikxmwd;
 import 'package:serverpod/serverpod.dart' as _is;
 import '../guests/estado_rsvp.dart' as _iph55yuw;
+import '../programa/portal_programa.dart' as _i2cdtsvh;
 
 /// Lo que ve el invitado al abrir su link de invitación.
 abstract class Invitacion
@@ -26,6 +28,8 @@ abstract class Invitacion
     required this.seatsAssigned,
     required this.rsvp,
     this.seatsConfirmed,
+    this.tableLabel,
+    required this.program,
     required this.token,
   });
 
@@ -39,6 +43,8 @@ abstract class Invitacion
     required int seatsAssigned,
     required _iph55yuw.EstadoRsvp rsvp,
     int? seatsConfirmed,
+    String? tableLabel,
+    required List<_i2cdtsvh.PortalPrograma> program,
     required String token,
   }) = _InvitacionImpl;
 
@@ -55,6 +61,10 @@ abstract class Invitacion
         (jsonSerialization['rsvp'] as String),
       ),
       seatsConfirmed: jsonSerialization['seatsConfirmed'] as int?,
+      tableLabel: jsonSerialization['tableLabel'] as String?,
+      program: _ioikxmwd.Protocol().deserialize<List<_i2cdtsvh.PortalPrograma>>(
+        jsonSerialization['program'],
+      ),
       token: jsonSerialization['token'] as String,
     );
   }
@@ -77,6 +87,11 @@ abstract class Invitacion
 
   int? seatsConfirmed;
 
+  String? tableLabel;
+
+  /// Programa del día, si el planeador lo armó.
+  List<_i2cdtsvh.PortalPrograma> program;
+
   /// El token, para mostrar el QR de entrada.
   String token;
 
@@ -93,6 +108,8 @@ abstract class Invitacion
     int? seatsAssigned,
     _iph55yuw.EstadoRsvp? rsvp,
     int? seatsConfirmed,
+    String? tableLabel,
+    List<_i2cdtsvh.PortalPrograma>? program,
     String? token,
   });
   @override
@@ -108,6 +125,8 @@ abstract class Invitacion
       'seatsAssigned': seatsAssigned,
       'rsvp': rsvp.toJson(),
       if (seatsConfirmed != null) 'seatsConfirmed': seatsConfirmed,
+      if (tableLabel != null) 'tableLabel': tableLabel,
+      'program': program.toJson(valueToJson: (v) => v.toJson()),
       'token': token,
     };
   }
@@ -125,6 +144,8 @@ abstract class Invitacion
       'seatsAssigned': seatsAssigned,
       'rsvp': rsvp.toJson(),
       if (seatsConfirmed != null) 'seatsConfirmed': seatsConfirmed,
+      if (tableLabel != null) 'tableLabel': tableLabel,
+      'program': program.toJson(valueToJson: (v) => v.toJsonForProtocol()),
       'token': token,
     };
   }
@@ -148,6 +169,8 @@ class _InvitacionImpl extends Invitacion {
     required int seatsAssigned,
     required _iph55yuw.EstadoRsvp rsvp,
     int? seatsConfirmed,
+    String? tableLabel,
+    required List<_i2cdtsvh.PortalPrograma> program,
     required String token,
   }) : super._(
          guestName: guestName,
@@ -159,6 +182,8 @@ class _InvitacionImpl extends Invitacion {
          seatsAssigned: seatsAssigned,
          rsvp: rsvp,
          seatsConfirmed: seatsConfirmed,
+         tableLabel: tableLabel,
+         program: program,
          token: token,
        );
 
@@ -176,6 +201,8 @@ class _InvitacionImpl extends Invitacion {
     int? seatsAssigned,
     _iph55yuw.EstadoRsvp? rsvp,
     Object? seatsConfirmed = _Undefined,
+    Object? tableLabel = _Undefined,
+    List<_i2cdtsvh.PortalPrograma>? program,
     String? token,
   }) {
     return Invitacion(
@@ -190,6 +217,8 @@ class _InvitacionImpl extends Invitacion {
       seatsConfirmed: seatsConfirmed is int?
           ? seatsConfirmed
           : this.seatsConfirmed,
+      tableLabel: tableLabel is String? ? tableLabel : this.tableLabel,
+      program: program ?? this.program.map((e0) => e0.copyWith()).toList(),
       token: token ?? this.token,
     );
   }

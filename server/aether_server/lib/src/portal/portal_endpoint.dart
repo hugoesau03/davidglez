@@ -2,7 +2,8 @@ import 'package:serverpod/serverpod.dart';
 
 import '../audit/auditoria.dart';
 import '../generated/protocol.dart';
-import '../guests/invitados_endpoint.dart';
+import '../guests/invitados_endpoint.dart' show infoDeInvitados;
+import '../guests/invitados_servicio.dart';
 import '../modulos/modulos.dart';
 import '../programa/programa_endpoint.dart' show ordenarPrograma;
 import '../quoting/cotizaciones.dart';
@@ -78,8 +79,17 @@ class PortalEndpoint extends Endpoint {
           : null,
       announcements: [
         for (final a in avisos)
-          PortalAviso(title: a.title, body: a.body, createdAt: a.createdAt),
+          PortalAviso(
+            id: a.id!,
+            unread: a.readByClientAt == null,
+            title: a.title,
+            body: a.body,
+            createdAt: a.createdAt,
+          ),
       ],
+      nextAppointment: await _proximaCita(session, evento),
+      depositHint: await _anticipoSugerido(session, evento, tenant),
+      guestsQuota: await cupoDeInvitados(session, evento),
       tasks: [
         for (final t in ordenarPendientes(
           await EventTask.db.find(
@@ -102,6 +112,74 @@ class PortalEndpoint extends Endpoint {
           ),
       ],
     );
+  }
+
+  /// El cliente abrió sus avisos: quedan como leídos.
+  Future<void> marcarAvisosLeidos(Session session, String token) async {
+    final evento = await _eventoDelToken(session, token);
+    final sinLeer = await Announcement.db.find(
+      session,
+      where: (t) =>
+          t.eventId.equals(evento.id!) &
+          t.tenantId.equals(evento.tenantId) &
+          t.readByClientAt.equals(null),
+    );
+    if (sinLeer.isEmpty) return;
+    final ahora = DateTime.now().toUtc();
+    for (final a in sinLeer) {
+      await Announcement.db.updateRow(
+        session,
+        a.copyWith(readByClientAt: ahora),
+      );
+    }
+  }
+
+  /// El cliente confirma su cita o pide reagendarla. El planeador lo ve en su
+  /// agenda y decide.
+  Future<PortalCita> responderCita(
+    Session session,
+    String token,
+    UuidValue appointmentId,
+    bool confirma,
+  ) async {
+    final evento = await _eventoDelToken(session, token);
+    final cita = await Appointment.db.findFirstRow(
+      session,
+      where: (t) =>
+          t.id.equals(appointmentId) &
+          t.eventId.equals(evento.id!) &
+          t.tenantId.equals(evento.tenantId),
+    );
+    if (cita == null || cita.status == EstadoCita.cancelada) {
+      throw AetherException(code: 'not_found', message: 'La cita no existe.');
+    }
+    final nueva = confirma
+        ? ConfirmacionCita.confirmada
+        : ConfirmacionCita.reagendar;
+    final actualizada = await session.db.transaction((tx) async {
+      final c = await Appointment.db.updateRow(
+        session,
+        cita.copyWith(
+          confirmation: nueva,
+          status: confirma ? EstadoCita.confirmada : cita.status,
+          updatedAt: DateTime.now().toUtc(),
+        ),
+        transaction: tx,
+      );
+      await registrarAuditoria(
+        session,
+        tenantId: evento.tenantId,
+        actor: const Actor.cliente(),
+        entity: 'appointment',
+        entityId: cita.id!,
+        action: confirma ? 'client_confirmed' : 'client_asked_reschedule',
+        before: {'confirmation': cita.confirmation.name},
+        after: {'confirmation': nueva.name},
+        transaction: tx,
+      );
+      return c;
+    });
+    return _aPortalCita(actualizada);
   }
 
   /// El formulario de cotización de su evento, solo con lo activo y sin
@@ -212,37 +290,123 @@ class PortalEndpoint extends Endpoint {
     (await cargarModulos(session, evento)).exigirEditable(
       ModuloPortal.invitados,
     );
-    if (nuevos.isEmpty || nuevos.length > 1000) {
-      throw AetherException(
-        code: 'invalid_request',
-        message: 'Agrega de 1 a 1000 invitados por vez.',
-      );
-    }
-    final guests = [
-      for (final n in nuevos)
-        invitadoNuevo(
-          evento.tenantId,
-          evento.id!,
-          n.name,
-          n.phone,
-          n.seats,
-          n.tableLabel,
-        ),
-    ];
-    await session.db.transaction((tx) async {
-      final guardados = await Guest.db.insert(session, guests, transaction: tx);
-      await registrarAuditoria(
-        session,
-        tenantId: evento.tenantId,
-        actor: const Actor.cliente(),
-        entity: 'guest',
-        entityId: guardados.first.id!,
-        action: 'create',
-        after: {'eventId': evento.id.toString(), 'count': guardados.length},
-        transaction: tx,
-      );
-    });
+    await agregarInvitadosAlEvento(
+      session,
+      evento,
+      nuevos,
+      const Actor.cliente(),
+    );
     return infoDeInvitados(session, evento.tenantId, evento.id!);
+  }
+
+  PortalCita _aPortalCita(Appointment c) => PortalCita(
+    id: c.id!,
+    type: c.type,
+    title: c.title,
+    startsAt: c.startsAt,
+    place: c.place,
+    confirmation: c.confirmation,
+  );
+
+  Future<PortalCita?> _proximaCita(Session session, Event evento) async {
+    final c = await Appointment.db.findFirstRow(
+      session,
+      where: (t) =>
+          t.eventId.equals(evento.id!) &
+          t.tenantId.equals(evento.tenantId) &
+          (t.startsAt > DateTime.now().toUtc()) &
+          t.status.notEquals(EstadoCita.cancelada),
+      orderByList: (t) => [t.startsAt.asc()],
+    );
+    return c == null ? null : _aPortalCita(c);
+  }
+
+  /// Anticipo de la plantilla del planeador sobre el total de la cotización
+  /// vigente, mientras el evento no esté confirmado y no haya plan de pagos.
+  Future<int?> _anticipoSugerido(
+    Session session,
+    Event evento,
+    Tenant tenant,
+  ) async {
+    if (evento.status != EstadoEvento.prospecto &&
+        evento.status != EstadoEvento.cotizado) {
+      return null;
+    }
+    if (await EventPayment.db.count(
+          session,
+          where: (t) =>
+              t.eventId.equals(evento.id!) & t.tenantId.equals(evento.tenantId),
+        ) >
+        0) {
+      return null;
+    }
+    final cot = await _cotizaciones.visibleParaCliente(session, evento);
+    if (cot == null) return null;
+    final porcentajes = tenant.paymentPlanTemplate ?? const [30, 35, 35];
+    return (cot.quote.total * porcentajes.first / 100).round();
+  }
+
+  /// Edita un invitado de su lista (lugares, mesa, teléfono, nombre).
+  Future<List<InvitadoInfo>> actualizarInvitado(
+    Session session,
+    String token,
+    UuidValue guestId,
+    String name,
+    String? phone,
+    int seats,
+    String? tableLabel,
+  ) async {
+    final evento = await _eventoDelToken(session, token);
+    (await cargarModulos(session, evento)).exigirEditable(
+      ModuloPortal.invitados,
+    );
+    await actualizarInvitadoDelEvento(
+      session,
+      evento,
+      guestId,
+      name,
+      phone,
+      seats,
+      tableLabel,
+      const Actor.cliente(),
+    );
+    return infoDeInvitados(session, evento.tenantId, evento.id!);
+  }
+
+  Future<List<InvitadoInfo>> eliminarInvitado(
+    Session session,
+    String token,
+    UuidValue guestId,
+  ) async {
+    final evento = await _eventoDelToken(session, token);
+    (await cargarModulos(session, evento)).exigirEditable(
+      ModuloPortal.invitados,
+    );
+    await eliminarInvitadoDelEvento(
+      session,
+      evento,
+      guestId,
+      const Actor.cliente(),
+    );
+    return infoDeInvitados(session, evento.tenantId, evento.id!);
+  }
+
+  /// Manda por WhatsApp la invitación a quienes aún no la reciben.
+  Future<int> enviarInvitaciones(Session session, String token) async {
+    final evento = await _eventoDelToken(session, token);
+    (await cargarModulos(session, evento)).exigirEditable(
+      ModuloPortal.invitados,
+    );
+    return encolarInvitaciones(session, evento, const Actor.cliente());
+  }
+
+  /// Recuerda por WhatsApp a quienes no han respondido.
+  Future<int> recordarPendientes(Session session, String token) async {
+    final evento = await _eventoDelToken(session, token);
+    (await cargarModulos(session, evento)).exigirEditable(
+      ModuloPortal.invitados,
+    );
+    return encolarRecordatorios(session, evento, const Actor.cliente());
   }
 
   Future<Event> _eventoDelToken(Session session, String token) async {

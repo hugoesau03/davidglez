@@ -28,6 +28,7 @@ abstract class Announcement
     required this.title,
     required this.body,
     this.createdByUserId,
+    this.readByClientAt,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) : createdAt = createdAt ?? DateTime.now(),
@@ -42,6 +43,7 @@ abstract class Announcement
     required String title,
     required String body,
     _isc.UuidValue? createdByUserId,
+    DateTime? readByClientAt,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) = _AnnouncementImpl;
@@ -74,6 +76,11 @@ abstract class Announcement
           : _isc.UuidValueJsonExtension.fromJson(
               jsonSerialization['createdByUserId'],
             ),
+      readByClientAt: jsonSerialization['readByClientAt'] == null
+          ? null
+          : _isc.DateTimeJsonExtension.fromJson(
+              jsonSerialization['readByClientAt'],
+            ),
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -102,6 +109,9 @@ abstract class Announcement
 
   _isc.UuidValue? createdByUserId;
 
+  /// Cuando el cliente lo abrió en su portal; nulo = sin leer.
+  DateTime? readByClientAt;
+
   DateTime createdAt;
 
   DateTime updatedAt;
@@ -118,6 +128,7 @@ abstract class Announcement
     String? title,
     String? body,
     _isc.UuidValue? createdByUserId,
+    DateTime? readByClientAt,
     DateTime? createdAt,
     DateTime? updatedAt,
   });
@@ -133,6 +144,7 @@ abstract class Announcement
       'title': title,
       'body': body,
       if (createdByUserId != null) 'createdByUserId': createdByUserId?.toJson(),
+      if (readByClientAt != null) 'readByClientAt': readByClientAt?.toJson(),
       'createdAt': createdAt.toJson(),
       'updatedAt': updatedAt.toJson(),
     };
@@ -150,6 +162,7 @@ abstract class Announcement
       'title': title,
       'body': body,
       if (createdByUserId != null) 'createdByUserId': createdByUserId?.toJson(),
+      if (readByClientAt != null) 'readByClientAt': readByClientAt?.toJson(),
       'createdAt': createdAt.toJson(),
       'updatedAt': updatedAt.toJson(),
     };
@@ -173,6 +186,7 @@ class _AnnouncementImpl extends Announcement {
     required String title,
     required String body,
     _isc.UuidValue? createdByUserId,
+    DateTime? readByClientAt,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) : super._(
@@ -184,6 +198,7 @@ class _AnnouncementImpl extends Announcement {
          title: title,
          body: body,
          createdByUserId: createdByUserId,
+         readByClientAt: readByClientAt,
          createdAt: createdAt,
          updatedAt: updatedAt,
        );
@@ -201,6 +216,7 @@ class _AnnouncementImpl extends Announcement {
     String? title,
     String? body,
     Object? createdByUserId = _Undefined,
+    Object? readByClientAt = _Undefined,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -215,6 +231,9 @@ class _AnnouncementImpl extends Announcement {
       createdByUserId: createdByUserId is _isc.UuidValue?
           ? createdByUserId
           : this.createdByUserId,
+      readByClientAt: readByClientAt is DateTime?
+          ? readByClientAt
+          : this.readByClientAt,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );

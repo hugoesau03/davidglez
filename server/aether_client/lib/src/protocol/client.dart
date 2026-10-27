@@ -58,6 +58,8 @@ import 'package:aether_client/src/protocol/modulos/modulo_portal.dart'
     as _ii15cooo;
 import 'package:aether_client/src/protocol/pagos/resumen_pagos.dart'
     as _ivh9d8o5;
+import 'package:aether_client/src/protocol/portal/portal_cita.dart'
+    as _ifj1yi38;
 import 'package:aether_client/src/protocol/portal/portal_event.dart'
     as _ij5lvfnk;
 import 'package:aether_client/src/protocol/portal/portal_link.dart'
@@ -723,7 +725,7 @@ class EndpointInvitados extends _isc.EndpointRef {
       );
 
   /// Agrega varios invitados de una vez (uno solo, o una importación CSV).
-  /// Si alguno es inválido no se guarda ninguno.
+  /// Si alguno es inválido o repetido no se guarda ninguno.
   _ida.Future<List<_iw2u6jcj.InvitadoInfo>> agregar(
     _isc.UuidValue eventId,
     List<_i1wxf7fx.NuevoInvitado> invitados,
@@ -737,8 +739,7 @@ class EndpointInvitados extends _isc.EndpointRef {
   );
 
   /// Encola la invitación por WhatsApp para quienes tienen teléfono, no
-  /// pidieron BAJA y aún no la reciben. Devuelve cuántas encoló; el envío real
-  /// lo hace la cola. Repetirlo no duplica mensajes.
+  /// pidieron BAJA y aún no la reciben.
   _ida.Future<int> enviarInvitaciones(_isc.UuidValue eventId) =>
       caller.callServerEndpoint<int>(
         'invitados',
@@ -765,8 +766,7 @@ class EndpointInvitados extends _isc.EndpointRef {
     },
   );
 
-  /// Recordatorio por WhatsApp a quienes ya recibieron la invitación y no
-  /// han respondido. Devuelve cuántos encoló.
+  /// Recordatorio por WhatsApp a quienes no han respondido.
   _ida.Future<int> recordarPendientes(_isc.UuidValue eventId) =>
       caller.callServerEndpoint<int>(
         'invitados',
@@ -1061,6 +1061,30 @@ class EndpointPortal extends _isc.EndpointRef {
         {'token': token},
       );
 
+  /// El cliente abrió sus avisos: quedan como leídos.
+  _ida.Future<void> marcarAvisosLeidos(String token) =>
+      caller.callServerEndpoint<void>(
+        'portal',
+        'marcarAvisosLeidos',
+        {'token': token},
+      );
+
+  /// El cliente confirma su cita o pide reagendarla. El planeador lo ve en su
+  /// agenda y decide.
+  _ida.Future<_ifj1yi38.PortalCita> responderCita(
+    String token,
+    _isc.UuidValue appointmentId,
+    bool confirma,
+  ) => caller.callServerEndpoint<_ifj1yi38.PortalCita>(
+    'portal',
+    'responderCita',
+    {
+      'token': token,
+      'appointmentId': appointmentId,
+      'confirma': confirma,
+    },
+  );
+
   /// El formulario de cotización de su evento, solo con lo activo y sin
   /// costos.
   _ida.Future<_ikqwps2d.FormularioCompleto> formulario(String token) =>
@@ -1144,6 +1168,55 @@ class EndpointPortal extends _isc.EndpointRef {
       'nuevos': nuevos,
     },
   );
+
+  /// Edita un invitado de su lista (lugares, mesa, teléfono, nombre).
+  _ida.Future<List<_iw2u6jcj.InvitadoInfo>> actualizarInvitado(
+    String token,
+    _isc.UuidValue guestId,
+    String name,
+    String? phone,
+    int seats,
+    String? tableLabel,
+  ) => caller.callServerEndpoint<List<_iw2u6jcj.InvitadoInfo>>(
+    'portal',
+    'actualizarInvitado',
+    {
+      'token': token,
+      'guestId': guestId,
+      'name': name,
+      'phone': phone,
+      'seats': seats,
+      'tableLabel': tableLabel,
+    },
+  );
+
+  _ida.Future<List<_iw2u6jcj.InvitadoInfo>> eliminarInvitado(
+    String token,
+    _isc.UuidValue guestId,
+  ) => caller.callServerEndpoint<List<_iw2u6jcj.InvitadoInfo>>(
+    'portal',
+    'eliminarInvitado',
+    {
+      'token': token,
+      'guestId': guestId,
+    },
+  );
+
+  /// Manda por WhatsApp la invitación a quienes aún no la reciben.
+  _ida.Future<int> enviarInvitaciones(String token) =>
+      caller.callServerEndpoint<int>(
+        'portal',
+        'enviarInvitaciones',
+        {'token': token},
+      );
+
+  /// Recuerda por WhatsApp a quienes no han respondido.
+  _ida.Future<int> recordarPendientes(String token) =>
+      caller.callServerEndpoint<int>(
+        'portal',
+        'recordarPendientes',
+        {'token': token},
+      );
 }
 
 /// Programa del día de un evento (módulo "Programa del día"). El coordinador

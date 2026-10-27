@@ -16,12 +16,16 @@ import 'package:serverpod/serverpod.dart' as _is;
 abstract class PortalAviso
     implements _is.SerializableModel, _is.ProtocolSerialization {
   PortalAviso._({
+    required this.id,
+    required this.unread,
     required this.title,
     required this.body,
     required this.createdAt,
   });
 
   factory PortalAviso({
+    required _is.UuidValue id,
+    required bool unread,
     required String title,
     required String body,
     required DateTime createdAt,
@@ -29,6 +33,8 @@ abstract class PortalAviso
 
   factory PortalAviso.fromJson(Map<String, dynamic> jsonSerialization) {
     return PortalAviso(
+      id: _is.UuidValueJsonExtension.fromJson(jsonSerialization['id']),
+      unread: _is.BoolJsonExtension.fromJson(jsonSerialization['unread']),
       title: jsonSerialization['title'] as String,
       body: jsonSerialization['body'] as String,
       createdAt: _is.DateTimeJsonExtension.fromJson(
@@ -36,6 +42,10 @@ abstract class PortalAviso
       ),
     );
   }
+
+  _is.UuidValue id;
+
+  bool unread;
 
   String title;
 
@@ -47,6 +57,8 @@ abstract class PortalAviso
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
   PortalAviso copyWith({
+    _is.UuidValue? id,
+    bool? unread,
     String? title,
     String? body,
     DateTime? createdAt,
@@ -55,6 +67,8 @@ abstract class PortalAviso
   Map<String, dynamic> toJson() {
     return {
       '__className__': 'PortalAviso',
+      'id': id.toJson(),
+      'unread': unread,
       'title': title,
       'body': body,
       'createdAt': createdAt.toJson(),
@@ -65,6 +79,8 @@ abstract class PortalAviso
   Map<String, dynamic> toJsonForProtocol() {
     return {
       '__className__': 'PortalAviso',
+      'id': id.toJson(),
+      'unread': unread,
       'title': title,
       'body': body,
       'createdAt': createdAt.toJson(),
@@ -79,10 +95,14 @@ abstract class PortalAviso
 
 class _PortalAvisoImpl extends PortalAviso {
   _PortalAvisoImpl({
+    required _is.UuidValue id,
+    required bool unread,
     required String title,
     required String body,
     required DateTime createdAt,
   }) : super._(
+         id: id,
+         unread: unread,
          title: title,
          body: body,
          createdAt: createdAt,
@@ -93,11 +113,15 @@ class _PortalAvisoImpl extends PortalAviso {
   @_is.useResult
   @override
   PortalAviso copyWith({
+    _is.UuidValue? id,
+    bool? unread,
     String? title,
     String? body,
     DateTime? createdAt,
   }) {
     return PortalAviso(
+      id: id ?? this.id,
+      unread: unread ?? this.unread,
       title: title ?? this.title,
       body: body ?? this.body,
       createdAt: createdAt ?? this.createdAt,

@@ -1768,6 +1768,56 @@ class Endpoints extends _is.EndpointDispatch {
                     params['token'],
                   ),
         ),
+        'marcarAvisosLeidos': _is.MethodConnector(
+          name: 'marcarAvisosLeidos',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['portal'] as _iten501y.PortalEndpoint)
+                  .marcarAvisosLeidos(
+                    session,
+                    params['token'],
+                  ),
+        ),
+        'responderCita': _is.MethodConnector(
+          name: 'responderCita',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'appointmentId': _is.ParameterDescription(
+              name: 'appointmentId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'confirma': _is.ParameterDescription(
+              name: 'confirma',
+              type: _is.getType<bool>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['portal'] as _iten501y.PortalEndpoint)
+                  .responderCita(
+                    session,
+                    params['token'],
+                    params['appointmentId'],
+                    params['confirma'],
+                  ),
+        ),
         'formulario': _is.MethodConnector(
           name: 'formulario',
           params: {
@@ -1929,6 +1979,118 @@ class Endpoints extends _is.EndpointDispatch {
                     session,
                     params['token'],
                     params['nuevos'],
+                  ),
+        ),
+        'actualizarInvitado': _is.MethodConnector(
+          name: 'actualizarInvitado',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'guestId': _is.ParameterDescription(
+              name: 'guestId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'name': _is.ParameterDescription(
+              name: 'name',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'phone': _is.ParameterDescription(
+              name: 'phone',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'seats': _is.ParameterDescription(
+              name: 'seats',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'tableLabel': _is.ParameterDescription(
+              name: 'tableLabel',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['portal'] as _iten501y.PortalEndpoint)
+                  .actualizarInvitado(
+                    session,
+                    params['token'],
+                    params['guestId'],
+                    params['name'],
+                    params['phone'],
+                    params['seats'],
+                    params['tableLabel'],
+                  ),
+        ),
+        'eliminarInvitado': _is.MethodConnector(
+          name: 'eliminarInvitado',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'guestId': _is.ParameterDescription(
+              name: 'guestId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['portal'] as _iten501y.PortalEndpoint)
+                  .eliminarInvitado(
+                    session,
+                    params['token'],
+                    params['guestId'],
+                  ),
+        ),
+        'enviarInvitaciones': _is.MethodConnector(
+          name: 'enviarInvitaciones',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['portal'] as _iten501y.PortalEndpoint)
+                  .enviarInvitaciones(
+                    session,
+                    params['token'],
+                  ),
+        ),
+        'recordarPendientes': _is.MethodConnector(
+          name: 'recordarPendientes',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['portal'] as _iten501y.PortalEndpoint)
+                  .recordarPendientes(
+                    session,
+                    params['token'],
                   ),
         ),
       },
