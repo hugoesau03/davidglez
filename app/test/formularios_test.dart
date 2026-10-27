@@ -62,9 +62,13 @@ class _EditorFalso extends EditorFormulario {
   _EditorFalso(super.ref);
 
   final opciones = <QuoteOption>[];
+  QuoteForm? formulario;
 
   @override
   Future<void> guardarOpcion(QuoteOption opcion) async => opciones.add(opcion);
+
+  @override
+  Future<void> guardarFormulario(QuoteForm form) async => formulario = form;
 }
 
 Widget _app(Widget home, {EditorFormulario Function(Ref)? editor}) =>
@@ -203,5 +207,37 @@ void main() {
 
     expect(find.text('Personas por mesa'), findsOneWidget);
     expect(find.text('Máximo que se puede elegir'), findsNothing);
+  });
+
+  testWidgets('editar el número de invitados valida y guarda el formulario', (
+    tester,
+  ) async {
+    late _EditorFalso falso;
+    await tester.pumpWidget(
+      _app(
+        FormularioEditorScreen(formId: _formId),
+        editor: (ref) => falso = _EditorFalso(ref),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.groups));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Máximo'), '10');
+    await tester.enterText(find.widgetWithText(TextField, 'Mínimo'), '50');
+    await tester.pump();
+    expect(
+      tester
+          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Guardar'))
+          .onPressed,
+      isNull,
+    );
+    await tester.enterText(find.widgetWithText(TextField, 'Máximo'), '400');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Guardar'));
+    await tester.pumpAndSettle();
+
+    expect(falso.formulario?.guestsMax, 400);
+    expect(falso.formulario?.guestsMin, 50);
   });
 }

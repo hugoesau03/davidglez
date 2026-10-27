@@ -77,6 +77,22 @@ class FormularioEditorScreen extends ConsumerWidget {
     );
   }
 
+  Future<void> _invitados(
+    BuildContext context,
+    WidgetRef ref,
+    FormularioCompleto f,
+  ) async {
+    final r = await showDialog<QuoteForm>(
+      context: context,
+      builder: (_) => DialogoInvitadosFormulario(form: f.form),
+    );
+    if (r == null || !context.mounted) return;
+    await _intentar(
+      context,
+      () => ref.read(editorFormularioProvider).guardarFormulario(r),
+    );
+  }
+
   Future<void> _campo(
     BuildContext context,
     WidgetRef ref,
@@ -167,6 +183,18 @@ class FormularioEditorScreen extends ConsumerWidget {
             data: (f) => ListView(
               padding: const EdgeInsets.all(16),
               children: [
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.groups),
+                    title: Text(f.form.guestsLabel),
+                    subtitle: Text(
+                      'De ${f.form.guestsMin} a ${f.form.guestsMax}, '
+                      'de ${f.form.guestsStep} en ${f.form.guestsStep}',
+                    ),
+                    trailing: const Icon(Icons.edit_outlined),
+                    onTap: () => _invitados(context, ref, f),
+                  ),
+                ),
                 for (final c in f.categories)
                   _TarjetaCategoria(
                     categoria: c,
@@ -627,6 +655,88 @@ class _DialogoOpcionState extends State<DialogoOpcion> {
         ),
         FilledButton(
           onPressed: _valido ? _guardar : null,
+          child: const Text('Guardar'),
+        ),
+      ],
+    );
+  }
+}
+
+/// Etiqueta, mínimo, máximo y paso del campo de invitados del formulario.
+class DialogoInvitadosFormulario extends StatefulWidget {
+  const DialogoInvitadosFormulario({super.key, required this.form});
+
+  final QuoteForm form;
+
+  @override
+  State<DialogoInvitadosFormulario> createState() =>
+      _DialogoInvitadosFormularioState();
+}
+
+class _DialogoInvitadosFormularioState
+    extends State<DialogoInvitadosFormulario> {
+  late final _etiqueta = TextEditingController(text: widget.form.guestsLabel);
+  late final _min = TextEditingController(text: '${widget.form.guestsMin}');
+  late final _max = TextEditingController(text: '${widget.form.guestsMax}');
+  late final _paso = TextEditingController(text: '${widget.form.guestsStep}');
+
+  @override
+  void dispose() {
+    _etiqueta.dispose();
+    _min.dispose();
+    _max.dispose();
+    _paso.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final min = int.tryParse(_min.text.trim());
+    final max = int.tryParse(_max.text.trim());
+    final paso = int.tryParse(_paso.text.trim());
+    final valido =
+        _etiqueta.text.trim().isNotEmpty &&
+        min != null &&
+        max != null &&
+        paso != null &&
+        min >= 1 &&
+        max >= min &&
+        paso >= 1;
+    Widget campo(TextEditingController c, String t, {bool numero = true}) =>
+        TextField(
+          controller: c,
+          keyboardType: numero ? TextInputType.number : null,
+          decoration: InputDecoration(labelText: t),
+          onChanged: (_) => setState(() {}),
+        );
+    return AlertDialog(
+      title: const Text('Número de invitados'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          campo(_etiqueta, 'Etiqueta', numero: false),
+          campo(_min, 'Mínimo'),
+          campo(_max, 'Máximo'),
+          campo(_paso, 'Paso'),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          onPressed: valido
+              ? () => Navigator.pop(
+                  context,
+                  widget.form.copyWith(
+                    guestsLabel: _etiqueta.text.trim(),
+                    guestsMin: min,
+                    guestsMax: max,
+                    guestsStep: paso,
+                  ),
+                )
+              : null,
           child: const Text('Guardar'),
         ),
       ],
