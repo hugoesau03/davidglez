@@ -1,5 +1,5 @@
 import 'package:aether_client/aether_client.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import 'features/auth/presentation/login_screen.dart';
@@ -27,14 +27,15 @@ import 'features/portal/presentation/cotizador_screen.dart';
 import 'features/portal/presentation/invitados_portal_screen.dart';
 import 'features/portal/presentation/portal_screen.dart';
 import 'features/registro/presentation/registro_screen.dart';
-import 'shared/home_screen.dart';
 
 /// Rutas de la única app Flutter (web + Android + iOS). Deben funcionar
 /// como links directos en web y como deep links en nativo (ver CLAUDE.md
 /// secciones 3 y 10).
 
-/// `/panel` exige sesión del equipo; quien ya tiene sesión no ve el login.
+/// `/` lleva al panel si hay sesión y al login si no. `/panel` exige sesión del
+/// equipo; quien ya tiene sesión no ve el login.
 String? redireccionPorSesion(String ruta, bool autenticado) {
+  if (ruta == '/') return autenticado ? '/panel' : '/login';
   if ((ruta.startsWith('/panel') || ruta.startsWith('/checkin')) &&
       !autenticado) {
     return '/login';
@@ -55,7 +56,8 @@ GoRouter crearRouter({
     redirect: (context, state) =>
         redireccionPorSesion(state.matchedLocation, estaAutenticado()),
     routes: [
-      GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
+      // `/` siempre redirige (ver redireccionPorSesion); no tiene pantalla.
+      GoRoute(path: '/', builder: (context, state) => const SizedBox.shrink()),
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
       GoRoute(
         path: '/registro/:tenant',
