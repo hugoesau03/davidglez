@@ -124,4 +124,21 @@ void main() {
       );
     });
   });
+
+  group('diasParaEvento', () {
+    test('cuenta días de calendario sin importar la hora', () {
+      final hoy = DateTime(2026, 10, 26, 23, 30);
+      expect(diasParaEvento(DateTime.utc(2026, 10, 26), hoy), 0);
+      expect(diasParaEvento(DateTime.utc(2026, 12, 12), hoy), 47);
+      expect(diasParaEvento(DateTime.utc(2026, 10, 20), hoy), -6);
+    });
+
+    test('lo describe en palabras', () {
+      expect(textoDiasParaEvento(0), 'Hoy');
+      expect(textoDiasParaEvento(1), 'Mañana');
+      expect(textoDiasParaEvento(12), 'En 12 días');
+      expect(textoDiasParaEvento(-1), 'Ayer');
+      expect(textoDiasParaEvento(-3), 'Hace 3 días');
+    });
+  });
 }

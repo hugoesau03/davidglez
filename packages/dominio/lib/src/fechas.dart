@@ -33,3 +33,23 @@ String formatoFechaEvento(DateTime fecha) {
   final f = fecha.toUtc();
   return '${f.day} ${_mesesCortos[f.month - 1]} ${f.year}';
 }
+
+/// Días de calendario que faltan para [fecha] contando desde [hoy]; negativo
+/// si ya pasó. [hoy] llega como parámetro para que sea una función pura.
+int diasParaEvento(DateTime fecha, DateTime hoy) {
+  final f = fecha.toUtc();
+  return DateTime.utc(
+    f.year,
+    f.month,
+    f.day,
+  ).difference(DateTime.utc(hoy.year, hoy.month, hoy.day)).inDays;
+}
+
+/// "Hoy", "Mañana", "En 12 días" o "Hace 3 días".
+String textoDiasParaEvento(int dias) => switch (dias) {
+  0 => 'Hoy',
+  1 => 'Mañana',
+  -1 => 'Ayer',
+  > 1 => 'En $dias días',
+  _ => 'Hace ${-dias} días',
+};
