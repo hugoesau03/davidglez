@@ -212,4 +212,24 @@ void main() {
       DateTime.utc(2026, 11, 5),
     );
   });
+
+  group('contraste de la marca', () {
+    test('lee colores #RRGGBB y descarta lo inválido', () {
+      expect(colorHexAEntero('#C2185B'), 0xC2185B);
+      expect(colorHexAEntero('C2185B'), isNull);
+      expect(colorHexAEntero(null), isNull);
+    });
+
+    test('blanco contra negro es 21 y contra sí mismo es 1', () {
+      expect(razonDeContraste(0xFFFFFF, 0x000000), closeTo(21, 0.01));
+      expect(razonDeContraste(0x336699, 0x336699), closeTo(1, 0.001));
+    });
+
+    test('avisa de colores claros donde el texto blanco no se lee', () {
+      expect(legibleConTextoBlanco('#5F4EF4'), isTrue);
+      expect(legibleConTextoBlanco('#FFF59D'), isFalse);
+      expect(legibleConTextoBlanco(null), isTrue);
+      expect(legibleConTextoBlanco('rojo'), isTrue);
+    });
+  });
 }

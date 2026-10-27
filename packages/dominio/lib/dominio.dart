@@ -2,6 +2,7 @@
 /// formato MXN y fechas (ver CLAUDE.md sección 1 y 3).
 library;
 
+export 'src/contraste.dart';
 export 'src/estado_evento.dart';
 export 'src/fechas.dart';
 export 'src/moneda.dart';
