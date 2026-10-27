@@ -1,15 +1,131 @@
+import 'package:aether_client/aether_client.dart';
+import 'package:dominio/dominio.dart' as dom;
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ui/ui.dart';
 
-class PortalScreen extends StatelessWidget {
-  const PortalScreen({super.key, required this.token});
+import '../../panel/presentation/etiquetas_evento.dart';
+import '../data/portal_providers.dart';
+
+/// Color "#RRGGBB" de la marca del planeador; nulo si no es válido.
+Color? colorDeMarca(String? hex) {
+  if (hex == null) return null;
+  final limpio = hex.trim().replaceFirst('#', '');
+  if (!RegExp(r'^[0-9a-fA-F]{6}$').hasMatch(limpio)) return null;
+  return Color(0xFF000000 | int.parse(limpio, radix: 16));
+}
+
+/// Portal del cliente: entra con el link que le comparte su planeador, sin
+/// cuenta ni contraseña (ver CLAUDE.md sección 1, regla 6).
+class PortalScreen extends ConsumerWidget {
+  const PortalScreen({super.key, required this.token, this.hoy});
 
   final String token;
 
+  /// Solo para pruebas: fecha de "hoy".
+  final DateTime? hoy;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final evento = ref.watch(portalEventoProvider(token));
+    return evento.when(
+      loading: () =>
+          const Scaffold(body: Center(child: CircularProgressIndicator())),
+      error: (e, _) => Scaffold(
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              e is AetherException
+                  ? e.message
+                  : 'No pudimos cargar tu evento. Intenta de nuevo.',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      ),
+      data: (e) => Theme(
+        data: temaAether(
+          brillo: Theme.of(context).brightness,
+          familiaFuente: null,
+          paleta: PaletaMarca(
+            primario:
+                colorDeMarca(e.primaryColor) ?? const PaletaMarca().primario,
+            acento:
+                colorDeMarca(e.secondaryColor) ?? const PaletaMarca().acento,
+          ),
+        ),
+        child: _Portal(evento: e, hoy: hoy ?? DateTime.now()),
+      ),
+    );
+  }
+}
+
+class _Portal extends StatelessWidget {
+  const _Portal({required this.evento, required this.hoy});
+
+  final PortalEvent evento;
+  final DateTime hoy;
+
   @override
   Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final cotizacion = evento.quote?.quote;
     return Scaffold(
-      appBar: AppBar(title: const Text('Mi evento')),
-      body: Center(child: Text('Portal del cliente (token: $token)')),
+      appBar: AppBar(title: Text(evento.tenantName)),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Text(
+                etiquetaTipoEvento(evento.eventType),
+                style: tema.textTheme.headlineSmall,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                dom.textoDiasParaEvento(dom.diasParaEvento(evento.date, hoy)),
+                style: tema.textTheme.titleMedium,
+              ),
+              const SizedBox(height: 16),
+              Card(
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading: const Icon(Icons.event),
+                      title: Text(dom.formatoFechaEvento(evento.date)),
+                    ),
+                    if (evento.place != null)
+                      ListTile(
+                        leading: const Icon(Icons.place),
+                        title: Text(evento.place!),
+                      ),
+                    ListTile(
+                      leading: const Icon(Icons.flag),
+                      title: Text(etiquetaEstadoEvento(evento.status)),
+                    ),
+                  ],
+                ),
+              ),
+              if (cotizacion != null) ...[
+                const SizedBox(height: 16),
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.request_quote),
+                    title: const Text('Tu cotización'),
+                    subtitle: Text('Versión ${cotizacion.version}'),
+                    trailing: Text(
+                      dom.formatoMxn(cotizacion.total),
+                      style: tema.textTheme.titleMedium,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
