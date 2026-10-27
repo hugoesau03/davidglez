@@ -31,6 +31,8 @@ import 'package:aether_server/src/generated/quoting/quote_detail.dart'
     as _iaojro8l;
 import 'package:aether_server/src/generated/quoting/quote_form.dart'
     as _i3hv0ip0;
+import 'package:aether_server/src/generated/rentabilidad/rentabilidad_evento.dart'
+    as _i8aq2b9j;
 import 'package:aether_server/src/generated/tasks/event_task.dart' as _isjyrsny;
 import 'package:serverpod/protocol.dart' as _isp;
 import 'package:serverpod/serverpod.dart' as _is;
@@ -96,6 +98,9 @@ import 'quoting/tipo_pricing_rule.dart' as _ibknuez2;
 import 'quoting/unidad_cobro.dart' as _irft92tb;
 import 'registro/registro_info.dart' as _ixbsb5ow;
 import 'registro/registro_prospecto.dart' as _itzvd3du;
+import 'rentabilidad/costos_evento.dart' as _im77vymh;
+import 'rentabilidad/event_cost.dart' as _ih0olfkz;
+import 'rentabilidad/rentabilidad_evento.dart' as _i3k4bv3q;
 import 'tablero/proximo_evento.dart' as _indk6jky;
 import 'tablero/tablero_resumen.dart' as _id9l33lp;
 import 'tasks/event_task.dart' as _imswjo5r;
@@ -161,6 +166,9 @@ export 'quoting/tipo_pricing_rule.dart';
 export 'quoting/unidad_cobro.dart';
 export 'registro/registro_info.dart';
 export 'registro/registro_prospecto.dart';
+export 'rentabilidad/costos_evento.dart';
+export 'rentabilidad/event_cost.dart';
+export 'rentabilidad/rentabilidad_evento.dart';
 export 'tablero/proximo_evento.dart';
 export 'tablero/tablero_resumen.dart';
 export 'tasks/event_task.dart';
@@ -841,6 +849,116 @@ class Protocol extends _is.DatabaseSerializationManager {
         ),
       ],
       indexes: [],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'event_cost',
+      dartName: 'EventCost',
+      schema: 'public',
+      module: 'aether',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isp.ColumnDefinition(
+          name: 'tenantId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'eventId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'vendorName',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'concept',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'category',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'amount',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'paid',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'false',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+        _isp.ColumnDefinition(
+          name: 'updatedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'event_cost_fk_0',
+          columns: ['tenantId'],
+          referenceTable: 'tenant',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'event_cost_fk_1',
+          columns: ['eventId'],
+          referenceTable: 'event',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'event_cost_event_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'eventId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
       managed: true,
     ),
     _isp.TableDefinition(
@@ -2805,6 +2923,15 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _itzvd3du.RegistroProspecto) {
       return _itzvd3du.RegistroProspecto.fromJson(data) as T;
     }
+    if (t == _im77vymh.CostosEvento) {
+      return _im77vymh.CostosEvento.fromJson(data) as T;
+    }
+    if (t == _ih0olfkz.EventCost) {
+      return _ih0olfkz.EventCost.fromJson(data) as T;
+    }
+    if (t == _i3k4bv3q.RentabilidadEvento) {
+      return _i3k4bv3q.RentabilidadEvento.fromJson(data) as T;
+    }
     if (t == _indk6jky.ProximoEvento) {
       return _indk6jky.ProximoEvento.fromJson(data) as T;
     }
@@ -3027,6 +3154,16 @@ class Protocol extends _is.DatabaseSerializationManager {
       return (data != null ? _itzvd3du.RegistroProspecto.fromJson(data) : null)
           as T;
     }
+    if (t == _is.getType<_im77vymh.CostosEvento?>()) {
+      return (data != null ? _im77vymh.CostosEvento.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ih0olfkz.EventCost?>()) {
+      return (data != null ? _ih0olfkz.EventCost.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_i3k4bv3q.RentabilidadEvento?>()) {
+      return (data != null ? _i3k4bv3q.RentabilidadEvento.fromJson(data) : null)
+          as T;
+    }
     if (t == _is.getType<_indk6jky.ProximoEvento?>()) {
       return (data != null ? _indk6jky.ProximoEvento.fromJson(data) : null)
           as T;
@@ -3169,6 +3306,12 @@ class Protocol extends _is.DatabaseSerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_ih0olfkz.EventCost>) {
+      return (data as List)
+              .map((e) => deserialize<_ih0olfkz.EventCost>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_indk6jky.ProximoEvento>) {
       return (data as List)
               .map((e) => deserialize<_indk6jky.ProximoEvento>(e))
@@ -3235,6 +3378,12 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == List<_iaojro8l.QuoteDetail>) {
       return (data as List)
               .map((e) => deserialize<_iaojro8l.QuoteDetail>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i8aq2b9j.RentabilidadEvento>) {
+      return (data as List)
+              .map((e) => deserialize<_i8aq2b9j.RentabilidadEvento>(e))
               .toList()
           as T;
     }
@@ -3316,6 +3465,9 @@ class Protocol extends _is.DatabaseSerializationManager {
       _irft92tb.UnidadCobro => 'UnidadCobro',
       _ixbsb5ow.RegistroInfo => 'RegistroInfo',
       _itzvd3du.RegistroProspecto => 'RegistroProspecto',
+      _im77vymh.CostosEvento => 'CostosEvento',
+      _ih0olfkz.EventCost => 'EventCost',
+      _i3k4bv3q.RentabilidadEvento => 'RentabilidadEvento',
       _indk6jky.ProximoEvento => 'ProximoEvento',
       _id9l33lp.TableroResumen => 'TableroResumen',
       _imswjo5r.EventTask => 'EventTask',
@@ -3453,6 +3605,12 @@ class Protocol extends _is.DatabaseSerializationManager {
         return 'RegistroInfo';
       case _itzvd3du.RegistroProspecto():
         return 'RegistroProspecto';
+      case _im77vymh.CostosEvento():
+        return 'CostosEvento';
+      case _ih0olfkz.EventCost():
+        return 'EventCost';
+      case _i3k4bv3q.RentabilidadEvento():
+        return 'RentabilidadEvento';
       case _indk6jky.ProximoEvento():
         return 'ProximoEvento';
       case _id9l33lp.TableroResumen():
@@ -3667,6 +3825,15 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (dataClassName == 'RegistroProspecto') {
       return deserialize<_itzvd3du.RegistroProspecto>(data['data']);
     }
+    if (dataClassName == 'CostosEvento') {
+      return deserialize<_im77vymh.CostosEvento>(data['data']);
+    }
+    if (dataClassName == 'EventCost') {
+      return deserialize<_ih0olfkz.EventCost>(data['data']);
+    }
+    if (dataClassName == 'RentabilidadEvento') {
+      return deserialize<_i3k4bv3q.RentabilidadEvento>(data['data']);
+    }
     if (dataClassName == 'ProximoEvento') {
       return deserialize<_indk6jky.ProximoEvento>(data['data']);
     }
@@ -3765,6 +3932,8 @@ class Protocol extends _is.DatabaseSerializationManager {
         return _izgkc3y5.QuoteLine.t;
       case _ikdmxwmj.QuoteOption:
         return _ikdmxwmj.QuoteOption.t;
+      case _ih0olfkz.EventCost:
+        return _ih0olfkz.EventCost.t;
       case _imswjo5r.EventTask:
         return _imswjo5r.EventTask.t;
       case _ioi3f3z7.Tenant:

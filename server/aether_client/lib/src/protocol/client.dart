@@ -73,6 +73,10 @@ import 'package:aether_client/src/protocol/registro/registro_info.dart'
     as _ii5lx59t;
 import 'package:aether_client/src/protocol/registro/registro_prospecto.dart'
     as _ipa1d5xx;
+import 'package:aether_client/src/protocol/rentabilidad/costos_evento.dart'
+    as _i1uerzec;
+import 'package:aether_client/src/protocol/rentabilidad/rentabilidad_evento.dart'
+    as _is6ryc1g;
 import 'package:aether_client/src/protocol/tablero/tablero_resumen.dart'
     as _ixkxqf6p;
 import 'package:aether_client/src/protocol/tasks/event_task.dart' as _icjhlcs3;
@@ -1115,6 +1119,68 @@ class EndpointRegistro extends _isc.EndpointRef {
   );
 }
 
+/// Costos y rentabilidad por evento. Es información financiera: solo el admin
+/// (CLAUDE.md secciones 4 y 9).
+/// {@category Endpoint}
+class EndpointRentabilidad extends _isc.EndpointRef {
+  EndpointRentabilidad(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'rentabilidad';
+
+  /// Una fila por evento con cotización aceptada, el más reciente primero.
+  _ida.Future<List<_is6ryc1g.RentabilidadEvento>> reporte() =>
+      caller.callServerEndpoint<List<_is6ryc1g.RentabilidadEvento>>(
+        'rentabilidad',
+        'reporte',
+        {},
+      );
+
+  _ida.Future<_i1uerzec.CostosEvento> costos(_isc.UuidValue eventId) =>
+      caller.callServerEndpoint<_i1uerzec.CostosEvento>(
+        'rentabilidad',
+        'costos',
+        {'eventId': eventId},
+      );
+
+  _ida.Future<_i1uerzec.CostosEvento> agregarCosto(
+    _isc.UuidValue eventId,
+    String? vendorName,
+    String concept,
+    String? category,
+    int amount,
+  ) => caller.callServerEndpoint<_i1uerzec.CostosEvento>(
+    'rentabilidad',
+    'agregarCosto',
+    {
+      'eventId': eventId,
+      'vendorName': vendorName,
+      'concept': concept,
+      'category': category,
+      'amount': amount,
+    },
+  );
+
+  _ida.Future<_i1uerzec.CostosEvento> marcarCostoPagado(
+    _isc.UuidValue costId,
+    bool paid,
+  ) => caller.callServerEndpoint<_i1uerzec.CostosEvento>(
+    'rentabilidad',
+    'marcarCostoPagado',
+    {
+      'costId': costId,
+      'paid': paid,
+    },
+  );
+
+  _ida.Future<_i1uerzec.CostosEvento> eliminarCosto(_isc.UuidValue costId) =>
+      caller.callServerEndpoint<_i1uerzec.CostosEvento>(
+        'rentabilidad',
+        'eliminarCosto',
+        {'costId': costId},
+      );
+}
+
 /// Resumen del tablero del planeador.
 /// {@category Endpoint}
 class EndpointTablero extends _isc.EndpointRef {
@@ -1318,6 +1384,7 @@ class Client extends _isc.ServerpodClientShared {
     formularios = EndpointFormularios(this);
     quote = EndpointQuote(this);
     registro = EndpointRegistro(this);
+    rentabilidad = EndpointRentabilidad(this);
     tablero = EndpointTablero(this);
     tareas = EndpointTareas(this);
     tenantAdmin = EndpointTenantAdmin(this);
@@ -1365,6 +1432,8 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointRegistro registro;
 
+  late final EndpointRentabilidad rentabilidad;
+
   late final EndpointTablero tablero;
 
   late final EndpointTareas tareas;
@@ -1397,6 +1466,7 @@ class Client extends _isc.ServerpodClientShared {
     'formularios': formularios,
     'quote': quote,
     'registro': registro,
+    'rentabilidad': rentabilidad,
     'tablero': tablero,
     'tareas': tareas,
     'tenantAdmin': tenantAdmin,

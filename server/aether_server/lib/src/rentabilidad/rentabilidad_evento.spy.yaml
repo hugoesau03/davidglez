@@ -1,0 +1,18 @@
+### Ingreso, costo y margen de un evento (solo admin).
+class: RentabilidadEvento
+
+fields:
+  eventId: UuidValue
+  clientName: String
+  type: String
+  date: DateTime
+  status: EstadoEvento
+  ### Cotización aceptada, sin IVA (centavos).
+  income: int
+  ### Costos registrados o, si no hay, el estimado de las opciones.
+  cost: int
+  ### Verdadero si el costo viene de costos registrados.
+  costIsReal: bool
+  margin: int
+  ### Margen sobre el ingreso, en puntos porcentuales (0 si no hay ingreso).
+  marginPercent: double

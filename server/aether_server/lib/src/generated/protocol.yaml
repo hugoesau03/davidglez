@@ -87,6 +87,12 @@ registro:
   - marca:
   - fechaOcupada:
   - registrar:
+rentabilidad:
+  - reporte:
+  - costos:
+  - agregarCosto:
+  - marcarCostoPagado:
+  - eliminarCosto:
 tablero:
   - resumen:
 tareas:

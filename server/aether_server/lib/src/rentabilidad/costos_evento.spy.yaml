@@ -1,0 +1,10 @@
+### Costos de un evento y su rentabilidad, para el expediente.
+class: CostosEvento
+
+fields:
+  costs: List<EventCost>
+  income: int
+  cost: int
+  costIsReal: bool
+  margin: int
+  marginPercent: double

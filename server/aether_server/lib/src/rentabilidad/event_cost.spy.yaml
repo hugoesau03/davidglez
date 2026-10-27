@@ -1,0 +1,26 @@
+### Costo real de un evento (proveedor, concepto, monto). Ver CLAUDE.md sección 9.
+class: EventCost
+table: event_cost
+
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  tenantId: UuidValue
+  tenant: Tenant?, relation(field=tenantId)
+
+  eventId: UuidValue
+  event: Event?, relation(field=eventId)
+
+  vendorName: String?
+  concept: String
+  category: String?
+  ### Centavos, sin IVA.
+  amount: int
+  paid: bool, default=false
+
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+
+indexes:
+  event_cost_event_idx:
+    fields: eventId

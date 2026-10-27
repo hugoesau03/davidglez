@@ -76,6 +76,10 @@ import 'package:aether_server/src/generated/registro/registro_info.dart'
     as _ihh5v8gq;
 import 'package:aether_server/src/generated/registro/registro_prospecto.dart'
     as _igi34755;
+import 'package:aether_server/src/generated/rentabilidad/costos_evento.dart'
+    as _igzr2h0n;
+import 'package:aether_server/src/generated/rentabilidad/rentabilidad_evento.dart'
+    as _i8aq2b9j;
 import 'package:aether_server/src/generated/tablero/tablero_resumen.dart'
     as _ipfgqatg;
 import 'package:aether_server/src/generated/tasks/event_task.dart' as _isjyrsny;
@@ -259,6 +263,8 @@ class TestEndpoints {
 
   late final _RegistroEndpoint registro;
 
+  late final _RentabilidadEndpoint rentabilidad;
+
   late final _TableroEndpoint tablero;
 
   late final _TareasEndpoint tareas;
@@ -352,6 +358,10 @@ class _InternalTestEndpoints extends TestEndpoints
       serializationManager,
     );
     registro = _RegistroEndpoint(
+      endpoints,
+      serializationManager,
+    );
+    rentabilidad = _RentabilidadEndpoint(
       endpoints,
       serializationManager,
     );
@@ -2859,6 +2869,185 @@ class _RegistroEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<_iv2as7w6.PortalLink>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
+class _RentabilidadEndpoint {
+  _RentabilidadEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<List<_i8aq2b9j.RentabilidadEvento>> reporte(
+    _ist.TestSessionBuilder sessionBuilder,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'rentabilidad',
+            method: 'reporte',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'rentabilidad',
+          methodName: 'reporte',
+          parameters: _ist.testObjectToJson({}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_i8aq2b9j.RentabilidadEvento>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_igzr2h0n.CostosEvento> costos(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue eventId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'rentabilidad',
+            method: 'costos',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'rentabilidad',
+          methodName: 'costos',
+          parameters: _ist.testObjectToJson({'eventId': eventId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_igzr2h0n.CostosEvento>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_igzr2h0n.CostosEvento> agregarCosto(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue eventId,
+    String? vendorName,
+    String concept,
+    String? category,
+    int amount,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'rentabilidad',
+            method: 'agregarCosto',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'rentabilidad',
+          methodName: 'agregarCosto',
+          parameters: _ist.testObjectToJson({
+            'eventId': eventId,
+            'vendorName': vendorName,
+            'concept': concept,
+            'category': category,
+            'amount': amount,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_igzr2h0n.CostosEvento>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_igzr2h0n.CostosEvento> marcarCostoPagado(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue costId,
+    bool paid,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'rentabilidad',
+            method: 'marcarCostoPagado',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'rentabilidad',
+          methodName: 'marcarCostoPagado',
+          parameters: _ist.testObjectToJson({
+            'costId': costId,
+            'paid': paid,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_igzr2h0n.CostosEvento>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_igzr2h0n.CostosEvento> eliminarCosto(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue costId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'rentabilidad',
+            method: 'eliminarCosto',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'rentabilidad',
+          methodName: 'eliminarCosto',
+          parameters: _ist.testObjectToJson({'costId': costId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_igzr2h0n.CostosEvento>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

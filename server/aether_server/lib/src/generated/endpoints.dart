@@ -55,6 +55,7 @@ import '../portal/portal_endpoint.dart' as _iten501y;
 import '../quoting/formularios_endpoint.dart' as _ijd8igof;
 import '../quoting/quote_endpoint.dart' as _iekrs4o0;
 import '../registro/registro_endpoint.dart' as _it88tjyb;
+import '../rentabilidad/rentabilidad_endpoint.dart' as _itajiy33;
 import '../tablero/tablero_endpoint.dart' as _isvp2l6f;
 import '../tasks/tareas_endpoint.dart' as _i17jotd2;
 import '../tenants/tenant_admin_endpoint.dart' as _i5h0u35m;
@@ -182,6 +183,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'registro',
+          null,
+        ),
+      'rentabilidad': _itajiy33.RentabilidadEndpoint()
+        ..initialize(
+          server,
+          'rentabilidad',
           null,
         ),
       'tablero': _isvp2l6f.TableroEndpoint()
@@ -1861,6 +1868,133 @@ class Endpoints extends _is.EndpointDispatch {
                     params['tenant'],
                     params['datos'],
                   ),
+        ),
+      },
+    );
+    connectors['rentabilidad'] = _is.EndpointConnector(
+      name: 'rentabilidad',
+      endpoint: endpoints['rentabilidad']!,
+      methodConnectors: {
+        'reporte': _is.MethodConnector(
+          name: 'reporte',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['rentabilidad'] as _itajiy33.RentabilidadEndpoint)
+                      .reporte(session),
+        ),
+        'costos': _is.MethodConnector(
+          name: 'costos',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['rentabilidad'] as _itajiy33.RentabilidadEndpoint)
+                      .costos(
+                        session,
+                        params['eventId'],
+                      ),
+        ),
+        'agregarCosto': _is.MethodConnector(
+          name: 'agregarCosto',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'vendorName': _is.ParameterDescription(
+              name: 'vendorName',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'concept': _is.ParameterDescription(
+              name: 'concept',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'category': _is.ParameterDescription(
+              name: 'category',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'amount': _is.ParameterDescription(
+              name: 'amount',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['rentabilidad'] as _itajiy33.RentabilidadEndpoint)
+                      .agregarCosto(
+                        session,
+                        params['eventId'],
+                        params['vendorName'],
+                        params['concept'],
+                        params['category'],
+                        params['amount'],
+                      ),
+        ),
+        'marcarCostoPagado': _is.MethodConnector(
+          name: 'marcarCostoPagado',
+          params: {
+            'costId': _is.ParameterDescription(
+              name: 'costId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'paid': _is.ParameterDescription(
+              name: 'paid',
+              type: _is.getType<bool>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['rentabilidad'] as _itajiy33.RentabilidadEndpoint)
+                      .marcarCostoPagado(
+                        session,
+                        params['costId'],
+                        params['paid'],
+                      ),
+        ),
+        'eliminarCosto': _is.MethodConnector(
+          name: 'eliminarCosto',
+          params: {
+            'costId': _is.ParameterDescription(
+              name: 'costId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['rentabilidad'] as _itajiy33.RentabilidadEndpoint)
+                      .eliminarCosto(
+                        session,
+                        params['costId'],
+                      ),
         ),
       },
     );
