@@ -1,0 +1,6 @@
+### Un campo con sus opciones, para el editor de formularios (P14).
+class: CampoCompleto
+
+fields:
+  field: QuoteField
+  options: List<QuoteOption>

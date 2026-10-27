@@ -33,10 +33,20 @@ import 'package:aether_server/src/generated/portal/portal_event.dart'
     as _i4gndjtt;
 import 'package:aether_server/src/generated/portal/portal_link.dart'
     as _iv2as7w6;
+import 'package:aether_server/src/generated/quoting/formulario_completo.dart'
+    as _iwngn64j;
 import 'package:aether_server/src/generated/quoting/quote_calculation_request.dart'
     as _itjv174v;
+import 'package:aether_server/src/generated/quoting/quote_category.dart'
+    as _i0vjfqts;
 import 'package:aether_server/src/generated/quoting/quote_detail.dart'
     as _iaojro8l;
+import 'package:aether_server/src/generated/quoting/quote_field.dart'
+    as _i2are886;
+import 'package:aether_server/src/generated/quoting/quote_form.dart'
+    as _i3hv0ip0;
+import 'package:aether_server/src/generated/quoting/quote_option.dart'
+    as _izx40fma;
 import 'package:aether_server/src/generated/quoting/quote_result.dart'
     as _iw0n38jq;
 import 'package:aether_server/src/generated/registro/registro_info.dart'
@@ -206,6 +216,8 @@ class TestEndpoints {
 
   late final _PortalEndpoint portal;
 
+  late final _FormulariosEndpoint formularios;
+
   late final _QuoteEndpoint quote;
 
   late final _RegistroEndpoint registro;
@@ -263,6 +275,10 @@ class _InternalTestEndpoints extends TestEndpoints
       serializationManager,
     );
     portal = _PortalEndpoint(
+      endpoints,
+      serializationManager,
+    );
+    formularios = _FormulariosEndpoint(
       endpoints,
       serializationManager,
     );
@@ -1308,6 +1324,268 @@ class _PortalEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<_iaojro8l.QuoteDetail>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
+class _FormulariosEndpoint {
+  _FormulariosEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<List<_i3hv0ip0.QuoteForm>> listar(
+    _ist.TestSessionBuilder sessionBuilder,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'formularios',
+            method: 'listar',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'formularios',
+          methodName: 'listar',
+          parameters: _ist.testObjectToJson({}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_i3hv0ip0.QuoteForm>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_iwngn64j.FormularioCompleto> obtener(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue formId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'formularios',
+            method: 'obtener',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'formularios',
+          methodName: 'obtener',
+          parameters: _ist.testObjectToJson({'formId': formId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_iwngn64j.FormularioCompleto>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_i3hv0ip0.QuoteForm> crear(
+    _ist.TestSessionBuilder sessionBuilder,
+    String name,
+    List<String> eventTypes,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'formularios',
+            method: 'crear',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'formularios',
+          methodName: 'crear',
+          parameters: _ist.testObjectToJson({
+            'name': name,
+            'eventTypes': eventTypes,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_i3hv0ip0.QuoteForm>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_i3hv0ip0.QuoteForm> guardarFormulario(
+    _ist.TestSessionBuilder sessionBuilder,
+    _i3hv0ip0.QuoteForm datos,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'formularios',
+            method: 'guardarFormulario',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'formularios',
+          methodName: 'guardarFormulario',
+          parameters: _ist.testObjectToJson({'datos': datos}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_i3hv0ip0.QuoteForm>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_i0vjfqts.QuoteCategory> guardarCategoria(
+    _ist.TestSessionBuilder sessionBuilder,
+    _i0vjfqts.QuoteCategory datos,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'formularios',
+            method: 'guardarCategoria',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'formularios',
+          methodName: 'guardarCategoria',
+          parameters: _ist.testObjectToJson({'datos': datos}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_i0vjfqts.QuoteCategory>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_i2are886.QuoteField> guardarCampo(
+    _ist.TestSessionBuilder sessionBuilder,
+    _i2are886.QuoteField datos,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'formularios',
+            method: 'guardarCampo',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'formularios',
+          methodName: 'guardarCampo',
+          parameters: _ist.testObjectToJson({'datos': datos}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_i2are886.QuoteField>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<void> eliminarCampo(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue fieldId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'formularios',
+            method: 'eliminarCampo',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'formularios',
+          methodName: 'eliminarCampo',
+          parameters: _ist.testObjectToJson({'fieldId': fieldId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<void>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_izx40fma.QuoteOption> guardarOpcion(
+    _ist.TestSessionBuilder sessionBuilder,
+    _izx40fma.QuoteOption datos,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'formularios',
+            method: 'guardarOpcion',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'formularios',
+          methodName: 'guardarOpcion',
+          parameters: _ist.testObjectToJson({'datos': datos}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_izx40fma.QuoteOption>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

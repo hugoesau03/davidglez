@@ -18,6 +18,14 @@ import 'package:aether_server/src/generated/events/nuevo_evento.dart'
     as _il48ax7r;
 import 'package:aether_server/src/generated/quoting/quote_calculation_request.dart'
     as _itjv174v;
+import 'package:aether_server/src/generated/quoting/quote_category.dart'
+    as _i0vjfqts;
+import 'package:aether_server/src/generated/quoting/quote_field.dart'
+    as _i2are886;
+import 'package:aether_server/src/generated/quoting/quote_form.dart'
+    as _i3hv0ip0;
+import 'package:aether_server/src/generated/quoting/quote_option.dart'
+    as _izx40fma;
 import 'package:aether_server/src/generated/registro/registro_prospecto.dart'
     as _igi34755;
 import 'package:aether_server/src/generated/users/role.dart' as _itrtqemb;
@@ -34,6 +42,7 @@ import '../dev/dev_endpoint.dart' as _ifx9z153;
 import '../events/eventos_endpoint.dart' as _i2ft9i3g;
 import '../greetings/greeting_endpoint.dart' as _il624ik7;
 import '../portal/portal_endpoint.dart' as _iten501y;
+import '../quoting/formularios_endpoint.dart' as _ijd8igof;
 import '../quoting/quote_endpoint.dart' as _iekrs4o0;
 import '../registro/registro_endpoint.dart' as _it88tjyb;
 import '../tablero/tablero_endpoint.dart' as _isvp2l6f;
@@ -103,6 +112,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'portal',
+          null,
+        ),
+      'formularios': _ijd8igof.FormulariosEndpoint()
+        ..initialize(
+          server,
+          'formularios',
           null,
         ),
       'quote': _iekrs4o0.QuoteEndpoint()
@@ -778,6 +793,169 @@ class Endpoints extends _is.EndpointDispatch {
                     params['token'],
                     params['quoteId'],
                   ),
+        ),
+      },
+    );
+    connectors['formularios'] = _is.EndpointConnector(
+      name: 'formularios',
+      endpoint: endpoints['formularios']!,
+      methodConnectors: {
+        'listar': _is.MethodConnector(
+          name: 'listar',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['formularios'] as _ijd8igof.FormulariosEndpoint)
+                      .listar(session),
+        ),
+        'obtener': _is.MethodConnector(
+          name: 'obtener',
+          params: {
+            'formId': _is.ParameterDescription(
+              name: 'formId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['formularios'] as _ijd8igof.FormulariosEndpoint)
+                      .obtener(
+                        session,
+                        params['formId'],
+                      ),
+        ),
+        'crear': _is.MethodConnector(
+          name: 'crear',
+          params: {
+            'name': _is.ParameterDescription(
+              name: 'name',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'eventTypes': _is.ParameterDescription(
+              name: 'eventTypes',
+              type: _is.getType<List<String>>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['formularios'] as _ijd8igof.FormulariosEndpoint)
+                      .crear(
+                        session,
+                        params['name'],
+                        params['eventTypes'],
+                      ),
+        ),
+        'guardarFormulario': _is.MethodConnector(
+          name: 'guardarFormulario',
+          params: {
+            'datos': _is.ParameterDescription(
+              name: 'datos',
+              type: _is.getType<_i3hv0ip0.QuoteForm>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['formularios'] as _ijd8igof.FormulariosEndpoint)
+                      .guardarFormulario(
+                        session,
+                        params['datos'],
+                      ),
+        ),
+        'guardarCategoria': _is.MethodConnector(
+          name: 'guardarCategoria',
+          params: {
+            'datos': _is.ParameterDescription(
+              name: 'datos',
+              type: _is.getType<_i0vjfqts.QuoteCategory>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['formularios'] as _ijd8igof.FormulariosEndpoint)
+                      .guardarCategoria(
+                        session,
+                        params['datos'],
+                      ),
+        ),
+        'guardarCampo': _is.MethodConnector(
+          name: 'guardarCampo',
+          params: {
+            'datos': _is.ParameterDescription(
+              name: 'datos',
+              type: _is.getType<_i2are886.QuoteField>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['formularios'] as _ijd8igof.FormulariosEndpoint)
+                      .guardarCampo(
+                        session,
+                        params['datos'],
+                      ),
+        ),
+        'eliminarCampo': _is.MethodConnector(
+          name: 'eliminarCampo',
+          params: {
+            'fieldId': _is.ParameterDescription(
+              name: 'fieldId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['formularios'] as _ijd8igof.FormulariosEndpoint)
+                      .eliminarCampo(
+                        session,
+                        params['fieldId'],
+                      ),
+        ),
+        'guardarOpcion': _is.MethodConnector(
+          name: 'guardarOpcion',
+          params: {
+            'datos': _is.ParameterDescription(
+              name: 'datos',
+              type: _is.getType<_izx40fma.QuoteOption>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['formularios'] as _ijd8igof.FormulariosEndpoint)
+                      .guardarOpcion(
+                        session,
+                        params['datos'],
+                      ),
         ),
       },
     );

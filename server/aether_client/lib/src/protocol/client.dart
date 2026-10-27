@@ -31,10 +31,20 @@ import 'package:aether_client/src/protocol/portal/portal_event.dart'
     as _ij5lvfnk;
 import 'package:aether_client/src/protocol/portal/portal_link.dart'
     as _i2fgo7ie;
+import 'package:aether_client/src/protocol/quoting/formulario_completo.dart'
+    as _ikqwps2d;
 import 'package:aether_client/src/protocol/quoting/quote_calculation_request.dart'
     as _ig6cuw8e;
+import 'package:aether_client/src/protocol/quoting/quote_category.dart'
+    as _itkgaduk;
 import 'package:aether_client/src/protocol/quoting/quote_detail.dart'
     as _iphg37d0;
+import 'package:aether_client/src/protocol/quoting/quote_field.dart'
+    as _it2jvazc;
+import 'package:aether_client/src/protocol/quoting/quote_form.dart'
+    as _ihat2iqi;
+import 'package:aether_client/src/protocol/quoting/quote_option.dart'
+    as _ixkppfl2;
 import 'package:aether_client/src/protocol/quoting/quote_result.dart'
     as _i50v1oq7;
 import 'package:aether_client/src/protocol/registro/registro_info.dart'
@@ -559,6 +569,83 @@ class EndpointPortal extends _isc.EndpointRef {
   );
 }
 
+/// Editor de formularios de cotización (P13/P14, ver CLAUDE.md secciones 6 y
+/// 8). Solo el admin. Las categorías y opciones no se borran: se marcan
+/// inactivas, porque pueden estar en cotizaciones ya enviadas (sección 11).
+/// {@category Endpoint}
+class EndpointFormularios extends _isc.EndpointRef {
+  EndpointFormularios(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'formularios';
+
+  _ida.Future<List<_ihat2iqi.QuoteForm>> listar() =>
+      caller.callServerEndpoint<List<_ihat2iqi.QuoteForm>>(
+        'formularios',
+        'listar',
+        {},
+      );
+
+  _ida.Future<_ikqwps2d.FormularioCompleto> obtener(_isc.UuidValue formId) =>
+      caller.callServerEndpoint<_ikqwps2d.FormularioCompleto>(
+        'formularios',
+        'obtener',
+        {'formId': formId},
+      );
+
+  _ida.Future<_ihat2iqi.QuoteForm> crear(
+    String name,
+    List<String> eventTypes,
+  ) => caller.callServerEndpoint<_ihat2iqi.QuoteForm>(
+    'formularios',
+    'crear',
+    {
+      'name': name,
+      'eventTypes': eventTypes,
+    },
+  );
+
+  /// Cambia nombre, tipos de evento y configuración de invitados.
+  _ida.Future<_ihat2iqi.QuoteForm> guardarFormulario(
+    _ihat2iqi.QuoteForm datos,
+  ) => caller.callServerEndpoint<_ihat2iqi.QuoteForm>(
+    'formularios',
+    'guardarFormulario',
+    {'datos': datos},
+  );
+
+  _ida.Future<_itkgaduk.QuoteCategory> guardarCategoria(
+    _itkgaduk.QuoteCategory datos,
+  ) => caller.callServerEndpoint<_itkgaduk.QuoteCategory>(
+    'formularios',
+    'guardarCategoria',
+    {'datos': datos},
+  );
+
+  _ida.Future<_it2jvazc.QuoteField> guardarCampo(_it2jvazc.QuoteField datos) =>
+      caller.callServerEndpoint<_it2jvazc.QuoteField>(
+        'formularios',
+        'guardarCampo',
+        {'datos': datos},
+      );
+
+  /// Solo se borra un campo sin opciones; con opciones hay que desactivarlas.
+  _ida.Future<void> eliminarCampo(_isc.UuidValue fieldId) =>
+      caller.callServerEndpoint<void>(
+        'formularios',
+        'eliminarCampo',
+        {'fieldId': fieldId},
+      );
+
+  _ida.Future<_ixkppfl2.QuoteOption> guardarOpcion(
+    _ixkppfl2.QuoteOption datos,
+  ) => caller.callServerEndpoint<_ixkppfl2.QuoteOption>(
+    'formularios',
+    'guardarOpcion',
+    {'datos': datos},
+  );
+}
+
 /// Cotizaciones desde el panel del planeador. Requiere sesión del equipo; el
 /// tenant sale de la sesión. Los coordinadores solo operan sus eventos
 /// asignados y no ven costos (ver CLAUDE.md sección 4).
@@ -854,6 +941,7 @@ class Client extends _isc.ServerpodClientShared {
     eventos = EndpointEventos(this);
     greeting = EndpointGreeting(this);
     portal = EndpointPortal(this);
+    formularios = EndpointFormularios(this);
     quote = EndpointQuote(this);
     registro = EndpointRegistro(this);
     tablero = EndpointTablero(this);
@@ -883,6 +971,8 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointPortal portal;
 
+  late final EndpointFormularios formularios;
+
   late final EndpointQuote quote;
 
   late final EndpointRegistro registro;
@@ -909,6 +999,7 @@ class Client extends _isc.ServerpodClientShared {
     'eventos': eventos,
     'greeting': greeting,
     'portal': portal,
+    'formularios': formularios,
     'quote': quote,
     'registro': registro,
     'tablero': tablero,

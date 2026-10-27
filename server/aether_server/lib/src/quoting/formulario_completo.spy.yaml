@@ -1,0 +1,6 @@
+### Un formulario de cotización con toda su estructura (P14).
+class: FormularioCompleto
+
+fields:
+  form: QuoteForm
+  categories: List<CategoriaCompleta>

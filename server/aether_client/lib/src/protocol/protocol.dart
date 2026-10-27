@@ -17,6 +17,8 @@ import 'package:aether_client/src/protocol/clients/cliente_resumen.dart'
     as _itdv92bm;
 import 'package:aether_client/src/protocol/events/event_summary.dart'
     as _ih14735f;
+import 'package:aether_client/src/protocol/quoting/quote_form.dart'
+    as _ihat2iqi;
 import 'package:aether_client/src/protocol/tasks/event_task.dart' as _icjhlcs3;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
     as _iacc;
@@ -38,7 +40,10 @@ import 'events/nuevo_evento.dart' as _ibq7acxb;
 import 'greetings/greeting.dart' as _izw8z7ou;
 import 'portal/portal_event.dart' as _iky0dzqh;
 import 'portal/portal_link.dart' as _ipilyohc;
+import 'quoting/campo_completo.dart' as _iaukd4dh;
+import 'quoting/categoria_completa.dart' as _idg6cbvu;
 import 'quoting/estado_cotizacion.dart' as _ivyaz6rr;
+import 'quoting/formulario_completo.dart' as _inil32ic;
 import 'quoting/pricing_rule.dart' as _i8bif7g3;
 import 'quoting/quote.dart' as _iait4rch;
 import 'quoting/quote_calculation_request.dart' as _ik8s2m73;
@@ -80,7 +85,10 @@ export 'events/nuevo_evento.dart';
 export 'greetings/greeting.dart';
 export 'portal/portal_event.dart';
 export 'portal/portal_link.dart';
+export 'quoting/campo_completo.dart';
+export 'quoting/categoria_completa.dart';
 export 'quoting/estado_cotizacion.dart';
+export 'quoting/formulario_completo.dart';
 export 'quoting/pricing_rule.dart';
 export 'quoting/quote.dart';
 export 'quoting/quote_calculation_request.dart';
@@ -188,8 +196,17 @@ class Protocol extends _isc.SerializationManager {
     if (t == _ipilyohc.PortalLink) {
       return _ipilyohc.PortalLink.fromJson(data) as T;
     }
+    if (t == _iaukd4dh.CampoCompleto) {
+      return _iaukd4dh.CampoCompleto.fromJson(data) as T;
+    }
+    if (t == _idg6cbvu.CategoriaCompleta) {
+      return _idg6cbvu.CategoriaCompleta.fromJson(data) as T;
+    }
     if (t == _ivyaz6rr.EstadoCotizacion) {
       return _ivyaz6rr.EstadoCotizacion.fromJson(data) as T;
+    }
+    if (t == _inil32ic.FormularioCompleto) {
+      return _inil32ic.FormularioCompleto.fromJson(data) as T;
     }
     if (t == _i8bif7g3.PricingRule) {
       return _i8bif7g3.PricingRule.fromJson(data) as T;
@@ -316,8 +333,20 @@ class Protocol extends _isc.SerializationManager {
     if (t == _isc.getType<_ipilyohc.PortalLink?>()) {
       return (data != null ? _ipilyohc.PortalLink.fromJson(data) : null) as T;
     }
+    if (t == _isc.getType<_iaukd4dh.CampoCompleto?>()) {
+      return (data != null ? _iaukd4dh.CampoCompleto.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_idg6cbvu.CategoriaCompleta?>()) {
+      return (data != null ? _idg6cbvu.CategoriaCompleta.fromJson(data) : null)
+          as T;
+    }
     if (t == _isc.getType<_ivyaz6rr.EstadoCotizacion?>()) {
       return (data != null ? _ivyaz6rr.EstadoCotizacion.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_inil32ic.FormularioCompleto?>()) {
+      return (data != null ? _inil32ic.FormularioCompleto.fromJson(data) : null)
           as T;
     }
     if (t == _isc.getType<_i8bif7g3.PricingRule?>()) {
@@ -420,6 +449,24 @@ class Protocol extends _isc.SerializationManager {
     if (t == List<_iqyf0d7h.PortalTarea>) {
       return (data as List)
               .map((e) => deserialize<_iqyf0d7h.PortalTarea>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_ikdmxwmj.QuoteOption>) {
+      return (data as List)
+              .map((e) => deserialize<_ikdmxwmj.QuoteOption>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_iaukd4dh.CampoCompleto>) {
+      return (data as List)
+              .map((e) => deserialize<_iaukd4dh.CampoCompleto>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_idg6cbvu.CategoriaCompleta>) {
+      return (data as List)
+              .map((e) => deserialize<_idg6cbvu.CategoriaCompleta>(e))
               .toList()
           as T;
     }
@@ -526,6 +573,15 @@ class Protocol extends _isc.SerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_ihat2iqi.QuoteForm>) {
+      return (data as List)
+              .map((e) => deserialize<_ihat2iqi.QuoteForm>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<String>) {
+      return (data as List).map((e) => deserialize<String>(e)).toList() as T;
+    }
     if (t == List<_icjhlcs3.EventTask>) {
       return (data as List)
               .map((e) => deserialize<_icjhlcs3.EventTask>(e))
@@ -558,7 +614,10 @@ class Protocol extends _isc.SerializationManager {
       _izw8z7ou.Greeting => 'Greeting',
       _iky0dzqh.PortalEvent => 'PortalEvent',
       _ipilyohc.PortalLink => 'PortalLink',
+      _iaukd4dh.CampoCompleto => 'CampoCompleto',
+      _idg6cbvu.CategoriaCompleta => 'CategoriaCompleta',
       _ivyaz6rr.EstadoCotizacion => 'EstadoCotizacion',
+      _inil32ic.FormularioCompleto => 'FormularioCompleto',
       _i8bif7g3.PricingRule => 'PricingRule',
       _iait4rch.Quote => 'Quote',
       _ik8s2m73.QuoteCalculationRequest => 'QuoteCalculationRequest',
@@ -629,8 +688,14 @@ class Protocol extends _isc.SerializationManager {
         return 'PortalEvent';
       case _ipilyohc.PortalLink():
         return 'PortalLink';
+      case _iaukd4dh.CampoCompleto():
+        return 'CampoCompleto';
+      case _idg6cbvu.CategoriaCompleta():
+        return 'CategoriaCompleta';
       case _ivyaz6rr.EstadoCotizacion():
         return 'EstadoCotizacion';
+      case _inil32ic.FormularioCompleto():
+        return 'FormularioCompleto';
       case _i8bif7g3.PricingRule():
         return 'PricingRule';
       case _iait4rch.Quote():
@@ -750,8 +815,17 @@ class Protocol extends _isc.SerializationManager {
     if (dataClassName == 'PortalLink') {
       return deserialize<_ipilyohc.PortalLink>(data['data']);
     }
+    if (dataClassName == 'CampoCompleto') {
+      return deserialize<_iaukd4dh.CampoCompleto>(data['data']);
+    }
+    if (dataClassName == 'CategoriaCompleta') {
+      return deserialize<_idg6cbvu.CategoriaCompleta>(data['data']);
+    }
     if (dataClassName == 'EstadoCotizacion') {
       return deserialize<_ivyaz6rr.EstadoCotizacion>(data['data']);
+    }
+    if (dataClassName == 'FormularioCompleto') {
+      return deserialize<_inil32ic.FormularioCompleto>(data['data']);
     }
     if (dataClassName == 'PricingRule') {
       return deserialize<_i8bif7g3.PricingRule>(data['data']);

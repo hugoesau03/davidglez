@@ -36,6 +36,15 @@ portal:
   - calcular:
   - aceptar:
   - rechazar:
+formularios:
+  - listar:
+  - obtener:
+  - crear:
+  - guardarFormulario:
+  - guardarCategoria:
+  - guardarCampo:
+  - eliminarCampo:
+  - guardarOpcion:
 quote:
   - calcular:
   - crear:
