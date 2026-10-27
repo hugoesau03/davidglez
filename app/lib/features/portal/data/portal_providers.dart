@@ -7,3 +7,18 @@ import '../../../shared/servidor.dart';
 /// revocado llega como `AetherException(invalid_link)`.
 final portalEventoProvider = FutureProvider.autoDispose
     .family<PortalEvent, String>((ref, token) => client.portal.miEvento(token));
+
+/// El formulario de cotización del evento, sin costos ni opciones inactivas.
+final portalFormularioProvider = FutureProvider.autoDispose
+    .family<FormularioCompleto, String>(
+      (ref, token) => client.portal.formulario(token),
+    );
+
+/// Precio oficial en vivo: lo calcula el servidor con el mismo cotizador que
+/// usará al enviar (ver CLAUDE.md sección 1, principio 3). Los tests lo
+/// reemplazan por uno falso.
+final calcularPortalProvider =
+    Provider<Future<QuoteResult> Function(String, QuoteCalculationRequest)>(
+      (ref) =>
+          (token, solicitud) => client.portal.calcular(token, solicitud),
+    );

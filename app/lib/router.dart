@@ -17,6 +17,7 @@ import 'features/panel/presentation/seccion_pendiente_screen.dart';
 import 'features/panel/presentation/secciones.dart';
 import 'features/panel/presentation/shell_panel.dart';
 import 'features/panel/presentation/tablero_screen.dart';
+import 'features/portal/presentation/cotizador_screen.dart';
 import 'features/portal/presentation/portal_screen.dart';
 import 'features/registro/presentation/registro_screen.dart';
 import 'shared/home_screen.dart';
@@ -59,6 +60,11 @@ GoRouter crearRouter({
         path: '/mi-evento/:token',
         builder: (context, state) =>
             PortalScreen(token: state.pathParameters['token']!),
+      ),
+      GoRoute(
+        path: '/mi-evento/:token/cotizar',
+        builder: (context, state) =>
+            CotizadorScreen(token: state.pathParameters['token']!),
       ),
       GoRoute(
         path: '/invitado/:token',

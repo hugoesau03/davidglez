@@ -2,6 +2,7 @@ import 'package:aether_client/aether_client.dart';
 import 'package:dominio/dominio.dart' as dom;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
 
 import '../../panel/presentation/etiquetas_evento.dart';
@@ -55,15 +56,16 @@ class PortalScreen extends ConsumerWidget {
                 colorDeMarca(e.secondaryColor) ?? const PaletaMarca().acento,
           ),
         ),
-        child: _Portal(evento: e, hoy: hoy ?? DateTime.now()),
+        child: _Portal(token: token, evento: e, hoy: hoy ?? DateTime.now()),
       ),
     );
   }
 }
 
 class _Portal extends StatelessWidget {
-  const _Portal({required this.evento, required this.hoy});
+  const _Portal({required this.token, required this.evento, required this.hoy});
 
+  final String token;
   final PortalEvent evento;
   final DateTime hoy;
 
@@ -108,6 +110,18 @@ class _Portal extends StatelessWidget {
                   ],
                 ),
               ),
+              if (evento.quoteFormId != null) ...[
+                const SizedBox(height: 16),
+                FilledButton.icon(
+                  onPressed: () => context.go('/mi-evento/$token/cotizar'),
+                  icon: const Icon(Icons.request_quote),
+                  label: Text(
+                    cotizacion == null
+                        ? 'Armar mi cotización'
+                        : 'Ajustar mi cotización',
+                  ),
+                ),
+              ],
               if (evento.tasks.isNotEmpty) ...[
                 const SizedBox(height: 16),
                 Text('Pendientes', style: tema.textTheme.titleMedium),
