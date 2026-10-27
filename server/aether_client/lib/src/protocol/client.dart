@@ -13,6 +13,8 @@
 import 'dart:async' as _ida;
 import 'package:aether_client/src/protocol/clients/cliente_resumen.dart'
     as _itdv92bm;
+import 'package:aether_client/src/protocol/events/event_detail.dart'
+    as _ipwrled8;
 import 'package:aether_client/src/protocol/events/event_summary.dart'
     as _ih14735f;
 import 'package:aether_client/src/protocol/events/nuevo_evento.dart'
@@ -380,6 +382,14 @@ class EndpointEventos extends _isc.EndpointRef {
         'eventos',
         'crear',
         {'datos': datos},
+      );
+
+  /// Datos del expediente de un evento. El coordinador solo abre los suyos.
+  _ida.Future<_ipwrled8.EventDetail> detalle(_isc.UuidValue eventId) =>
+      caller.callServerEndpoint<_ipwrled8.EventDetail>(
+        'eventos',
+        'detalle',
+        {'eventId': eventId},
       );
 }
 

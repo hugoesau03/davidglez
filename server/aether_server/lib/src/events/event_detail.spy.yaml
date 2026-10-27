@@ -1,0 +1,14 @@
+### Resumen de un evento para el expediente del panel (P5).
+class: EventDetail
+
+fields:
+  id: UuidValue
+  type: String
+  date: DateTime
+  place: String?
+  status: EstadoEvento
+  clientName: String
+  clientPhone: String?
+  clientEmail: String?
+  coordinatorName: String?
+  quoteFormName: String?

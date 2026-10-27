@@ -3,6 +3,7 @@ import 'package:serverpod/serverpod.dart';
 import '../audit/auditoria.dart';
 import '../auth/contexto.dart';
 import '../generated/protocol.dart';
+import 'eventos.dart';
 
 const _etapasIniciales = {
   EstadoEvento.prospecto,
@@ -132,5 +133,35 @@ class EventosEndpoint extends Endpoint {
         clientName: cliente.name,
       );
     });
+  }
+
+  /// Datos del expediente de un evento. El coordinador solo abre los suyos.
+  Future<EventDetail> detalle(Session session, UuidValue eventId) async {
+    final ctx = await requerirEquipo(session);
+    final base = await eventoOperable(session, ctx, eventId);
+
+    final evento = await Event.db.findById(
+      session,
+      base.id!,
+      include: Event.include(
+        client: EventClient.include(),
+        coordinator: AppUser.include(),
+        quoteForm: QuoteForm.include(),
+      ),
+    );
+    final cliente = evento!.client;
+
+    return EventDetail(
+      id: evento.id!,
+      type: evento.type,
+      date: evento.date,
+      place: evento.place,
+      status: evento.status,
+      clientName: cliente?.name ?? '',
+      clientPhone: cliente?.phone,
+      clientEmail: cliente?.email,
+      coordinatorName: evento.coordinator?.name,
+      quoteFormName: evento.quoteForm?.name,
+    );
   }
 }

@@ -26,6 +26,7 @@ import 'clients/event_client.dart' as _iq85vlc4;
 import 'common/aether_exception.dart' as _ivercdij;
 import 'events/estado_evento.dart' as _ics8ijw6;
 import 'events/event.dart' as _iq09ghc5;
+import 'events/event_detail.dart' as _indy3di7;
 import 'events/event_summary.dart' as _i41vm8xm;
 import 'events/nuevo_evento.dart' as _ibq7acxb;
 import 'greetings/greeting.dart' as _izw8z7ou;
@@ -60,6 +61,7 @@ export 'clients/event_client.dart';
 export 'common/aether_exception.dart';
 export 'events/estado_evento.dart';
 export 'events/event.dart';
+export 'events/event_detail.dart';
 export 'events/event_summary.dart';
 export 'events/nuevo_evento.dart';
 export 'greetings/greeting.dart';
@@ -141,6 +143,9 @@ class Protocol extends _isc.SerializationManager {
     }
     if (t == _iq09ghc5.Event) {
       return _iq09ghc5.Event.fromJson(data) as T;
+    }
+    if (t == _indy3di7.EventDetail) {
+      return _indy3di7.EventDetail.fromJson(data) as T;
     }
     if (t == _i41vm8xm.EventSummary) {
       return _i41vm8xm.EventSummary.fromJson(data) as T;
@@ -245,6 +250,9 @@ class Protocol extends _isc.SerializationManager {
     }
     if (t == _isc.getType<_iq09ghc5.Event?>()) {
       return (data != null ? _iq09ghc5.Event.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_indy3di7.EventDetail?>()) {
+      return (data != null ? _indy3di7.EventDetail.fromJson(data) : null) as T;
     }
     if (t == _isc.getType<_i41vm8xm.EventSummary?>()) {
       return (data != null ? _i41vm8xm.EventSummary.fromJson(data) : null) as T;
@@ -457,6 +465,7 @@ class Protocol extends _isc.SerializationManager {
       _ivercdij.AetherException => 'AetherException',
       _ics8ijw6.EstadoEvento => 'EstadoEvento',
       _iq09ghc5.Event => 'Event',
+      _indy3di7.EventDetail => 'EventDetail',
       _i41vm8xm.EventSummary => 'EventSummary',
       _ibq7acxb.NuevoEvento => 'NuevoEvento',
       _izw8z7ou.Greeting => 'Greeting',
@@ -511,6 +520,8 @@ class Protocol extends _isc.SerializationManager {
         return 'EstadoEvento';
       case _iq09ghc5.Event():
         return 'Event';
+      case _indy3di7.EventDetail():
+        return 'EventDetail';
       case _i41vm8xm.EventSummary():
         return 'EventSummary';
       case _ibq7acxb.NuevoEvento():
@@ -606,6 +617,9 @@ class Protocol extends _isc.SerializationManager {
     }
     if (dataClassName == 'Event') {
       return deserialize<_iq09ghc5.Event>(data['data']);
+    }
+    if (dataClassName == 'EventDetail') {
+      return deserialize<_indy3di7.EventDetail>(data['data']);
     }
     if (dataClassName == 'EventSummary') {
       return deserialize<_i41vm8xm.EventSummary>(data['data']);

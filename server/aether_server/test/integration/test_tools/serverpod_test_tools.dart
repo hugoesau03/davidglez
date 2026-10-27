@@ -15,6 +15,8 @@ import 'dart:async' as _ida;
 import 'dart:io' as _idi;
 import 'package:aether_server/src/generated/clients/cliente_resumen.dart'
     as _idno51sr;
+import 'package:aether_server/src/generated/events/event_detail.dart'
+    as _itohpejv;
 import 'package:aether_server/src/generated/events/event_summary.dart'
     as _iu6rzzj2;
 import 'package:aether_server/src/generated/events/nuevo_evento.dart'
@@ -832,6 +834,37 @@ class _EventosEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<_iu6rzzj2.EventSummary>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_itohpejv.EventDetail> detalle(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue eventId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'eventos',
+            method: 'detalle',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'eventos',
+          methodName: 'detalle',
+          parameters: _ist.testObjectToJson({'eventId': eventId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_itohpejv.EventDetail>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

@@ -1,0 +1,197 @@
+/* AUTOMATICALLY GENERATED CODE DO NOT MODIFY */
+/*   To generate run: "serverpod generate"    */
+
+// ignore_for_file: implementation_imports
+// ignore_for_file: library_private_types_in_public_api
+// ignore_for_file: non_constant_identifier_names
+// ignore_for_file: public_member_api_docs
+// ignore_for_file: type_literal_in_constant_pattern
+// ignore_for_file: use_super_parameters
+// ignore_for_file: invalid_use_of_internal_member
+
+// ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:serverpod/serverpod.dart' as _is;
+import '../events/estado_evento.dart' as _iyv6fwux;
+
+/// Resumen de un evento para el expediente del panel (P5).
+abstract class EventDetail
+    implements _is.SerializableModel, _is.ProtocolSerialization {
+  EventDetail._({
+    required this.id,
+    required this.type,
+    required this.date,
+    this.place,
+    required this.status,
+    required this.clientName,
+    this.clientPhone,
+    this.clientEmail,
+    this.coordinatorName,
+    this.quoteFormName,
+  });
+
+  factory EventDetail({
+    required _is.UuidValue id,
+    required String type,
+    required DateTime date,
+    String? place,
+    required _iyv6fwux.EstadoEvento status,
+    required String clientName,
+    String? clientPhone,
+    String? clientEmail,
+    String? coordinatorName,
+    String? quoteFormName,
+  }) = _EventDetailImpl;
+
+  factory EventDetail.fromJson(Map<String, dynamic> jsonSerialization) {
+    return EventDetail(
+      id: _is.UuidValueJsonExtension.fromJson(jsonSerialization['id']),
+      type: jsonSerialization['type'] as String,
+      date: _is.DateTimeJsonExtension.fromJson(jsonSerialization['date']),
+      place: jsonSerialization['place'] as String?,
+      status: _iyv6fwux.EstadoEvento.fromJson(
+        (jsonSerialization['status'] as String),
+      ),
+      clientName: jsonSerialization['clientName'] as String,
+      clientPhone: jsonSerialization['clientPhone'] as String?,
+      clientEmail: jsonSerialization['clientEmail'] as String?,
+      coordinatorName: jsonSerialization['coordinatorName'] as String?,
+      quoteFormName: jsonSerialization['quoteFormName'] as String?,
+    );
+  }
+
+  _is.UuidValue id;
+
+  String type;
+
+  DateTime date;
+
+  String? place;
+
+  _iyv6fwux.EstadoEvento status;
+
+  String clientName;
+
+  String? clientPhone;
+
+  String? clientEmail;
+
+  String? coordinatorName;
+
+  String? quoteFormName;
+
+  /// Returns a shallow copy of this [EventDetail]
+  /// with some or all fields replaced by the given arguments.
+  @_is.useResult
+  EventDetail copyWith({
+    _is.UuidValue? id,
+    String? type,
+    DateTime? date,
+    String? place,
+    _iyv6fwux.EstadoEvento? status,
+    String? clientName,
+    String? clientPhone,
+    String? clientEmail,
+    String? coordinatorName,
+    String? quoteFormName,
+  });
+  @override
+  Map<String, dynamic> toJson() {
+    return {
+      '__className__': 'EventDetail',
+      'id': id.toJson(),
+      'type': type,
+      'date': date.toJson(),
+      if (place != null) 'place': place,
+      'status': status.toJson(),
+      'clientName': clientName,
+      if (clientPhone != null) 'clientPhone': clientPhone,
+      if (clientEmail != null) 'clientEmail': clientEmail,
+      if (coordinatorName != null) 'coordinatorName': coordinatorName,
+      if (quoteFormName != null) 'quoteFormName': quoteFormName,
+    };
+  }
+
+  @override
+  Map<String, dynamic> toJsonForProtocol() {
+    return {
+      '__className__': 'EventDetail',
+      'id': id.toJson(),
+      'type': type,
+      'date': date.toJson(),
+      if (place != null) 'place': place,
+      'status': status.toJson(),
+      'clientName': clientName,
+      if (clientPhone != null) 'clientPhone': clientPhone,
+      if (clientEmail != null) 'clientEmail': clientEmail,
+      if (coordinatorName != null) 'coordinatorName': coordinatorName,
+      if (quoteFormName != null) 'quoteFormName': quoteFormName,
+    };
+  }
+
+  @override
+  String toString() {
+    return _is.SerializationManager.encode(this);
+  }
+}
+
+class _Undefined {}
+
+class _EventDetailImpl extends EventDetail {
+  _EventDetailImpl({
+    required _is.UuidValue id,
+    required String type,
+    required DateTime date,
+    String? place,
+    required _iyv6fwux.EstadoEvento status,
+    required String clientName,
+    String? clientPhone,
+    String? clientEmail,
+    String? coordinatorName,
+    String? quoteFormName,
+  }) : super._(
+         id: id,
+         type: type,
+         date: date,
+         place: place,
+         status: status,
+         clientName: clientName,
+         clientPhone: clientPhone,
+         clientEmail: clientEmail,
+         coordinatorName: coordinatorName,
+         quoteFormName: quoteFormName,
+       );
+
+  /// Returns a shallow copy of this [EventDetail]
+  /// with some or all fields replaced by the given arguments.
+  @_is.useResult
+  @override
+  EventDetail copyWith({
+    _is.UuidValue? id,
+    String? type,
+    DateTime? date,
+    Object? place = _Undefined,
+    _iyv6fwux.EstadoEvento? status,
+    String? clientName,
+    Object? clientPhone = _Undefined,
+    Object? clientEmail = _Undefined,
+    Object? coordinatorName = _Undefined,
+    Object? quoteFormName = _Undefined,
+  }) {
+    return EventDetail(
+      id: id ?? this.id,
+      type: type ?? this.type,
+      date: date ?? this.date,
+      place: place is String? ? place : this.place,
+      status: status ?? this.status,
+      clientName: clientName ?? this.clientName,
+      clientPhone: clientPhone is String? ? clientPhone : this.clientPhone,
+      clientEmail: clientEmail is String? ? clientEmail : this.clientEmail,
+      coordinatorName: coordinatorName is String?
+          ? coordinatorName
+          : this.coordinatorName,
+      quoteFormName: quoteFormName is String?
+          ? quoteFormName
+          : this.quoteFormName,
+    );
+  }
+}

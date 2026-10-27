@@ -134,5 +134,59 @@ void main() {
         );
       },
     );
+    test(
+      'when an admin opens an event then they get the client and coordinator data',
+      () async {
+        final e = await Escenario.sembrar(sessionBuilder.build(), 'detalle');
+
+        final detalle = await endpoints.eventos.detalle(
+          como(sessionBuilder, e.admin),
+          e.evento.id!,
+        );
+
+        expect(detalle.id, e.evento.id);
+        expect(detalle.clientName, 'Ana López');
+        expect(detalle.coordinatorName, e.coordinador.name);
+      },
+    );
+
+    test(
+      'when a coordinator opens an unassigned event then it is forbidden',
+      () async {
+        final e = await Escenario.sembrar(
+          sessionBuilder.build(),
+          'detalle-ajeno',
+        );
+
+        expect(
+          () => endpoints.eventos.detalle(
+            como(sessionBuilder, e.otroCoordinador),
+            e.evento.id!,
+          ),
+          throwsA(
+            isA<AetherException>().having((x) => x.code, 'code', 'forbidden'),
+          ),
+        );
+      },
+    );
+
+    test(
+      'when an admin opens an event from another tenant then it is not found',
+      () async {
+        final session = sessionBuilder.build();
+        final e = await Escenario.sembrar(session, 'detalle-a');
+        final otro = await Escenario.sembrar(session, 'detalle-b');
+
+        expect(
+          () => endpoints.eventos.detalle(
+            como(sessionBuilder, e.admin),
+            otro.evento.id!,
+          ),
+          throwsA(
+            isA<AetherException>().having((x) => x.code, 'code', 'not_found'),
+          ),
+        );
+      },
+    );
   });
 }
