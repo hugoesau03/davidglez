@@ -58,6 +58,8 @@ import 'package:aether_server/src/generated/portal/portal_link.dart'
     as _iv2as7w6;
 import 'package:aether_server/src/generated/quoting/formulario_completo.dart'
     as _iwngn64j;
+import 'package:aether_server/src/generated/quoting/pricing_rule.dart'
+    as _i6ry6aim;
 import 'package:aether_server/src/generated/quoting/quote_calculation_request.dart'
     as _itjv174v;
 import 'package:aether_server/src/generated/quoting/quote_category.dart'
@@ -263,6 +265,8 @@ class TestEndpoints {
 
   late final _QuoteEndpoint quote;
 
+  late final _ReglasEndpoint reglas;
+
   late final _RegistroEndpoint registro;
 
   late final _RentabilidadEndpoint rentabilidad;
@@ -356,6 +360,10 @@ class _InternalTestEndpoints extends TestEndpoints
       serializationManager,
     );
     quote = _QuoteEndpoint(
+      endpoints,
+      serializationManager,
+    );
+    reglas = _ReglasEndpoint(
       endpoints,
       serializationManager,
     );
@@ -2759,6 +2767,78 @@ class _QuoteEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<_iaojro8l.QuoteDetail>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
+class _ReglasEndpoint {
+  _ReglasEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<List<_i6ry6aim.PricingRule>> listar(
+    _ist.TestSessionBuilder sessionBuilder,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'reglas',
+            method: 'listar',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'reglas',
+          methodName: 'listar',
+          parameters: _ist.testObjectToJson({}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_i6ry6aim.PricingRule>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_i6ry6aim.PricingRule> guardar(
+    _ist.TestSessionBuilder sessionBuilder,
+    _i6ry6aim.PricingRule regla,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'reglas',
+            method: 'guardar',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'reglas',
+          methodName: 'guardar',
+          parameters: _ist.testObjectToJson({'regla': regla}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_i6ry6aim.PricingRule>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

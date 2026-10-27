@@ -21,6 +21,8 @@ import 'package:aether_server/src/generated/events/nuevo_evento.dart'
     as _il48ax7r;
 import 'package:aether_server/src/generated/guests/nuevo_invitado.dart'
     as _it44btv3;
+import 'package:aether_server/src/generated/quoting/pricing_rule.dart'
+    as _i6ry6aim;
 import 'package:aether_server/src/generated/quoting/quote_calculation_request.dart'
     as _itjv174v;
 import 'package:aether_server/src/generated/quoting/quote_category.dart'
@@ -54,6 +56,7 @@ import '../pagos/pagos_endpoint.dart' as _iydou7lv;
 import '../portal/portal_endpoint.dart' as _iten501y;
 import '../quoting/formularios_endpoint.dart' as _ijd8igof;
 import '../quoting/quote_endpoint.dart' as _iekrs4o0;
+import '../quoting/reglas_endpoint.dart' as _iaqmea7d;
 import '../registro/registro_endpoint.dart' as _it88tjyb;
 import '../rentabilidad/rentabilidad_endpoint.dart' as _itajiy33;
 import '../tablero/tablero_endpoint.dart' as _isvp2l6f;
@@ -177,6 +180,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'quote',
+          null,
+        ),
+      'reglas': _iaqmea7d.ReglasEndpoint()
+        ..initialize(
+          server,
+          'reglas',
           null,
         ),
       'registro': _it88tjyb.RegistroEndpoint()
@@ -1792,6 +1801,41 @@ class Endpoints extends _is.EndpointDispatch {
                   (endpoints['quote'] as _iekrs4o0.QuoteEndpoint).rechazar(
                     session,
                     params['quoteId'],
+                  ),
+        ),
+      },
+    );
+    connectors['reglas'] = _is.EndpointConnector(
+      name: 'reglas',
+      endpoint: endpoints['reglas']!,
+      methodConnectors: {
+        'listar': _is.MethodConnector(
+          name: 'listar',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['reglas'] as _iaqmea7d.ReglasEndpoint)
+                  .listar(session),
+        ),
+        'guardar': _is.MethodConnector(
+          name: 'guardar',
+          params: {
+            'regla': _is.ParameterDescription(
+              name: 'regla',
+              type: _is.getType<_i6ry6aim.PricingRule>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['reglas'] as _iaqmea7d.ReglasEndpoint).guardar(
+                    session,
+                    params['regla'],
                   ),
         ),
       },

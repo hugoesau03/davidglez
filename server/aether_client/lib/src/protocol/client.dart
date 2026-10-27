@@ -55,6 +55,8 @@ import 'package:aether_client/src/protocol/portal/portal_link.dart'
     as _i2fgo7ie;
 import 'package:aether_client/src/protocol/quoting/formulario_completo.dart'
     as _ikqwps2d;
+import 'package:aether_client/src/protocol/quoting/pricing_rule.dart'
+    as _icrvlqkw;
 import 'package:aether_client/src/protocol/quoting/quote_calculation_request.dart'
     as _ig6cuw8e;
 import 'package:aether_client/src/protocol/quoting/quote_category.dart'
@@ -1076,6 +1078,31 @@ class EndpointQuote extends _isc.EndpointRef {
       );
 }
 
+/// Reglas de precio del planeador: recargos por día o temporada, descuentos
+/// con vigencia y mínimos de compra (CLAUDE.md sección 6). Solo el admin.
+/// {@category Endpoint}
+class EndpointReglas extends _isc.EndpointRef {
+  EndpointReglas(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'reglas';
+
+  _ida.Future<List<_icrvlqkw.PricingRule>> listar() =>
+      caller.callServerEndpoint<List<_icrvlqkw.PricingRule>>(
+        'reglas',
+        'listar',
+        {},
+      );
+
+  /// Crea (sin id) o edita una regla. El tenant sale de la sesión.
+  _ida.Future<_icrvlqkw.PricingRule> guardar(_icrvlqkw.PricingRule regla) =>
+      caller.callServerEndpoint<_icrvlqkw.PricingRule>(
+        'reglas',
+        'guardar',
+        {'regla': regla},
+      );
+}
+
 /// Registro público de prospectos (A4 / W4). No exige sesión: el planeador
 /// sale del subdominio del link y todo se limita a lo que un prospecto puede
 /// hacer (ver CLAUDE.md sección 10).
@@ -1394,6 +1421,7 @@ class Client extends _isc.ServerpodClientShared {
     portal = EndpointPortal(this);
     formularios = EndpointFormularios(this);
     quote = EndpointQuote(this);
+    reglas = EndpointReglas(this);
     registro = EndpointRegistro(this);
     rentabilidad = EndpointRentabilidad(this);
     tablero = EndpointTablero(this);
@@ -1441,6 +1469,8 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointQuote quote;
 
+  late final EndpointReglas reglas;
+
   late final EndpointRegistro registro;
 
   late final EndpointRentabilidad rentabilidad;
@@ -1476,6 +1506,7 @@ class Client extends _isc.ServerpodClientShared {
     'portal': portal,
     'formularios': formularios,
     'quote': quote,
+    'reglas': reglas,
     'registro': registro,
     'rentabilidad': rentabilidad,
     'tablero': tablero,

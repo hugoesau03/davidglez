@@ -83,6 +83,9 @@ quote:
   - enviar:
   - aceptar:
   - rechazar:
+reglas:
+  - listar:
+  - guardar:
 registro:
   - marca:
   - categorias:

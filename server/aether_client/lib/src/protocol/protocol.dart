@@ -27,6 +27,8 @@ import 'package:aether_client/src/protocol/guests/nuevo_invitado.dart'
     as _i1wxf7fx;
 import 'package:aether_client/src/protocol/inventory/disponibilidad_articulo.dart'
     as _ibaykli1;
+import 'package:aether_client/src/protocol/quoting/pricing_rule.dart'
+    as _icrvlqkw;
 import 'package:aether_client/src/protocol/quoting/quote_detail.dart'
     as _iphg37d0;
 import 'package:aether_client/src/protocol/quoting/quote_form.dart'
@@ -853,6 +855,12 @@ class Protocol extends _isc.SerializationManager {
     if (t == List<_iphg37d0.QuoteDetail>) {
       return (data as List)
               .map((e) => deserialize<_iphg37d0.QuoteDetail>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_icrvlqkw.PricingRule>) {
+      return (data as List)
+              .map((e) => deserialize<_icrvlqkw.PricingRule>(e))
               .toList()
           as T;
     }

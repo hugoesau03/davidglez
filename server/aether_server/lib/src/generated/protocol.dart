@@ -27,6 +27,8 @@ import 'package:aether_server/src/generated/guests/nuevo_invitado.dart'
     as _it44btv3;
 import 'package:aether_server/src/generated/inventory/disponibilidad_articulo.dart'
     as _im1195pv;
+import 'package:aether_server/src/generated/quoting/pricing_rule.dart'
+    as _i6ry6aim;
 import 'package:aether_server/src/generated/quoting/quote_detail.dart'
     as _iaojro8l;
 import 'package:aether_server/src/generated/quoting/quote_form.dart'
@@ -3389,6 +3391,12 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == List<_iaojro8l.QuoteDetail>) {
       return (data as List)
               .map((e) => deserialize<_iaojro8l.QuoteDetail>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i6ry6aim.PricingRule>) {
+      return (data as List)
+              .map((e) => deserialize<_i6ry6aim.PricingRule>(e))
               .toList()
           as T;
     }
