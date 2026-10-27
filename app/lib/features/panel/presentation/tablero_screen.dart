@@ -7,6 +7,7 @@ import 'package:ui/ui.dart';
 
 import '../../../shared/servidor.dart';
 import '../data/panel_providers.dart';
+import 'kanban_eventos.dart';
 import 'agenda_screen.dart' show etiquetaTipoCita, horaTexto;
 import 'etiquetas_evento.dart';
 
@@ -141,6 +142,12 @@ class _ContenidoTablero extends StatelessWidget {
           valor: formatoPesos(resumen.overduePayments!),
           icono: Icons.warning_amber_outlined,
         ),
+      if (resumen.inventoryShortages != null && resumen.inventoryShortages! > 0)
+        _Indicador(
+          etiqueta: 'Faltan artículos',
+          valor: '${resumen.inventoryShortages}',
+          icono: Icons.inventory_2_outlined,
+        ),
       _Indicador(
         etiqueta: 'Eventos realizados',
         valor: '${resumen.completedEvents}',
@@ -153,6 +160,8 @@ class _ContenidoTablero extends StatelessWidget {
         _Cuadricula(hijos: indicadores),
         const SizedBox(height: 20),
         _ProximosEventos(eventos: resumen.upcoming),
+        const SizedBox(height: 20),
+        const _KanbanDelTablero(),
         const SizedBox(height: 20),
         const CitasProximas(),
       ],
@@ -348,6 +357,28 @@ class _ErrorTablero extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         TextButton(onPressed: onReintentar, child: const Text('Reintentar')),
+      ],
+    );
+  }
+}
+
+/// Kanban del tablero con los eventos del planeador; nada si aún no cargan.
+class _KanbanDelTablero extends ConsumerWidget {
+  const _KanbanDelTablero();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final eventos = ref.watch(eventosProvider).value;
+    if (eventos == null || eventos.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Eventos por etapa',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        const SizedBox(height: 8),
+        KanbanEventos(eventos: eventos),
       ],
     );
   }

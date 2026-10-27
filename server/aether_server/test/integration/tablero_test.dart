@@ -156,5 +156,40 @@ void main() {
         expect(coord.overduePayments, isNull);
       },
     );
+
+    test(
+      'when stock is short on a reserved date then the admin sees the shortage',
+      () async {
+        final session = sessionBuilder.build();
+        final e = await Escenario.sembrar(session, 'tablero-falta');
+        final silla = await InventoryItem.db.insertRow(
+          session,
+          InventoryItem(tenantId: e.tenant.id!, name: 'Silla', total: 10),
+        );
+        final manana = DateTime.now().toUtc().add(const Duration(days: 10));
+        final dia = DateTime.utc(manana.year, manana.month, manana.day);
+        await InventoryReservation.db.insertRow(
+          session,
+          InventoryReservation(
+            tenantId: e.tenant.id!,
+            itemId: silla.id!,
+            eventId: e.evento.id!,
+            quantity: 25,
+            outDate: dia,
+            returnDate: dia,
+          ),
+        );
+
+        final admin = await endpoints.tablero.resumen(
+          como(sessionBuilder, e.admin),
+        );
+        final coord = await endpoints.tablero.resumen(
+          como(sessionBuilder, e.coordinador),
+        );
+
+        expect(admin.inventoryShortages, 1);
+        expect(coord.inventoryShortages, isNull);
+      },
+    );
   });
 }

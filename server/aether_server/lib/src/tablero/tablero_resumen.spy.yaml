@@ -14,4 +14,7 @@ fields:
   ### Centavos. Pagos pendientes con fecha límite vencida. Nulo para quien no
   ### ve montos (coordinador).
   overduePayments: int?
+  ### Artículos de inventario que faltan en alguna fecha de los próximos 90
+  ### días. Nulo para quien no ve inventario (coordinador).
+  inventoryShortages: int?
   upcoming: List<ProximoEvento>

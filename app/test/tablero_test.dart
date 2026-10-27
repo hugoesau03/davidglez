@@ -18,6 +18,7 @@ Widget _app(TableroResumen resumen, {List<CitaInfo> citas = const []}) =>
         ),
         tableroProvider.overrideWith((ref) async => resumen),
         citasProvider.overrideWith((ref, r) async => citas),
+        eventosProvider.overrideWith((ref) async => const []),
       ],
       child: MaterialApp(
         theme: temaAether(brillo: Brightness.dark, familiaFuente: null),
@@ -29,6 +30,7 @@ TableroResumen _resumen({
   int? ingresos,
   int pendientes = 0,
   int? vencidos,
+  int? faltantes,
   List<ProximoEvento> proximos = const [],
 }) => TableroResumen(
   activeEvents: 5,
@@ -36,6 +38,7 @@ TableroResumen _resumen({
   completedEvents: 18,
   monthRevenue: ingresos,
   pendingChanges: pendientes,
+  inventoryShortages: faltantes,
   overduePayments: vencidos,
   upcoming: proximos,
 );

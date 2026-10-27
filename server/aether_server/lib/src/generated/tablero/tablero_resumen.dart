@@ -24,6 +24,7 @@ abstract class TableroResumen
     this.monthRevenue,
     required this.pendingChanges,
     this.overduePayments,
+    this.inventoryShortages,
     required this.upcoming,
   });
 
@@ -34,6 +35,7 @@ abstract class TableroResumen
     int? monthRevenue,
     required int pendingChanges,
     int? overduePayments,
+    int? inventoryShortages,
     required List<_iu6x1eh0.ProximoEvento> upcoming,
   }) = _TableroResumenImpl;
 
@@ -45,6 +47,7 @@ abstract class TableroResumen
       monthRevenue: jsonSerialization['monthRevenue'] as int?,
       pendingChanges: jsonSerialization['pendingChanges'] as int,
       overduePayments: jsonSerialization['overduePayments'] as int?,
+      inventoryShortages: jsonSerialization['inventoryShortages'] as int?,
       upcoming: _ioikxmwd.Protocol().deserialize<List<_iu6x1eh0.ProximoEvento>>(
         jsonSerialization['upcoming'],
       ),
@@ -69,6 +72,10 @@ abstract class TableroResumen
   /// ve montos (coordinador).
   int? overduePayments;
 
+  /// Artículos de inventario que faltan en alguna fecha de los próximos 90
+  /// días. Nulo para quien no ve inventario (coordinador).
+  int? inventoryShortages;
+
   List<_iu6x1eh0.ProximoEvento> upcoming;
 
   /// Returns a shallow copy of this [TableroResumen]
@@ -81,6 +88,7 @@ abstract class TableroResumen
     int? monthRevenue,
     int? pendingChanges,
     int? overduePayments,
+    int? inventoryShortages,
     List<_iu6x1eh0.ProximoEvento>? upcoming,
   });
   @override
@@ -93,6 +101,7 @@ abstract class TableroResumen
       if (monthRevenue != null) 'monthRevenue': monthRevenue,
       'pendingChanges': pendingChanges,
       if (overduePayments != null) 'overduePayments': overduePayments,
+      if (inventoryShortages != null) 'inventoryShortages': inventoryShortages,
       'upcoming': upcoming.toJson(valueToJson: (v) => v.toJson()),
     };
   }
@@ -107,6 +116,7 @@ abstract class TableroResumen
       if (monthRevenue != null) 'monthRevenue': monthRevenue,
       'pendingChanges': pendingChanges,
       if (overduePayments != null) 'overduePayments': overduePayments,
+      if (inventoryShortages != null) 'inventoryShortages': inventoryShortages,
       'upcoming': upcoming.toJson(valueToJson: (v) => v.toJsonForProtocol()),
     };
   }
@@ -127,6 +137,7 @@ class _TableroResumenImpl extends TableroResumen {
     int? monthRevenue,
     required int pendingChanges,
     int? overduePayments,
+    int? inventoryShortages,
     required List<_iu6x1eh0.ProximoEvento> upcoming,
   }) : super._(
          activeEvents: activeEvents,
@@ -135,6 +146,7 @@ class _TableroResumenImpl extends TableroResumen {
          monthRevenue: monthRevenue,
          pendingChanges: pendingChanges,
          overduePayments: overduePayments,
+         inventoryShortages: inventoryShortages,
          upcoming: upcoming,
        );
 
@@ -149,6 +161,7 @@ class _TableroResumenImpl extends TableroResumen {
     Object? monthRevenue = _Undefined,
     int? pendingChanges,
     Object? overduePayments = _Undefined,
+    Object? inventoryShortages = _Undefined,
     List<_iu6x1eh0.ProximoEvento>? upcoming,
   }) {
     return TableroResumen(
@@ -160,6 +173,9 @@ class _TableroResumenImpl extends TableroResumen {
       overduePayments: overduePayments is int?
           ? overduePayments
           : this.overduePayments,
+      inventoryShortages: inventoryShortages is int?
+          ? inventoryShortages
+          : this.inventoryShortages,
       upcoming: upcoming ?? this.upcoming.map((e0) => e0.copyWith()).toList(),
     );
   }

@@ -2,6 +2,7 @@ import 'package:serverpod/serverpod.dart';
 
 import '../auth/contexto.dart';
 import '../generated/protocol.dart';
+import '../inventory/inventario.dart';
 
 /// Resumen del tablero del planeador.
 class TableroEndpoint extends Endpoint {
@@ -54,6 +55,9 @@ class TableroEndpoint extends Endpoint {
       overduePayments: ctx.veCostos
           ? await _pagosVencidos(session, ctx.tenantId, hoy)
           : null,
+      inventoryShortages: ctx.veCostos
+          ? await _faltantes(session, ctx.tenantId, hoy)
+          : null,
       upcoming: [
         for (final e in proximos)
           ProximoEvento(
@@ -88,6 +92,42 @@ class TableroEndpoint extends Endpoint {
     );
     final ids = mios.map((e) => e.id).toSet();
     return pendientes.where((c) => ids.contains(c.eventId)).length;
+  }
+
+  /// Artículos con disponible negativo en alguna fecha reservada de los
+  /// próximos 90 días.
+  Future<int> _faltantes(
+    Session session,
+    UuidValue tenantId,
+    DateTime hoy,
+  ) async {
+    final limite = hoy.add(const Duration(days: 90));
+    final reservas = await InventoryReservation.db.find(
+      session,
+      where: (t) =>
+          t.tenantId.equals(tenantId) &
+          (t.returnDate >= hoy) &
+          (t.outDate <= limite),
+    );
+    if (reservas.isEmpty) return 0;
+    final articulos = {
+      for (final i in await InventoryItem.db.find(
+        session,
+        where: (t) => t.tenantId.equals(tenantId) & t.active.equals(true),
+      ))
+        i.id!: i,
+    };
+    final cortos = <UuidValue>{};
+    for (final r in reservas) {
+      final articulo = articulos[r.itemId];
+      if (articulo == null) continue;
+      // Basta mirar los días de inicio de cada reserva: el máximo de uso
+      // simultáneo ocurre cuando empieza alguna.
+      if (disponibilidadEn(articulo, reservas, r.outDate).available < 0) {
+        cortos.add(r.itemId);
+      }
+    }
+    return cortos.length;
   }
 
   Future<int> _pagosVencidos(
