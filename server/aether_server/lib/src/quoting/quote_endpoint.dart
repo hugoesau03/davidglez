@@ -29,6 +29,34 @@ class QuoteEndpoint extends Endpoint {
     );
   }
 
+  /// Todas las versiones de cotización del evento, la más reciente primero.
+  Future<List<QuoteDetail>> delEvento(
+    Session session,
+    UuidValue eventId,
+  ) async {
+    final ctx = await requerirEquipo(session);
+    await eventoOperable(session, ctx, eventId);
+    final quotes = await Quote.db.find(
+      session,
+      where: (t) => t.eventId.equals(eventId) & t.tenantId.equals(ctx.tenantId),
+      orderByList: (t) => [t.version.desc()],
+    );
+    final detalles = <QuoteDetail>[];
+    for (final q in quotes) {
+      final lineas = await QuoteLine.db.find(
+        session,
+        where: (t) => t.quoteId.equals(q.id!) & t.tenantId.equals(ctx.tenantId),
+      );
+      detalles.add(
+        _cotizaciones.ocultarCostos(
+          QuoteDetail(quote: q, lines: lineas, costsHidden: false),
+          ctx.veCostos,
+        ),
+      );
+    }
+    return detalles;
+  }
+
   /// Guarda una nueva versión en borrador para el evento.
   Future<QuoteDetail> crear(
     Session session,

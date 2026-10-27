@@ -19,6 +19,8 @@ import 'package:aether_client/src/protocol/clients/cliente_resumen.dart'
     as _itdv92bm;
 import 'package:aether_client/src/protocol/events/event_summary.dart'
     as _ih14735f;
+import 'package:aether_client/src/protocol/quoting/quote_detail.dart'
+    as _iphg37d0;
 import 'package:aether_client/src/protocol/quoting/quote_form.dart'
     as _ihat2iqi;
 import 'package:aether_client/src/protocol/tasks/event_task.dart' as _icjhlcs3;
@@ -658,6 +660,12 @@ class Protocol extends _isc.SerializationManager {
     }
     if (t == List<String>) {
       return (data as List).map((e) => deserialize<String>(e)).toList() as T;
+    }
+    if (t == List<_iphg37d0.QuoteDetail>) {
+      return (data as List)
+              .map((e) => deserialize<_iphg37d0.QuoteDetail>(e))
+              .toList()
+          as T;
     }
     if (t == List<_icjhlcs3.EventTask>) {
       return (data as List)

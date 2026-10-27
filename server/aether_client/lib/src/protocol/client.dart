@@ -783,6 +783,14 @@ class EndpointQuote extends _isc.EndpointRef {
     {'request': request},
   );
 
+  /// Todas las versiones de cotización del evento, la más reciente primero.
+  _ida.Future<List<_iphg37d0.QuoteDetail>> delEvento(_isc.UuidValue eventId) =>
+      caller.callServerEndpoint<List<_iphg37d0.QuoteDetail>>(
+        'quote',
+        'delEvento',
+        {'eventId': eventId},
+      );
+
   /// Guarda una nueva versión en borrador para el evento.
   _ida.Future<_iphg37d0.QuoteDetail> crear(
     _isc.UuidValue eventId,

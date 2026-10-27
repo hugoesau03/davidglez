@@ -19,6 +19,8 @@ import 'package:aether_server/src/generated/clients/cliente_resumen.dart'
     as _idno51sr;
 import 'package:aether_server/src/generated/events/event_summary.dart'
     as _iu6rzzj2;
+import 'package:aether_server/src/generated/quoting/quote_detail.dart'
+    as _iaojro8l;
 import 'package:aether_server/src/generated/quoting/quote_form.dart'
     as _i3hv0ip0;
 import 'package:aether_server/src/generated/tasks/event_task.dart' as _isjyrsny;
@@ -2509,6 +2511,12 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (t == List<String>) {
       return (data as List).map((e) => deserialize<String>(e)).toList() as T;
+    }
+    if (t == List<_iaojro8l.QuoteDetail>) {
+      return (data as List)
+              .map((e) => deserialize<_iaojro8l.QuoteDetail>(e))
+              .toList()
+          as T;
     }
     if (t == List<_isjyrsny.EventTask>) {
       return (data as List)

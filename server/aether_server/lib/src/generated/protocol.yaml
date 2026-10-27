@@ -58,6 +58,7 @@ formularios:
   - guardarOpcion:
 quote:
   - calcular:
+  - delEvento:
   - crear:
   - enviar:
   - aceptar:

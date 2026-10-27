@@ -1215,6 +1215,25 @@ class Endpoints extends _is.EndpointDispatch {
                     params['request'],
                   ),
         ),
+        'delEvento': _is.MethodConnector(
+          name: 'delEvento',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['quote'] as _iekrs4o0.QuoteEndpoint).delEvento(
+                    session,
+                    params['eventId'],
+                  ),
+        ),
         'crear': _is.MethodConnector(
           name: 'crear',
           params: {

@@ -73,6 +73,34 @@ void main() {
     );
 
     test(
+      'when the planner lists the event quotes then versions come newest first and other tenants are blocked',
+      () async {
+        final session = sessionBuilder.build();
+        final a = await Escenario.sembrar(session, 'lista-a');
+        final b = await Escenario.sembrar(session, 'lista-b');
+        final admin = como(sessionBuilder, a.admin);
+        await endpoints.quote.crear(admin, a.evento.id!, a.solicitud());
+        await endpoints.quote.crear(
+          admin,
+          a.evento.id!,
+          a.solicitud(invitados: 150),
+        );
+
+        final lista = await endpoints.quote.delEvento(admin, a.evento.id!);
+
+        expect(lista.map((d) => d.quote.version), [2, 1]);
+        expect(lista.first.quote.guests, 150);
+        await expectLater(
+          () => endpoints.quote.delEvento(
+            como(sessionBuilder, b.admin),
+            a.evento.id!,
+          ),
+          throwsA(isA<AetherException>()),
+        );
+      },
+    );
+
+    test(
       'when nobody is logged in then the endpoint refuses the call',
       () async {
         final e = await Escenario.sembrar(sessionBuilder.build(), 'sin-sesion');
