@@ -46,3 +46,17 @@ final responderCotizacionProvider =
         ref.invalidate(portalEventoProvider(token));
       },
     );
+
+/// Invitados que el cliente cargó para su evento.
+final portalInvitadosProvider = FutureProvider.autoDispose
+    .family<List<InvitadoInfo>, String>(
+      (ref, token) => client.portal.invitados(token),
+    );
+
+final agregarInvitadosPortalProvider =
+    Provider<Future<void> Function(String, List<NuevoInvitado>)>(
+      (ref) => (token, nuevos) async {
+        await client.portal.agregarInvitados(token, nuevos);
+        ref.invalidate(portalInvitadosProvider(token));
+      },
+    );

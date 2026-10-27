@@ -163,6 +163,12 @@ class _Portal extends ConsumerWidget {
                   ),
                 ),
               ],
+              const SizedBox(height: 16),
+              OutlinedButton.icon(
+                onPressed: () => context.go('/mi-evento/$token/invitados'),
+                icon: const Icon(Icons.groups),
+                label: const Text('Mis invitados'),
+              ),
               if (evento.payments.isNotEmpty) ...[
                 const SizedBox(height: 16),
                 Text('Mis pagos', style: tema.textTheme.titleMedium),

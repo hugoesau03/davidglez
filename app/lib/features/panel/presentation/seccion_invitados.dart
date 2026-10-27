@@ -43,7 +43,7 @@ class SeccionInvitados extends ConsumerWidget {
   Future<void> _agregar(BuildContext context, WidgetRef ref) async {
     final nuevos = await showDialog<List<NuevoInvitado>>(
       context: context,
-      builder: (_) => const _DialogoInvitados(),
+      builder: (_) => const DialogoInvitados(),
     );
     if (nuevos == null || !context.mounted) return;
     await _intentar(
@@ -160,14 +160,14 @@ class SeccionInvitados extends ConsumerWidget {
 
 /// Pide filas `nombre, teléfono, lugares, mesa` (una por invitado); sirve para
 /// uno solo o para pegar una lista completa de Excel.
-class _DialogoInvitados extends StatefulWidget {
-  const _DialogoInvitados();
+class DialogoInvitados extends StatefulWidget {
+  const DialogoInvitados({super.key});
 
   @override
-  State<_DialogoInvitados> createState() => _DialogoInvitadosState();
+  State<DialogoInvitados> createState() => _DialogoInvitadosState();
 }
 
-class _DialogoInvitadosState extends State<_DialogoInvitados> {
+class _DialogoInvitadosState extends State<DialogoInvitados> {
   final _texto = TextEditingController();
 
   @override
