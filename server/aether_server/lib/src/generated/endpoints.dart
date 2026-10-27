@@ -19,6 +19,7 @@ import 'package:aether_server/src/generated/events/estado_evento.dart'
     as _id1ioi0p;
 import 'package:aether_server/src/generated/events/nuevo_evento.dart'
     as _il48ax7r;
+import 'package:aether_server/src/generated/future_calls.dart' as _igph86m4;
 import 'package:aether_server/src/generated/guests/nuevo_invitado.dart'
     as _it44btv3;
 import 'package:aether_server/src/generated/quoting/pricing_rule.dart'
@@ -63,6 +64,7 @@ import '../tablero/tablero_endpoint.dart' as _isvp2l6f;
 import '../tasks/tareas_endpoint.dart' as _i17jotd2;
 import '../tenants/tenant_admin_endpoint.dart' as _i5h0u35m;
 import '../users/equipo_endpoint.dart' as _iuli17l9;
+export 'future_calls.dart' show ServerpodFutureCallsGetter;
 
 class Endpoints extends _is.EndpointDispatch {
   @override
@@ -2310,5 +2312,10 @@ class Endpoints extends _is.EndpointDispatch {
       ..initializeEndpoints(server);
     modules['serverpod_auth_core'] = _iacs.Endpoints()
       ..initializeEndpoints(server);
+  }
+
+  @override
+  _is.FutureCallDispatch? get futureCalls {
+    return _igph86m4.FutureCalls();
   }
 }

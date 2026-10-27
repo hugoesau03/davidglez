@@ -36,6 +36,7 @@ import 'package:aether_server/src/generated/events/event_summary.dart'
     as _iu6rzzj2;
 import 'package:aether_server/src/generated/events/nuevo_evento.dart'
     as _il48ax7r;
+import 'package:aether_server/src/generated/future_calls.dart' as _igph86m4;
 import 'package:aether_server/src/generated/greetings/greeting.dart'
     as _iw2kk83n;
 import 'package:aether_server/src/generated/guests/invitacion.dart'
@@ -227,6 +228,8 @@ void withServerpod(
 }
 
 class TestEndpoints {
+  late final futureCalls = _FutureCalls();
+
   late final _CitasEndpoint citas;
 
   late final _AvisosEndpoint avisos;
@@ -392,6 +395,10 @@ class _InternalTestEndpoints extends TestEndpoints
       serializationManager,
     );
   }
+}
+
+class _FutureCalls {
+  late final vencimientos = _VencimientosFutureCall();
 }
 
 class _CitasEndpoint {
@@ -3542,5 +3549,20 @@ class _EquipoEndpoint {
         await _localUniqueSession.close();
       }
     });
+  }
+}
+
+class _VencimientosFutureCall {
+  Future<void> revisar(_ist.TestSessionBuilder sessionBuilder) async {
+    var _localUniqueSession =
+        (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild();
+    try {
+      await _igph86m4.VencimientosRevisarFutureCall().invoke(
+        _localUniqueSession,
+        null,
+      );
+    } finally {
+      await _localUniqueSession.close();
+    }
   }
 }

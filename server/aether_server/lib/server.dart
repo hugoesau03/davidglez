@@ -36,4 +36,14 @@ void run(List<String> args) async {
   );
 
   await pod.start();
+
+  // Vencimiento diario de cotizaciones. Se cancela y se vuelve a programar en
+  // cada arranque para no acumular copias.
+  const tareaVencimientos = 'vencer-cotizaciones';
+  await pod.futureCalls.cancel(tareaVencimientos);
+  await pod.futureCalls
+      .callRecurring(identifier: tareaVencimientos)
+      .cron('0 9 * * *')
+      .vencimientos
+      .revisar();
 }
