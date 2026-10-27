@@ -21,6 +21,10 @@ import 'package:aether_server/src/generated/clients/cliente_resumen.dart'
     as _idno51sr;
 import 'package:aether_server/src/generated/events/event_summary.dart'
     as _iu6rzzj2;
+import 'package:aether_server/src/generated/guests/invitado_info.dart'
+    as _i9fd2d08;
+import 'package:aether_server/src/generated/guests/nuevo_invitado.dart'
+    as _it44btv3;
 import 'package:aether_server/src/generated/inventory/disponibilidad_articulo.dart'
     as _im1195pv;
 import 'package:aether_server/src/generated/quoting/quote_detail.dart'
@@ -53,6 +57,13 @@ import 'events/event_detail.dart' as _indy3di7;
 import 'events/event_summary.dart' as _i41vm8xm;
 import 'events/nuevo_evento.dart' as _ibq7acxb;
 import 'greetings/greeting.dart' as _izw8z7ou;
+import 'guests/estado_rsvp.dart' as _ime5cv55;
+import 'guests/guest.dart' as _inxh79pp;
+import 'guests/guest_checkin.dart' as _ikmfi55a;
+import 'guests/invitacion.dart' as _i3ym8aza;
+import 'guests/invitado_info.dart' as _ikyfrqoi;
+import 'guests/nuevo_invitado.dart' as _is7s3ymu;
+import 'guests/resultado_checkin.dart' as _ipxz3fnn;
 import 'inventory/disponibilidad_articulo.dart' as _i936df2q;
 import 'inventory/inventory_item.dart' as _iiy2iszd;
 import 'inventory/inventory_reservation.dart' as _imhf6f1m;
@@ -111,6 +122,13 @@ export 'events/event_detail.dart';
 export 'events/event_summary.dart';
 export 'events/nuevo_evento.dart';
 export 'greetings/greeting.dart';
+export 'guests/estado_rsvp.dart';
+export 'guests/guest.dart';
+export 'guests/guest_checkin.dart';
+export 'guests/invitacion.dart';
+export 'guests/invitado_info.dart';
+export 'guests/nuevo_invitado.dart';
+export 'guests/resultado_checkin.dart';
 export 'inventory/disponibilidad_articulo.dart';
 export 'inventory/inventory_item.dart';
 export 'inventory/inventory_reservation.dart';
@@ -1031,6 +1049,233 @@ class Protocol extends _is.DatabaseSerializationManager {
       indexes: [
         _isp.IndexDefinition(
           indexName: 'event_task_event_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'eventId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'guest',
+      dartName: 'Guest',
+      schema: 'public',
+      module: 'aether',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isp.ColumnDefinition(
+          name: 'tenantId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'eventId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'name',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'phone',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'seatsAssigned',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '1',
+        ),
+        _isp.ColumnDefinition(
+          name: 'seatsConfirmed',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: true,
+          dartType: 'int?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'tableLabel',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'rsvp',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'protocol:EstadoRsvp',
+          columnDefault: '\'pendiente\'',
+        ),
+        _isp.ColumnDefinition(
+          name: 'optOut',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'false',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+        _isp.ColumnDefinition(
+          name: 'updatedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'guest_fk_0',
+          columns: ['tenantId'],
+          referenceTable: 'tenant',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'guest_fk_1',
+          columns: ['eventId'],
+          referenceTable: 'event',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'guest_event_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'eventId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'guest_checkin',
+      dartName: 'GuestCheckin',
+      schema: 'public',
+      module: 'aether',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isp.ColumnDefinition(
+          name: 'tenantId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'guestId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'eventId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'people',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'scannedByUserId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: true,
+          dartType: 'UuidValue?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'scannedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'guest_checkin_fk_0',
+          columns: ['tenantId'],
+          referenceTable: 'tenant',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'guest_checkin_fk_1',
+          columns: ['guestId'],
+          referenceTable: 'guest',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'guest_checkin_guest_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'guestId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+        _isp.IndexDefinition(
+          indexName: 'guest_checkin_event_idx',
           tableSpace: null,
           elements: [
             _isp.IndexElementDefinition(
@@ -2443,6 +2688,27 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _izw8z7ou.Greeting) {
       return _izw8z7ou.Greeting.fromJson(data) as T;
     }
+    if (t == _ime5cv55.EstadoRsvp) {
+      return _ime5cv55.EstadoRsvp.fromJson(data) as T;
+    }
+    if (t == _inxh79pp.Guest) {
+      return _inxh79pp.Guest.fromJson(data) as T;
+    }
+    if (t == _ikmfi55a.GuestCheckin) {
+      return _ikmfi55a.GuestCheckin.fromJson(data) as T;
+    }
+    if (t == _i3ym8aza.Invitacion) {
+      return _i3ym8aza.Invitacion.fromJson(data) as T;
+    }
+    if (t == _ikyfrqoi.InvitadoInfo) {
+      return _ikyfrqoi.InvitadoInfo.fromJson(data) as T;
+    }
+    if (t == _is7s3ymu.NuevoInvitado) {
+      return _is7s3ymu.NuevoInvitado.fromJson(data) as T;
+    }
+    if (t == _ipxz3fnn.ResultadoCheckin) {
+      return _ipxz3fnn.ResultadoCheckin.fromJson(data) as T;
+    }
     if (t == _i936df2q.DisponibilidadArticulo) {
       return _i936df2q.DisponibilidadArticulo.fromJson(data) as T;
     }
@@ -2619,6 +2885,29 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (t == _is.getType<_izw8z7ou.Greeting?>()) {
       return (data != null ? _izw8z7ou.Greeting.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ime5cv55.EstadoRsvp?>()) {
+      return (data != null ? _ime5cv55.EstadoRsvp.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_inxh79pp.Guest?>()) {
+      return (data != null ? _inxh79pp.Guest.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ikmfi55a.GuestCheckin?>()) {
+      return (data != null ? _ikmfi55a.GuestCheckin.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_i3ym8aza.Invitacion?>()) {
+      return (data != null ? _i3ym8aza.Invitacion.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ikyfrqoi.InvitadoInfo?>()) {
+      return (data != null ? _ikyfrqoi.InvitadoInfo.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_is7s3ymu.NuevoInvitado?>()) {
+      return (data != null ? _is7s3ymu.NuevoInvitado.fromJson(data) : null)
+          as T;
+    }
+    if (t == _is.getType<_ipxz3fnn.ResultadoCheckin?>()) {
+      return (data != null ? _ipxz3fnn.ResultadoCheckin.fromJson(data) : null)
+          as T;
     }
     if (t == _is.getType<_i936df2q.DisponibilidadArticulo?>()) {
       return (data != null
@@ -2916,6 +3205,18 @@ class Protocol extends _is.DatabaseSerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_i9fd2d08.InvitadoInfo>) {
+      return (data as List)
+              .map((e) => deserialize<_i9fd2d08.InvitadoInfo>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_it44btv3.NuevoInvitado>) {
+      return (data as List)
+              .map((e) => deserialize<_it44btv3.NuevoInvitado>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_im1195pv.DisponibilidadArticulo>) {
       return (data as List)
               .map((e) => deserialize<_im1195pv.DisponibilidadArticulo>(e))
@@ -2976,6 +3277,13 @@ class Protocol extends _is.DatabaseSerializationManager {
       _i41vm8xm.EventSummary => 'EventSummary',
       _ibq7acxb.NuevoEvento => 'NuevoEvento',
       _izw8z7ou.Greeting => 'Greeting',
+      _ime5cv55.EstadoRsvp => 'EstadoRsvp',
+      _inxh79pp.Guest => 'Guest',
+      _ikmfi55a.GuestCheckin => 'GuestCheckin',
+      _i3ym8aza.Invitacion => 'Invitacion',
+      _ikyfrqoi.InvitadoInfo => 'InvitadoInfo',
+      _is7s3ymu.NuevoInvitado => 'NuevoInvitado',
+      _ipxz3fnn.ResultadoCheckin => 'ResultadoCheckin',
       _i936df2q.DisponibilidadArticulo => 'DisponibilidadArticulo',
       _iiy2iszd.InventoryItem => 'InventoryItem',
       _imhf6f1m.InventoryReservation => 'InventoryReservation',
@@ -3067,6 +3375,20 @@ class Protocol extends _is.DatabaseSerializationManager {
         return 'NuevoEvento';
       case _izw8z7ou.Greeting():
         return 'Greeting';
+      case _ime5cv55.EstadoRsvp():
+        return 'EstadoRsvp';
+      case _inxh79pp.Guest():
+        return 'Guest';
+      case _ikmfi55a.GuestCheckin():
+        return 'GuestCheckin';
+      case _i3ym8aza.Invitacion():
+        return 'Invitacion';
+      case _ikyfrqoi.InvitadoInfo():
+        return 'InvitadoInfo';
+      case _is7s3ymu.NuevoInvitado():
+        return 'NuevoInvitado';
+      case _ipxz3fnn.ResultadoCheckin():
+        return 'ResultadoCheckin';
       case _i936df2q.DisponibilidadArticulo():
         return 'DisponibilidadArticulo';
       case _iiy2iszd.InventoryItem():
@@ -3227,6 +3549,27 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (dataClassName == 'Greeting') {
       return deserialize<_izw8z7ou.Greeting>(data['data']);
+    }
+    if (dataClassName == 'EstadoRsvp') {
+      return deserialize<_ime5cv55.EstadoRsvp>(data['data']);
+    }
+    if (dataClassName == 'Guest') {
+      return deserialize<_inxh79pp.Guest>(data['data']);
+    }
+    if (dataClassName == 'GuestCheckin') {
+      return deserialize<_ikmfi55a.GuestCheckin>(data['data']);
+    }
+    if (dataClassName == 'Invitacion') {
+      return deserialize<_i3ym8aza.Invitacion>(data['data']);
+    }
+    if (dataClassName == 'InvitadoInfo') {
+      return deserialize<_ikyfrqoi.InvitadoInfo>(data['data']);
+    }
+    if (dataClassName == 'NuevoInvitado') {
+      return deserialize<_is7s3ymu.NuevoInvitado>(data['data']);
+    }
+    if (dataClassName == 'ResultadoCheckin') {
+      return deserialize<_ipxz3fnn.ResultadoCheckin>(data['data']);
     }
     if (dataClassName == 'DisponibilidadArticulo') {
       return deserialize<_i936df2q.DisponibilidadArticulo>(data['data']);
@@ -3398,6 +3741,10 @@ class Protocol extends _is.DatabaseSerializationManager {
         return _iq85vlc4.EventClient.t;
       case _iq09ghc5.Event:
         return _iq09ghc5.Event.t;
+      case _inxh79pp.Guest:
+        return _inxh79pp.Guest.t;
+      case _ikmfi55a.GuestCheckin:
+        return _ikmfi55a.GuestCheckin.t;
       case _iiy2iszd.InventoryItem:
         return _iiy2iszd.InventoryItem.t;
       case _imhf6f1m.InventoryReservation:

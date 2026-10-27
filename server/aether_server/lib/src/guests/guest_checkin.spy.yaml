@@ -1,0 +1,23 @@
+### Entrada de un invitado al evento (puede ser parcial: varias entradas).
+class: GuestCheckin
+table: guest_checkin
+
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  tenantId: UuidValue
+  tenant: Tenant?, relation(field=tenantId)
+
+  guestId: UuidValue
+  guest: Guest?, relation(field=guestId)
+
+  eventId: UuidValue
+  people: int
+  scannedByUserId: UuidValue?
+  scannedAt: DateTime, default=now
+
+indexes:
+  guest_checkin_guest_idx:
+    fields: guestId
+  guest_checkin_event_idx:
+    fields: eventId

@@ -19,6 +19,8 @@ import 'package:aether_server/src/generated/events/estado_evento.dart'
     as _id1ioi0p;
 import 'package:aether_server/src/generated/events/nuevo_evento.dart'
     as _il48ax7r;
+import 'package:aether_server/src/generated/guests/nuevo_invitado.dart'
+    as _it44btv3;
 import 'package:aether_server/src/generated/quoting/quote_calculation_request.dart'
     as _itjv174v;
 import 'package:aether_server/src/generated/quoting/quote_category.dart'
@@ -46,6 +48,7 @@ import '../clients/clientes_endpoint.dart' as _i51p46jk;
 import '../dev/dev_endpoint.dart' as _ifx9z153;
 import '../events/eventos_endpoint.dart' as _i2ft9i3g;
 import '../greetings/greeting_endpoint.dart' as _il624ik7;
+import '../guests/invitados_endpoint.dart' as _iwlefjkk;
 import '../inventory/inventario_endpoint.dart' as _ifrk7ecz;
 import '../pagos/pagos_endpoint.dart' as _iydou7lv;
 import '../portal/portal_endpoint.dart' as _iten501y;
@@ -125,6 +128,24 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'greeting',
+          null,
+        ),
+      'invitados': _iwlefjkk.InvitadosEndpoint()
+        ..initialize(
+          server,
+          'invitados',
+          null,
+        ),
+      'rsvp': _iwlefjkk.RsvpEndpoint()
+        ..initialize(
+          server,
+          'rsvp',
+          null,
+        ),
+      'checkin': _iwlefjkk.CheckinEndpoint()
+        ..initialize(
+          server,
+          'checkin',
           null,
         ),
       'inventario': _ifrk7ecz.InventarioEndpoint()
@@ -914,6 +935,187 @@ class Endpoints extends _is.EndpointDispatch {
                   (endpoints['greeting'] as _il624ik7.GreetingEndpoint).hello(
                     session,
                     params['name'],
+                  ),
+        ),
+      },
+    );
+    connectors['invitados'] = _is.EndpointConnector(
+      name: 'invitados',
+      endpoint: endpoints['invitados']!,
+      methodConnectors: {
+        'listar': _is.MethodConnector(
+          name: 'listar',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['invitados'] as _iwlefjkk.InvitadosEndpoint)
+                  .listar(
+                    session,
+                    params['eventId'],
+                  ),
+        ),
+        'agregar': _is.MethodConnector(
+          name: 'agregar',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'invitados': _is.ParameterDescription(
+              name: 'invitados',
+              type: _is.getType<List<_it44btv3.NuevoInvitado>>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['invitados'] as _iwlefjkk.InvitadosEndpoint)
+                  .agregar(
+                    session,
+                    params['eventId'],
+                    params['invitados'],
+                  ),
+        ),
+        'eliminar': _is.MethodConnector(
+          name: 'eliminar',
+          params: {
+            'guestId': _is.ParameterDescription(
+              name: 'guestId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['invitados'] as _iwlefjkk.InvitadosEndpoint)
+                  .eliminar(
+                    session,
+                    params['guestId'],
+                  ),
+        ),
+      },
+    );
+    connectors['rsvp'] = _is.EndpointConnector(
+      name: 'rsvp',
+      endpoint: endpoints['rsvp']!,
+      methodConnectors: {
+        'invitacion': _is.MethodConnector(
+          name: 'invitacion',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['rsvp'] as _iwlefjkk.RsvpEndpoint).invitacion(
+                    session,
+                    params['token'],
+                  ),
+        ),
+        'responder': _is.MethodConnector(
+          name: 'responder',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'asistira': _is.ParameterDescription(
+              name: 'asistira',
+              type: _is.getType<bool>(),
+              nullable: false,
+            ),
+            'personas': _is.ParameterDescription(
+              name: 'personas',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['rsvp'] as _iwlefjkk.RsvpEndpoint).responder(
+                    session,
+                    params['token'],
+                    params['asistira'],
+                    params['personas'],
+                  ),
+        ),
+      },
+    );
+    connectors['checkin'] = _is.EndpointConnector(
+      name: 'checkin',
+      endpoint: endpoints['checkin']!,
+      methodConnectors: {
+        'lista': _is.MethodConnector(
+          name: 'lista',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['checkin'] as _iwlefjkk.CheckinEndpoint).lista(
+                    session,
+                    params['eventId'],
+                  ),
+        ),
+        'registrar': _is.MethodConnector(
+          name: 'registrar',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'personas': _is.ParameterDescription(
+              name: 'personas',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['checkin'] as _iwlefjkk.CheckinEndpoint).registrar(
+                    session,
+                    params['eventId'],
+                    params['token'],
+                    params['personas'],
                   ),
         ),
       },

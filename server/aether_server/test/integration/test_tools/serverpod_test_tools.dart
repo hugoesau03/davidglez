@@ -38,6 +38,14 @@ import 'package:aether_server/src/generated/events/nuevo_evento.dart'
     as _il48ax7r;
 import 'package:aether_server/src/generated/greetings/greeting.dart'
     as _iw2kk83n;
+import 'package:aether_server/src/generated/guests/invitacion.dart'
+    as _ichvcb2q;
+import 'package:aether_server/src/generated/guests/invitado_info.dart'
+    as _i9fd2d08;
+import 'package:aether_server/src/generated/guests/nuevo_invitado.dart'
+    as _it44btv3;
+import 'package:aether_server/src/generated/guests/resultado_checkin.dart'
+    as _izc88yjp;
 import 'package:aether_server/src/generated/inventory/disponibilidad_articulo.dart'
     as _im1195pv;
 import 'package:aether_server/src/generated/inventory/inventory_item.dart'
@@ -233,6 +241,12 @@ class TestEndpoints {
 
   late final _GreetingEndpoint greeting;
 
+  late final _InvitadosEndpoint invitados;
+
+  late final _RsvpEndpoint rsvp;
+
+  late final _CheckinEndpoint checkin;
+
   late final _InventarioEndpoint inventario;
 
   late final _PagosEndpoint pagos;
@@ -302,6 +316,18 @@ class _InternalTestEndpoints extends TestEndpoints
       serializationManager,
     );
     greeting = _GreetingEndpoint(
+      endpoints,
+      serializationManager,
+    );
+    invitados = _InvitadosEndpoint(
+      endpoints,
+      serializationManager,
+    );
+    rsvp = _RsvpEndpoint(
+      endpoints,
+      serializationManager,
+    );
+    checkin = _CheckinEndpoint(
       endpoints,
       serializationManager,
     );
@@ -1477,6 +1503,272 @@ class _GreetingEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<_iw2kk83n.Greeting>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
+class _InvitadosEndpoint {
+  _InvitadosEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<List<_i9fd2d08.InvitadoInfo>> listar(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue eventId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'invitados',
+            method: 'listar',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'invitados',
+          methodName: 'listar',
+          parameters: _ist.testObjectToJson({'eventId': eventId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_i9fd2d08.InvitadoInfo>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<List<_i9fd2d08.InvitadoInfo>> agregar(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue eventId,
+    List<_it44btv3.NuevoInvitado> invitados,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'invitados',
+            method: 'agregar',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'invitados',
+          methodName: 'agregar',
+          parameters: _ist.testObjectToJson({
+            'eventId': eventId,
+            'invitados': invitados,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_i9fd2d08.InvitadoInfo>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<void> eliminar(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue guestId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'invitados',
+            method: 'eliminar',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'invitados',
+          methodName: 'eliminar',
+          parameters: _ist.testObjectToJson({'guestId': guestId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<void>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
+class _RsvpEndpoint {
+  _RsvpEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<_ichvcb2q.Invitacion> invitacion(
+    _ist.TestSessionBuilder sessionBuilder,
+    String token,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'rsvp',
+            method: 'invitacion',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'rsvp',
+          methodName: 'invitacion',
+          parameters: _ist.testObjectToJson({'token': token}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_ichvcb2q.Invitacion>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_ichvcb2q.Invitacion> responder(
+    _ist.TestSessionBuilder sessionBuilder,
+    String token,
+    bool asistira,
+    int personas,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'rsvp',
+            method: 'responder',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'rsvp',
+          methodName: 'responder',
+          parameters: _ist.testObjectToJson({
+            'token': token,
+            'asistira': asistira,
+            'personas': personas,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_ichvcb2q.Invitacion>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
+class _CheckinEndpoint {
+  _CheckinEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<List<_i9fd2d08.InvitadoInfo>> lista(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue eventId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'checkin',
+            method: 'lista',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'checkin',
+          methodName: 'lista',
+          parameters: _ist.testObjectToJson({'eventId': eventId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_i9fd2d08.InvitadoInfo>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_izc88yjp.ResultadoCheckin> registrar(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue eventId,
+    String token,
+    int personas,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'checkin',
+            method: 'registrar',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'checkin',
+          methodName: 'registrar',
+          parameters: _ist.testObjectToJson({
+            'eventId': eventId,
+            'token': token,
+            'personas': personas,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_izc88yjp.ResultadoCheckin>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

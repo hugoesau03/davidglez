@@ -36,6 +36,13 @@ import 'package:aether_client/src/protocol/events/nuevo_evento.dart'
     as _ivppy0ii;
 import 'package:aether_client/src/protocol/greetings/greeting.dart'
     as _imeb8z4j;
+import 'package:aether_client/src/protocol/guests/invitacion.dart' as _i5s3d0o0;
+import 'package:aether_client/src/protocol/guests/invitado_info.dart'
+    as _iw2u6jcj;
+import 'package:aether_client/src/protocol/guests/nuevo_invitado.dart'
+    as _i1wxf7fx;
+import 'package:aether_client/src/protocol/guests/resultado_checkin.dart'
+    as _ijyu0cfg;
 import 'package:aether_client/src/protocol/inventory/disponibilidad_articulo.dart'
     as _ibaykli1;
 import 'package:aether_client/src/protocol/inventory/inventory_item.dart'
@@ -621,6 +628,106 @@ class EndpointGreeting extends _isc.EndpointRef {
       );
 }
 
+/// Lista de invitados del evento para el panel.
+/// {@category Endpoint}
+class EndpointInvitados extends _isc.EndpointRef {
+  EndpointInvitados(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'invitados';
+
+  _ida.Future<List<_iw2u6jcj.InvitadoInfo>> listar(_isc.UuidValue eventId) =>
+      caller.callServerEndpoint<List<_iw2u6jcj.InvitadoInfo>>(
+        'invitados',
+        'listar',
+        {'eventId': eventId},
+      );
+
+  /// Agrega varios invitados de una vez (uno solo, o una importación CSV).
+  /// Si alguno es inválido no se guarda ninguno.
+  _ida.Future<List<_iw2u6jcj.InvitadoInfo>> agregar(
+    _isc.UuidValue eventId,
+    List<_i1wxf7fx.NuevoInvitado> invitados,
+  ) => caller.callServerEndpoint<List<_iw2u6jcj.InvitadoInfo>>(
+    'invitados',
+    'agregar',
+    {
+      'eventId': eventId,
+      'invitados': invitados,
+    },
+  );
+
+  _ida.Future<void> eliminar(_isc.UuidValue guestId) =>
+      caller.callServerEndpoint<void>(
+        'invitados',
+        'eliminar',
+        {'guestId': guestId},
+      );
+}
+
+/// Invitación pública: el invitado abre su link, ve el evento y responde.
+/// {@category Endpoint}
+class EndpointRsvp extends _isc.EndpointRef {
+  EndpointRsvp(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'rsvp';
+
+  _ida.Future<_i5s3d0o0.Invitacion> invitacion(String token) =>
+      caller.callServerEndpoint<_i5s3d0o0.Invitacion>(
+        'rsvp',
+        'invitacion',
+        {'token': token},
+      );
+
+  /// El invitado confirma (`asistira` con [personas] de 1 a sus lugares) o
+  /// avisa que no podrá asistir. Escribe el mismo estado que el bot de WhatsApp.
+  _ida.Future<_i5s3d0o0.Invitacion> responder(
+    String token,
+    bool asistira,
+    int personas,
+  ) => caller.callServerEndpoint<_i5s3d0o0.Invitacion>(
+    'rsvp',
+    'responder',
+    {
+      'token': token,
+      'asistira': asistira,
+      'personas': personas,
+    },
+  );
+}
+
+/// Check-in con QR en la puerta (CLAUDE.md sección 9).
+/// {@category Endpoint}
+class EndpointCheckin extends _isc.EndpointRef {
+  EndpointCheckin(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'checkin';
+
+  /// Lista para descargar antes del evento y validar sin señal.
+  _ida.Future<List<_iw2u6jcj.InvitadoInfo>> lista(_isc.UuidValue eventId) =>
+      caller.callServerEndpoint<List<_iw2u6jcj.InvitadoInfo>>(
+        'checkin',
+        'lista',
+        {'eventId': eventId},
+      );
+
+  _ida.Future<_ijyu0cfg.ResultadoCheckin> registrar(
+    _isc.UuidValue eventId,
+    String token,
+    int personas,
+  ) => caller.callServerEndpoint<_ijyu0cfg.ResultadoCheckin>(
+    'checkin',
+    'registrar',
+    {
+      'eventId': eventId,
+      'token': token,
+      'personas': personas,
+    },
+  );
+}
+
 /// Inventario de mobiliario (CLAUDE.md sección 9). Solo el admin.
 /// {@category Endpoint}
 class EndpointInventario extends _isc.EndpointRef {
@@ -1180,6 +1287,9 @@ class Client extends _isc.ServerpodClientShared {
     dev = EndpointDev(this);
     eventos = EndpointEventos(this);
     greeting = EndpointGreeting(this);
+    invitados = EndpointInvitados(this);
+    rsvp = EndpointRsvp(this);
+    checkin = EndpointCheckin(this);
     inventario = EndpointInventario(this);
     pagos = EndpointPagos(this);
     portal = EndpointPortal(this);
@@ -1214,6 +1324,12 @@ class Client extends _isc.ServerpodClientShared {
   late final EndpointEventos eventos;
 
   late final EndpointGreeting greeting;
+
+  late final EndpointInvitados invitados;
+
+  late final EndpointRsvp rsvp;
+
+  late final EndpointCheckin checkin;
 
   late final EndpointInventario inventario;
 
@@ -1250,6 +1366,9 @@ class Client extends _isc.ServerpodClientShared {
     'dev': dev,
     'eventos': eventos,
     'greeting': greeting,
+    'invitados': invitados,
+    'rsvp': rsvp,
+    'checkin': checkin,
     'inventario': inventario,
     'pagos': pagos,
     'portal': portal,

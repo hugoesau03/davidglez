@@ -1,0 +1,8 @@
+### Un invitado con su token firmado y cuántas personas ya entraron.
+class: InvitadoInfo
+
+fields:
+  guest: Guest
+  ### Token firmado de la invitación (para el link y el QR).
+  token: String
+  entered: int

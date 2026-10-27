@@ -1,0 +1,29 @@
+### Un invitado de un evento. Una invitación (y un QR) por invitado, no por persona.
+class: Guest
+table: guest
+
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  tenantId: UuidValue
+  tenant: Tenant?, relation(field=tenantId)
+
+  eventId: UuidValue
+  event: Event?, relation(field=eventId)
+
+  name: String
+  ### E.164 (+52...).
+  phone: String?
+  seatsAssigned: int, default=1
+  seatsConfirmed: int?
+  tableLabel: String?
+  rsvp: EstadoRsvp, default=pendiente
+  ### Pidió no recibir mensajes (BAJA).
+  optOut: bool, default=false
+
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+
+indexes:
+  guest_event_idx:
+    fields: eventId

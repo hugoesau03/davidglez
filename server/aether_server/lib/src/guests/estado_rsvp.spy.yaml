@@ -1,0 +1,9 @@
+### Estado de la confirmación de asistencia de un invitado (CLAUDE.md sección 9).
+enum: EstadoRsvp
+serialized: byName
+values:
+  - pendiente
+  - enviado
+  - confirmado
+  - noAsistira
+  - sinRespuesta

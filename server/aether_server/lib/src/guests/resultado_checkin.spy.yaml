@@ -1,0 +1,14 @@
+### Resultado de escanear un QR en la puerta.
+class: ResultadoCheckin
+
+fields:
+  ### "ok", "parcial", "ya_usado" o "no_confirmado".
+  status: String
+  guestName: String
+  ### Personas que entraron en este escaneo.
+  entered: int
+  ### Personas que ya habían entrado antes.
+  alreadyIn: int
+  ### Lugares permitidos en total.
+  allowed: int
+  message: String

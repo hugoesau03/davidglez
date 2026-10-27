@@ -40,6 +40,16 @@ eventos:
   - cambiarEtapa:
 greeting:
   - hello:
+invitados:
+  - listar:
+  - agregar:
+  - eliminar:
+rsvp:
+  - invitacion:
+  - responder:
+checkin:
+  - lista:
+  - registrar:
 inventario:
   - listar:
   - guardar:

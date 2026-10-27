@@ -21,6 +21,10 @@ import 'package:aether_client/src/protocol/clients/cliente_resumen.dart'
     as _itdv92bm;
 import 'package:aether_client/src/protocol/events/event_summary.dart'
     as _ih14735f;
+import 'package:aether_client/src/protocol/guests/invitado_info.dart'
+    as _iw2u6jcj;
+import 'package:aether_client/src/protocol/guests/nuevo_invitado.dart'
+    as _i1wxf7fx;
 import 'package:aether_client/src/protocol/inventory/disponibilidad_articulo.dart'
     as _ibaykli1;
 import 'package:aether_client/src/protocol/quoting/quote_detail.dart'
@@ -52,6 +56,13 @@ import 'events/event_detail.dart' as _indy3di7;
 import 'events/event_summary.dart' as _i41vm8xm;
 import 'events/nuevo_evento.dart' as _ibq7acxb;
 import 'greetings/greeting.dart' as _izw8z7ou;
+import 'guests/estado_rsvp.dart' as _ime5cv55;
+import 'guests/guest.dart' as _inxh79pp;
+import 'guests/guest_checkin.dart' as _ikmfi55a;
+import 'guests/invitacion.dart' as _i3ym8aza;
+import 'guests/invitado_info.dart' as _ikyfrqoi;
+import 'guests/nuevo_invitado.dart' as _is7s3ymu;
+import 'guests/resultado_checkin.dart' as _ipxz3fnn;
 import 'inventory/disponibilidad_articulo.dart' as _i936df2q;
 import 'inventory/inventory_item.dart' as _iiy2iszd;
 import 'inventory/inventory_reservation.dart' as _imhf6f1m;
@@ -110,6 +121,13 @@ export 'events/event_detail.dart';
 export 'events/event_summary.dart';
 export 'events/nuevo_evento.dart';
 export 'greetings/greeting.dart';
+export 'guests/estado_rsvp.dart';
+export 'guests/guest.dart';
+export 'guests/guest_checkin.dart';
+export 'guests/invitacion.dart';
+export 'guests/invitado_info.dart';
+export 'guests/nuevo_invitado.dart';
+export 'guests/resultado_checkin.dart';
 export 'inventory/disponibilidad_articulo.dart';
 export 'inventory/inventory_item.dart';
 export 'inventory/inventory_reservation.dart';
@@ -241,6 +259,27 @@ class Protocol extends _isc.SerializationManager {
     }
     if (t == _izw8z7ou.Greeting) {
       return _izw8z7ou.Greeting.fromJson(data) as T;
+    }
+    if (t == _ime5cv55.EstadoRsvp) {
+      return _ime5cv55.EstadoRsvp.fromJson(data) as T;
+    }
+    if (t == _inxh79pp.Guest) {
+      return _inxh79pp.Guest.fromJson(data) as T;
+    }
+    if (t == _ikmfi55a.GuestCheckin) {
+      return _ikmfi55a.GuestCheckin.fromJson(data) as T;
+    }
+    if (t == _i3ym8aza.Invitacion) {
+      return _i3ym8aza.Invitacion.fromJson(data) as T;
+    }
+    if (t == _ikyfrqoi.InvitadoInfo) {
+      return _ikyfrqoi.InvitadoInfo.fromJson(data) as T;
+    }
+    if (t == _is7s3ymu.NuevoInvitado) {
+      return _is7s3ymu.NuevoInvitado.fromJson(data) as T;
+    }
+    if (t == _ipxz3fnn.ResultadoCheckin) {
+      return _ipxz3fnn.ResultadoCheckin.fromJson(data) as T;
     }
     if (t == _i936df2q.DisponibilidadArticulo) {
       return _i936df2q.DisponibilidadArticulo.fromJson(data) as T;
@@ -418,6 +457,29 @@ class Protocol extends _isc.SerializationManager {
     }
     if (t == _isc.getType<_izw8z7ou.Greeting?>()) {
       return (data != null ? _izw8z7ou.Greeting.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ime5cv55.EstadoRsvp?>()) {
+      return (data != null ? _ime5cv55.EstadoRsvp.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_inxh79pp.Guest?>()) {
+      return (data != null ? _inxh79pp.Guest.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ikmfi55a.GuestCheckin?>()) {
+      return (data != null ? _ikmfi55a.GuestCheckin.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_i3ym8aza.Invitacion?>()) {
+      return (data != null ? _i3ym8aza.Invitacion.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ikyfrqoi.InvitadoInfo?>()) {
+      return (data != null ? _ikyfrqoi.InvitadoInfo.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_is7s3ymu.NuevoInvitado?>()) {
+      return (data != null ? _is7s3ymu.NuevoInvitado.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_ipxz3fnn.ResultadoCheckin?>()) {
+      return (data != null ? _ipxz3fnn.ResultadoCheckin.fromJson(data) : null)
+          as T;
     }
     if (t == _isc.getType<_i936df2q.DisponibilidadArticulo?>()) {
       return (data != null
@@ -717,6 +779,18 @@ class Protocol extends _isc.SerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_iw2u6jcj.InvitadoInfo>) {
+      return (data as List)
+              .map((e) => deserialize<_iw2u6jcj.InvitadoInfo>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i1wxf7fx.NuevoInvitado>) {
+      return (data as List)
+              .map((e) => deserialize<_i1wxf7fx.NuevoInvitado>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_ibaykli1.DisponibilidadArticulo>) {
       return (data as List)
               .map((e) => deserialize<_ibaykli1.DisponibilidadArticulo>(e))
@@ -774,6 +848,13 @@ class Protocol extends _isc.SerializationManager {
       _i41vm8xm.EventSummary => 'EventSummary',
       _ibq7acxb.NuevoEvento => 'NuevoEvento',
       _izw8z7ou.Greeting => 'Greeting',
+      _ime5cv55.EstadoRsvp => 'EstadoRsvp',
+      _inxh79pp.Guest => 'Guest',
+      _ikmfi55a.GuestCheckin => 'GuestCheckin',
+      _i3ym8aza.Invitacion => 'Invitacion',
+      _ikyfrqoi.InvitadoInfo => 'InvitadoInfo',
+      _is7s3ymu.NuevoInvitado => 'NuevoInvitado',
+      _ipxz3fnn.ResultadoCheckin => 'ResultadoCheckin',
       _i936df2q.DisponibilidadArticulo => 'DisponibilidadArticulo',
       _iiy2iszd.InventoryItem => 'InventoryItem',
       _imhf6f1m.InventoryReservation => 'InventoryReservation',
@@ -865,6 +946,20 @@ class Protocol extends _isc.SerializationManager {
         return 'NuevoEvento';
       case _izw8z7ou.Greeting():
         return 'Greeting';
+      case _ime5cv55.EstadoRsvp():
+        return 'EstadoRsvp';
+      case _inxh79pp.Guest():
+        return 'Guest';
+      case _ikmfi55a.GuestCheckin():
+        return 'GuestCheckin';
+      case _i3ym8aza.Invitacion():
+        return 'Invitacion';
+      case _ikyfrqoi.InvitadoInfo():
+        return 'InvitadoInfo';
+      case _is7s3ymu.NuevoInvitado():
+        return 'NuevoInvitado';
+      case _ipxz3fnn.ResultadoCheckin():
+        return 'ResultadoCheckin';
       case _i936df2q.DisponibilidadArticulo():
         return 'DisponibilidadArticulo';
       case _iiy2iszd.InventoryItem():
@@ -1021,6 +1116,27 @@ class Protocol extends _isc.SerializationManager {
     }
     if (dataClassName == 'Greeting') {
       return deserialize<_izw8z7ou.Greeting>(data['data']);
+    }
+    if (dataClassName == 'EstadoRsvp') {
+      return deserialize<_ime5cv55.EstadoRsvp>(data['data']);
+    }
+    if (dataClassName == 'Guest') {
+      return deserialize<_inxh79pp.Guest>(data['data']);
+    }
+    if (dataClassName == 'GuestCheckin') {
+      return deserialize<_ikmfi55a.GuestCheckin>(data['data']);
+    }
+    if (dataClassName == 'Invitacion') {
+      return deserialize<_i3ym8aza.Invitacion>(data['data']);
+    }
+    if (dataClassName == 'InvitadoInfo') {
+      return deserialize<_ikyfrqoi.InvitadoInfo>(data['data']);
+    }
+    if (dataClassName == 'NuevoInvitado') {
+      return deserialize<_is7s3ymu.NuevoInvitado>(data['data']);
+    }
+    if (dataClassName == 'ResultadoCheckin') {
+      return deserialize<_ipxz3fnn.ResultadoCheckin>(data['data']);
     }
     if (dataClassName == 'DisponibilidadArticulo') {
       return deserialize<_i936df2q.DisponibilidadArticulo>(data['data']);

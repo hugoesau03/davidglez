@@ -1,0 +1,8 @@
+### Datos de un invitado a cargar (alta manual o importación CSV).
+class: NuevoInvitado
+
+fields:
+  name: String
+  phone: String?
+  seats: int
+  tableLabel: String?

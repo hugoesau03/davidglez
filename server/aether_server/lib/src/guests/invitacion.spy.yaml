@@ -1,0 +1,15 @@
+### Lo que ve el invitado al abrir su link de invitación.
+class: Invitacion
+
+fields:
+  guestName: String
+  tenantName: String
+  primaryColor: String?
+  eventType: String
+  date: DateTime
+  place: String?
+  seatsAssigned: int
+  rsvp: EstadoRsvp
+  seatsConfirmed: int?
+  ### El token, para mostrar el QR de entrada.
+  token: String
