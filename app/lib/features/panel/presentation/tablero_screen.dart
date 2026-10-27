@@ -402,7 +402,7 @@ class CitasProximas extends ConsumerWidget {
       )),
     );
     final lista = [
-      for (final c in citas.value ?? const <CitaInfo>[])
+      for (final c in datoSiCargo(citas) ?? const <CitaInfo>[])
         if (c.appointment.status != EstadoCita.cancelada) c,
     ];
     if (lista.isEmpty) return const SizedBox.shrink();

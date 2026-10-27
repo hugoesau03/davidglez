@@ -64,10 +64,69 @@ class _InventarioScreenState extends ConsumerState<InventarioScreen> {
     }
   }
 
+  /// Eventos que ocupan inventario en la fecha elegida.
+  List<EventSummary> _eventosDeLaFecha() {
+    const valen = {
+      EstadoEvento.confirmado,
+      EstadoEvento.enPlaneacion,
+      EstadoEvento.realizado,
+    };
+    return [
+      for (final e
+          in datoSiCargo(ref.read(eventosProvider)) ?? const <EventSummary>[])
+        if (valen.contains(e.status) &&
+            !_fecha.isBefore(e.date.subtract(const Duration(days: 1))) &&
+            !_fecha.isAfter(e.date.add(const Duration(days: 1))))
+          e,
+    ];
+  }
+
+  Future<void> _rentarFuera(DisponibilidadArticulo a) async {
+    final eventos = _eventosDeLaFecha();
+    if (eventos.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('No hay eventos confirmados en esa fecha.'),
+        ),
+      );
+      return;
+    }
+    final datos = await showDialog<(UuidValue, int, int, String?)>(
+      context: context,
+      builder: (_) => DialogoRentaExterna(articulo: a, eventos: eventos),
+    );
+    if (datos == null || !mounted) return;
+    final mensajes = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(rentarFueraProvider)(
+        datos.$1,
+        a.item.id!,
+        datos.$2,
+        datos.$3,
+        datos.$4,
+      );
+      mensajes.showSnackBar(
+        const SnackBar(content: Text('Renta externa sumada a los costos')),
+      );
+    } on AetherException catch (e) {
+      mensajes.showSnackBar(SnackBar(content: Text(e.message)));
+    } on Object {
+      mensajes.showSnackBar(
+        const SnackBar(content: Text('No pudimos registrar la renta.')),
+      );
+    }
+  }
+
+  void _verCarga(EventSummary e) => showModalBottomSheet<void>(
+    context: context,
+    builder: (_) => ListaDeCarga(evento: e),
+  );
+
   @override
   Widget build(BuildContext context) {
     final lista = ref.watch(inventarioProvider(_fecha));
     final tema = Theme.of(context);
+    final eventosFecha = _eventosDeLaFecha();
     return Scaffold(
       appBar: AppBar(
         title: const Text('Inventario'),
@@ -97,11 +156,59 @@ class _InventarioScreenState extends ConsumerState<InventarioScreen> {
             : ListView(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
                 children: [
+                  Chip(
+                    avatar: Icon(
+                      articulos.any((a) => a.available < 0)
+                          ? Icons.warning_amber
+                          : Icons.check_circle_outline,
+                    ),
+                    label: Text(
+                      articulos.any((a) => a.available < 0)
+                          ? 'Falta mobiliario'
+                          : 'Todo cubierto',
+                    ),
+                  ),
+                  if (eventosFecha.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      'Eventos de esa fecha',
+                      style: tema.textTheme.titleSmall,
+                    ),
+                    for (final e in eventosFecha)
+                      ListTile(
+                        dense: true,
+                        leading: const Icon(Icons.event),
+                        title: Text(e.clientName),
+                        subtitle: const Text('Ver lista de carga y regreso'),
+                        onTap: () => _verCarga(e),
+                      ),
+                    const Divider(),
+                  ],
                   for (final a in articulos)
                     Card(
                       child: ListTile(
                         onTap: () => _editar(a.item),
-                        title: Text(a.item.name),
+                        title: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(a.item.name),
+                            const SizedBox(height: 4),
+                            LinearProgressIndicator(
+                              value: usoDeArticulo(a),
+                              color: a.available < 0
+                                  ? tema.colorScheme.error
+                                  : null,
+                            ),
+                            if (a.available < 0)
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: TextButton(
+                                  onPressed: () => _rentarFuera(a),
+                                  child: const Text('Rentar fuera'),
+                                ),
+                              ),
+                          ],
+                        ),
                         subtitle: Text(
                           '${a.item.category == null ? '' : '${a.item.category} · '}'
                           'Total ${a.item.total} · Reservadas ${a.reserved}'
@@ -250,6 +357,152 @@ class _DialogoArticuloState extends State<_DialogoArticulo> {
                 )
               : null,
           child: const Text('Guardar'),
+        ),
+      ],
+    );
+  }
+}
+
+/// Fracción usada del inventario disponible (0 a 1) para la barra de uso.
+double usoDeArticulo(DisponibilidadArticulo a) {
+  final base = a.item.total - a.item.inMaintenance;
+  if (base <= 0) return a.reserved > 0 ? 1 : 0;
+  return (a.reserved / base).clamp(0.0, 1.0);
+}
+
+/// Lista de carga y regreso del evento: qué sale, cuántas piezas y cuándo.
+class ListaDeCarga extends ConsumerWidget {
+  const ListaDeCarga({super.key, required this.evento});
+
+  final EventSummary evento;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final carga = ref.watch(cargaProvider(evento.id));
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: carga.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (_, _) => const Text('No pudimos cargar la lista.'),
+        data: (lista) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Carga de ${evento.clientName}',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            if (lista.isEmpty)
+              const Text('Este evento no tiene mobiliario apartado.')
+            else
+              for (final c in lista)
+                ListTile(
+                  dense: true,
+                  title: Text('${c.quantity} × ${c.itemName}'),
+                  subtitle: Text(
+                    'Sale ${dom.formatoFechaEvento(c.outDate)} · '
+                    'regresa ${dom.formatoFechaEvento(c.returnDate)}',
+                  ),
+                ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Pide cuántas piezas se rentan afuera, a qué evento y cuánto cuesta.
+class DialogoRentaExterna extends StatefulWidget {
+  const DialogoRentaExterna({
+    super.key,
+    required this.articulo,
+    required this.eventos,
+  });
+
+  final DisponibilidadArticulo articulo;
+  final List<EventSummary> eventos;
+
+  @override
+  State<DialogoRentaExterna> createState() => _DialogoRentaExternaState();
+}
+
+class _DialogoRentaExternaState extends State<DialogoRentaExterna> {
+  late final _piezas = TextEditingController(
+    text: '${-widget.articulo.available}',
+  );
+  final _costo = TextEditingController();
+  final _proveedor = TextEditingController();
+  late UuidValue _evento = widget.eventos.first.id;
+
+  @override
+  void dispose() {
+    _piezas.dispose();
+    _costo.dispose();
+    _proveedor.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final piezas = int.tryParse(_piezas.text.trim());
+    final centavos = dom.centavosDeTexto(_costo.text);
+    final valido =
+        piezas != null && piezas > 0 && centavos != null && centavos > 0;
+    return AlertDialog(
+      title: Text('Rentar fuera: ${widget.articulo.item.name}'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (widget.eventos.length > 1)
+            DropdownButtonFormField<UuidValue>(
+              initialValue: _evento,
+              decoration: const InputDecoration(labelText: 'Evento'),
+              items: [
+                for (final e in widget.eventos)
+                  DropdownMenuItem(value: e.id, child: Text(e.clientName)),
+              ],
+              onChanged: (v) => setState(() => _evento = v ?? _evento),
+            ),
+          TextField(
+            controller: _piezas,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(labelText: 'Piezas a rentar'),
+            onChanged: (_) => setState(() {}),
+          ),
+          TextField(
+            controller: _costo,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: const InputDecoration(
+              labelText: 'Costo total (MXN, sin IVA)',
+            ),
+            onChanged: (_) => setState(() {}),
+          ),
+          TextField(
+            controller: _proveedor,
+            decoration: const InputDecoration(
+              labelText: 'Proveedor (opcional)',
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          onPressed: valido
+              ? () => Navigator.pop(context, (
+                  _evento,
+                  piezas,
+                  centavos,
+                  _proveedor.text.trim().isEmpty
+                      ? null
+                      : _proveedor.text.trim(),
+                ))
+              : null,
+          child: const Text('Registrar'),
         ),
       ],
     );

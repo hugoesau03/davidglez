@@ -37,6 +37,12 @@ Widget _app(
 );
 
 void main() {
+  test('usoDeArticulo es la fracción reservada del disponible', () {
+    expect(usoDeArticulo(_articulo(0)), 0);
+    expect(usoDeArticulo(_articulo(15)), 0.2);
+    expect(usoDeArticulo(_articulo(500)), 1);
+  });
+
   testWidgets('sin artículos lo explica', (tester) async {
     await tester.pumpWidget(_app([]));
     await tester.pumpAndSettle();
@@ -89,5 +95,72 @@ void main() {
 
     expect(nombre, 'Mesa');
     expect(total, 20);
+  });
+
+  testWidgets('con faltante dice Falta mobiliario y ofrece rentar fuera', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app([_articulo(100)]));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Falta mobiliario'), findsOneWidget);
+    expect(find.text('Rentar fuera'), findsOneWidget);
+  });
+
+  testWidgets('con todo cubierto lo dice y no ofrece rentar', (tester) async {
+    await tester.pumpWidget(_app([_articulo(10)]));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Todo cubierto'), findsOneWidget);
+    expect(find.text('Rentar fuera'), findsNothing);
+  });
+
+  testWidgets('el diálogo de renta externa valida y entrega los datos', (
+    tester,
+  ) async {
+    (UuidValue, int, int, String?)? datos;
+    final evento = EventSummary(
+      id: _id,
+      type: 'boda',
+      date: DateTime.utc(2027, 5, 10),
+      status: EstadoEvento.confirmado,
+      clientName: 'Ana',
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () async => datos = await showDialog(
+              context: context,
+              builder: (_) => DialogoRentaExterna(
+                articulo: _articulo(100),
+                eventos: [evento],
+              ),
+            ),
+            child: const Text('abrir'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('abrir'));
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(TextField, '25'), findsOneWidget);
+    expect(
+      tester
+          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Registrar'))
+          .onPressed,
+      isNull,
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Costo total (MXN, sin IVA)'),
+      '3000',
+    );
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Registrar'));
+    await tester.pumpAndSettle();
+
+    expect(datos?.$2, 25);
+    expect(datos?.$3, 300000);
   });
 }

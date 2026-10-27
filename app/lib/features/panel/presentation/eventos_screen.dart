@@ -45,14 +45,14 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
     final eventos = ref.watch(eventosProvider);
     final hoy = DateTime.now();
     final citas =
-        ref
-            .watch(
-              citasProvider((
-                desde: DateTime(hoy.year, hoy.month - 1),
-                hasta: DateTime(hoy.year, hoy.month + 13),
-              )),
-            )
-            .value ??
+        datoSiCargo(
+          ref.watch(
+            citasProvider((
+              desde: DateTime(hoy.year, hoy.month - 1),
+              hasta: DateTime(hoy.year, hoy.month + 13),
+            )),
+          ),
+        ) ??
         const <CitaInfo>[];
     return Scaffold(
       appBar: AppBar(

@@ -140,7 +140,20 @@ class FormularioEditorScreen extends ConsumerWidget {
   ]) async {
     final r = await showDialog<QuoteOption>(
       context: context,
-      builder: (_) => DialogoOpcion(campo: c.field, actual: actual),
+      builder: (_) => DialogoOpcion(
+        campo: c.field,
+        actual: actual,
+        articulos: [
+          for (final a
+              in datoSiCargo(
+                    ref.read(
+                      inventarioProvider(dom.fechaParaServidor(DateTime.now())),
+                    ),
+                  ) ??
+                  const <DisponibilidadArticulo>[])
+            a.item,
+        ],
+      ),
     );
     if (r == null || !context.mounted) return;
     await _intentar(
@@ -505,10 +518,18 @@ class _DialogoCampoState extends State<_DialogoCampo> {
 /// P15 · Editar opción: nombre, precio, costo, forma de cobro, capacidad (si
 /// el campo es de mesa) y máximo (si es de cantidad).
 class DialogoOpcion extends StatefulWidget {
-  const DialogoOpcion({super.key, required this.campo, this.actual});
+  const DialogoOpcion({
+    super.key,
+    required this.campo,
+    this.actual,
+    this.articulos = const [],
+  });
 
   final QuoteField campo;
   final QuoteOption? actual;
+
+  /// Artículos del inventario que la opción puede consumir.
+  final List<InventoryItem> articulos;
 
   @override
   State<DialogoOpcion> createState() => _DialogoOpcionState();
@@ -530,6 +551,7 @@ class _DialogoOpcionState extends State<DialogoOpcion> {
   );
   late UnidadCobro _unidad = widget.actual?.unit ?? UnidadCobro.fijo;
   late bool _activa = widget.actual?.active ?? true;
+  late UuidValue? _articulo = widget.actual?.inventoryItemId;
 
   bool get _esMesa => widget.campo.role == RolCampo.mesa;
   bool get _esCantidad => widget.campo.type == TipoCampo.cantidad;
@@ -570,6 +592,7 @@ class _DialogoOpcionState extends State<DialogoOpcion> {
         unit: _unidad,
         capacity: _esMesa ? int.tryParse(_capacidad.text.trim()) : null,
         maxQuantity: _esCantidad ? int.tryParse(_maximo.text.trim()) : null,
+        inventoryItemId: _articulo,
         active: _activa,
       ),
     );
@@ -637,6 +660,22 @@ class _DialogoOpcionState extends State<DialogoOpcion> {
                 decoration: const InputDecoration(
                   labelText: 'Máximo que se puede elegir',
                 ),
+              ),
+            ],
+            if (widget.articulos.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              DropdownButtonFormField<UuidValue?>(
+                initialValue: _articulo,
+                isExpanded: true,
+                decoration: const InputDecoration(
+                  labelText: 'Artículo de inventario que consume',
+                ),
+                items: [
+                  const DropdownMenuItem(value: null, child: Text('Ninguno')),
+                  for (final a in widget.articulos)
+                    DropdownMenuItem(value: a.id, child: Text(a.name)),
+                ],
+                onChanged: (v) => setState(() => _articulo = v),
               ),
             ],
             SwitchListTile(

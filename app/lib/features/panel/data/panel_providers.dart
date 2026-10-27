@@ -565,3 +565,32 @@ class GestionPrograma {
 }
 
 final gestionProgramaProvider = Provider<GestionPrograma>(GestionPrograma.new);
+
+/// Lo que sale y regresa en un evento (lista de carga).
+final cargaProvider = FutureProvider.autoDispose
+    .family<List<CargaArticulo>, UuidValue>(
+      (ref, eventoId) => client.inventario.listaDeCarga(eventoId),
+    );
+
+/// Renta externa para cubrir un faltante; se suma a los costos del evento.
+final rentarFueraProvider =
+    Provider<Future<void> Function(UuidValue, UuidValue, int, int, String?)>(
+      (ref) => (eventoId, articuloId, piezas, costo, proveedor) async {
+        await client.inventario.rentarFuera(
+          eventoId,
+          articuloId,
+          piezas,
+          costo,
+          proveedor,
+        );
+        ref.invalidate(costosProvider(eventoId));
+        ref.invalidate(rentabilidadProvider);
+      },
+    );
+
+/// El dato de un [AsyncValue] si ya cargó; nulo mientras carga o si falló
+/// (a diferencia de `.value`, no lanza el error).
+T? datoSiCargo<T>(AsyncValue<T> v) => switch (v) {
+  AsyncData(:final value) => value,
+  _ => null,
+};
