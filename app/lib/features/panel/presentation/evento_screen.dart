@@ -12,6 +12,7 @@ import 'etiquetas_evento.dart';
 import 'seccion_avisos.dart';
 import 'seccion_costos.dart';
 import 'seccion_cotizaciones.dart';
+import 'seccion_historial.dart';
 import 'seccion_invitados.dart';
 import 'seccion_pagos.dart';
 import 'seccion_pendientes.dart';
@@ -177,6 +178,8 @@ class _Contenido extends ConsumerWidget {
         SeccionPendientes(eventoId: evento.id),
         const SizedBox(height: 16),
         SeccionAvisos(eventoId: evento.id),
+        const SizedBox(height: 16),
+        SeccionHistorial(eventoId: evento.id),
       ],
     );
   }

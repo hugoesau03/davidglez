@@ -447,3 +447,39 @@ final guardarReglaProvider = Provider<Future<void> Function(PricingRule)>(
     ref.invalidate(reglasProvider);
   },
 );
+
+final equipoProvider = FutureProvider.autoDispose<List<AppUser>>(
+  (ref) => client.equipo.listar(),
+);
+
+class GestionEquipo {
+  GestionEquipo(this._ref);
+
+  final Ref _ref;
+
+  Future<void> invitar(String correo, String nombre, Role rol) async {
+    await client.equipo.invitar(correo, nombre, rol);
+    _ref.invalidate(equipoProvider);
+  }
+
+  Future<void> cambiarRol(UuidValue id, Role rol) async {
+    await client.equipo.cambiarRol(id, rol);
+    _ref.invalidate(equipoProvider);
+  }
+
+  Future<void> activar(UuidValue id, bool activo) async {
+    if (activo) {
+      await client.equipo.reactivar(id);
+    } else {
+      await client.equipo.desactivar(id);
+    }
+    _ref.invalidate(equipoProvider);
+  }
+}
+
+final gestionEquipoProvider = Provider<GestionEquipo>(GestionEquipo.new);
+
+final historialProvider = FutureProvider.autoDispose
+    .family<List<MovimientoHistorial>, UuidValue>(
+      (ref, eventoId) => client.historial.delEvento(eventoId),
+    );

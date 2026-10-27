@@ -42,6 +42,12 @@ const seccionesPanel = [
     soloAdmin: true,
   ),
   SeccionPanel(
+    '/panel/usuarios',
+    'Usuarios',
+    Icons.group_outlined,
+    soloAdmin: true,
+  ),
+  SeccionPanel(
     '/panel/configuracion',
     'Configuración',
     Icons.settings_outlined,

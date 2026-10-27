@@ -28,6 +28,7 @@ Widget _app(
         marginPercent: 0,
       ),
     ),
+    historialProvider.overrideWith((ref, id) async => const []),
     tareasProvider.overrideWith((ref, id) async => const []),
     yoProvider.overrideWith(
       (ref) async => AppUser(
