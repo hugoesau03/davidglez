@@ -1819,6 +1819,25 @@ class Endpoints extends _is.EndpointDispatch {
                     params['tenant'],
                   ),
         ),
+        'categorias': _is.MethodConnector(
+          name: 'categorias',
+          params: {
+            'tenant': _is.ParameterDescription(
+              name: 'tenant',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['registro'] as _it88tjyb.RegistroEndpoint)
+                  .categorias(
+                    session,
+                    params['tenant'],
+                  ),
+        ),
         'fechaOcupada': _is.MethodConnector(
           name: 'fechaOcupada',
           params: {

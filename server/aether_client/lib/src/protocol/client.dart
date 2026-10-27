@@ -69,6 +69,8 @@ import 'package:aether_client/src/protocol/quoting/quote_option.dart'
     as _ixkppfl2;
 import 'package:aether_client/src/protocol/quoting/quote_result.dart'
     as _i50v1oq7;
+import 'package:aether_client/src/protocol/registro/categoria_publica.dart'
+    as _i3j7p347;
 import 'package:aether_client/src/protocol/registro/registro_info.dart'
     as _ii5lx59t;
 import 'package:aether_client/src/protocol/registro/registro_prospecto.dart'
@@ -1089,6 +1091,15 @@ class EndpointRegistro extends _isc.EndpointRef {
       caller.callServerEndpoint<_ii5lx59t.RegistroInfo>(
         'registro',
         'marca',
+        {'tenant': tenant},
+      );
+
+  /// Categorías con opciones activas y precio "desde" (sin IVA) para la
+  /// página pública. Nunca expone costos ni opciones inactivas.
+  _ida.Future<List<_i3j7p347.CategoriaPublica>> categorias(String tenant) =>
+      caller.callServerEndpoint<List<_i3j7p347.CategoriaPublica>>(
+        'registro',
+        'categorias',
         {'tenant': tenant},
       );
 

@@ -72,6 +72,8 @@ import 'package:aether_server/src/generated/quoting/quote_option.dart'
     as _izx40fma;
 import 'package:aether_server/src/generated/quoting/quote_result.dart'
     as _iw0n38jq;
+import 'package:aether_server/src/generated/registro/categoria_publica.dart'
+    as _ir6x94oc;
 import 'package:aether_server/src/generated/registro/registro_info.dart'
     as _ihh5v8gq;
 import 'package:aether_server/src/generated/registro/registro_prospecto.dart'
@@ -2799,6 +2801,37 @@ class _RegistroEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<_ihh5v8gq.RegistroInfo>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<List<_ir6x94oc.CategoriaPublica>> categorias(
+    _ist.TestSessionBuilder sessionBuilder,
+    String tenant,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'registro',
+            method: 'categorias',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'registro',
+          methodName: 'categorias',
+          parameters: _ist.testObjectToJson({'tenant': tenant}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_ir6x94oc.CategoriaPublica>>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

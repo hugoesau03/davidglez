@@ -28,6 +28,56 @@ class RegistroEndpoint extends Endpoint {
     );
   }
 
+  /// Categorías con opciones activas y precio "desde" (sin IVA) para la
+  /// página pública. Nunca expone costos ni opciones inactivas.
+  Future<List<CategoriaPublica>> categorias(
+    Session session,
+    String tenant,
+  ) async {
+    final t = await _tenant(session, tenant);
+    final categorias = await QuoteCategory.db.find(
+      session,
+      where: (c) => c.tenantId.equals(t.id!) & c.active.equals(true),
+      orderByList: (c) => [c.orderIndex.asc()],
+    );
+    if (categorias.isEmpty) return [];
+    final campos = await QuoteField.db.find(
+      session,
+      where: (f) => f.tenantId.equals(t.id!),
+    );
+    final opciones = await QuoteOption.db.find(
+      session,
+      where: (o) => o.tenantId.equals(t.id!) & o.active.equals(true),
+      orderByList: (o) => [o.name.asc()],
+    );
+    final resultado = <CategoriaPublica>[];
+    for (final c in categorias) {
+      final ids = {
+        for (final f in campos)
+          if (f.categoryId == c.id) f.id,
+      };
+      final deLaCategoria = [
+        for (final o in opciones)
+          if (ids.contains(o.fieldId)) o,
+      ];
+      if (deLaCategoria.isEmpty) continue;
+      final precios = [
+        for (final o in deLaCategoria)
+          if (o.price > 0) o.price,
+      ]..sort();
+      resultado.add(
+        CategoriaPublica(
+          name: c.name,
+          imageUrl: c.imageUrl,
+          optionCount: deLaCategoria.length,
+          fromPrice: precios.isEmpty ? null : precios.first,
+          examples: [for (final o in deLaCategoria.take(3)) o.name],
+        ),
+      );
+    }
+    return resultado;
+  }
+
   /// ¿Ya hay un evento confirmado ese día? Solo informa; el planeador decide.
   Future<bool> fechaOcupada(
     Session session,

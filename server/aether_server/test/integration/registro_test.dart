@@ -238,5 +238,38 @@ void main() {
         );
       },
     );
+
+    test(
+      'when a visitor lists categories then only active options with from-price show',
+      () async {
+        final session = sessionBuilder.build();
+        final e = await Escenario.sembrar(session, 'cat-publicas');
+        await QuoteOption.db.insertRow(
+          session,
+          QuoteOption(
+            tenantId: e.tenant.id!,
+            fieldId: e.campo.id!,
+            name: 'Oculta',
+            price: 100,
+            unit: UnidadCobro.invitado,
+            active: false,
+          ),
+        );
+
+        final lista = await endpoints.registro.categorias(
+          sessionBuilder,
+          'cat-publicas',
+        );
+
+        expect(lista, hasLength(1));
+        expect(lista.single.optionCount, 1);
+        expect(lista.single.fromPrice, Escenario.precioMenu);
+        expect(lista.single.examples, isNot(contains('Oculta')));
+        await expectLater(
+          () => endpoints.registro.categorias(sessionBuilder, 'no-existe'),
+          throwsA(isA<AetherException>()),
+        );
+      },
+    );
   });
 }

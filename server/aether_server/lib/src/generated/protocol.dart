@@ -31,6 +31,8 @@ import 'package:aether_server/src/generated/quoting/quote_detail.dart'
     as _iaojro8l;
 import 'package:aether_server/src/generated/quoting/quote_form.dart'
     as _i3hv0ip0;
+import 'package:aether_server/src/generated/registro/categoria_publica.dart'
+    as _ir6x94oc;
 import 'package:aether_server/src/generated/rentabilidad/rentabilidad_evento.dart'
     as _i8aq2b9j;
 import 'package:aether_server/src/generated/tasks/event_task.dart' as _isjyrsny;
@@ -96,6 +98,7 @@ import 'quoting/rol_campo.dart' as _i3xhhcnk;
 import 'quoting/tipo_campo.dart' as _i16okwy3;
 import 'quoting/tipo_pricing_rule.dart' as _ibknuez2;
 import 'quoting/unidad_cobro.dart' as _irft92tb;
+import 'registro/categoria_publica.dart' as _iiyflkww;
 import 'registro/registro_info.dart' as _ixbsb5ow;
 import 'registro/registro_prospecto.dart' as _itzvd3du;
 import 'rentabilidad/costos_evento.dart' as _im77vymh;
@@ -164,6 +167,7 @@ export 'quoting/rol_campo.dart';
 export 'quoting/tipo_campo.dart';
 export 'quoting/tipo_pricing_rule.dart';
 export 'quoting/unidad_cobro.dart';
+export 'registro/categoria_publica.dart';
 export 'registro/registro_info.dart';
 export 'registro/registro_prospecto.dart';
 export 'rentabilidad/costos_evento.dart';
@@ -2917,6 +2921,9 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _irft92tb.UnidadCobro) {
       return _irft92tb.UnidadCobro.fromJson(data) as T;
     }
+    if (t == _iiyflkww.CategoriaPublica) {
+      return _iiyflkww.CategoriaPublica.fromJson(data) as T;
+    }
     if (t == _ixbsb5ow.RegistroInfo) {
       return _ixbsb5ow.RegistroInfo.fromJson(data) as T;
     }
@@ -3146,6 +3153,10 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (t == _is.getType<_irft92tb.UnidadCobro?>()) {
       return (data != null ? _irft92tb.UnidadCobro.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_iiyflkww.CategoriaPublica?>()) {
+      return (data != null ? _iiyflkww.CategoriaPublica.fromJson(data) : null)
+          as T;
     }
     if (t == _is.getType<_ixbsb5ow.RegistroInfo?>()) {
       return (data != null ? _ixbsb5ow.RegistroInfo.fromJson(data) : null) as T;
@@ -3381,6 +3392,12 @@ class Protocol extends _is.DatabaseSerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_ir6x94oc.CategoriaPublica>) {
+      return (data as List)
+              .map((e) => deserialize<_ir6x94oc.CategoriaPublica>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_i8aq2b9j.RentabilidadEvento>) {
       return (data as List)
               .map((e) => deserialize<_i8aq2b9j.RentabilidadEvento>(e))
@@ -3463,6 +3480,7 @@ class Protocol extends _is.DatabaseSerializationManager {
       _i16okwy3.TipoCampo => 'TipoCampo',
       _ibknuez2.TipoPricingRule => 'TipoPricingRule',
       _irft92tb.UnidadCobro => 'UnidadCobro',
+      _iiyflkww.CategoriaPublica => 'CategoriaPublica',
       _ixbsb5ow.RegistroInfo => 'RegistroInfo',
       _itzvd3du.RegistroProspecto => 'RegistroProspecto',
       _im77vymh.CostosEvento => 'CostosEvento',
@@ -3601,6 +3619,8 @@ class Protocol extends _is.DatabaseSerializationManager {
         return 'TipoPricingRule';
       case _irft92tb.UnidadCobro():
         return 'UnidadCobro';
+      case _iiyflkww.CategoriaPublica():
+        return 'CategoriaPublica';
       case _ixbsb5ow.RegistroInfo():
         return 'RegistroInfo';
       case _itzvd3du.RegistroProspecto():
@@ -3818,6 +3838,9 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (dataClassName == 'UnidadCobro') {
       return deserialize<_irft92tb.UnidadCobro>(data['data']);
+    }
+    if (dataClassName == 'CategoriaPublica') {
+      return deserialize<_iiyflkww.CategoriaPublica>(data['data']);
     }
     if (dataClassName == 'RegistroInfo') {
       return deserialize<_ixbsb5ow.RegistroInfo>(data['data']);
