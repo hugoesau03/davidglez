@@ -33,6 +33,7 @@ greeting:
   - hello:
 portal:
   - miEvento:
+  - formulario:
   - calcular:
   - aceptar:
   - rechazar:

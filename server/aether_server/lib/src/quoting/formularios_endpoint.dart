@@ -3,6 +3,7 @@ import 'package:serverpod/serverpod.dart';
 import '../audit/auditoria.dart';
 import '../auth/contexto.dart';
 import '../generated/protocol.dart';
+import 'formulario_arbol.dart';
 
 /// Editor de formularios de cotización (P13/P14, ver CLAUDE.md secciones 6 y
 /// 8). Solo el admin. Las categorías y opciones no se borran: se marcan
@@ -26,49 +27,7 @@ class FormulariosEndpoint extends Endpoint {
   Future<FormularioCompleto> obtener(Session session, UuidValue formId) async {
     final ctx = await _admin(session);
     final form = await _formulario(session, ctx, formId);
-
-    final categorias = await QuoteCategory.db.find(
-      session,
-      where: (t) => t.formId.equals(formId) & t.tenantId.equals(ctx.tenantId),
-      orderByList: (t) => [t.orderIndex.asc(), t.createdAt.asc()],
-    );
-    final ids = {for (final c in categorias) c.id!};
-    final campos = ids.isEmpty
-        ? <QuoteField>[]
-        : await QuoteField.db.find(
-            session,
-            where: (t) =>
-                t.categoryId.inSet(ids) & t.tenantId.equals(ctx.tenantId),
-            orderByList: (t) => [t.orderIndex.asc(), t.createdAt.asc()],
-          );
-    final campoIds = {for (final f in campos) f.id!};
-    final opciones = campoIds.isEmpty
-        ? <QuoteOption>[]
-        : await QuoteOption.db.find(
-            session,
-            where: (t) =>
-                t.fieldId.inSet(campoIds) & t.tenantId.equals(ctx.tenantId),
-            orderByList: (t) => [t.createdAt.asc()],
-          );
-
-    return FormularioCompleto(
-      form: form,
-      categories: [
-        for (final c in categorias)
-          CategoriaCompleta(
-            category: c,
-            fields: [
-              for (final f in campos.where((f) => f.categoryId == c.id))
-                CampoCompleto(
-                  field: f,
-                  options: [
-                    for (final o in opciones.where((o) => o.fieldId == f.id)) o,
-                  ],
-                ),
-            ],
-          ),
-      ],
-    );
+    return construirFormularioCompleto(session, form);
   }
 
   Future<QuoteForm> crear(

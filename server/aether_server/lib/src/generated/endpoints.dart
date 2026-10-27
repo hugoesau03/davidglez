@@ -719,6 +719,25 @@ class Endpoints extends _is.EndpointDispatch {
                     params['token'],
                   ),
         ),
+        'formulario': _is.MethodConnector(
+          name: 'formulario',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['portal'] as _iten501y.PortalEndpoint).formulario(
+                    session,
+                    params['token'],
+                  ),
+        ),
         'calcular': _is.MethodConnector(
           name: 'calcular',
           params: {

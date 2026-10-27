@@ -3,6 +3,7 @@ import 'package:serverpod/serverpod.dart';
 import '../audit/auditoria.dart';
 import '../generated/protocol.dart';
 import '../quoting/cotizaciones.dart';
+import '../quoting/formulario_arbol.dart';
 import '../tasks/tareas_endpoint.dart';
 import 'portal_tokens.dart';
 
@@ -50,6 +51,27 @@ class PortalEndpoint extends Endpoint {
           PortalTarea(title: t.title, dueDate: t.dueDate, done: t.done),
       ],
     );
+  }
+
+  /// El formulario de cotización de su evento, solo con lo activo y sin
+  /// costos.
+  Future<FormularioCompleto> formulario(Session session, String token) async {
+    final evento = await _eventoDelToken(session, token);
+    final formId = evento.quoteFormId;
+    final form = formId == null
+        ? null
+        : await QuoteForm.db.findFirstRow(
+            session,
+            where: (t) =>
+                t.id.equals(formId) & t.tenantId.equals(evento.tenantId),
+          );
+    if (form == null) {
+      throw AetherException(
+        code: 'no_form',
+        message: 'Tu planeador aún no configura la cotización de tu evento.',
+      );
+    }
+    return construirFormularioCompleto(session, form, paraCliente: true);
   }
 
   /// Precio en vivo mientras el cliente arma su cotización.

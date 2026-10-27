@@ -529,6 +529,15 @@ class EndpointPortal extends _isc.EndpointRef {
         {'token': token},
       );
 
+  /// El formulario de cotización de su evento, solo con lo activo y sin
+  /// costos.
+  _ida.Future<_ikqwps2d.FormularioCompleto> formulario(String token) =>
+      caller.callServerEndpoint<_ikqwps2d.FormularioCompleto>(
+        'portal',
+        'formulario',
+        {'token': token},
+      );
+
   /// Precio en vivo mientras el cliente arma su cotización.
   _ida.Future<_i50v1oq7.QuoteResult> calcular(
     String token,

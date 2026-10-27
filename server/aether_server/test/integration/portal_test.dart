@@ -203,5 +203,69 @@ void main() {
         expect(quote!.status, EstadoCotizacion.enviada);
       },
     );
+
+    test(
+      'when the client asks for the form then they only get active options without costs',
+      () async {
+        final session = sessionBuilder.build();
+        final e = await Escenario.sembrar(session, 'form-cliente');
+        await QuoteOption.db.insertRow(
+          session,
+          QuoteOption(
+            tenantId: e.tenant.id!,
+            fieldId: e.campo.id!,
+            name: 'Descontinuado',
+            price: 10000,
+            cost: 5000,
+            unit: UnidadCobro.invitado,
+            active: false,
+          ),
+        );
+        await QuoteCategory.db.insertRow(
+          session,
+          QuoteCategory(
+            tenantId: e.tenant.id!,
+            formId: e.form.id!,
+            name: 'Oculta',
+            active: false,
+          ),
+        );
+        final link = await endpoints.equipo.generarLinkPortal(
+          como(sessionBuilder, e.admin),
+          e.evento.id!,
+        );
+
+        final f = await endpoints.portal.formulario(
+          sessionBuilder,
+          link.token,
+        );
+
+        expect(f.categories.map((c) => c.category.name), ['Banquete']);
+        final opciones = f.categories.single.fields.single.options;
+        expect(opciones.map((o) => o.name), ['Pollo']);
+        expect(opciones.single.price, Escenario.precioMenu);
+        expect(opciones.single.cost, 0);
+      },
+    );
+
+    test('when the event has no form then the portal says so', () async {
+      final session = sessionBuilder.build();
+      final e = await Escenario.sembrar(session, 'sin-form');
+      await Event.db.updateRow(
+        session,
+        e.evento.copyWith(quoteFormId: null),
+      );
+      final link = await endpoints.equipo.generarLinkPortal(
+        como(sessionBuilder, e.admin),
+        e.evento.id!,
+      );
+
+      await expectLater(
+        () => endpoints.portal.formulario(sessionBuilder, link.token),
+        throwsA(
+          isA<AetherException>().having((x) => x.code, 'code', 'no_form'),
+        ),
+      );
+    });
   });
 }
