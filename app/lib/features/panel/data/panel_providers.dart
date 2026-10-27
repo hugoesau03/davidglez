@@ -429,3 +429,14 @@ class GestionCostos {
 }
 
 final gestionCostosProvider = Provider<GestionCostos>(GestionCostos.new);
+
+final reglasProvider = FutureProvider.autoDispose<List<PricingRule>>(
+  (ref) => client.reglas.listar(),
+);
+
+final guardarReglaProvider = Provider<Future<void> Function(PricingRule)>(
+  (ref) => (regla) async {
+    await client.reglas.guardar(regla);
+    ref.invalidate(reglasProvider);
+  },
+);

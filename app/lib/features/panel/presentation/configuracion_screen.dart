@@ -3,6 +3,7 @@ import 'package:dominio/dominio.dart' as dom;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../portal/presentation/portal_screen.dart' show colorDeMarca;
 import '../data/panel_providers.dart';
@@ -19,7 +20,16 @@ class ConfiguracionScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final marca = ref.watch(marcaProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Configuración')),
+      appBar: AppBar(
+        title: const Text('Configuración'),
+        actions: [
+          TextButton.icon(
+            onPressed: () => context.go('/panel/reglas'),
+            icon: const Icon(Icons.rule),
+            label: const Text('Reglas de precio'),
+          ),
+        ],
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 600),
