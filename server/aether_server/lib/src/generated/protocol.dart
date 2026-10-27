@@ -26,6 +26,8 @@ import 'package:aether_server/src/generated/guests/nuevo_invitado.dart'
     as _it44btv3;
 import 'package:aether_server/src/generated/historial/movimiento_historial.dart'
     as _i6s0b4km;
+import 'package:aether_server/src/generated/inventory/carga_articulo.dart'
+    as _i1unhysq;
 import 'package:aether_server/src/generated/inventory/disponibilidad_articulo.dart'
     as _im1195pv;
 import 'package:aether_server/src/generated/modulos/event_module.dart'
@@ -79,6 +81,7 @@ import 'guests/invitado_info.dart' as _ikyfrqoi;
 import 'guests/nuevo_invitado.dart' as _is7s3ymu;
 import 'guests/resultado_checkin.dart' as _ipxz3fnn;
 import 'historial/movimiento_historial.dart' as _itydsmhs;
+import 'inventory/carga_articulo.dart' as _ii0xy7s7;
 import 'inventory/disponibilidad_articulo.dart' as _i936df2q;
 import 'inventory/inventory_item.dart' as _iiy2iszd;
 import 'inventory/inventory_reservation.dart' as _imhf6f1m;
@@ -161,6 +164,7 @@ export 'guests/invitado_info.dart';
 export 'guests/nuevo_invitado.dart';
 export 'guests/resultado_checkin.dart';
 export 'historial/movimiento_historial.dart';
+export 'inventory/carga_articulo.dart';
 export 'inventory/disponibilidad_articulo.dart';
 export 'inventory/inventory_item.dart';
 export 'inventory/inventory_reservation.dart';
@@ -3321,6 +3325,9 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _itydsmhs.MovimientoHistorial) {
       return _itydsmhs.MovimientoHistorial.fromJson(data) as T;
     }
+    if (t == _ii0xy7s7.CargaArticulo) {
+      return _ii0xy7s7.CargaArticulo.fromJson(data) as T;
+    }
     if (t == _i936df2q.DisponibilidadArticulo) {
       return _i936df2q.DisponibilidadArticulo.fromJson(data) as T;
     }
@@ -3574,6 +3581,10 @@ class Protocol extends _is.DatabaseSerializationManager {
       return (data != null
               ? _itydsmhs.MovimientoHistorial.fromJson(data)
               : null)
+          as T;
+    }
+    if (t == _is.getType<_ii0xy7s7.CargaArticulo?>()) {
+      return (data != null ? _ii0xy7s7.CargaArticulo.fromJson(data) : null)
           as T;
     }
     if (t == _is.getType<_i936df2q.DisponibilidadArticulo?>()) {
@@ -3976,6 +3987,12 @@ class Protocol extends _is.DatabaseSerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_i1unhysq.CargaArticulo>) {
+      return (data as List)
+              .map((e) => deserialize<_i1unhysq.CargaArticulo>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_ir537jf2.EventModule>) {
       return (data as List)
               .map((e) => deserialize<_ir537jf2.EventModule>(e))
@@ -4076,6 +4093,7 @@ class Protocol extends _is.DatabaseSerializationManager {
       _is7s3ymu.NuevoInvitado => 'NuevoInvitado',
       _ipxz3fnn.ResultadoCheckin => 'ResultadoCheckin',
       _itydsmhs.MovimientoHistorial => 'MovimientoHistorial',
+      _ii0xy7s7.CargaArticulo => 'CargaArticulo',
       _i936df2q.DisponibilidadArticulo => 'DisponibilidadArticulo',
       _iiy2iszd.InventoryItem => 'InventoryItem',
       _imhf6f1m.InventoryReservation => 'InventoryReservation',
@@ -4201,6 +4219,8 @@ class Protocol extends _is.DatabaseSerializationManager {
         return 'ResultadoCheckin';
       case _itydsmhs.MovimientoHistorial():
         return 'MovimientoHistorial';
+      case _ii0xy7s7.CargaArticulo():
+        return 'CargaArticulo';
       case _i936df2q.DisponibilidadArticulo():
         return 'DisponibilidadArticulo';
       case _iiy2iszd.InventoryItem():
@@ -4419,6 +4439,9 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (dataClassName == 'MovimientoHistorial') {
       return deserialize<_itydsmhs.MovimientoHistorial>(data['data']);
+    }
+    if (dataClassName == 'CargaArticulo') {
+      return deserialize<_ii0xy7s7.CargaArticulo>(data['data']);
     }
     if (dataClassName == 'DisponibilidadArticulo') {
       return deserialize<_i936df2q.DisponibilidadArticulo>(data['data']);

@@ -2,6 +2,7 @@ import 'package:serverpod/serverpod.dart';
 
 import '../audit/auditoria.dart';
 import '../auth/contexto.dart';
+import '../events/eventos.dart';
 import '../generated/protocol.dart';
 import 'inventario.dart';
 
@@ -29,6 +30,95 @@ class InventarioEndpoint extends Endpoint {
       where: (t) => t.tenantId.equals(ctx.tenantId),
     );
     return [for (final i in items) disponibilidadEn(i, reservas, fecha)];
+  }
+
+  /// Lo que sale y regresa en un evento: sus reservas con el nombre del
+  /// artículo.
+  Future<List<CargaArticulo>> listaDeCarga(
+    Session session,
+    UuidValue eventId,
+  ) async {
+    final ctx = await _admin(session);
+    await eventoOperable(session, ctx, eventId);
+    final reservas = await InventoryReservation.db.find(
+      session,
+      where: (t) => t.eventId.equals(eventId) & t.tenantId.equals(ctx.tenantId),
+    );
+    if (reservas.isEmpty) return [];
+    final articulos = {
+      for (final i in await InventoryItem.db.find(
+        session,
+        where: (t) => t.tenantId.equals(ctx.tenantId),
+      ))
+        i.id!: i,
+    };
+    return [
+      for (final r in reservas)
+        CargaArticulo(
+          itemId: r.itemId,
+          itemName: articulos[r.itemId]?.name ?? 'Artículo',
+          quantity: r.quantity,
+          outDate: r.outDate,
+          returnDate: r.returnDate,
+        ),
+    ]..sort((a, b) => a.itemName.compareTo(b.itemName));
+  }
+
+  /// Registra una renta externa para cubrir un faltante: se suma a los costos
+  /// del evento (CLAUDE.md sección 9). [totalCost] va en centavos, sin IVA.
+  Future<EventCost> rentarFuera(
+    Session session,
+    UuidValue eventId,
+    UuidValue itemId,
+    int quantity,
+    int totalCost,
+    String? vendorName,
+  ) async {
+    final ctx = await _admin(session);
+    await eventoOperable(session, ctx, eventId);
+    if (quantity < 1) throw _invalida('Indica cuántas piezas rentas.');
+    if (totalCost <= 0) throw _invalida('El costo debe ser mayor a cero.');
+    final articulo = await InventoryItem.db.findFirstRow(
+      session,
+      where: (t) => t.id.equals(itemId) & t.tenantId.equals(ctx.tenantId),
+    );
+    if (articulo == null) {
+      throw AetherException(
+        code: 'not_found',
+        message: 'El artículo no existe.',
+      );
+    }
+    return session.db.transaction((tx) async {
+      final costo = await EventCost.db.insertRow(
+        session,
+        EventCost(
+          tenantId: ctx.tenantId,
+          eventId: eventId,
+          vendorName: (vendorName?.trim().isEmpty ?? true)
+              ? null
+              : vendorName!.trim(),
+          concept: 'Renta externa: ${articulo.name} × $quantity',
+          category: 'Renta externa',
+          amount: totalCost,
+        ),
+        transaction: tx,
+      );
+      await registrarAuditoria(
+        session,
+        tenantId: ctx.tenantId,
+        actor: Actor.equipo(ctx.userId),
+        entity: 'event_cost',
+        entityId: costo.id!,
+        action: 'create',
+        after: {
+          'eventId': eventId.toString(),
+          'concept': costo.concept,
+          'amount': totalCost,
+        },
+        transaction: tx,
+      );
+      return costo;
+    });
   }
 
   /// Crea (sin [itemId]) o edita un artículo.

@@ -50,6 +50,8 @@ import 'package:aether_server/src/generated/guests/resultado_checkin.dart'
     as _izc88yjp;
 import 'package:aether_server/src/generated/historial/movimiento_historial.dart'
     as _i6s0b4km;
+import 'package:aether_server/src/generated/inventory/carga_articulo.dart'
+    as _i1unhysq;
 import 'package:aether_server/src/generated/inventory/disponibilidad_articulo.dart'
     as _im1195pv;
 import 'package:aether_server/src/generated/inventory/inventory_item.dart'
@@ -94,6 +96,8 @@ import 'package:aether_server/src/generated/registro/sitio_publico.dart'
     as _ij4z4ekt;
 import 'package:aether_server/src/generated/rentabilidad/costos_evento.dart'
     as _igzr2h0n;
+import 'package:aether_server/src/generated/rentabilidad/event_cost.dart'
+    as _i9paojwd;
 import 'package:aether_server/src/generated/rentabilidad/rentabilidad_evento.dart'
     as _i8aq2b9j;
 import 'package:aether_server/src/generated/tablero/tablero_resumen.dart'
@@ -2022,6 +2026,78 @@ class _InventarioEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<List<_im1195pv.DisponibilidadArticulo>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<List<_i1unhysq.CargaArticulo>> listaDeCarga(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue eventId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'inventario',
+            method: 'listaDeCarga',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'inventario',
+          methodName: 'listaDeCarga',
+          parameters: _ist.testObjectToJson({'eventId': eventId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_i1unhysq.CargaArticulo>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_i9paojwd.EventCost> rentarFuera(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue eventId,
+    _is.UuidValue itemId,
+    int quantity,
+    int totalCost,
+    String? vendorName,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'inventario',
+            method: 'rentarFuera',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'inventario',
+          methodName: 'rentarFuera',
+          parameters: _ist.testObjectToJson({
+            'eventId': eventId,
+            'itemId': itemId,
+            'quantity': quantity,
+            'totalCost': totalCost,
+            'vendorName': vendorName,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_i9paojwd.EventCost>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

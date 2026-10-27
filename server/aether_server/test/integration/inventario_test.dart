@@ -181,5 +181,80 @@ void main() {
         );
       },
     );
+
+    test(
+      'when an event has reservations then the load list names them and renting out adds a cost',
+      () async {
+        final session = sessionBuilder.build();
+        final e = await Escenario.sembrar(session, 'inv-carga');
+        final admin = como(sessionBuilder, e.admin);
+        final silla = await endpoints.inventario.guardar(
+          admin,
+          null,
+          'Silla',
+          null,
+          80,
+          0,
+          0,
+          true,
+        );
+        await QuoteOption.db.updateRow(
+          session,
+          e.opcion.copyWith(inventoryItemId: silla.id),
+        );
+        final borrador = await endpoints.quote.crear(
+          admin,
+          e.evento.id!,
+          e.solicitud(invitados: 100),
+        );
+        await endpoints.quote.enviar(admin, borrador.quote.id!);
+        await endpoints.eventos.cambiarEtapa(
+          admin,
+          e.evento.id!,
+          EstadoEvento.confirmado,
+          null,
+        );
+
+        final carga = await endpoints.inventario.listaDeCarga(
+          admin,
+          e.evento.id!,
+        );
+        expect(carga.single.itemName, 'Silla');
+        expect(carga.single.quantity, 100);
+        expect(carga.single.returnDate.isAfter(carga.single.outDate), isTrue);
+
+        final costo = await endpoints.inventario.rentarFuera(
+          admin,
+          e.evento.id!,
+          silla.id!,
+          20,
+          300000,
+          ' Renta Total ',
+        );
+        expect(costo.concept, 'Renta externa: Silla × 20');
+        expect(costo.vendorName, 'Renta Total');
+        final costos = await endpoints.rentabilidad.costos(admin, e.evento.id!);
+        expect(costos.costs.single.amount, 300000);
+
+        await expectLater(
+          () => endpoints.inventario.rentarFuera(
+            admin,
+            e.evento.id!,
+            silla.id!,
+            0,
+            100,
+            null,
+          ),
+          _lanza('invalid_request'),
+        );
+        await expectLater(
+          () => endpoints.inventario.listaDeCarga(
+            como(sessionBuilder, e.coordinador),
+            e.evento.id!,
+          ),
+          _lanza('forbidden'),
+        );
+      },
+    );
   });
 }

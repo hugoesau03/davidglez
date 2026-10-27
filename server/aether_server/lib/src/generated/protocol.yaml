@@ -57,6 +57,8 @@ historial:
   - delEvento:
 inventario:
   - listar:
+  - listaDeCarga:
+  - rentarFuera:
   - guardar:
 modulos:
   - listar:

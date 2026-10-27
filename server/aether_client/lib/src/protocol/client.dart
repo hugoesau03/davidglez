@@ -46,6 +46,8 @@ import 'package:aether_client/src/protocol/guests/resultado_checkin.dart'
     as _ijyu0cfg;
 import 'package:aether_client/src/protocol/historial/movimiento_historial.dart'
     as _i7xxv0u7;
+import 'package:aether_client/src/protocol/inventory/carga_articulo.dart'
+    as _i6jhe3v8;
 import 'package:aether_client/src/protocol/inventory/disponibilidad_articulo.dart'
     as _ibaykli1;
 import 'package:aether_client/src/protocol/inventory/inventory_item.dart'
@@ -90,6 +92,8 @@ import 'package:aether_client/src/protocol/registro/sitio_publico.dart'
     as _i5e8a2mb;
 import 'package:aether_client/src/protocol/rentabilidad/costos_evento.dart'
     as _i1uerzec;
+import 'package:aether_client/src/protocol/rentabilidad/event_cost.dart'
+    as _icbd0v55;
 import 'package:aether_client/src/protocol/rentabilidad/rentabilidad_evento.dart'
     as _is6ryc1g;
 import 'package:aether_client/src/protocol/tablero/tablero_resumen.dart'
@@ -820,6 +824,36 @@ class EndpointInventario extends _isc.EndpointRef {
         'listar',
         {'fecha': fecha},
       );
+
+  /// Lo que sale y regresa en un evento: sus reservas con el nombre del
+  /// artículo.
+  _ida.Future<List<_i6jhe3v8.CargaArticulo>> listaDeCarga(
+    _isc.UuidValue eventId,
+  ) => caller.callServerEndpoint<List<_i6jhe3v8.CargaArticulo>>(
+    'inventario',
+    'listaDeCarga',
+    {'eventId': eventId},
+  );
+
+  /// Registra una renta externa para cubrir un faltante: se suma a los costos
+  /// del evento (CLAUDE.md sección 9). [totalCost] va en centavos, sin IVA.
+  _ida.Future<_icbd0v55.EventCost> rentarFuera(
+    _isc.UuidValue eventId,
+    _isc.UuidValue itemId,
+    int quantity,
+    int totalCost,
+    String? vendorName,
+  ) => caller.callServerEndpoint<_icbd0v55.EventCost>(
+    'inventario',
+    'rentarFuera',
+    {
+      'eventId': eventId,
+      'itemId': itemId,
+      'quantity': quantity,
+      'totalCost': totalCost,
+      'vendorName': vendorName,
+    },
+  );
 
   /// Crea (sin [itemId]) o edita un artículo.
   _ida.Future<_i9ksm3q3.InventoryItem> guardar(

@@ -1294,6 +1294,70 @@ class Endpoints extends _is.EndpointDispatch {
                         params['fecha'],
                       ),
         ),
+        'listaDeCarga': _is.MethodConnector(
+          name: 'listaDeCarga',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['inventario'] as _ifrk7ecz.InventarioEndpoint)
+                      .listaDeCarga(
+                        session,
+                        params['eventId'],
+                      ),
+        ),
+        'rentarFuera': _is.MethodConnector(
+          name: 'rentarFuera',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'itemId': _is.ParameterDescription(
+              name: 'itemId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'quantity': _is.ParameterDescription(
+              name: 'quantity',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'totalCost': _is.ParameterDescription(
+              name: 'totalCost',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'vendorName': _is.ParameterDescription(
+              name: 'vendorName',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['inventario'] as _ifrk7ecz.InventarioEndpoint)
+                      .rentarFuera(
+                        session,
+                        params['eventId'],
+                        params['itemId'],
+                        params['quantity'],
+                        params['totalCost'],
+                        params['vendorName'],
+                      ),
+        ),
         'guardar': _is.MethodConnector(
           name: 'guardar',
           params: {

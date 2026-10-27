@@ -1,0 +1,10 @@
+### Una linea de la lista de carga y regreso de un evento (P18).
+class: CargaArticulo
+
+fields:
+  itemId: UuidValue
+  itemName: String
+  quantity: int
+  ### Salida y regreso, sin hora.
+  outDate: DateTime
+  returnDate: DateTime
