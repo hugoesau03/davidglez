@@ -1,0 +1,260 @@
+import 'package:aether_client/aether_client.dart';
+import 'package:dominio/dominio.dart' as dom;
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../data/panel_providers.dart';
+
+const _metodos = ['efectivo', 'transferencia', 'tarjeta', 'cheque'];
+
+/// Plan de pagos del evento (P7). Solo lo ve el admin.
+class SeccionPagos extends ConsumerWidget {
+  const SeccionPagos({super.key, required this.eventoId});
+
+  final UuidValue eventoId;
+
+  Future<void> _intentar(
+    BuildContext context,
+    Future<void> Function() accion,
+    String falla,
+  ) async {
+    final mensajes = ScaffoldMessenger.of(context);
+    try {
+      await accion();
+    } on AetherException catch (e) {
+      mensajes.showSnackBar(SnackBar(content: Text(e.message)));
+    } on Object {
+      mensajes.showSnackBar(SnackBar(content: Text(falla)));
+    }
+  }
+
+  Future<void> _agregar(BuildContext context, WidgetRef ref) async {
+    final datos = await showDialog<(String, int, DateTime)>(
+      context: context,
+      builder: (_) => const _DialogoPago(),
+    );
+    if (datos == null || !context.mounted) return;
+    await _intentar(
+      context,
+      () => ref
+          .read(gestionPagosProvider)
+          .agregar(eventoId, datos.$1, datos.$2, datos.$3),
+      'No pudimos agregar el pago.',
+    );
+  }
+
+  Future<void> _cobrar(
+    BuildContext context,
+    WidgetRef ref,
+    EventPayment pago,
+  ) async {
+    final metodo = await showDialog<String>(
+      context: context,
+      builder: (_) => SimpleDialog(
+        title: Text('¿Cómo pagó? ${dom.formatoMxn(pago.amount)}'),
+        children: [
+          for (final m in _metodos)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, m),
+              child: Text(m),
+            ),
+        ],
+      ),
+    );
+    if (metodo == null || !context.mounted) return;
+    await _intentar(
+      context,
+      () =>
+          ref.read(gestionPagosProvider).registrar(eventoId, pago.id!, metodo),
+      'No pudimos registrar el pago.',
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final pagos = ref.watch(pagosProvider(eventoId));
+    final tema = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ListTile(
+              title: Text('Pagos', style: tema.textTheme.titleMedium),
+              trailing: TextButton.icon(
+                onPressed: () => _agregar(context, ref),
+                icon: const Icon(Icons.add),
+                label: const Text('Agregar'),
+              ),
+            ),
+            pagos.when(
+              loading: () => const Padding(
+                padding: EdgeInsets.all(16),
+                child: LinearProgressIndicator(),
+              ),
+              error: (_, _) => ListTile(
+                title: const Text('No pudimos cargar los pagos.'),
+                trailing: TextButton(
+                  onPressed: () => ref.invalidate(pagosProvider(eventoId)),
+                  child: const Text('Reintentar'),
+                ),
+              ),
+              data: (r) => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (r.payments.isEmpty)
+                    const ListTile(title: Text('Aún no hay plan de pagos.'))
+                  else ...[
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Wrap(
+                        spacing: 16,
+                        runSpacing: 4,
+                        children: [
+                          Text('Pagado ${dom.formatoMxn(r.paid)}'),
+                          Text('Pendiente ${dom.formatoMxn(r.pending)}'),
+                          if (r.overdue > 0)
+                            Text(
+                              'Vencido ${dom.formatoMxn(r.overdue)}',
+                              style: TextStyle(color: tema.colorScheme.error),
+                            ),
+                        ],
+                      ),
+                    ),
+                    for (final p in r.payments)
+                      ListTile(
+                        leading: Icon(
+                          p.status == EstadoPago.pagado
+                              ? Icons.check_circle
+                              : Icons.schedule,
+                        ),
+                        title: Text(
+                          '${p.concept} · ${dom.formatoMxn(p.amount)}',
+                        ),
+                        subtitle: Text(
+                          p.status == EstadoPago.pagado
+                              ? 'Pagado${p.method == null ? '' : ' (${p.method})'}'
+                              : 'Vence el ${dom.formatoFechaEvento(p.dueDate)}',
+                        ),
+                        trailing: p.status == EstadoPago.pagado
+                            ? null
+                            : Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  TextButton(
+                                    onPressed: () => _cobrar(context, ref, p),
+                                    child: const Text('Registrar pago'),
+                                  ),
+                                  IconButton(
+                                    tooltip: 'Eliminar pago',
+                                    onPressed: () => _intentar(
+                                      context,
+                                      () => ref
+                                          .read(gestionPagosProvider)
+                                          .eliminar(eventoId, p.id!),
+                                      'No pudimos eliminar el pago.',
+                                    ),
+                                    icon: const Icon(Icons.delete_outline),
+                                  ),
+                                ],
+                              ),
+                      ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DialogoPago extends StatefulWidget {
+  const _DialogoPago();
+
+  @override
+  State<_DialogoPago> createState() => _DialogoPagoState();
+}
+
+class _DialogoPagoState extends State<_DialogoPago> {
+  final _concepto = TextEditingController();
+  final _monto = TextEditingController();
+  DateTime? _vence;
+
+  @override
+  void dispose() {
+    _concepto.dispose();
+    _monto.dispose();
+    super.dispose();
+  }
+
+  Future<void> _elegirFecha() async {
+    final hoy = DateTime.now();
+    final elegida = await showDatePicker(
+      context: context,
+      initialDate: _vence ?? hoy,
+      firstDate: DateTime(hoy.year - 1),
+      lastDate: DateTime(hoy.year + 5),
+    );
+    if (elegida != null) setState(() => _vence = elegida);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final centavos = dom.centavosDeTexto(_monto.text);
+    final valido =
+        _concepto.text.trim().isNotEmpty &&
+        centavos != null &&
+        centavos > 0 &&
+        _vence != null;
+    return AlertDialog(
+      title: const Text('Nuevo pago'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _concepto,
+            autofocus: true,
+            decoration: const InputDecoration(labelText: 'Concepto'),
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _monto,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: const InputDecoration(labelText: 'Monto (MXN)'),
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: _elegirFecha,
+            icon: const Icon(Icons.calendar_today),
+            label: Text(
+              _vence == null
+                  ? 'Fecha límite'
+                  : dom.formatoFechaEvento(dom.fechaParaServidor(_vence!)),
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          onPressed: valido
+              ? () => Navigator.pop(context, (
+                  _concepto.text.trim(),
+                  centavos,
+                  dom.fechaParaServidor(_vence!),
+                ))
+              : null,
+          child: const Text('Agregar'),
+        ),
+      ],
+    );
+  }
+}

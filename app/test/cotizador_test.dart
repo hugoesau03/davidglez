@@ -23,6 +23,7 @@ PortalEvent _evento() => PortalEvent(
   quoteFormId: _formId,
   announcements: [],
   tasks: [],
+  payments: [],
 );
 
 FormularioCompleto _formulario() => FormularioCompleto(

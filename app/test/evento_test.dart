@@ -17,6 +17,22 @@ Widget _app(
     eventoDetalleProvider.overrideWith((ref, id) async => detalle),
     avisosProvider.overrideWith((ref, id) async => avisos),
     tareasProvider.overrideWith((ref, id) async => const []),
+    yoProvider.overrideWith(
+      (ref) async => AppUser(
+        email: 'alex@demo.mx',
+        name: 'Alex Torres',
+        role: Role.adminPlaneador,
+      ),
+    ),
+    pagosProvider.overrideWith(
+      (ref, id) async => ResumenPagos(
+        payments: [],
+        planned: 0,
+        paid: 0,
+        pending: 0,
+        overdue: 0,
+      ),
+    ),
     cambiosPendientesProvider.overrideWith((ref, id) async => const []),
     if (cambiar != null) cambiarEtapaProvider.overrideWithValue(cambiar),
   ],

@@ -136,6 +136,29 @@ class _Portal extends StatelessWidget {
                   ),
                 ),
               ],
+              if (evento.payments.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                Text('Mis pagos', style: tema.textTheme.titleMedium),
+                Card(
+                  child: Column(
+                    children: [
+                      for (final p in evento.payments)
+                        ListTile(
+                          leading: Icon(
+                            p.paid ? Icons.check_circle : Icons.schedule,
+                          ),
+                          title: Text(p.concept),
+                          subtitle: Text(
+                            p.paid
+                                ? 'Pagado'
+                                : 'Vence el ${dom.formatoFechaEvento(p.dueDate)}',
+                          ),
+                          trailing: Text(dom.formatoMxn(p.amount)),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
               if (evento.tasks.isNotEmpty) ...[
                 const SizedBox(height: 16),
                 Text('Pendientes', style: tema.textTheme.titleMedium),

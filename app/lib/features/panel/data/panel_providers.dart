@@ -207,3 +207,41 @@ class ResolverCambios {
 }
 
 final resolverCambiosProvider = Provider<ResolverCambios>(ResolverCambios.new);
+
+final pagosProvider = FutureProvider.autoDispose
+    .family<ResumenPagos, UuidValue>(
+      (ref, eventoId) => client.pagos.resumen(eventoId),
+    );
+
+/// Altas, cobros y bajas del plan de pagos; refrescan el resumen del evento.
+class GestionPagos {
+  GestionPagos(this._ref);
+
+  final Ref _ref;
+
+  Future<void> agregar(
+    UuidValue eventoId,
+    String concepto,
+    int monto,
+    DateTime vence,
+  ) async {
+    await client.pagos.agregar(eventoId, concepto, monto, vence);
+    _ref.invalidate(pagosProvider(eventoId));
+  }
+
+  Future<void> registrar(
+    UuidValue eventoId,
+    UuidValue pagoId,
+    String metodo,
+  ) async {
+    await client.pagos.registrarPago(pagoId, metodo, null);
+    _ref.invalidate(pagosProvider(eventoId));
+  }
+
+  Future<void> eliminar(UuidValue eventoId, UuidValue pagoId) async {
+    await client.pagos.eliminar(pagoId);
+    _ref.invalidate(pagosProvider(eventoId));
+  }
+}
+
+final gestionPagosProvider = Provider<GestionPagos>(GestionPagos.new);

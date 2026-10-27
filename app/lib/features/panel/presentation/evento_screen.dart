@@ -10,6 +10,7 @@ import 'aviso_cambios.dart';
 import 'dialogo_link_portal.dart';
 import 'etiquetas_evento.dart';
 import 'seccion_avisos.dart';
+import 'seccion_pagos.dart';
 import 'seccion_pendientes.dart';
 
 /// Expediente de un evento (P5 · Resumen). Las demás pestañas se agregan
@@ -155,6 +156,10 @@ class _Contenido extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 16),
+        if (ref.watch(yoProvider).value?.role == Role.adminPlaneador) ...[
+          SeccionPagos(eventoId: evento.id),
+          const SizedBox(height: 16),
+        ],
         SeccionPendientes(eventoId: evento.id),
         const SizedBox(height: 16),
         SeccionAvisos(eventoId: evento.id),

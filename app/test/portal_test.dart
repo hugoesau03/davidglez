@@ -12,6 +12,7 @@ PortalEvent _evento({
   List<PortalAviso> avisos = const [],
   List<PortalTarea> tareas = const [],
   PortalCambio? cambio,
+  List<PortalPago> pagos = const [],
 }) => PortalEvent(
   eventId: _id,
   tenantName: 'Eventos Aurora',
@@ -24,6 +25,7 @@ PortalEvent _evento({
   announcements: avisos,
   tasks: tareas,
   pendingChange: cambio,
+  payments: pagos,
 );
 
 Quote _cotizacion() => Quote(
@@ -153,6 +155,35 @@ void main() {
     expect(find.text('Para el 5 nov 2026'), findsOneWidget);
     expect(find.byIcon(Icons.check_circle), findsOneWidget);
     expect(find.byIcon(Icons.radio_button_unchecked), findsOneWidget);
+  });
+
+  testWidgets('muestra su plan de pagos', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        (_) async => _evento(
+          pagos: [
+            PortalPago(
+              concept: 'Anticipo',
+              amount: 500000,
+              dueDate: DateTime.utc(2026, 11, 1),
+              paid: true,
+            ),
+            PortalPago(
+              concept: 'Liquidación',
+              amount: 800000,
+              dueDate: DateTime.utc(2026, 12, 1),
+              paid: false,
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Mis pagos'), findsOneWidget);
+    expect(find.text('Pagado'), findsOneWidget);
+    expect(find.text('Vence el 1 dic 2026'), findsOneWidget);
+    expect(find.text(r'$8,000.00'), findsOneWidget);
   });
 
   testWidgets('avisa que su propuesta está en revisión', (tester) async {
