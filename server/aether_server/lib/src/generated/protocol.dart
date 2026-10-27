@@ -11,6 +11,8 @@
 // ignore_for_file: dead_code, unnecessary_type_check
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:aether_server/src/generated/agenda/appointment.dart'
+    as _ig222dka;
 import 'package:aether_server/src/generated/announcements/announcement.dart'
     as _iw1uxxv4;
 import 'package:aether_server/src/generated/cambios/quote_change_request.dart'
@@ -30,6 +32,9 @@ import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
     as _iacs;
 import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _iais;
+import 'agenda/appointment.dart' as _ijfqxsd8;
+import 'agenda/estado_cita.dart' as _ic5d8yma;
+import 'agenda/tipo_cita.dart' as _i92wt79w;
 import 'announcements/announcement.dart' as _inas0diz;
 import 'announcements/portal_aviso.dart' as _ihg11vp8;
 import 'audit/audit_log.dart' as _irpmza1e;
@@ -82,6 +87,9 @@ import 'tasks/portal_tarea.dart' as _iqyf0d7h;
 import 'tenants/tenant.dart' as _ioi3f3z7;
 import 'users/app_user.dart' as _iczy18ft;
 import 'users/role.dart' as _ii2q487v;
+export 'agenda/appointment.dart';
+export 'agenda/estado_cita.dart';
+export 'agenda/tipo_cita.dart';
 export 'announcements/announcement.dart';
 export 'announcements/portal_aviso.dart';
 export 'audit/audit_log.dart';
@@ -342,6 +350,133 @@ class Protocol extends _is.DatabaseSerializationManager {
           ],
           type: 'btree',
           isUnique: true,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'appointment',
+      dartName: 'Appointment',
+      schema: 'public',
+      module: 'aether',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isp.ColumnDefinition(
+          name: 'tenantId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'eventId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: true,
+          dartType: 'UuidValue?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'responsibleUserId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: true,
+          dartType: 'UuidValue?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'type',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'protocol:TipoCita',
+        ),
+        _isp.ColumnDefinition(
+          name: 'title',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'startsAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+        ),
+        _isp.ColumnDefinition(
+          name: 'durationMinutes',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '60',
+        ),
+        _isp.ColumnDefinition(
+          name: 'place',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'status',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'protocol:EstadoCita',
+          columnDefault: '\'pendiente\'',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+        _isp.ColumnDefinition(
+          name: 'updatedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'appointment_fk_0',
+          columns: ['tenantId'],
+          referenceTable: 'tenant',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'appointment_fk_1',
+          columns: ['eventId'],
+          referenceTable: 'event',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'appointment_starts_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'tenantId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'startsAt',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
           isPrimary: false,
         ),
       ],
@@ -2022,6 +2157,15 @@ class Protocol extends _is.DatabaseSerializationManager {
       }
     }
 
+    if (t == _ijfqxsd8.Appointment) {
+      return _ijfqxsd8.Appointment.fromJson(data) as T;
+    }
+    if (t == _ic5d8yma.EstadoCita) {
+      return _ic5d8yma.EstadoCita.fromJson(data) as T;
+    }
+    if (t == _i92wt79w.TipoCita) {
+      return _i92wt79w.TipoCita.fromJson(data) as T;
+    }
     if (t == _inas0diz.Announcement) {
       return _inas0diz.Announcement.fromJson(data) as T;
     }
@@ -2177,6 +2321,15 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (t == _ii2q487v.Role) {
       return _ii2q487v.Role.fromJson(data) as T;
+    }
+    if (t == _is.getType<_ijfqxsd8.Appointment?>()) {
+      return (data != null ? _ijfqxsd8.Appointment.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ic5d8yma.EstadoCita?>()) {
+      return (data != null ? _ic5d8yma.EstadoCita.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_i92wt79w.TipoCita?>()) {
+      return (data != null ? _i92wt79w.TipoCita.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_inas0diz.Announcement?>()) {
       return (data != null ? _inas0diz.Announcement.fromJson(data) : null) as T;
@@ -2479,6 +2632,12 @@ class Protocol extends _is.DatabaseSerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_ig222dka.Appointment>) {
+      return (data as List)
+              .map((e) => deserialize<_ig222dka.Appointment>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_iw1uxxv4.Announcement>) {
       return (data as List)
               .map((e) => deserialize<_iw1uxxv4.Announcement>(e))
@@ -2538,6 +2697,9 @@ class Protocol extends _is.DatabaseSerializationManager {
 
   static String? getClassNameForType(Type type) {
     return switch (type) {
+      _ijfqxsd8.Appointment => 'Appointment',
+      _ic5d8yma.EstadoCita => 'EstadoCita',
+      _i92wt79w.TipoCita => 'TipoCita',
       _inas0diz.Announcement => 'Announcement',
       _ihg11vp8.PortalAviso => 'PortalAviso',
       _irpmza1e.AuditLog => 'AuditLog',
@@ -2604,6 +2766,12 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
 
     switch (data) {
+      case _ijfqxsd8.Appointment():
+        return 'Appointment';
+      case _ic5d8yma.EstadoCita():
+        return 'EstadoCita';
+      case _i92wt79w.TipoCita():
+        return 'TipoCita';
       case _inas0diz.Announcement():
         return 'Announcement';
       case _ihg11vp8.PortalAviso():
@@ -2733,6 +2901,15 @@ class Protocol extends _is.DatabaseSerializationManager {
     var dataClassName = data['className'];
     if (dataClassName is! String) {
       return super.deserializeByClassName(data);
+    }
+    if (dataClassName == 'Appointment') {
+      return deserialize<_ijfqxsd8.Appointment>(data['data']);
+    }
+    if (dataClassName == 'EstadoCita') {
+      return deserialize<_ic5d8yma.EstadoCita>(data['data']);
+    }
+    if (dataClassName == 'TipoCita') {
+      return deserialize<_i92wt79w.TipoCita>(data['data']);
     }
     if (dataClassName == 'Announcement') {
       return deserialize<_inas0diz.Announcement>(data['data']);
@@ -2931,6 +3108,8 @@ class Protocol extends _is.DatabaseSerializationManager {
       }
     }
     switch (t) {
+      case _ijfqxsd8.Appointment:
+        return _ijfqxsd8.Appointment.t;
       case _inas0diz.Announcement:
         return _inas0diz.Announcement.t;
       case _irpmza1e.AuditLog:

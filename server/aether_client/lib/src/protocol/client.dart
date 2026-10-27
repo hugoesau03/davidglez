@@ -11,6 +11,11 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
+import 'package:aether_client/src/protocol/agenda/appointment.dart'
+    as _iizcyipk;
+import 'package:aether_client/src/protocol/agenda/estado_cita.dart'
+    as _iwlt3b86;
+import 'package:aether_client/src/protocol/agenda/tipo_cita.dart' as _iqdx59jq;
 import 'package:aether_client/src/protocol/announcements/announcement.dart'
     as _il1fg716;
 import 'package:aether_client/src/protocol/branding/marca_tenant.dart'
@@ -70,6 +75,69 @@ import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
     as _iaic;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'protocol.dart' as _il2as5qe;
+
+/// Agenda de citas (CLAUDE.md sección 9). El coordinador solo ve las suyas y
+/// las de sus eventos asignados; el admin ve todas.
+/// {@category Endpoint}
+class EndpointCitas extends _isc.EndpointRef {
+  EndpointCitas(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'citas';
+
+  _ida.Future<List<_iizcyipk.Appointment>> listar(
+    DateTime desde,
+    DateTime hasta,
+  ) => caller.callServerEndpoint<List<_iizcyipk.Appointment>>(
+    'citas',
+    'listar',
+    {
+      'desde': desde,
+      'hasta': hasta,
+    },
+  );
+
+  _ida.Future<_iizcyipk.Appointment> crear(
+    _iqdx59jq.TipoCita type,
+    String title,
+    DateTime startsAt,
+    int durationMinutes,
+    String? place,
+    _isc.UuidValue? eventId,
+    _isc.UuidValue? responsibleUserId,
+  ) => caller.callServerEndpoint<_iizcyipk.Appointment>(
+    'citas',
+    'crear',
+    {
+      'type': type,
+      'title': title,
+      'startsAt': startsAt,
+      'durationMinutes': durationMinutes,
+      'place': place,
+      'eventId': eventId,
+      'responsibleUserId': responsibleUserId,
+    },
+  );
+
+  _ida.Future<_iizcyipk.Appointment> cambiarEstado(
+    _isc.UuidValue appointmentId,
+    _iwlt3b86.EstadoCita status,
+  ) => caller.callServerEndpoint<_iizcyipk.Appointment>(
+    'citas',
+    'cambiarEstado',
+    {
+      'appointmentId': appointmentId,
+      'status': status,
+    },
+  );
+
+  _ida.Future<void> eliminar(_isc.UuidValue appointmentId) =>
+      caller.callServerEndpoint<void>(
+        'citas',
+        'eliminar',
+        {'appointmentId': appointmentId},
+      );
+}
 
 /// Avisos que el planeador publica en el portal de un evento (módulo
 /// "Avisos", ver CLAUDE.md sección 7). El coordinador solo los de sus eventos.
@@ -1057,6 +1125,7 @@ class Client extends _isc.ServerpodClientShared {
              disconnectStreamsOnLostInternetConnection,
          httpClientOverride: httpClientOverride,
        ) {
+    citas = EndpointCitas(this);
     avisos = EndpointAvisos(this);
     emailIdp = EndpointEmailIdp(this);
     googleIdp = EndpointGoogleIdp(this);
@@ -1078,6 +1147,8 @@ class Client extends _isc.ServerpodClientShared {
     equipo = EndpointEquipo(this);
     modules = Modules(this);
   }
+
+  late final EndpointCitas citas;
 
   late final EndpointAvisos avisos;
 
@@ -1121,6 +1192,7 @@ class Client extends _isc.ServerpodClientShared {
 
   @override
   Map<String, _isc.EndpointRef> get endpointRefLookup => {
+    'citas': citas,
     'avisos': avisos,
     'emailIdp': emailIdp,
     'googleIdp': googleIdp,

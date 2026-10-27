@@ -13,6 +13,11 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
 import 'dart:io' as _idi;
+import 'package:aether_server/src/generated/agenda/appointment.dart'
+    as _ig222dka;
+import 'package:aether_server/src/generated/agenda/estado_cita.dart'
+    as _in79lzaf;
+import 'package:aether_server/src/generated/agenda/tipo_cita.dart' as _i5vtzjqw;
 import 'package:aether_server/src/generated/announcements/announcement.dart'
     as _iw1uxxv4;
 import 'package:aether_server/src/generated/branding/marca_tenant.dart'
@@ -202,6 +207,8 @@ void withServerpod(
 }
 
 class TestEndpoints {
+  late final _CitasEndpoint citas;
+
   late final _AvisosEndpoint avisos;
 
   late final _EmailIdpEndpoint emailIdp;
@@ -248,6 +255,10 @@ class _InternalTestEndpoints extends TestEndpoints
     _is.SerializationManager serializationManager,
     _is.EndpointDispatch endpoints,
   ) {
+    citas = _CitasEndpoint(
+      endpoints,
+      serializationManager,
+    );
     avisos = _AvisosEndpoint(
       endpoints,
       serializationManager,
@@ -324,6 +335,163 @@ class _InternalTestEndpoints extends TestEndpoints
       endpoints,
       serializationManager,
     );
+  }
+}
+
+class _CitasEndpoint {
+  _CitasEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<List<_ig222dka.Appointment>> listar(
+    _ist.TestSessionBuilder sessionBuilder,
+    DateTime desde,
+    DateTime hasta,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'citas',
+            method: 'listar',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'citas',
+          methodName: 'listar',
+          parameters: _ist.testObjectToJson({
+            'desde': desde,
+            'hasta': hasta,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_ig222dka.Appointment>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_ig222dka.Appointment> crear(
+    _ist.TestSessionBuilder sessionBuilder,
+    _i5vtzjqw.TipoCita type,
+    String title,
+    DateTime startsAt,
+    int durationMinutes,
+    String? place,
+    _is.UuidValue? eventId,
+    _is.UuidValue? responsibleUserId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'citas',
+            method: 'crear',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'citas',
+          methodName: 'crear',
+          parameters: _ist.testObjectToJson({
+            'type': type,
+            'title': title,
+            'startsAt': startsAt,
+            'durationMinutes': durationMinutes,
+            'place': place,
+            'eventId': eventId,
+            'responsibleUserId': responsibleUserId,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_ig222dka.Appointment>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_ig222dka.Appointment> cambiarEstado(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue appointmentId,
+    _in79lzaf.EstadoCita status,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'citas',
+            method: 'cambiarEstado',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'citas',
+          methodName: 'cambiarEstado',
+          parameters: _ist.testObjectToJson({
+            'appointmentId': appointmentId,
+            'status': status,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_ig222dka.Appointment>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<void> eliminar(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue appointmentId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'citas',
+            method: 'eliminar',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'citas',
+          methodName: 'eliminar',
+          parameters: _ist.testObjectToJson({'appointmentId': appointmentId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<void>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
   }
 }
 

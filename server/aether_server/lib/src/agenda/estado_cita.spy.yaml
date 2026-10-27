@@ -1,0 +1,8 @@
+### Estado de una cita.
+enum: EstadoCita
+serialized: byName
+values:
+  - pendiente
+  - confirmada
+  - realizada
+  - cancelada

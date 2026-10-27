@@ -1,0 +1,8 @@
+### Tipo de cita de la agenda del planeador.
+enum: TipoCita
+serialized: byName
+values:
+  - visita
+  - degustacion
+  - prueba
+  - junta

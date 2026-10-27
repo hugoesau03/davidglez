@@ -11,6 +11,8 @@
 // ignore_for_file: dead_code, unnecessary_type_check
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:aether_client/src/protocol/agenda/appointment.dart'
+    as _iizcyipk;
 import 'package:aether_client/src/protocol/announcements/announcement.dart'
     as _il1fg716;
 import 'package:aether_client/src/protocol/cambios/quote_change_request.dart'
@@ -29,6 +31,9 @@ import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
     as _iaic;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+import 'agenda/appointment.dart' as _ijfqxsd8;
+import 'agenda/estado_cita.dart' as _ic5d8yma;
+import 'agenda/tipo_cita.dart' as _i92wt79w;
 import 'announcements/announcement.dart' as _inas0diz;
 import 'announcements/portal_aviso.dart' as _ihg11vp8;
 import 'audit/audit_log.dart' as _irpmza1e;
@@ -81,6 +86,9 @@ import 'tasks/portal_tarea.dart' as _iqyf0d7h;
 import 'tenants/tenant.dart' as _ioi3f3z7;
 import 'users/app_user.dart' as _iczy18ft;
 import 'users/role.dart' as _ii2q487v;
+export 'agenda/appointment.dart';
+export 'agenda/estado_cita.dart';
+export 'agenda/tipo_cita.dart';
 export 'announcements/announcement.dart';
 export 'announcements/portal_aviso.dart';
 export 'audit/audit_log.dart';
@@ -169,6 +177,15 @@ class Protocol extends _isc.SerializationManager {
       }
     }
 
+    if (t == _ijfqxsd8.Appointment) {
+      return _ijfqxsd8.Appointment.fromJson(data) as T;
+    }
+    if (t == _ic5d8yma.EstadoCita) {
+      return _ic5d8yma.EstadoCita.fromJson(data) as T;
+    }
+    if (t == _i92wt79w.TipoCita) {
+      return _i92wt79w.TipoCita.fromJson(data) as T;
+    }
     if (t == _inas0diz.Announcement) {
       return _inas0diz.Announcement.fromJson(data) as T;
     }
@@ -324,6 +341,15 @@ class Protocol extends _isc.SerializationManager {
     }
     if (t == _ii2q487v.Role) {
       return _ii2q487v.Role.fromJson(data) as T;
+    }
+    if (t == _isc.getType<_ijfqxsd8.Appointment?>()) {
+      return (data != null ? _ijfqxsd8.Appointment.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ic5d8yma.EstadoCita?>()) {
+      return (data != null ? _ic5d8yma.EstadoCita.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_i92wt79w.TipoCita?>()) {
+      return (data != null ? _i92wt79w.TipoCita.fromJson(data) : null) as T;
     }
     if (t == _isc.getType<_inas0diz.Announcement?>()) {
       return (data != null ? _inas0diz.Announcement.fromJson(data) : null) as T;
@@ -628,6 +654,12 @@ class Protocol extends _isc.SerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_iizcyipk.Appointment>) {
+      return (data as List)
+              .map((e) => deserialize<_iizcyipk.Appointment>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_il1fg716.Announcement>) {
       return (data as List)
               .map((e) => deserialize<_il1fg716.Announcement>(e))
@@ -684,6 +716,9 @@ class Protocol extends _isc.SerializationManager {
 
   static String? getClassNameForType(Type type) {
     return switch (type) {
+      _ijfqxsd8.Appointment => 'Appointment',
+      _ic5d8yma.EstadoCita => 'EstadoCita',
+      _i92wt79w.TipoCita => 'TipoCita',
       _inas0diz.Announcement => 'Announcement',
       _ihg11vp8.PortalAviso => 'PortalAviso',
       _irpmza1e.AuditLog => 'AuditLog',
@@ -750,6 +785,12 @@ class Protocol extends _isc.SerializationManager {
     }
 
     switch (data) {
+      case _ijfqxsd8.Appointment():
+        return 'Appointment';
+      case _ic5d8yma.EstadoCita():
+        return 'EstadoCita';
+      case _i92wt79w.TipoCita():
+        return 'TipoCita';
       case _inas0diz.Announcement():
         return 'Announcement';
       case _ihg11vp8.PortalAviso():
@@ -875,6 +916,15 @@ class Protocol extends _isc.SerializationManager {
     var dataClassName = data['className'];
     if (dataClassName is! String) {
       return super.deserializeByClassName(data);
+    }
+    if (dataClassName == 'Appointment') {
+      return deserialize<_ijfqxsd8.Appointment>(data['data']);
+    }
+    if (dataClassName == 'EstadoCita') {
+      return deserialize<_ic5d8yma.EstadoCita>(data['data']);
+    }
+    if (dataClassName == 'TipoCita') {
+      return deserialize<_i92wt79w.TipoCita>(data['data']);
     }
     if (dataClassName == 'Announcement') {
       return deserialize<_inas0diz.Announcement>(data['data']);

@@ -1,0 +1,32 @@
+### Cita de la agenda: visitas, degustaciones, pruebas y juntas.
+### Ver CLAUDE.md secciones 9 y 11.
+class: Appointment
+table: appointment
+
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  tenantId: UuidValue
+  tenant: Tenant?, relation(field=tenantId)
+
+  ### Evento al que pertenece; opcional (p. ej. una visita sin evento aún).
+  eventId: UuidValue?
+  event: Event?, relation(field=eventId)
+
+  ### Quién atiende la cita; sirve para evitar choques de horario.
+  responsibleUserId: UuidValue?
+
+  type: TipoCita
+  title: String
+  ### Inicio en UTC.
+  startsAt: DateTime
+  durationMinutes: int, default=60
+  place: String?
+  status: EstadoCita, default=pendiente
+
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+
+indexes:
+  appointment_starts_idx:
+    fields: tenantId, startsAt

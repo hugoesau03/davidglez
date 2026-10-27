@@ -1,3 +1,8 @@
+citas:
+  - listar:
+  - crear:
+  - cambiarEstado:
+  - eliminar:
 avisos:
   - listar:
   - crear:

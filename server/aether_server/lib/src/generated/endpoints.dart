@@ -10,6 +10,9 @@
 // ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:aether_server/src/generated/agenda/estado_cita.dart'
+    as _in79lzaf;
+import 'package:aether_server/src/generated/agenda/tipo_cita.dart' as _i5vtzjqw;
 import 'package:aether_server/src/generated/branding/marca_tenant.dart'
     as _is4psour;
 import 'package:aether_server/src/generated/events/estado_evento.dart'
@@ -34,6 +37,7 @@ import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
     as _iacs;
 import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _iais;
+import '../agenda/citas_endpoint.dart' as _iz10jkdg;
 import '../announcements/avisos_endpoint.dart' as _ijte99fn;
 import '../auth/auth_endpoints.dart' as _iv2b7hcx;
 import '../branding/marca_endpoint.dart' as _ihdpdos9;
@@ -56,6 +60,12 @@ class Endpoints extends _is.EndpointDispatch {
   @override
   void initializeEndpoints(_is.Server server) {
     var endpoints = <String, _is.Endpoint>{
+      'citas': _iz10jkdg.CitasEndpoint()
+        ..initialize(
+          server,
+          'citas',
+          null,
+        ),
       'avisos': _ijte99fn.AvisosEndpoint()
         ..initialize(
           server,
@@ -171,6 +181,134 @@ class Endpoints extends _is.EndpointDispatch {
           null,
         ),
     };
+    connectors['citas'] = _is.EndpointConnector(
+      name: 'citas',
+      endpoint: endpoints['citas']!,
+      methodConnectors: {
+        'listar': _is.MethodConnector(
+          name: 'listar',
+          params: {
+            'desde': _is.ParameterDescription(
+              name: 'desde',
+              type: _is.getType<DateTime>(),
+              nullable: false,
+            ),
+            'hasta': _is.ParameterDescription(
+              name: 'hasta',
+              type: _is.getType<DateTime>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['citas'] as _iz10jkdg.CitasEndpoint).listar(
+                session,
+                params['desde'],
+                params['hasta'],
+              ),
+        ),
+        'crear': _is.MethodConnector(
+          name: 'crear',
+          params: {
+            'type': _is.ParameterDescription(
+              name: 'type',
+              type: _is.getType<_i5vtzjqw.TipoCita>(),
+              nullable: false,
+            ),
+            'title': _is.ParameterDescription(
+              name: 'title',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'startsAt': _is.ParameterDescription(
+              name: 'startsAt',
+              type: _is.getType<DateTime>(),
+              nullable: false,
+            ),
+            'durationMinutes': _is.ParameterDescription(
+              name: 'durationMinutes',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'place': _is.ParameterDescription(
+              name: 'place',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue?>(),
+              nullable: true,
+            ),
+            'responsibleUserId': _is.ParameterDescription(
+              name: 'responsibleUserId',
+              type: _is.getType<_is.UuidValue?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['citas'] as _iz10jkdg.CitasEndpoint).crear(
+                session,
+                params['type'],
+                params['title'],
+                params['startsAt'],
+                params['durationMinutes'],
+                params['place'],
+                params['eventId'],
+                params['responsibleUserId'],
+              ),
+        ),
+        'cambiarEstado': _is.MethodConnector(
+          name: 'cambiarEstado',
+          params: {
+            'appointmentId': _is.ParameterDescription(
+              name: 'appointmentId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'status': _is.ParameterDescription(
+              name: 'status',
+              type: _is.getType<_in79lzaf.EstadoCita>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['citas'] as _iz10jkdg.CitasEndpoint).cambiarEstado(
+                    session,
+                    params['appointmentId'],
+                    params['status'],
+                  ),
+        ),
+        'eliminar': _is.MethodConnector(
+          name: 'eliminar',
+          params: {
+            'appointmentId': _is.ParameterDescription(
+              name: 'appointmentId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['citas'] as _iz10jkdg.CitasEndpoint).eliminar(
+                    session,
+                    params['appointmentId'],
+                  ),
+        ),
+      },
+    );
     connectors['avisos'] = _is.EndpointConnector(
       name: 'avisos',
       endpoint: endpoints['avisos']!,
