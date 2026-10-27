@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
 
 import '../data/panel_providers.dart';
+import 'aviso_cambios.dart';
 import 'dialogo_link_portal.dart';
 import 'etiquetas_evento.dart';
 import 'seccion_avisos.dart';
@@ -82,6 +83,7 @@ class _Contenido extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        AvisoCambios(eventoId: evento.id),
         Text(evento.clientName, style: tema.textTheme.headlineSmall),
         const SizedBox(height: 8),
         Wrap(

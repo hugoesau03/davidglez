@@ -4,6 +4,7 @@ import 'package:aether_client/aether_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
 
 UuidValue _id(int n) => UuidValue.fromString(
@@ -109,16 +110,30 @@ QuoteResult _resultado(int total) => QuoteResult(
 );
 
 Widget _app(
-  Future<QuoteResult> Function(String, QuoteCalculationRequest) calc,
-) => ProviderScope(
+  Future<QuoteResult> Function(String, QuoteCalculationRequest) calc, {
+  Future<PortalCambio> Function(String, QuoteCalculationRequest)? enviar,
+}) => ProviderScope(
   overrides: [
     portalEventoProvider.overrideWith((ref, t) async => _evento()),
     portalFormularioProvider.overrideWith((ref, t) async => _formulario()),
     calcularPortalProvider.overrideWithValue(calc),
+    if (enviar != null) enviarCambioPortalProvider.overrideWithValue(enviar),
   ],
-  child: MaterialApp(
+  child: MaterialApp.router(
     theme: temaAether(brillo: Brightness.dark, familiaFuente: null),
-    home: const CotizadorScreen(token: 'tok'),
+    routerConfig: GoRouter(
+      initialLocation: '/mi-evento/tok/cotizar',
+      routes: [
+        GoRoute(
+          path: '/mi-evento/:token/cotizar',
+          builder: (_, s) => CotizadorScreen(token: s.pathParameters['token']!),
+        ),
+        GoRoute(
+          path: '/mi-evento/:token',
+          builder: (_, _) => const Scaffold(body: Text('Portal')),
+        ),
+      ],
+    ),
   ),
 );
 
@@ -221,5 +236,45 @@ void main() {
 
     expect(find.text('Revisa tu fecha'), findsOneWidget);
     expect(find.text('Reintentar'), findsOneWidget);
+  });
+
+  testWidgets('Enviar a mi planeador manda la solicitud y vuelve al portal', (
+    tester,
+  ) async {
+    QuoteCalculationRequest? enviada;
+    await tester.pumpWidget(
+      _app(
+        (token, s) async => _resultado(3500000),
+        enviar: (token, s) async {
+          enviada = s;
+          return PortalCambio(
+            description: 'x',
+            total: 3500000,
+            createdAt: DateTime.utc(2026),
+          );
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Enviar a mi planeador'));
+    await tester.pumpAndSettle();
+
+    expect(enviada?.guests, 100);
+    expect(find.text('Portal'), findsOneWidget);
+  });
+
+  testWidgets('con total en cero no deja enviar', (tester) async {
+    await tester.pumpWidget(_app((token, s) async => _resultado(0)));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'Enviar a mi planeador'),
+          )
+          .onPressed,
+      isNull,
+    );
   });
 }

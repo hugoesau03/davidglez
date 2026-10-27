@@ -17,6 +17,7 @@ Widget _app(
     eventoDetalleProvider.overrideWith((ref, id) async => detalle),
     avisosProvider.overrideWith((ref, id) async => avisos),
     tareasProvider.overrideWith((ref, id) async => const []),
+    cambiosPendientesProvider.overrideWith((ref, id) async => const []),
     if (cambiar != null) cambiarEtapaProvider.overrideWithValue(cambiar),
   ],
   child: MaterialApp(

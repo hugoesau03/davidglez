@@ -110,6 +110,20 @@ class _Portal extends StatelessWidget {
                   ],
                 ),
               ),
+              if (evento.pendingChange != null) ...[
+                const SizedBox(height: 16),
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.hourglass_top),
+                    title: const Text('Tu cotización está en revisión'),
+                    subtitle: Text(evento.pendingChange!.description),
+                    trailing: Text(
+                      dom.formatoMxn(evento.pendingChange!.total),
+                      style: tema.textTheme.titleMedium,
+                    ),
+                  ),
+                ),
+              ],
               if (evento.quoteFormId != null) ...[
                 const SizedBox(height: 16),
                 FilledButton.icon(

@@ -93,9 +93,12 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   if (entradaDemo) ...[
                     const SizedBox(height: 32),
-                    OutlinedButton(
-                      onPressed: _entrarComoDemo,
-                      child: const Text('Entrar como demo (solo desarrollo)'),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton(
+                        onPressed: _entrarComoDemo,
+                        child: const Text('Entrar como demo (solo desarrollo)'),
+                      ),
                     ),
                   ],
                 ],

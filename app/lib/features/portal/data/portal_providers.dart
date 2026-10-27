@@ -22,3 +22,14 @@ final calcularPortalProvider =
       (ref) =>
           (token, solicitud) => client.portal.calcular(token, solicitud),
     );
+
+/// Envía la cotización armada como propuesta para que el planeador la apruebe.
+/// Refresca el portal para mostrar que quedó en revisión.
+final enviarCambioPortalProvider =
+    Provider<Future<PortalCambio> Function(String, QuoteCalculationRequest)>(
+      (ref) => (token, solicitud) async {
+        final cambio = await client.portal.enviarCambio(token, solicitud);
+        ref.invalidate(portalEventoProvider(token));
+        return cambio;
+      },
+    );

@@ -69,6 +69,7 @@ class _CotizadorState extends ConsumerState<_Cotizador> {
   late RespuestasCotizador _r;
   QuoteResult? _resultado;
   bool _calculando = false;
+  bool _enviando = false;
   String? _error;
   Timer? _espera;
   int _version = 0;
@@ -138,6 +139,34 @@ class _CotizadorState extends ConsumerState<_Cotizador> {
     }
   }
 
+  Future<void> _enviar() async {
+    final mensajes = ScaffoldMessenger.of(context);
+    final router = GoRouter.of(context);
+    setState(() => _enviando = true);
+    try {
+      await ref.read(enviarCambioPortalProvider)(
+        widget.token,
+        _r.aSolicitud(
+          formId: _form.id!,
+          fechaEvento: widget.evento.date,
+          tipoEvento: widget.evento.eventType,
+        ),
+      );
+      mensajes.showSnackBar(
+        const SnackBar(content: Text('Enviamos tu cotización a tu planeador')),
+      );
+      router.go('/mi-evento/${widget.token}');
+    } on AetherException catch (e) {
+      mensajes.showSnackBar(SnackBar(content: Text(e.message)));
+      if (mounted) setState(() => _enviando = false);
+    } on Object {
+      mensajes.showSnackBar(
+        const SnackBar(content: Text('No pudimos enviar tu cotización.')),
+      );
+      if (mounted) setState(() => _enviando = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
@@ -189,6 +218,7 @@ class _CotizadorState extends ConsumerState<_Cotizador> {
           calculando: _calculando,
           error: _error,
           alReintentar: _calcular,
+          alEnviar: _enviando ? null : _enviar,
         ),
       ],
     );
@@ -385,12 +415,14 @@ class _BarraTotal extends StatelessWidget {
     required this.calculando,
     required this.error,
     required this.alReintentar,
+    required this.alEnviar,
   });
 
   final QuoteResult? resultado;
   final bool calculando;
   final String? error;
   final VoidCallback alReintentar;
+  final VoidCallback? alEnviar;
 
   @override
   Widget build(BuildContext context) {
@@ -437,6 +469,16 @@ class _BarraTotal extends StatelessWidget {
                 TextButton(
                   onPressed: alReintentar,
                   child: const Text('Reintentar'),
+                )
+              else
+                Padding(
+                  padding: const EdgeInsets.only(left: 12),
+                  child: FilledButton(
+                    onPressed: calculando || r == null || r.total <= 0
+                        ? null
+                        : alEnviar,
+                    child: const Text('Enviar a mi planeador'),
+                  ),
                 ),
             ],
           ),

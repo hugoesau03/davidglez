@@ -71,7 +71,7 @@ ThemeData temaAether({
   final redondeado = RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(_radio),
   );
-  const alturaBoton = Size.fromHeight(48);
+  const alturaBoton = Size(64, 48);
 
   return base.copyWith(
     scaffoldBackgroundColor: c.fondo,

@@ -11,6 +11,7 @@ PortalEvent _evento({
   QuoteDetail? cotizacion,
   List<PortalAviso> avisos = const [],
   List<PortalTarea> tareas = const [],
+  PortalCambio? cambio,
 }) => PortalEvent(
   eventId: _id,
   tenantName: 'Eventos Aurora',
@@ -22,6 +23,7 @@ PortalEvent _evento({
   quote: cotizacion,
   announcements: avisos,
   tasks: tareas,
+  pendingChange: cambio,
 );
 
 Quote _cotizacion() => Quote(
@@ -151,5 +153,24 @@ void main() {
     expect(find.text('Para el 5 nov 2026'), findsOneWidget);
     expect(find.byIcon(Icons.check_circle), findsOneWidget);
     expect(find.byIcon(Icons.radio_button_unchecked), findsOneWidget);
+  });
+
+  testWidgets('avisa que su propuesta está en revisión', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        (_) async => _evento(
+          cambio: PortalCambio(
+            description: '120 invitados · Pollo',
+            total: 5800000,
+            createdAt: DateTime.utc(2026, 10, 20),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tu cotización está en revisión'), findsOneWidget);
+    expect(find.text('120 invitados · Pollo'), findsOneWidget);
+    expect(find.text(r'$58,000.00'), findsOneWidget);
   });
 }

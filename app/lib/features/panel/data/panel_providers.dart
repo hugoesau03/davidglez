@@ -182,3 +182,28 @@ class EditorFormulario {
 final editorFormularioProvider = Provider<EditorFormulario>(
   EditorFormulario.new,
 );
+
+final cambiosPendientesProvider = FutureProvider.autoDispose
+    .family<List<QuoteChangeRequest>, UuidValue>(
+      (ref, eventoId) => client.cambios.pendientes(eventoId),
+    );
+
+/// Aprueba (crea y envía una nueva versión) o rechaza la propuesta del
+/// cliente. Los tests lo reemplazan por uno falso.
+class ResolverCambios {
+  ResolverCambios(this._ref);
+
+  final Ref _ref;
+
+  Future<void> aprobar(UuidValue eventoId, UuidValue cambioId) async {
+    await client.cambios.aprobar(cambioId);
+    _ref.invalidate(cambiosPendientesProvider(eventoId));
+  }
+
+  Future<void> rechazar(UuidValue eventoId, UuidValue cambioId) async {
+    await client.cambios.rechazar(cambioId);
+    _ref.invalidate(cambiosPendientesProvider(eventoId));
+  }
+}
+
+final resolverCambiosProvider = Provider<ResolverCambios>(ResolverCambios.new);
