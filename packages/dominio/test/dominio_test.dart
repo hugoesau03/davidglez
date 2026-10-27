@@ -180,4 +180,29 @@ void main() {
       expect(siguienteEtapa(EstadoEvento.perdido), isNull);
     });
   });
+
+  group('teléfonos', () {
+    test('normaliza a E.164', () {
+      expect(normalizarTelefono('55 1234 5678'), '+525512345678');
+      expect(normalizarTelefono('(55) 1234-5678'), '+525512345678');
+      expect(normalizarTelefono('525512345678'), '+525512345678');
+      expect(normalizarTelefono('5215512345678'), '+525512345678');
+      expect(normalizarTelefono('+1 415 555 2671'), '+14155552671');
+    });
+
+    test('rechaza lo que no parece un teléfono', () {
+      expect(normalizarTelefono(null), isNull);
+      expect(normalizarTelefono('12345'), isNull);
+      expect(normalizarTelefono('hola'), isNull);
+    });
+
+    test('arma el link de WhatsApp con el mensaje', () {
+      final link = enlaceWhatsapp(telefono: '5512345678', mensaje: 'Hola Ana');
+      expect(link.toString(), 'https://wa.me/525512345678?text=Hola+Ana');
+      expect(
+        enlaceWhatsapp(mensaje: 'Hola').toString(),
+        'https://wa.me?text=Hola',
+      );
+    });
+  });
 }

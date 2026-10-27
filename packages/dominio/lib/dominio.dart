@@ -6,3 +6,4 @@ export 'src/estado_evento.dart';
 export 'src/fechas.dart';
 export 'src/moneda.dart';
 export 'src/rol.dart';
+export 'src/telefono.dart';

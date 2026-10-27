@@ -54,6 +54,7 @@ dependencies:
     path: ../server/aether_client
   serverpod_flutter: 4.0.4
   serverpod_auth_idp_flutter: 4.0.4
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:
