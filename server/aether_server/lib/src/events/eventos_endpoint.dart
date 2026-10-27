@@ -80,6 +80,7 @@ class EventosEndpoint extends Endpoint {
       }
     }
 
+    final formularioId = await formularioParaTipo(session, ctx.tenantId, tipo);
     final telefono = datos.clientPhone?.trim();
     final fecha = DateTime.utc(
       datos.date.year,
@@ -108,6 +109,7 @@ class EventosEndpoint extends Endpoint {
           place: datos.place?.trim(),
           status: datos.status,
           coordinatorUserId: coordinadorId,
+          quoteFormId: formularioId,
         ),
         transaction: tx,
       );

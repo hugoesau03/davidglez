@@ -26,3 +26,23 @@ Future<Event> eventoOperable(
   }
   return evento;
 }
+
+/// El formulario de cotización del tenant que atiende este tipo de evento
+/// (el más antiguo si hay varios); nulo si ninguno lo incluye.
+Future<UuidValue?> formularioParaTipo(
+  Session session,
+  UuidValue tenantId,
+  String tipo, {
+  Transaction? transaction,
+}) async {
+  final formularios = await QuoteForm.db.find(
+    session,
+    where: (t) => t.tenantId.equals(tenantId),
+    orderByList: (t) => [t.createdAt.asc()],
+    transaction: transaction,
+  );
+  for (final f in formularios) {
+    if (f.eventTypes?.contains(tipo) ?? false) return f.id;
+  }
+  return null;
+}

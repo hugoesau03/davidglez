@@ -185,5 +185,58 @@ void main() {
         );
       },
     );
+
+    test(
+      'when a form covers the event type then the new event gets it',
+      () async {
+        final session = sessionBuilder.build();
+        final e = await Escenario.sembrar(session, 'registro-form');
+        final form = await QuoteForm.db.insertRow(
+          session,
+          QuoteForm(
+            tenantId: e.tenant.id!,
+            name: 'Bodas',
+            eventTypes: ['boda'],
+          ),
+        );
+
+        final link = await endpoints.registro.registrar(
+          sessionBuilder,
+          e.tenant.subdomain,
+          _datos(),
+        );
+        final manual = await endpoints.eventos.crear(
+          como(sessionBuilder, e.admin),
+          NuevoEvento(
+            clientName: 'Luis',
+            type: 'boda',
+            date: DateTime.utc(2027, 5, 8),
+            status: EstadoEvento.prospecto,
+          ),
+        );
+        final otroTipo = await endpoints.eventos.crear(
+          como(sessionBuilder, e.admin),
+          NuevoEvento(
+            clientName: 'Marta',
+            type: 'bautizo',
+            date: DateTime.utc(2027, 5, 9),
+            status: EstadoEvento.prospecto,
+          ),
+        );
+
+        expect(
+          (await Event.db.findById(session, link.eventId))!.quoteFormId,
+          form.id,
+        );
+        expect(
+          (await Event.db.findById(session, manual.id))!.quoteFormId,
+          form.id,
+        );
+        expect(
+          (await Event.db.findById(session, otroTipo.id))!.quoteFormId,
+          isNull,
+        );
+      },
+    );
   });
 }

@@ -2,6 +2,7 @@ import 'package:dominio/dominio.dart' as dom;
 import 'package:serverpod/serverpod.dart';
 
 import '../audit/auditoria.dart';
+import '../events/eventos.dart';
 import '../generated/protocol.dart';
 import '../portal/portal_tokens.dart';
 
@@ -84,6 +85,7 @@ class RegistroEndpoint extends Endpoint {
     }
     await _limitar(session, t, telefono, ahora);
 
+    final formularioId = await formularioParaTipo(session, t.id!, tipo);
     final link = emitirLinkDePortal(session, fecha);
     final lugar = datos.place?.trim();
     final comentarios = datos.comments?.trim();
@@ -112,6 +114,7 @@ class RegistroEndpoint extends Endpoint {
           notes: comentarios == null || comentarios.isEmpty
               ? null
               : comentarios,
+          quoteFormId: formularioId,
           portalTokenHash: link.hash,
           portalTokenExpiresAt: link.expiresAt,
         ),
