@@ -1,6 +1,5 @@
 import 'package:aether_client/aether_client.dart';
-import 'package:dominio/dominio.dart'
-    show diasParaEvento, formatoFechaEvento, textoDiasParaEvento;
+import 'package:dominio/dominio.dart' as dom;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -54,15 +53,22 @@ class EventoScreen extends ConsumerWidget {
   }
 }
 
-class _Contenido extends StatelessWidget {
+class _Contenido extends ConsumerWidget {
   const _Contenido({required this.evento, required this.hoy});
 
   final EventDetail evento;
   final DateTime hoy;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tema = Theme.of(context);
+    final siguiente = dom.siguienteEtapa(
+      dom.EstadoEvento.values.byName(evento.status.name),
+    );
+    final puedePerder = dom.puedeCambiarEvento(
+      dom.EstadoEvento.values.byName(evento.status.name),
+      dom.EstadoEvento.perdido,
+    );
     final color = colorEstadoEvento(evento.status, tema.colorScheme);
     final contacto = [
       if (evento.clientPhone != null && evento.clientPhone!.isNotEmpty)
@@ -85,22 +91,124 @@ class _Contenido extends StatelessWidget {
             ),
             Text(etiquetaTipoEvento(evento.type)),
             Text(
-              textoDiasParaEvento(diasParaEvento(evento.date, hoy)),
+              dom.textoDiasParaEvento(dom.diasParaEvento(evento.date, hoy)),
               style: tema.textTheme.labelLarge,
             ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            if (siguiente != null)
+              FilledButton(
+                onPressed: () => _cambiar(
+                  context,
+                  ref,
+                  EstadoEvento.values.byName(siguiente.name),
+                ),
+                child: Text(
+                  'Mover a ${etiquetaEstadoEvento(EstadoEvento.values.byName(siguiente.name))}',
+                ),
+              ),
+            if (puedePerder)
+              OutlinedButton(
+                onPressed: () => _marcarPerdido(context, ref),
+                child: const Text('Marcar como Perdido'),
+              ),
+            if (evento.status == EstadoEvento.perdido)
+              OutlinedButton(
+                onPressed: () => _cambiar(context, ref, EstadoEvento.prospecto),
+                child: const Text('Reabrir'),
+              ),
           ],
         ),
         const SizedBox(height: 16),
         Card(
           child: Column(
             children: [
-              _Dato('Fecha', formatoFechaEvento(evento.date)),
+              _Dato('Fecha', dom.formatoFechaEvento(evento.date)),
               _Dato('Lugar', evento.place),
               _Dato('Cliente', contacto),
               _Dato('Coordinador', evento.coordinatorName),
               _Dato('Formulario de cotización', evento.quoteFormName),
             ],
           ),
+        ),
+      ],
+    );
+  }
+}
+
+extension on _Contenido {
+  Future<void> _cambiar(
+    BuildContext context,
+    WidgetRef ref,
+    EstadoEvento hacia, [
+    String? motivo,
+  ]) async {
+    final mensajes = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(cambiarEtapaProvider)(evento.id, hacia, motivo);
+      mensajes.showSnackBar(
+        SnackBar(content: Text('Evento en ${etiquetaEstadoEvento(hacia)}')),
+      );
+    } on AetherException catch (e) {
+      mensajes.showSnackBar(SnackBar(content: Text(e.message)));
+    } on Object {
+      mensajes.showSnackBar(
+        const SnackBar(content: Text('No pudimos cambiar la etapa.')),
+      );
+    }
+  }
+
+  Future<void> _marcarPerdido(BuildContext context, WidgetRef ref) async {
+    final motivo = await showDialog<String>(
+      context: context,
+      builder: (_) => const _DialogoMotivo(),
+    );
+    if (motivo == null || !context.mounted) return;
+    await _cambiar(context, ref, EstadoEvento.perdido, motivo);
+  }
+}
+
+class _DialogoMotivo extends StatefulWidget {
+  const _DialogoMotivo();
+
+  @override
+  State<_DialogoMotivo> createState() => _DialogoMotivoState();
+}
+
+class _DialogoMotivoState extends State<_DialogoMotivo> {
+  final _motivo = TextEditingController();
+
+  @override
+  void dispose() {
+    _motivo.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('¿Por qué se perdió?'),
+      content: TextField(
+        controller: _motivo,
+        autofocus: true,
+        decoration: const InputDecoration(labelText: 'Motivo'),
+        onChanged: (_) => setState(() {}),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          onPressed: _motivo.text.trim().isEmpty
+              ? null
+              : () => Navigator.pop(context, _motivo.text.trim()),
+          child: const Text('Marcar como Perdido'),
         ),
       ],
     );

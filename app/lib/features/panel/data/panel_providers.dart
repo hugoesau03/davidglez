@@ -33,3 +33,14 @@ final crearEventoProvider =
 
 final eventoDetalleProvider = FutureProvider.autoDispose
     .family<EventDetail, UuidValue>((ref, id) => client.eventos.detalle(id));
+
+/// Cambio de etapa de un evento; los tests lo reemplazan por uno falso.
+final cambiarEtapaProvider =
+    Provider<Future<EventDetail> Function(UuidValue, EstadoEvento, String?)>(
+      (ref) => (id, hacia, motivo) async {
+        final detalle = await client.eventos.cambiarEtapa(id, hacia, motivo);
+        ref.invalidate(eventosProvider);
+        ref.invalidate(eventoDetalleProvider(id));
+        return detalle;
+      },
+    );

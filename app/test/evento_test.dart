@@ -8,8 +8,14 @@ import 'package:ui/ui.dart';
 
 final _id = UuidValue.fromString('01a1662e-18a6-7d46-ab6f-34358e4a0337');
 
-Widget _app(EventDetail detalle) => ProviderScope(
-  overrides: [eventoDetalleProvider.overrideWith((ref, id) async => detalle)],
+Widget _app(
+  EventDetail detalle, [
+  Future<EventDetail> Function(UuidValue, EstadoEvento, String?)? cambiar,
+]) => ProviderScope(
+  overrides: [
+    eventoDetalleProvider.overrideWith((ref, id) async => detalle),
+    if (cambiar != null) cambiarEtapaProvider.overrideWithValue(cambiar),
+  ],
   child: MaterialApp(
     theme: temaAether(brillo: Brightness.dark, familiaFuente: null),
     home: EventoScreen(eventoId: _id, hoy: DateTime(2026, 10, 26)),
@@ -44,5 +50,66 @@ void main() {
     expect(find.text('5512345678'), findsOneWidget);
     expect(find.text('Marta'), findsOneWidget);
     expect(find.text('Sin definir'), findsOneWidget);
+  });
+
+  EventDetail evento(EstadoEvento estado) => EventDetail(
+    id: _id,
+    type: 'boda',
+    date: DateTime.utc(2026, 12, 12),
+    status: estado,
+    clientName: 'Ana López',
+  );
+
+  testWidgets('Mover a la siguiente etapa llama al servidor', (tester) async {
+    EstadoEvento? pedido;
+    await tester.pumpWidget(
+      _app(evento(EstadoEvento.prospecto), (id, hacia, motivo) async {
+        pedido = hacia;
+        return evento(hacia);
+      }),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Mover a Cotizado'));
+    await tester.pumpAndSettle();
+
+    expect(pedido, EstadoEvento.cotizado);
+  });
+
+  testWidgets('Marcar como Perdido exige el motivo', (tester) async {
+    String? motivoEnviado;
+    await tester.pumpWidget(
+      _app(evento(EstadoEvento.cotizado), (id, hacia, motivo) async {
+        motivoEnviado = motivo;
+        return evento(hacia);
+      }),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Marcar como Perdido'));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'Marcar como Perdido'),
+          )
+          .onPressed,
+      isNull,
+    );
+
+    await tester.enterText(find.byType(TextField), 'Eligió otro salón');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Marcar como Perdido'));
+    await tester.pumpAndSettle();
+
+    expect(motivoEnviado, 'Eligió otro salón');
+  });
+
+  testWidgets('un evento realizado no ofrece cambios de etapa', (tester) async {
+    await tester.pumpWidget(_app(evento(EstadoEvento.realizado)));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Mover a'), findsNothing);
+    expect(find.text('Marcar como Perdido'), findsNothing);
   });
 }
