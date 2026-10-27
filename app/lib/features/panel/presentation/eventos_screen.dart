@@ -1,6 +1,7 @@
 import 'package:aether_client/aether_client.dart';
-import 'package:dominio/dominio.dart' show formatoFechaEvento;
+import 'package:dominio/dominio.dart' show formatoFechaEvento, formatoMxn;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
@@ -21,14 +22,60 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
   String _busqueda = '';
   FiltroEtapa _filtro = const FiltroEtapa.activos();
   bool _calendario = false;
+  String? _tipo;
+  UuidValue? _coordinador;
+
+  Future<void> _exportar(List<EventSummary> visibles) async {
+    final mensajes = ScaffoldMessenger.of(context);
+    final conMontos = ref.read(yoProvider).value?.role == Role.adminPlaneador;
+    await Clipboard.setData(
+      ClipboardData(text: csvDeEventos(visibles, conMontos: conMontos)),
+    );
+    mensajes.showSnackBar(
+      SnackBar(
+        content: Text(
+          '${visibles.length} eventos copiados: pégalos en Excel o Google Sheets.',
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final eventos = ref.watch(eventosProvider);
+    final hoy = DateTime.now();
+    final citas =
+        ref
+            .watch(
+              citasProvider((
+                desde: DateTime(hoy.year, hoy.month - 1),
+                hasta: DateTime(hoy.year, hoy.month + 13),
+              )),
+            )
+            .value ??
+        const <CitaInfo>[];
     return Scaffold(
       appBar: AppBar(
         title: const Text('Eventos'),
         actions: [
+          IconButton(
+            tooltip: 'Exportar a Excel',
+            onPressed: () {
+              final lista = ref.read(eventosProvider).value;
+              if (lista != null) {
+                _exportar(
+                  filtrarEventos(
+                    lista,
+                    busqueda: _busqueda,
+                    filtro: _filtro,
+                    tipo: _tipo,
+                    coordinadorId: _coordinador,
+                  ),
+                );
+              }
+            },
+            icon: const Icon(Icons.file_download_outlined),
+          ),
           IconButton(
             tooltip: _calendario ? 'Ver lista' : 'Ver calendario',
             onPressed: () => setState(() => _calendario = !_calendario),
@@ -70,7 +117,17 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
                 lista,
                 busqueda: _busqueda,
                 filtro: _filtro,
+                tipo: _tipo,
+                coordinadorId: _coordinador,
               );
+              final admin =
+                  ref.watch(yoProvider).value?.role == Role.adminPlaneador;
+              final tipos = {for (final e in lista) e.type}.toList()..sort();
+              final coordinadores = {
+                for (final e in lista)
+                  if (e.coordinatorId != null)
+                    e.coordinatorId!: e.coordinatorName ?? '',
+              };
               return Column(
                 children: [
                   _Filtros(
@@ -78,10 +135,57 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
                     alBuscar: (t) => setState(() => _busqueda = t),
                     alFiltrar: (f) => setState(() => _filtro = f),
                   ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Wrap(
+                      spacing: 12,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        DropdownButton<String?>(
+                          value: _tipo,
+                          hint: const Text('Tipo'),
+                          items: [
+                            const DropdownMenuItem(
+                              value: null,
+                              child: Text('Todos los tipos'),
+                            ),
+                            for (final t in tipos)
+                              DropdownMenuItem(
+                                value: t,
+                                child: Text(etiquetaTipoEvento(t)),
+                              ),
+                          ],
+                          onChanged: (v) => setState(() => _tipo = v),
+                        ),
+                        if (coordinadores.isNotEmpty)
+                          DropdownButton<UuidValue?>(
+                            value: _coordinador,
+                            hint: const Text('Coordinador'),
+                            items: [
+                              const DropdownMenuItem(
+                                value: null,
+                                child: Text('Todos los coordinadores'),
+                              ),
+                              for (final c in coordinadores.entries)
+                                DropdownMenuItem(
+                                  value: c.key,
+                                  child: Text(c.value),
+                                ),
+                            ],
+                            onChanged: (v) => setState(() => _coordinador = v),
+                          ),
+                        Text(
+                          '${visibles.length} eventos'
+                          '${admin ? ' · ${formatoMxn(totalCotizado(visibles))} cotizado' : ''}',
+                        ),
+                      ],
+                    ),
+                  ),
                   Expanded(
                     child: _calendario
                         ? CalendarioEventos(
                             eventos: visibles,
+                            citas: citas,
                             alAbrirEvento: (e) =>
                                 context.go('/panel/eventos/${e.id}'),
                             alTocarDia: (d) => context.go(
@@ -144,7 +248,7 @@ class _Filtros extends StatelessWidget {
             onChanged: alBuscar,
             textInputAction: TextInputAction.search,
             decoration: const InputDecoration(
-              hintText: 'Cliente o lugar',
+              hintText: 'Cliente, lugar o teléfono',
               prefixIcon: Icon(Icons.search),
             ),
           ),
@@ -192,7 +296,21 @@ class _TarjetaEvento extends StatelessWidget {
         title: Text(
           '${etiquetaTipoEvento(evento.type)} · ${evento.clientName}',
         ),
-        subtitle: Text(detalle),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(detalle),
+            if (evento.quotedTotal != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                '${formatoMxn(evento.quotedTotal!)} · pagado '
+                '${formatoMxn(evento.paidAmount ?? 0)}',
+              ),
+              const SizedBox(height: 4),
+              LinearProgressIndicator(value: fraccionPagada(evento)),
+            ],
+          ],
+        ),
         trailing: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(

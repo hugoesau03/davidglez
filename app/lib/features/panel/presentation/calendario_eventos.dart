@@ -46,6 +46,19 @@ Map<int, List<EventSummary>> eventosDelMes(
   return porDia;
 }
 
+/// Citas del mes agrupadas por día del mes (hora local); sin canceladas.
+Map<int, List<CitaInfo>> citasDelMes(List<CitaInfo> citas, int anio, int mes) {
+  final porDia = <int, List<CitaInfo>>{};
+  for (final c in citas) {
+    if (c.appointment.status == EstadoCita.cancelada) continue;
+    final f = c.appointment.startsAt.toLocal();
+    if (f.year == anio && f.month == mes) {
+      porDia.putIfAbsent(f.day, () => []).add(c);
+    }
+  }
+  return porDia;
+}
+
 /// P3 · Eventos en calendario mensual. En celular se muestra como lista
 /// por día.
 class CalendarioEventos extends StatefulWidget {
@@ -55,9 +68,11 @@ class CalendarioEventos extends StatefulWidget {
     required this.alAbrirEvento,
     required this.alTocarDia,
     this.mesInicial,
+    this.citas = const [],
   });
 
   final List<EventSummary> eventos;
+  final List<CitaInfo> citas;
   final ValueChanged<EventSummary> alAbrirEvento;
   final ValueChanged<DateTime> alTocarDia;
   final DateTime? mesInicial;
@@ -82,6 +97,7 @@ class _CalendarioEventosState extends State<CalendarioEventos> {
   @override
   Widget build(BuildContext context) {
     final porDia = eventosDelMes(widget.eventos, _mes.year, _mes.month);
+    final citasDia = citasDelMes(widget.citas, _mes.year, _mes.month);
     return Column(
       children: [
         Row(
@@ -110,12 +126,14 @@ class _CalendarioEventosState extends State<CalendarioEventos> {
                 ? _Cuadricula(
                     mes: _mes,
                     porDia: porDia,
+                    citasDia: citasDia,
                     alAbrirEvento: widget.alAbrirEvento,
                     alTocarDia: widget.alTocarDia,
                   )
                 : _ListaPorDia(
                     mes: _mes,
                     porDia: porDia,
+                    citasDia: citasDia,
                     alAbrirEvento: widget.alAbrirEvento,
                   ),
           ),
@@ -159,11 +177,13 @@ class _Cuadricula extends StatelessWidget {
   const _Cuadricula({
     required this.mes,
     required this.porDia,
+    required this.citasDia,
     required this.alAbrirEvento,
     required this.alTocarDia,
   });
 
   final DateTime mes;
+  final Map<int, List<CitaInfo>> citasDia;
   final Map<int, List<EventSummary>> porDia;
   final ValueChanged<EventSummary> alAbrirEvento;
   final ValueChanged<DateTime> alTocarDia;
@@ -195,6 +215,7 @@ class _Cuadricula extends StatelessWidget {
                           child: _Celda(
                             dia: celdas[f * 7 + c],
                             eventos: porDia[celdas[f * 7 + c]?.day] ?? const [],
+                            citas: citasDia[celdas[f * 7 + c]?.day] ?? const [],
                             colores: colores,
                             alAbrirEvento: alAbrirEvento,
                             alTocarDia: alTocarDia,
@@ -215,12 +236,14 @@ class _Celda extends StatelessWidget {
   const _Celda({
     required this.dia,
     required this.eventos,
+    required this.citas,
     required this.colores,
     required this.alAbrirEvento,
     required this.alTocarDia,
   });
 
   final DateTime? dia;
+  final List<CitaInfo> citas;
   final List<EventSummary> eventos;
   final ColorScheme colores;
   final ValueChanged<EventSummary> alAbrirEvento;
@@ -267,6 +290,20 @@ class _Celda extends StatelessWidget {
               ),
             if (eventos.length > 3)
               Text('+${eventos.length - 3} más', style: texto),
+            if (citas.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Row(
+                  children: [
+                    const Icon(Icons.event_note, size: 12),
+                    const SizedBox(width: 2),
+                    Text(
+                      citas.length == 1 ? '1 cita' : '${citas.length} citas',
+                      style: texto,
+                    ),
+                  ],
+                ),
+              ),
           ],
         ),
       ),
@@ -278,19 +315,21 @@ class _ListaPorDia extends StatelessWidget {
   const _ListaPorDia({
     required this.mes,
     required this.porDia,
+    required this.citasDia,
     required this.alAbrirEvento,
   });
 
   final DateTime mes;
+  final Map<int, List<CitaInfo>> citasDia;
   final Map<int, List<EventSummary>> porDia;
   final ValueChanged<EventSummary> alAbrirEvento;
 
   @override
   Widget build(BuildContext context) {
-    if (porDia.isEmpty) {
+    if (porDia.isEmpty && citasDia.isEmpty) {
       return const Center(child: Text('Sin eventos este mes.'));
     }
-    final dias = porDia.keys.toList()..sort();
+    final dias = {...porDia.keys, ...citasDia.keys}.toList()..sort();
     final colores = Theme.of(context).colorScheme;
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -303,7 +342,21 @@ class _ListaPorDia extends StatelessWidget {
               style: Theme.of(context).textTheme.titleSmall,
             ),
           ),
-          for (final e in porDia[d]!)
+          for (final c in citasDia[d] ?? const <CitaInfo>[])
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.event_note, size: 18),
+                title: Text(
+                  '${c.appointment.title}'
+                  '${c.clientName == null ? '' : ' · ${c.clientName}'}',
+                ),
+                subtitle: Text(
+                  'Cita · ${c.appointment.startsAt.toLocal().hour.toString().padLeft(2, '0')}:'
+                  '${c.appointment.startsAt.toLocal().minute.toString().padLeft(2, '0')}',
+                ),
+              ),
+            ),
+          for (final e in porDia[d] ?? const <EventSummary>[])
             Card(
               child: ListTile(
                 onTap: () => alAbrirEvento(e),
