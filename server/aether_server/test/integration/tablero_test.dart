@@ -107,5 +107,54 @@ void main() {
         expect(resumen.upcoming, hasLength(2));
       },
     );
+
+    test(
+      'when there are pending proposals and overdue payments then the admin sees them and the coordinator does not see money',
+      () async {
+        final session = sessionBuilder.build();
+        final e = await Escenario.sembrar(session, 'tablero-pend');
+        await QuoteChangeRequest.db.insertRow(
+          session,
+          QuoteChangeRequest(
+            tenantId: e.tenant.id!,
+            eventId: e.evento.id!,
+            proposal: '{}',
+            description: 'x',
+            total: 100,
+          ),
+        );
+        await EventPayment.db.insertRow(
+          session,
+          EventPayment(
+            tenantId: e.tenant.id!,
+            eventId: e.evento.id!,
+            concept: 'Anticipo',
+            amount: 500000,
+            dueDate: DateTime.utc(2020),
+          ),
+        );
+        await EventPayment.db.insertRow(
+          session,
+          EventPayment(
+            tenantId: e.tenant.id!,
+            eventId: e.evento.id!,
+            concept: 'Futuro',
+            amount: 100,
+            dueDate: DateTime.utc(2999),
+          ),
+        );
+
+        final admin = await endpoints.tablero.resumen(
+          como(sessionBuilder, e.admin),
+        );
+        final coord = await endpoints.tablero.resumen(
+          como(sessionBuilder, e.coordinador),
+        );
+
+        expect(admin.pendingChanges, 1);
+        expect(admin.overduePayments, 500000);
+        expect(coord.overduePayments, isNull);
+      },
+    );
   });
 }

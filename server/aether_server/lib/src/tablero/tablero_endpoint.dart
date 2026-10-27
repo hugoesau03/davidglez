@@ -50,6 +50,10 @@ class TableroEndpoint extends Endpoint {
       monthRevenue: ctx.veCostos
           ? await _ingresosDelMes(session, ctx.tenantId, ahora)
           : null,
+      pendingChanges: await _cambiosPendientes(session, ctx, soloAsignados),
+      overduePayments: ctx.veCostos
+          ? await _pagosVencidos(session, ctx.tenantId, hoy)
+          : null,
       upcoming: [
         for (final e in proximos)
           ProximoEvento(
@@ -62,6 +66,43 @@ class TableroEndpoint extends Endpoint {
           ),
       ],
     );
+  }
+
+  Future<int> _cambiosPendientes(
+    Session session,
+    ContextoEquipo ctx,
+    bool soloAsignados,
+  ) async {
+    final pendientes = await QuoteChangeRequest.db.find(
+      session,
+      where: (t) =>
+          t.tenantId.equals(ctx.tenantId) &
+          t.status.equals(EstadoCambio.pendiente),
+    );
+    if (!soloAsignados || pendientes.isEmpty) return pendientes.length;
+    final mios = await Event.db.find(
+      session,
+      where: (t) =>
+          t.tenantId.equals(ctx.tenantId) &
+          t.coordinatorUserId.equals(ctx.userId),
+    );
+    final ids = mios.map((e) => e.id).toSet();
+    return pendientes.where((c) => ids.contains(c.eventId)).length;
+  }
+
+  Future<int> _pagosVencidos(
+    Session session,
+    UuidValue tenantId,
+    DateTime hoy,
+  ) async {
+    final vencidos = await EventPayment.db.find(
+      session,
+      where: (t) =>
+          t.tenantId.equals(tenantId) &
+          t.status.equals(EstadoPago.pendiente) &
+          (t.dueDate < hoy),
+    );
+    return vencidos.fold<int>(0, (s, p) => s + p.amount);
   }
 
   Future<int> _ingresosDelMes(

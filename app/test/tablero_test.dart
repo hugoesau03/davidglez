@@ -25,12 +25,16 @@ Widget _app(TableroResumen resumen) => ProviderScope(
 
 TableroResumen _resumen({
   int? ingresos,
+  int pendientes = 0,
+  int? vencidos,
   List<ProximoEvento> proximos = const [],
 }) => TableroResumen(
   activeEvents: 5,
   prospects: 12,
   completedEvents: 18,
   monthRevenue: ingresos,
+  pendingChanges: pendientes,
+  overduePayments: vencidos,
   upcoming: proximos,
 );
 
@@ -87,5 +91,18 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('muestra por aprobar y pagos vencidos solo si hay', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(_resumen(ingresos: 100, pendientes: 2, vencidos: 500000)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Por aprobar'), findsOneWidget);
+    expect(find.text('Pagos vencidos'), findsOneWidget);
+    expect(find.text(r'$5,000'), findsWidgets);
   });
 }

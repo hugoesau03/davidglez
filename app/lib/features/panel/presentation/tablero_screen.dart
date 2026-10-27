@@ -128,6 +128,18 @@ class _ContenidoTablero extends StatelessWidget {
           valor: formatoPesos(resumen.monthRevenue!),
           icono: Icons.payments_outlined,
         ),
+      if (resumen.pendingChanges > 0)
+        _Indicador(
+          etiqueta: 'Por aprobar',
+          valor: '${resumen.pendingChanges}',
+          icono: Icons.pending_actions_outlined,
+        ),
+      if (resumen.overduePayments != null && resumen.overduePayments! > 0)
+        _Indicador(
+          etiqueta: 'Pagos vencidos',
+          valor: formatoPesos(resumen.overduePayments!),
+          icono: Icons.warning_amber_outlined,
+        ),
       _Indicador(
         etiqueta: 'Eventos realizados',
         valor: '${resumen.completedEvents}',

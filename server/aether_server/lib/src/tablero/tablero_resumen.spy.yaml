@@ -9,4 +9,9 @@ fields:
   ### Centavos. Total de cotizaciones aceptadas este mes (mientras no exista
   ### el módulo de pagos). Nulo para quien no ve montos (coordinador).
   monthRevenue: int?
+  ### Propuestas de cotización del cliente que esperan aprobación.
+  pendingChanges: int
+  ### Centavos. Pagos pendientes con fecha límite vencida. Nulo para quien no
+  ### ve montos (coordinador).
+  overduePayments: int?
   upcoming: List<ProximoEvento>

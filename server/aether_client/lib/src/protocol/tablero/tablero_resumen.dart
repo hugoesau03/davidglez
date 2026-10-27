@@ -22,6 +22,8 @@ abstract class TableroResumen
     required this.prospects,
     required this.completedEvents,
     this.monthRevenue,
+    required this.pendingChanges,
+    this.overduePayments,
     required this.upcoming,
   });
 
@@ -30,6 +32,8 @@ abstract class TableroResumen
     required int prospects,
     required int completedEvents,
     int? monthRevenue,
+    required int pendingChanges,
+    int? overduePayments,
     required List<_iu6x1eh0.ProximoEvento> upcoming,
   }) = _TableroResumenImpl;
 
@@ -39,6 +43,8 @@ abstract class TableroResumen
       prospects: jsonSerialization['prospects'] as int,
       completedEvents: jsonSerialization['completedEvents'] as int,
       monthRevenue: jsonSerialization['monthRevenue'] as int?,
+      pendingChanges: jsonSerialization['pendingChanges'] as int,
+      overduePayments: jsonSerialization['overduePayments'] as int?,
       upcoming: _i4vlbx5d.Protocol().deserialize<List<_iu6x1eh0.ProximoEvento>>(
         jsonSerialization['upcoming'],
       ),
@@ -56,6 +62,13 @@ abstract class TableroResumen
   /// el módulo de pagos). Nulo para quien no ve montos (coordinador).
   int? monthRevenue;
 
+  /// Propuestas de cotización del cliente que esperan aprobación.
+  int pendingChanges;
+
+  /// Centavos. Pagos pendientes con fecha límite vencida. Nulo para quien no
+  /// ve montos (coordinador).
+  int? overduePayments;
+
   List<_iu6x1eh0.ProximoEvento> upcoming;
 
   /// Returns a shallow copy of this [TableroResumen]
@@ -66,6 +79,8 @@ abstract class TableroResumen
     int? prospects,
     int? completedEvents,
     int? monthRevenue,
+    int? pendingChanges,
+    int? overduePayments,
     List<_iu6x1eh0.ProximoEvento>? upcoming,
   });
   @override
@@ -76,6 +91,8 @@ abstract class TableroResumen
       'prospects': prospects,
       'completedEvents': completedEvents,
       if (monthRevenue != null) 'monthRevenue': monthRevenue,
+      'pendingChanges': pendingChanges,
+      if (overduePayments != null) 'overduePayments': overduePayments,
       'upcoming': upcoming.toJson(valueToJson: (v) => v.toJson()),
     };
   }
@@ -88,6 +105,8 @@ abstract class TableroResumen
       'prospects': prospects,
       'completedEvents': completedEvents,
       if (monthRevenue != null) 'monthRevenue': monthRevenue,
+      'pendingChanges': pendingChanges,
+      if (overduePayments != null) 'overduePayments': overduePayments,
       'upcoming': upcoming.toJson(valueToJson: (v) => v.toJsonForProtocol()),
     };
   }
@@ -106,12 +125,16 @@ class _TableroResumenImpl extends TableroResumen {
     required int prospects,
     required int completedEvents,
     int? monthRevenue,
+    required int pendingChanges,
+    int? overduePayments,
     required List<_iu6x1eh0.ProximoEvento> upcoming,
   }) : super._(
          activeEvents: activeEvents,
          prospects: prospects,
          completedEvents: completedEvents,
          monthRevenue: monthRevenue,
+         pendingChanges: pendingChanges,
+         overduePayments: overduePayments,
          upcoming: upcoming,
        );
 
@@ -124,6 +147,8 @@ class _TableroResumenImpl extends TableroResumen {
     int? prospects,
     int? completedEvents,
     Object? monthRevenue = _Undefined,
+    int? pendingChanges,
+    Object? overduePayments = _Undefined,
     List<_iu6x1eh0.ProximoEvento>? upcoming,
   }) {
     return TableroResumen(
@@ -131,6 +156,10 @@ class _TableroResumenImpl extends TableroResumen {
       prospects: prospects ?? this.prospects,
       completedEvents: completedEvents ?? this.completedEvents,
       monthRevenue: monthRevenue is int? ? monthRevenue : this.monthRevenue,
+      pendingChanges: pendingChanges ?? this.pendingChanges,
+      overduePayments: overduePayments is int?
+          ? overduePayments
+          : this.overduePayments,
       upcoming: upcoming ?? this.upcoming.map((e0) => e0.copyWith()).toList(),
     );
   }
