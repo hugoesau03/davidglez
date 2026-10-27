@@ -36,3 +36,5 @@ fields:
   depositHint: int?
   ### Lugares totales que puede repartir entre sus invitados; nulo = sin tope.
   guestsQuota: int?
+  ### WhatsApp del planeador para escribirle desde el portal.
+  contactWhatsapp: String?

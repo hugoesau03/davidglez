@@ -47,6 +47,7 @@ abstract class PortalEvent
     this.nextAppointment,
     this.depositHint,
     this.guestsQuota,
+    this.contactWhatsapp,
   });
 
   factory PortalEvent({
@@ -70,6 +71,7 @@ abstract class PortalEvent
     _iv834iyp.PortalCita? nextAppointment,
     int? depositHint,
     int? guestsQuota,
+    String? contactWhatsapp,
   }) = _PortalEventImpl;
 
   factory PortalEvent.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -125,6 +127,7 @@ abstract class PortalEvent
             ),
       depositHint: jsonSerialization['depositHint'] as int?,
       guestsQuota: jsonSerialization['guestsQuota'] as int?,
+      contactWhatsapp: jsonSerialization['contactWhatsapp'] as String?,
     );
   }
 
@@ -179,6 +182,9 @@ abstract class PortalEvent
   /// Lugares totales que puede repartir entre sus invitados; nulo = sin tope.
   int? guestsQuota;
 
+  /// WhatsApp del planeador para escribirle desde el portal.
+  String? contactWhatsapp;
+
   /// Returns a shallow copy of this [PortalEvent]
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
@@ -203,6 +209,7 @@ abstract class PortalEvent
     _iv834iyp.PortalCita? nextAppointment,
     int? depositHint,
     int? guestsQuota,
+    String? contactWhatsapp,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -228,6 +235,7 @@ abstract class PortalEvent
       if (nextAppointment != null) 'nextAppointment': nextAppointment?.toJson(),
       if (depositHint != null) 'depositHint': depositHint,
       if (guestsQuota != null) 'guestsQuota': guestsQuota,
+      if (contactWhatsapp != null) 'contactWhatsapp': contactWhatsapp,
     };
   }
 
@@ -259,6 +267,7 @@ abstract class PortalEvent
         'nextAppointment': nextAppointment?.toJsonForProtocol(),
       if (depositHint != null) 'depositHint': depositHint,
       if (guestsQuota != null) 'guestsQuota': guestsQuota,
+      if (contactWhatsapp != null) 'contactWhatsapp': contactWhatsapp,
     };
   }
 
@@ -292,6 +301,7 @@ class _PortalEventImpl extends PortalEvent {
     _iv834iyp.PortalCita? nextAppointment,
     int? depositHint,
     int? guestsQuota,
+    String? contactWhatsapp,
   }) : super._(
          eventId: eventId,
          tenantName: tenantName,
@@ -313,6 +323,7 @@ class _PortalEventImpl extends PortalEvent {
          nextAppointment: nextAppointment,
          depositHint: depositHint,
          guestsQuota: guestsQuota,
+         contactWhatsapp: contactWhatsapp,
        );
 
   /// Returns a shallow copy of this [PortalEvent]
@@ -340,6 +351,7 @@ class _PortalEventImpl extends PortalEvent {
     Object? nextAppointment = _Undefined,
     Object? depositHint = _Undefined,
     Object? guestsQuota = _Undefined,
+    Object? contactWhatsapp = _Undefined,
   }) {
     return PortalEvent(
       eventId: eventId ?? this.eventId,
@@ -372,6 +384,9 @@ class _PortalEventImpl extends PortalEvent {
           : this.nextAppointment?.copyWith(),
       depositHint: depositHint is int? ? depositHint : this.depositHint,
       guestsQuota: guestsQuota is int? ? guestsQuota : this.guestsQuota,
+      contactWhatsapp: contactWhatsapp is String?
+          ? contactWhatsapp
+          : this.contactWhatsapp,
     );
   }
 }

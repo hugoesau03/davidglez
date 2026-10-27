@@ -90,6 +90,7 @@ class PortalEndpoint extends Endpoint {
       nextAppointment: await _proximaCita(session, evento),
       depositHint: await _anticipoSugerido(session, evento, tenant),
       guestsQuota: await cupoDeInvitados(session, evento),
+      contactWhatsapp: tenant.siteWhatsapp,
       tasks: [
         for (final t in ordenarPendientes(
           await EventTask.db.find(
