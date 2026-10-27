@@ -325,3 +325,28 @@ class GestionCitas {
 }
 
 final gestionCitasProvider = Provider<GestionCitas>(GestionCitas.new);
+
+/// Inventario con disponibilidad en [fecha] (medianoche UTC).
+final inventarioProvider = FutureProvider.autoDispose
+    .family<List<DisponibilidadArticulo>, DateTime>(
+      (ref, fecha) => client.inventario.listar(fecha),
+    );
+
+final guardarArticuloProvider =
+    Provider<
+      Future<void> Function(UuidValue?, String, String?, int, int, int, bool)
+    >(
+      (ref) =>
+          (id, nombre, categoria, total, costo, mantenimiento, activo) async {
+            await client.inventario.guardar(
+              id,
+              nombre,
+              categoria,
+              total,
+              costo,
+              mantenimiento,
+              activo,
+            );
+            ref.invalidate(inventarioProvider);
+          },
+    );
