@@ -1,0 +1,79 @@
+// Cliente HTTP de los endpoints públicos de Serverpod. La página web no tiene
+// lógica de negocio: solo lee datos públicos y envía el registro.
+
+const API_URL = process.env.API_URL ?? "http://localhost:8080";
+
+export type Marca = {
+  tenantName: string;
+  logoUrl?: string;
+  primaryColor?: string;
+  secondaryColor?: string;
+};
+
+export type CategoriaPublica = {
+  name: string;
+  imageUrl?: string;
+  optionCount: number;
+  fromPrice?: number;
+  examples: string[];
+};
+
+export type Registro = {
+  name: string;
+  phone: string;
+  email?: string;
+  type: string;
+  date: string;
+  guests?: number;
+  place?: string;
+  comments?: string;
+};
+
+export class ErrorApi extends Error {
+  constructor(
+    public code: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+async function llamar<T>(
+  endpoint: string,
+  method: string,
+  params: Record<string, unknown>,
+  revalidate = 60,
+): Promise<T> {
+  const respuesta = await fetch(`${API_URL}/${endpoint}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ method, ...params }),
+    next: { revalidate },
+  });
+  const texto = await respuesta.text();
+  if (!respuesta.ok) {
+    let codigo = "error";
+    let mensaje = "No pudimos completar la solicitud.";
+    try {
+      const cuerpo = JSON.parse(texto) as { code?: string; message?: string };
+      codigo = cuerpo.code ?? codigo;
+      mensaje = cuerpo.message ?? mensaje;
+    } catch {
+      // Respuesta que no es JSON: se queda el mensaje genérico.
+    }
+    throw new ErrorApi(codigo, mensaje);
+  }
+  return JSON.parse(texto) as T;
+}
+
+export const marca = (tenant: string) =>
+  llamar<Marca>("registro", "marca", { tenant });
+
+export const categorias = (tenant: string) =>
+  llamar<CategoriaPublica[]>("registro", "categorias", { tenant });
+
+export const fechaOcupada = (tenant: string, fecha: string) =>
+  llamar<boolean>("registro", "fechaOcupada", { tenant, fecha }, 0);
+
+export const registrar = (tenant: string, datos: Registro) =>
+  llamar<{ token: string }>("registro", "registrar", { tenant, datos }, 0);
