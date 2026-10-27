@@ -232,4 +232,28 @@ void main() {
       expect(legibleConTextoBlanco('rojo'), isTrue);
     });
   });
+
+  group('montos escritos', () {
+    test('convierte pesos a centavos', () {
+      expect(centavosDeTexto('350'), 35000);
+      expect(centavosDeTexto(r'$1,500.50'), 150050);
+      expect(centavosDeTexto('12.5'), 1250);
+      expect(centavosDeTexto(' 0 '), 0);
+    });
+
+    test('rechaza lo que no es un monto', () {
+      expect(centavosDeTexto(null), isNull);
+      expect(centavosDeTexto(''), isNull);
+      expect(centavosDeTexto('-5'), isNull);
+      expect(centavosDeTexto('abc'), isNull);
+      expect(centavosDeTexto('1.234'), isNull);
+    });
+
+    test('muestra centavos como pesos editables', () {
+      expect(pesosEditables(35000), '350');
+      expect(pesosEditables(150050), '1500.50');
+      expect(pesosEditables(1205), '12.05');
+      expect(centavosDeTexto(pesosEditables(1205)), 1205);
+    });
+  });
 }

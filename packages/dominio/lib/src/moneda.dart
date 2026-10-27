@@ -30,3 +30,24 @@ String formatoPesos(int centavos) {
   final texto = formatoMxn(redondeado);
   return texto.substring(0, texto.length - 3);
 }
+
+/// Pesos escritos por una persona ("1,500.50", "$350", "350.5") a centavos,
+/// o nulo si no es un monto válido (negativo, letras o más de 2 decimales).
+int? centavosDeTexto(String? entrada) {
+  if (entrada == null) return null;
+  final limpio = entrada.replaceAll(RegExp(r'[\s$,]'), '');
+  final partes = RegExp(r'^(\d+)(?:\.(\d{1,2}))?$').firstMatch(limpio);
+  if (partes == null) return null;
+  final pesos = int.parse(partes.group(1)!);
+  final centavos = int.parse((partes.group(2) ?? '').padRight(2, '0'));
+  return pesos * 100 + centavos;
+}
+
+/// Centavos como pesos editables, sin símbolo ni separadores: `150050` ->
+/// `"1500.50"`, `35000` -> `"350"`.
+String pesosEditables(int centavos) {
+  final pesos = centavos ~/ 100;
+  final resto = centavos % 100;
+  if (resto == 0) return '$pesos';
+  return '$pesos.${resto.toString().padLeft(2, '0')}';
+}
