@@ -32,6 +32,8 @@ abstract class Event
     required this.date,
     this.place,
     _iyv6fwux.EstadoEvento? status,
+    this.guests,
+    this.notes,
     this.coordinatorUserId,
     this.coordinator,
     this.quoteFormId,
@@ -54,6 +56,8 @@ abstract class Event
     required DateTime date,
     String? place,
     _iyv6fwux.EstadoEvento? status,
+    int? guests,
+    String? notes,
     _is.UuidValue? coordinatorUserId,
     _ispn7qta.AppUser? coordinator,
     _is.UuidValue? quoteFormId,
@@ -93,6 +97,8 @@ abstract class Event
           : _iyv6fwux.EstadoEvento.fromJson(
               (jsonSerialization['status'] as String),
             ),
+      guests: jsonSerialization['guests'] as int?,
+      notes: jsonSerialization['notes'] as String?,
       coordinatorUserId: jsonSerialization['coordinatorUserId'] == null
           ? null
           : _is.UuidValueJsonExtension.fromJson(
@@ -153,6 +159,11 @@ abstract class Event
 
   _iyv6fwux.EstadoEvento status;
 
+  /// Invitados aproximados y comentarios que dejó el prospecto al registrarse.
+  int? guests;
+
+  String? notes;
+
   _is.UuidValue? coordinatorUserId;
 
   _ispn7qta.AppUser? coordinator;
@@ -187,6 +198,8 @@ abstract class Event
     DateTime? date,
     String? place,
     _iyv6fwux.EstadoEvento? status,
+    int? guests,
+    String? notes,
     _is.UuidValue? coordinatorUserId,
     _ispn7qta.AppUser? coordinator,
     _is.UuidValue? quoteFormId,
@@ -209,6 +222,8 @@ abstract class Event
       'date': date.toJson(),
       if (place != null) 'place': place,
       'status': status.toJson(),
+      if (guests != null) 'guests': guests,
+      if (notes != null) 'notes': notes,
       if (coordinatorUserId != null)
         'coordinatorUserId': coordinatorUserId?.toJson(),
       if (coordinator != null) 'coordinator': coordinator?.toJson(),
@@ -235,6 +250,8 @@ abstract class Event
       'date': date.toJson(),
       if (place != null) 'place': place,
       'status': status.toJson(),
+      if (guests != null) 'guests': guests,
+      if (notes != null) 'notes': notes,
       if (coordinatorUserId != null)
         'coordinatorUserId': coordinatorUserId?.toJson(),
       if (coordinator != null) 'coordinator': coordinator?.toJsonForProtocol(),
@@ -299,6 +316,8 @@ class _EventImpl extends Event {
     required DateTime date,
     String? place,
     _iyv6fwux.EstadoEvento? status,
+    int? guests,
+    String? notes,
     _is.UuidValue? coordinatorUserId,
     _ispn7qta.AppUser? coordinator,
     _is.UuidValue? quoteFormId,
@@ -317,6 +336,8 @@ class _EventImpl extends Event {
          date: date,
          place: place,
          status: status,
+         guests: guests,
+         notes: notes,
          coordinatorUserId: coordinatorUserId,
          coordinator: coordinator,
          quoteFormId: quoteFormId,
@@ -341,6 +362,8 @@ class _EventImpl extends Event {
     DateTime? date,
     Object? place = _Undefined,
     _iyv6fwux.EstadoEvento? status,
+    Object? guests = _Undefined,
+    Object? notes = _Undefined,
     Object? coordinatorUserId = _Undefined,
     Object? coordinator = _Undefined,
     Object? quoteFormId = _Undefined,
@@ -362,6 +385,8 @@ class _EventImpl extends Event {
       date: date ?? this.date,
       place: place is String? ? place : this.place,
       status: status ?? this.status,
+      guests: guests is int? ? guests : this.guests,
+      notes: notes is String? ? notes : this.notes,
       coordinatorUserId: coordinatorUserId is _is.UuidValue?
           ? coordinatorUserId
           : this.coordinatorUserId,
@@ -420,6 +445,16 @@ class EventUpdateTable extends _is.UpdateTable<EventTable> {
     _iyv6fwux.EstadoEvento value,
   ) => _is.ColumnValue(
     table.status,
+    value,
+  );
+
+  _is.ColumnValue<int, int> guests(int? value) => _is.ColumnValue(
+    table.guests,
+    value,
+  );
+
+  _is.ColumnValue<String, String> notes(String? value) => _is.ColumnValue(
+    table.notes,
     value,
   );
 
@@ -491,6 +526,14 @@ class EventTable extends _is.Table<_is.UuidValue?> {
       _is.EnumSerialization.byName,
       hasDefault: true,
     );
+    guests = _is.ColumnInt(
+      'guests',
+      this,
+    );
+    notes = _is.ColumnString(
+      'notes',
+      this,
+    );
     coordinatorUserId = _is.ColumnUuid(
       'coordinatorUserId',
       this,
@@ -538,6 +581,11 @@ class EventTable extends _is.Table<_is.UuidValue?> {
   late final _is.ColumnString place;
 
   late final _is.ColumnEnum<_iyv6fwux.EstadoEvento> status;
+
+  /// Invitados aproximados y comentarios que dejó el prospecto al registrarse.
+  late final _is.ColumnInt guests;
+
+  late final _is.ColumnString notes;
 
   late final _is.ColumnUuid coordinatorUserId;
 
@@ -618,6 +666,8 @@ class EventTable extends _is.Table<_is.UuidValue?> {
     date,
     place,
     status,
+    guests,
+    notes,
     coordinatorUserId,
     quoteFormId,
     portalTokenHash,

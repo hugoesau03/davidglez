@@ -55,6 +55,8 @@ import 'quoting/rol_campo.dart' as _i3xhhcnk;
 import 'quoting/tipo_campo.dart' as _i16okwy3;
 import 'quoting/tipo_pricing_rule.dart' as _ibknuez2;
 import 'quoting/unidad_cobro.dart' as _irft92tb;
+import 'registro/registro_info.dart' as _ixbsb5ow;
+import 'registro/registro_prospecto.dart' as _itzvd3du;
 import 'tablero/proximo_evento.dart' as _indk6jky;
 import 'tablero/tablero_resumen.dart' as _id9l33lp;
 import 'tasks/event_task.dart' as _imswjo5r;
@@ -94,6 +96,8 @@ export 'quoting/rol_campo.dart';
 export 'quoting/tipo_campo.dart';
 export 'quoting/tipo_pricing_rule.dart';
 export 'quoting/unidad_cobro.dart';
+export 'registro/registro_info.dart';
+export 'registro/registro_prospecto.dart';
 export 'tablero/proximo_evento.dart';
 export 'tablero/tablero_resumen.dart';
 export 'tasks/event_task.dart';
@@ -233,6 +237,12 @@ class Protocol extends _isc.SerializationManager {
     if (t == _irft92tb.UnidadCobro) {
       return _irft92tb.UnidadCobro.fromJson(data) as T;
     }
+    if (t == _ixbsb5ow.RegistroInfo) {
+      return _ixbsb5ow.RegistroInfo.fromJson(data) as T;
+    }
+    if (t == _itzvd3du.RegistroProspecto) {
+      return _itzvd3du.RegistroProspecto.fromJson(data) as T;
+    }
     if (t == _indk6jky.ProximoEvento) {
       return _indk6jky.ProximoEvento.fromJson(data) as T;
     }
@@ -362,6 +372,13 @@ class Protocol extends _isc.SerializationManager {
     }
     if (t == _isc.getType<_irft92tb.UnidadCobro?>()) {
       return (data != null ? _irft92tb.UnidadCobro.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ixbsb5ow.RegistroInfo?>()) {
+      return (data != null ? _ixbsb5ow.RegistroInfo.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_itzvd3du.RegistroProspecto?>()) {
+      return (data != null ? _itzvd3du.RegistroProspecto.fromJson(data) : null)
+          as T;
     }
     if (t == _isc.getType<_indk6jky.ProximoEvento?>()) {
       return (data != null ? _indk6jky.ProximoEvento.fromJson(data) : null)
@@ -550,6 +567,8 @@ class Protocol extends _isc.SerializationManager {
       _i16okwy3.TipoCampo => 'TipoCampo',
       _ibknuez2.TipoPricingRule => 'TipoPricingRule',
       _irft92tb.UnidadCobro => 'UnidadCobro',
+      _ixbsb5ow.RegistroInfo => 'RegistroInfo',
+      _itzvd3du.RegistroProspecto => 'RegistroProspecto',
       _indk6jky.ProximoEvento => 'ProximoEvento',
       _id9l33lp.TableroResumen => 'TableroResumen',
       _imswjo5r.EventTask => 'EventTask',
@@ -635,6 +654,10 @@ class Protocol extends _isc.SerializationManager {
         return 'TipoPricingRule';
       case _irft92tb.UnidadCobro():
         return 'UnidadCobro';
+      case _ixbsb5ow.RegistroInfo():
+        return 'RegistroInfo';
+      case _itzvd3du.RegistroProspecto():
+        return 'RegistroProspecto';
       case _indk6jky.ProximoEvento():
         return 'ProximoEvento';
       case _id9l33lp.TableroResumen():
@@ -766,6 +789,12 @@ class Protocol extends _isc.SerializationManager {
     }
     if (dataClassName == 'UnidadCobro') {
       return deserialize<_irft92tb.UnidadCobro>(data['data']);
+    }
+    if (dataClassName == 'RegistroInfo') {
+      return deserialize<_ixbsb5ow.RegistroInfo>(data['data']);
+    }
+    if (dataClassName == 'RegistroProspecto') {
+      return deserialize<_itzvd3du.RegistroProspecto>(data['data']);
     }
     if (dataClassName == 'ProximoEvento') {
       return deserialize<_indk6jky.ProximoEvento>(data['data']);

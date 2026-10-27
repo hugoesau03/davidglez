@@ -1,0 +1,13 @@
+### Lo que escribe un prospecto en el link de registro (A4 / W4).
+class: RegistroProspecto
+
+fields:
+  name: String
+  phone: String
+  email: String?
+  type: String
+  ### Fecha tentativa, como medianoche UTC.
+  date: DateTime
+  guests: int?
+  place: String?
+  comments: String?

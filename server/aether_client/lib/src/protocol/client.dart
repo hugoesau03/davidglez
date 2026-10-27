@@ -35,6 +35,10 @@ import 'package:aether_client/src/protocol/quoting/quote_detail.dart'
     as _iphg37d0;
 import 'package:aether_client/src/protocol/quoting/quote_result.dart'
     as _i50v1oq7;
+import 'package:aether_client/src/protocol/registro/registro_info.dart'
+    as _ii5lx59t;
+import 'package:aether_client/src/protocol/registro/registro_prospecto.dart'
+    as _ipa1d5xx;
 import 'package:aether_client/src/protocol/tablero/tablero_resumen.dart'
     as _ixkxqf6p;
 import 'package:aether_client/src/protocol/tasks/event_task.dart' as _icjhlcs3;
@@ -586,6 +590,51 @@ class EndpointQuote extends _isc.EndpointRef {
       );
 }
 
+/// Registro público de prospectos (A4 / W4). No exige sesión: el planeador
+/// sale del subdominio del link y todo se limita a lo que un prospecto puede
+/// hacer (ver CLAUDE.md sección 10).
+/// {@category Endpoint}
+class EndpointRegistro extends _isc.EndpointRef {
+  EndpointRegistro(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'registro';
+
+  /// Marca del planeador para pintar la pantalla de registro.
+  _ida.Future<_ii5lx59t.RegistroInfo> marca(String tenant) =>
+      caller.callServerEndpoint<_ii5lx59t.RegistroInfo>(
+        'registro',
+        'marca',
+        {'tenant': tenant},
+      );
+
+  /// ¿Ya hay un evento confirmado ese día? Solo informa; el planeador decide.
+  _ida.Future<bool> fechaOcupada(
+    String tenant,
+    DateTime fecha,
+  ) => caller.callServerEndpoint<bool>(
+    'registro',
+    'fechaOcupada',
+    {
+      'tenant': tenant,
+      'fecha': fecha,
+    },
+  );
+
+  /// Crea cliente y evento en Prospecto y devuelve el link de su portal.
+  _ida.Future<_i2fgo7ie.PortalLink> registrar(
+    String tenant,
+    _ipa1d5xx.RegistroProspecto datos,
+  ) => caller.callServerEndpoint<_i2fgo7ie.PortalLink>(
+    'registro',
+    'registrar',
+    {
+      'tenant': tenant,
+      'datos': datos,
+    },
+  );
+}
+
 /// Resumen del tablero del planeador.
 /// {@category Endpoint}
 class EndpointTablero extends _isc.EndpointRef {
@@ -779,6 +828,7 @@ class Client extends _isc.ServerpodClientShared {
     greeting = EndpointGreeting(this);
     portal = EndpointPortal(this);
     quote = EndpointQuote(this);
+    registro = EndpointRegistro(this);
     tablero = EndpointTablero(this);
     tareas = EndpointTareas(this);
     tenantAdmin = EndpointTenantAdmin(this);
@@ -806,6 +856,8 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointQuote quote;
 
+  late final EndpointRegistro registro;
+
   late final EndpointTablero tablero;
 
   late final EndpointTareas tareas;
@@ -828,6 +880,7 @@ class Client extends _isc.ServerpodClientShared {
     'greeting': greeting,
     'portal': portal,
     'quote': quote,
+    'registro': registro,
     'tablero': tablero,
     'tareas': tareas,
     'tenantAdmin': tenantAdmin,

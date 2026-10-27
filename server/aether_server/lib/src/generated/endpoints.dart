@@ -16,6 +16,8 @@ import 'package:aether_server/src/generated/events/nuevo_evento.dart'
     as _il48ax7r;
 import 'package:aether_server/src/generated/quoting/quote_calculation_request.dart'
     as _itjv174v;
+import 'package:aether_server/src/generated/registro/registro_prospecto.dart'
+    as _igi34755;
 import 'package:aether_server/src/generated/users/role.dart' as _itrtqemb;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
@@ -30,6 +32,7 @@ import '../events/eventos_endpoint.dart' as _i2ft9i3g;
 import '../greetings/greeting_endpoint.dart' as _il624ik7;
 import '../portal/portal_endpoint.dart' as _iten501y;
 import '../quoting/quote_endpoint.dart' as _iekrs4o0;
+import '../registro/registro_endpoint.dart' as _it88tjyb;
 import '../tablero/tablero_endpoint.dart' as _isvp2l6f;
 import '../tasks/tareas_endpoint.dart' as _i17jotd2;
 import '../tenants/tenant_admin_endpoint.dart' as _i5h0u35m;
@@ -97,6 +100,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'quote',
+          null,
+        ),
+      'registro': _it88tjyb.RegistroEndpoint()
+        ..initialize(
+          server,
+          'registro',
           null,
         ),
       'tablero': _isvp2l6f.TableroEndpoint()
@@ -829,6 +838,81 @@ class Endpoints extends _is.EndpointDispatch {
                   (endpoints['quote'] as _iekrs4o0.QuoteEndpoint).rechazar(
                     session,
                     params['quoteId'],
+                  ),
+        ),
+      },
+    );
+    connectors['registro'] = _is.EndpointConnector(
+      name: 'registro',
+      endpoint: endpoints['registro']!,
+      methodConnectors: {
+        'marca': _is.MethodConnector(
+          name: 'marca',
+          params: {
+            'tenant': _is.ParameterDescription(
+              name: 'tenant',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['registro'] as _it88tjyb.RegistroEndpoint).marca(
+                    session,
+                    params['tenant'],
+                  ),
+        ),
+        'fechaOcupada': _is.MethodConnector(
+          name: 'fechaOcupada',
+          params: {
+            'tenant': _is.ParameterDescription(
+              name: 'tenant',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'fecha': _is.ParameterDescription(
+              name: 'fecha',
+              type: _is.getType<DateTime>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['registro'] as _it88tjyb.RegistroEndpoint)
+                  .fechaOcupada(
+                    session,
+                    params['tenant'],
+                    params['fecha'],
+                  ),
+        ),
+        'registrar': _is.MethodConnector(
+          name: 'registrar',
+          params: {
+            'tenant': _is.ParameterDescription(
+              name: 'tenant',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'datos': _is.ParameterDescription(
+              name: 'datos',
+              type: _is.getType<_igi34755.RegistroProspecto>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['registro'] as _it88tjyb.RegistroEndpoint)
+                  .registrar(
+                    session,
+                    params['tenant'],
+                    params['datos'],
                   ),
         ),
       },

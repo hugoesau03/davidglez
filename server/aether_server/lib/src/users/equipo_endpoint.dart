@@ -123,16 +123,16 @@ class EquipoEndpoint extends Endpoint {
     final ctx = await requerirEquipo(session);
     final evento = await eventoOperable(session, ctx, eventId);
 
-    final token = nuevoTokenDePortal();
+    final link = emitirLinkDePortal(session, evento.date);
+    final token = link.token;
+    final vence = link.expiresAt;
     final ahora = DateTime.now().toUtc();
-    final referencia = evento.date.isAfter(ahora) ? evento.date : ahora;
-    final vence = referencia.add(vigenciaDespuesDelEvento);
 
     await session.db.transaction((tx) async {
       await Event.db.updateRow(
         session,
         evento.copyWith(
-          portalTokenHash: hashDeTokenDePortal(session, token),
+          portalTokenHash: link.hash,
           portalTokenExpiresAt: vence,
           updatedAt: ahora,
         ),

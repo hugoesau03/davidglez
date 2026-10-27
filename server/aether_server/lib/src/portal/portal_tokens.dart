@@ -15,6 +15,22 @@ String nuevoTokenDePortal() {
   return base64Url.encode(bytes).replaceAll('=', '');
 }
 
+/// Un link de portal nuevo para un evento con fecha [fechaEvento]: el token en
+/// claro (solo para entregarlo), su HMAC para guardar y cuándo vence.
+({String token, String hash, DateTime expiresAt}) emitirLinkDePortal(
+  Session session,
+  DateTime fechaEvento,
+) {
+  final token = nuevoTokenDePortal();
+  final ahora = DateTime.now().toUtc();
+  final referencia = fechaEvento.isAfter(ahora) ? fechaEvento : ahora;
+  return (
+    token: token,
+    hash: hashDeTokenDePortal(session, token),
+    expiresAt: referencia.add(vigenciaDespuesDelEvento),
+  );
+}
+
 /// HMAC-SHA256 del token con `portalTokenHashPepper`. En la base de datos
 /// solo se guarda esto, así una copia de la base no da acceso a los portales.
 String hashDeTokenDePortal(Session session, String token) {

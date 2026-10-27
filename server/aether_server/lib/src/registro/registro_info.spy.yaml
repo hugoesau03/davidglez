@@ -1,0 +1,8 @@
+### Marca pública del planeador para la pantalla de registro (A4).
+class: RegistroInfo
+
+fields:
+  tenantName: String
+  logoUrl: String?
+  primaryColor: String?
+  secondaryColor: String?

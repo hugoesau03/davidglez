@@ -31,6 +31,8 @@ abstract class Event
     required this.date,
     this.place,
     _iyv6fwux.EstadoEvento? status,
+    this.guests,
+    this.notes,
     this.coordinatorUserId,
     this.coordinator,
     this.quoteFormId,
@@ -53,6 +55,8 @@ abstract class Event
     required DateTime date,
     String? place,
     _iyv6fwux.EstadoEvento? status,
+    int? guests,
+    String? notes,
     _isc.UuidValue? coordinatorUserId,
     _ispn7qta.AppUser? coordinator,
     _isc.UuidValue? quoteFormId,
@@ -92,6 +96,8 @@ abstract class Event
           : _iyv6fwux.EstadoEvento.fromJson(
               (jsonSerialization['status'] as String),
             ),
+      guests: jsonSerialization['guests'] as int?,
+      notes: jsonSerialization['notes'] as String?,
       coordinatorUserId: jsonSerialization['coordinatorUserId'] == null
           ? null
           : _isc.UuidValueJsonExtension.fromJson(
@@ -150,6 +156,11 @@ abstract class Event
 
   _iyv6fwux.EstadoEvento status;
 
+  /// Invitados aproximados y comentarios que dejó el prospecto al registrarse.
+  int? guests;
+
+  String? notes;
+
   _isc.UuidValue? coordinatorUserId;
 
   _ispn7qta.AppUser? coordinator;
@@ -181,6 +192,8 @@ abstract class Event
     DateTime? date,
     String? place,
     _iyv6fwux.EstadoEvento? status,
+    int? guests,
+    String? notes,
     _isc.UuidValue? coordinatorUserId,
     _ispn7qta.AppUser? coordinator,
     _isc.UuidValue? quoteFormId,
@@ -203,6 +216,8 @@ abstract class Event
       'date': date.toJson(),
       if (place != null) 'place': place,
       'status': status.toJson(),
+      if (guests != null) 'guests': guests,
+      if (notes != null) 'notes': notes,
       if (coordinatorUserId != null)
         'coordinatorUserId': coordinatorUserId?.toJson(),
       if (coordinator != null) 'coordinator': coordinator?.toJson(),
@@ -229,6 +244,8 @@ abstract class Event
       'date': date.toJson(),
       if (place != null) 'place': place,
       'status': status.toJson(),
+      if (guests != null) 'guests': guests,
+      if (notes != null) 'notes': notes,
       if (coordinatorUserId != null)
         'coordinatorUserId': coordinatorUserId?.toJson(),
       if (coordinator != null) 'coordinator': coordinator?.toJsonForProtocol(),
@@ -261,6 +278,8 @@ class _EventImpl extends Event {
     required DateTime date,
     String? place,
     _iyv6fwux.EstadoEvento? status,
+    int? guests,
+    String? notes,
     _isc.UuidValue? coordinatorUserId,
     _ispn7qta.AppUser? coordinator,
     _isc.UuidValue? quoteFormId,
@@ -279,6 +298,8 @@ class _EventImpl extends Event {
          date: date,
          place: place,
          status: status,
+         guests: guests,
+         notes: notes,
          coordinatorUserId: coordinatorUserId,
          coordinator: coordinator,
          quoteFormId: quoteFormId,
@@ -303,6 +324,8 @@ class _EventImpl extends Event {
     DateTime? date,
     Object? place = _Undefined,
     _iyv6fwux.EstadoEvento? status,
+    Object? guests = _Undefined,
+    Object? notes = _Undefined,
     Object? coordinatorUserId = _Undefined,
     Object? coordinator = _Undefined,
     Object? quoteFormId = _Undefined,
@@ -324,6 +347,8 @@ class _EventImpl extends Event {
       date: date ?? this.date,
       place: place is String? ? place : this.place,
       status: status ?? this.status,
+      guests: guests is int? ? guests : this.guests,
+      notes: notes is String? ? notes : this.notes,
       coordinatorUserId: coordinatorUserId is _isc.UuidValue?
           ? coordinatorUserId
           : this.coordinatorUserId,

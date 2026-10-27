@@ -39,6 +39,10 @@ quote:
   - enviar:
   - aceptar:
   - rechazar:
+registro:
+  - marca:
+  - fechaOcupada:
+  - registrar:
 tablero:
   - resumen:
 tareas:

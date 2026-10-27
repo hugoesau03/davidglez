@@ -1,0 +1,189 @@
+import 'package:dominio/dominio.dart' as dom;
+import 'package:serverpod/serverpod.dart';
+
+import '../audit/auditoria.dart';
+import '../generated/protocol.dart';
+import '../portal/portal_tokens.dart';
+
+/// Máximo de registros por teléfono en un día y por planeador en una hora;
+/// frena el spam mientras no hay captcha (ver CLAUDE.md sección 10).
+const maxRegistrosPorTelefonoAlDia = 3;
+const maxRegistrosPorHora = 60;
+
+final _correoValido = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
+/// Registro público de prospectos (A4 / W4). No exige sesión: el planeador
+/// sale del subdominio del link y todo se limita a lo que un prospecto puede
+/// hacer (ver CLAUDE.md sección 10).
+class RegistroEndpoint extends Endpoint {
+  /// Marca del planeador para pintar la pantalla de registro.
+  Future<RegistroInfo> marca(Session session, String tenant) async {
+    final t = await _tenant(session, tenant);
+    return RegistroInfo(
+      tenantName: t.name,
+      logoUrl: t.logoUrl,
+      primaryColor: t.primaryColor,
+      secondaryColor: t.secondaryColor,
+    );
+  }
+
+  /// ¿Ya hay un evento confirmado ese día? Solo informa; el planeador decide.
+  Future<bool> fechaOcupada(
+    Session session,
+    String tenant,
+    DateTime fecha,
+  ) async {
+    final t = await _tenant(session, tenant);
+    final dia = dom.fechaParaServidor(fecha.toUtc());
+    final ocupados = await Event.db.count(
+      session,
+      where: (e) =>
+          e.tenantId.equals(t.id!) &
+          e.date.equals(dia) &
+          e.status.inSet({
+            EstadoEvento.confirmado,
+            EstadoEvento.enPlaneacion,
+            EstadoEvento.realizado,
+          }),
+    );
+    return ocupados > 0;
+  }
+
+  /// Crea cliente y evento en Prospecto y devuelve el link de su portal.
+  Future<PortalLink> registrar(
+    Session session,
+    String tenant,
+    RegistroProspecto datos,
+  ) async {
+    final t = await _tenant(session, tenant);
+
+    final nombre = datos.name.trim();
+    final tipo = datos.type.trim();
+    final telefono = dom.normalizarTelefono(datos.phone);
+    final correo = datos.email?.trim();
+    final invitados = datos.guests;
+    if (nombre.isEmpty || tipo.isEmpty) {
+      throw _invalida('Faltan tu nombre o el tipo de evento.');
+    }
+    if (telefono == null) {
+      throw _invalida('Escribe tu WhatsApp con 10 dígitos.');
+    }
+    if (correo != null &&
+        correo.isNotEmpty &&
+        !_correoValido.hasMatch(correo)) {
+      throw _invalida('El correo no parece válido.');
+    }
+    if (invitados != null && (invitados < 1 || invitados > 5000)) {
+      throw _invalida('Revisa el número de invitados.');
+    }
+
+    final ahora = DateTime.now().toUtc();
+    final fecha = dom.fechaParaServidor(datos.date.toUtc());
+    if (fecha.isBefore(dom.fechaParaServidor(ahora))) {
+      throw _invalida('Elige una fecha que no haya pasado.');
+    }
+    await _limitar(session, t, telefono, ahora);
+
+    final link = emitirLinkDePortal(session, fecha);
+    final lugar = datos.place?.trim();
+    final comentarios = datos.comments?.trim();
+
+    return session.db.transaction((tx) async {
+      final cliente = await EventClient.db.insertRow(
+        session,
+        EventClient(
+          tenantId: t.id!,
+          name: nombre,
+          phone: telefono,
+          email: correo == null || correo.isEmpty ? null : correo,
+          origin: 'link_registro',
+        ),
+        transaction: tx,
+      );
+      final evento = await Event.db.insertRow(
+        session,
+        Event(
+          tenantId: t.id!,
+          clientId: cliente.id!,
+          type: tipo,
+          date: fecha,
+          place: lugar == null || lugar.isEmpty ? null : lugar,
+          guests: invitados,
+          notes: comentarios == null || comentarios.isEmpty
+              ? null
+              : comentarios,
+          portalTokenHash: link.hash,
+          portalTokenExpiresAt: link.expiresAt,
+        ),
+        transaction: tx,
+      );
+      await registrarAuditoria(
+        session,
+        tenantId: t.id!,
+        actor: const Actor.cliente(),
+        entity: 'event',
+        entityId: evento.id!,
+        action: 'create',
+        after: {
+          'type': tipo,
+          'date': fecha.toIso8601String(),
+          'status': evento.status.name,
+          'origin': 'link_registro',
+        },
+        transaction: tx,
+      );
+      return PortalLink(
+        eventId: evento.id!,
+        token: link.token,
+        expiresAt: link.expiresAt,
+      );
+    });
+  }
+
+  Future<void> _limitar(
+    Session session,
+    Tenant t,
+    String telefono,
+    DateTime ahora,
+  ) async {
+    final delTelefono = await EventClient.db.count(
+      session,
+      where: (c) =>
+          c.tenantId.equals(t.id!) &
+          c.phone.equals(telefono) &
+          c.origin.equals('link_registro') &
+          (c.createdAt > ahora.subtract(const Duration(days: 1))),
+    );
+    final porHora = await EventClient.db.count(
+      session,
+      where: (c) =>
+          c.tenantId.equals(t.id!) &
+          c.origin.equals('link_registro') &
+          (c.createdAt > ahora.subtract(const Duration(hours: 1))),
+    );
+    if (delTelefono >= maxRegistrosPorTelefonoAlDia ||
+        porHora >= maxRegistrosPorHora) {
+      throw AetherException(
+        code: 'rate_limited',
+        message: 'Recibimos muchos registros. Intenta de nuevo más tarde.',
+      );
+    }
+  }
+
+  AetherException _invalida(String mensaje) =>
+      AetherException(code: 'invalid_request', message: mensaje);
+
+  Future<Tenant> _tenant(Session session, String subdominio) async {
+    final tenant = await Tenant.db.findFirstRow(
+      session,
+      where: (t) => t.subdomain.equals(subdominio.trim().toLowerCase()),
+    );
+    if (tenant == null) {
+      throw AetherException(
+        code: 'not_found',
+        message: 'Este link de registro no existe.',
+      );
+    }
+    return tenant;
+  }
+}

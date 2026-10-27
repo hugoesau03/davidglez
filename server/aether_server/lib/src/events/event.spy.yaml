@@ -18,6 +18,10 @@ fields:
   place: String?
   status: EstadoEvento, default=prospecto
 
+  ### Invitados aproximados y comentarios que dejó el prospecto al registrarse.
+  guests: int?
+  notes: String?
+
   coordinatorUserId: UuidValue?
   coordinator: AppUser?, relation(field=coordinatorUserId)
 

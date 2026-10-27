@@ -37,6 +37,10 @@ import 'package:aether_server/src/generated/quoting/quote_detail.dart'
     as _iaojro8l;
 import 'package:aether_server/src/generated/quoting/quote_result.dart'
     as _iw0n38jq;
+import 'package:aether_server/src/generated/registro/registro_info.dart'
+    as _ihh5v8gq;
+import 'package:aether_server/src/generated/registro/registro_prospecto.dart'
+    as _igi34755;
 import 'package:aether_server/src/generated/tablero/tablero_resumen.dart'
     as _ipfgqatg;
 import 'package:aether_server/src/generated/tasks/event_task.dart' as _isjyrsny;
@@ -200,6 +204,8 @@ class TestEndpoints {
 
   late final _QuoteEndpoint quote;
 
+  late final _RegistroEndpoint registro;
+
   late final _TableroEndpoint tablero;
 
   late final _TareasEndpoint tareas;
@@ -253,6 +259,10 @@ class _InternalTestEndpoints extends TestEndpoints
       serializationManager,
     );
     quote = _QuoteEndpoint(
+      endpoints,
+      serializationManager,
+    );
+    registro = _RegistroEndpoint(
       endpoints,
       serializationManager,
     );
@@ -1388,6 +1398,118 @@ class _QuoteEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<_iaojro8l.QuoteDetail>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
+class _RegistroEndpoint {
+  _RegistroEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<_ihh5v8gq.RegistroInfo> marca(
+    _ist.TestSessionBuilder sessionBuilder,
+    String tenant,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'registro',
+            method: 'marca',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'registro',
+          methodName: 'marca',
+          parameters: _ist.testObjectToJson({'tenant': tenant}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_ihh5v8gq.RegistroInfo>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<bool> fechaOcupada(
+    _ist.TestSessionBuilder sessionBuilder,
+    String tenant,
+    DateTime fecha,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'registro',
+            method: 'fechaOcupada',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'registro',
+          methodName: 'fechaOcupada',
+          parameters: _ist.testObjectToJson({
+            'tenant': tenant,
+            'fecha': fecha,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<bool>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_iv2as7w6.PortalLink> registrar(
+    _ist.TestSessionBuilder sessionBuilder,
+    String tenant,
+    _igi34755.RegistroProspecto datos,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'registro',
+            method: 'registrar',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'registro',
+          methodName: 'registrar',
+          parameters: _ist.testObjectToJson({
+            'tenant': tenant,
+            'datos': datos,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_iv2as7w6.PortalLink>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
