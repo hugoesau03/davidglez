@@ -107,3 +107,17 @@ final eliminarTareaProvider =
         ref.invalidate(tareasProvider(eventoId));
       },
     );
+
+final marcaProvider = FutureProvider.autoDispose<MarcaTenant>(
+  (ref) => client.marca.obtener(),
+);
+
+/// Guarda la marca del planeador; los tests lo reemplazan por uno falso.
+final guardarMarcaProvider =
+    Provider<Future<MarcaTenant> Function(MarcaTenant)>(
+      (ref) => (marca) async {
+        final guardada = await client.marca.guardar(marca);
+        ref.invalidate(marcaProvider);
+        return guardada;
+      },
+    );

@@ -6,6 +6,7 @@ import 'features/auth/presentation/login_screen.dart';
 import 'features/checkin/presentation/checkin_screen.dart';
 import 'features/invitados/presentation/invitado_screen.dart';
 import 'features/panel/presentation/clientes_screen.dart';
+import 'features/panel/presentation/configuracion_screen.dart';
 import 'features/panel/presentation/evento_screen.dart';
 import 'features/panel/presentation/eventos_screen.dart';
 import 'features/panel/presentation/mas_screen.dart';
@@ -92,12 +93,17 @@ GoRouter crearRouter({
             path: '/panel/mas',
             builder: (context, state) => const MasScreen(),
           ),
+          GoRoute(
+            path: '/panel/configuracion',
+            builder: (context, state) => const ConfiguracionScreen(),
+          ),
           for (final s in seccionesPanel.skip(3))
-            GoRoute(
-              path: s.ruta,
-              builder: (context, state) =>
-                  SeccionPendienteScreen(titulo: s.etiqueta),
-            ),
+            if (s.ruta != '/panel/configuracion')
+              GoRoute(
+                path: s.ruta,
+                builder: (context, state) =>
+                    SeccionPendienteScreen(titulo: s.etiqueta),
+              ),
         ],
       ),
       GoRoute(
