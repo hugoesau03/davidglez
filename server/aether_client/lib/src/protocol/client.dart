@@ -83,6 +83,8 @@ import 'package:aether_client/src/protocol/registro/registro_info.dart'
     as _ii5lx59t;
 import 'package:aether_client/src/protocol/registro/registro_prospecto.dart'
     as _ipa1d5xx;
+import 'package:aether_client/src/protocol/registro/sitio_publico.dart'
+    as _i5e8a2mb;
 import 'package:aether_client/src/protocol/rentabilidad/costos_evento.dart'
     as _i1uerzec;
 import 'package:aether_client/src/protocol/rentabilidad/rentabilidad_evento.dart'
@@ -90,6 +92,8 @@ import 'package:aether_client/src/protocol/rentabilidad/rentabilidad_evento.dart
 import 'package:aether_client/src/protocol/tablero/tablero_resumen.dart'
     as _ixkxqf6p;
 import 'package:aether_client/src/protocol/tasks/event_task.dart' as _icjhlcs3;
+import 'package:aether_client/src/protocol/tenants/ajustes_tenant.dart'
+    as _iamme6s3;
 import 'package:aether_client/src/protocol/tenants/tenant.dart' as _ivairilz;
 import 'package:aether_client/src/protocol/users/app_user.dart' as _ixtuw7mm;
 import 'package:aether_client/src/protocol/users/role.dart' as _i1fubttj;
@@ -877,6 +881,16 @@ class EndpointPagos extends _isc.EndpointRef {
     },
   );
 
+  /// Crea el plan de pagos con la plantilla del planeador (P23) sobre el total
+  /// de la última cotización aceptada o enviada. Solo si el evento aún no
+  /// tiene pagos, para no duplicar.
+  _ida.Future<_ivh9d8o5.ResumenPagos> generarPlanBase(_isc.UuidValue eventId) =>
+      caller.callServerEndpoint<_ivh9d8o5.ResumenPagos>(
+        'pagos',
+        'generarPlanBase',
+        {'eventId': eventId},
+      );
+
   /// Registra que el cliente pagó. Por defecto, hoy.
   _ida.Future<_ivh9d8o5.ResumenPagos> registrarPago(
     _isc.UuidValue paymentId,
@@ -1212,6 +1226,29 @@ class EndpointRegistro extends _isc.EndpointRef {
     },
   );
 
+  /// Textos, contacto y preguntas frecuentes de la página web (W1, W5).
+  _ida.Future<_i5e8a2mb.SitioPublico> sitio(String tenant) =>
+      caller.callServerEndpoint<_i5e8a2mb.SitioPublico>(
+        'registro',
+        'sitio',
+        {'tenant': tenant},
+      );
+
+  /// "Mi evento" (W6): si el número es de un cliente con evento vigente, le
+  /// manda por WhatsApp un link nuevo a su portal (el anterior deja de
+  /// servir). Siempre responde lo mismo para no revelar quién es cliente.
+  _ida.Future<void> enviarLinkDelPortal(
+    String tenant,
+    String phone,
+  ) => caller.callServerEndpoint<void>(
+    'registro',
+    'enviarLinkDelPortal',
+    {
+      'tenant': tenant,
+      'phone': phone,
+    },
+  );
+
   /// Crea cliente y evento en Prospecto y devuelve el link de su portal.
   _ida.Future<_i2fgo7ie.PortalLink> registrar(
     String tenant,
@@ -1353,6 +1390,29 @@ class EndpointTareas extends _isc.EndpointRef {
         'tareas',
         'eliminar',
         {'taskId': taskId},
+      );
+}
+
+/// Ajustes del planeador. Solo el admin; el tenant sale de la sesión.
+/// {@category Endpoint}
+class EndpointAjustes extends _isc.EndpointRef {
+  EndpointAjustes(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'ajustes';
+
+  _ida.Future<_iamme6s3.AjustesTenant> obtener() =>
+      caller.callServerEndpoint<_iamme6s3.AjustesTenant>(
+        'ajustes',
+        'obtener',
+        {},
+      );
+
+  _ida.Future<_iamme6s3.AjustesTenant> guardar(_iamme6s3.AjustesTenant a) =>
+      caller.callServerEndpoint<_iamme6s3.AjustesTenant>(
+        'ajustes',
+        'guardar',
+        {'a': a},
       );
 }
 
@@ -1527,6 +1587,7 @@ class Client extends _isc.ServerpodClientShared {
     rentabilidad = EndpointRentabilidad(this);
     tablero = EndpointTablero(this);
     tareas = EndpointTareas(this);
+    ajustes = EndpointAjustes(this);
     tenantAdmin = EndpointTenantAdmin(this);
     equipo = EndpointEquipo(this);
     modules = Modules(this);
@@ -1584,6 +1645,8 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointTareas tareas;
 
+  late final EndpointAjustes ajustes;
+
   late final EndpointTenantAdmin tenantAdmin;
 
   late final EndpointEquipo equipo;
@@ -1618,6 +1681,7 @@ class Client extends _isc.ServerpodClientShared {
     'rentabilidad': rentabilidad,
     'tablero': tablero,
     'tareas': tareas,
+    'ajustes': ajustes,
     'tenantAdmin': tenantAdmin,
     'equipo': equipo,
   };

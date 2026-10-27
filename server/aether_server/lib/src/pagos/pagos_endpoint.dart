@@ -5,6 +5,9 @@ import '../audit/auditoria.dart';
 import '../auth/contexto.dart';
 import '../events/eventos.dart';
 import '../generated/protocol.dart';
+import '../tenants/ajustes_endpoint.dart'
+    show metodosDePagoBase, planDePagosBase;
+import 'plan_base.dart';
 
 /// Totales del plan de pagos. [hoy] llega como parámetro para que sea una
 /// función pura (los vencidos son los pendientes con fecha anterior a hoy).
@@ -91,6 +94,74 @@ class PagosEndpoint extends Endpoint {
     return _resumen(session, ctx, eventId);
   }
 
+  /// Crea el plan de pagos con la plantilla del planeador (P23) sobre el total
+  /// de la última cotización aceptada o enviada. Solo si el evento aún no
+  /// tiene pagos, para no duplicar.
+  Future<ResumenPagos> generarPlanBase(
+    Session session,
+    UuidValue eventId,
+  ) async {
+    final ctx = await _admin(session);
+    final evento = await eventoOperable(session, ctx, eventId);
+    final existentes = await EventPayment.db.count(
+      session,
+      where: (t) => t.eventId.equals(eventId) & t.tenantId.equals(ctx.tenantId),
+    );
+    if (existentes > 0) {
+      throw _invalida('Este evento ya tiene un plan de pagos.');
+    }
+    final quotes = await Quote.db.find(
+      session,
+      where: (t) =>
+          t.eventId.equals(eventId) &
+          t.tenantId.equals(ctx.tenantId) &
+          t.status.inSet({EstadoCotizacion.aceptada, EstadoCotizacion.enviada}),
+      orderByList: (t) => [t.version.desc()],
+    );
+    if (quotes.isEmpty) {
+      throw _invalida('Primero envía una cotización para repartir el total.');
+    }
+    final quote = quotes.firstWhere(
+      (q) => q.status == EstadoCotizacion.aceptada,
+      orElse: () => quotes.first,
+    );
+    final tenant = (await Tenant.db.findById(session, ctx.tenantId))!;
+    final partes = repartirPlanDePagos(
+      total: quote.total,
+      porcentajes: tenant.paymentPlanTemplate ?? planDePagosBase,
+      hoy: DateTime.now().toUtc(),
+      fechaEvento: evento.date,
+    );
+    await session.db.transaction((tx) async {
+      for (var i = 0; i < partes.length; i++) {
+        final concepto = partes.length == 1
+            ? 'Pago único'
+            : i == 0
+            ? 'Anticipo'
+            : i == partes.length - 1
+            ? 'Liquidación'
+            : 'Pago ${i + 1}';
+        final pago = await EventPayment.db.insertRow(
+          session,
+          EventPayment(
+            tenantId: ctx.tenantId,
+            eventId: eventId,
+            concept: concepto,
+            amount: partes[i].monto,
+            dueDate: partes[i].vence,
+          ),
+          transaction: tx,
+        );
+        await _auditar(session, ctx, tx, pago.id!, 'create', null, {
+          'eventId': eventId.toString(),
+          'amount': partes[i].monto,
+          'fromTemplate': true,
+        });
+      }
+    });
+    return _resumen(session, ctx, eventId);
+  }
+
   /// Registra que el cliente pagó. Por defecto, hoy.
   Future<ResumenPagos> registrarPago(
     Session session,
@@ -106,8 +177,13 @@ class PagosEndpoint extends Endpoint {
         message: 'Este pago ya está registrado.',
       );
     }
-    final metodo = method.trim();
+    final metodo = method.trim().toLowerCase();
     if (metodo.isEmpty) throw _invalida('Indica cómo pagó el cliente.');
+    final tenant = (await Tenant.db.findById(session, ctx.tenantId))!;
+    final aceptados = tenant.paymentMethods ?? metodosDePagoBase;
+    if (!aceptados.contains(metodo)) {
+      throw _invalida('Ese método de pago no está aceptado: $metodo.');
+    }
 
     final fecha = (paidAt ?? DateTime.now()).toUtc();
     await session.db.transaction((tx) async {

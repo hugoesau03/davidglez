@@ -62,6 +62,7 @@ modulos:
 pagos:
   - resumen:
   - agregar:
+  - generarPlanBase:
   - registrarPago:
   - eliminar:
 portal:
@@ -96,6 +97,8 @@ registro:
   - marca:
   - categorias:
   - fechaOcupada:
+  - sitio:
+  - enviarLinkDelPortal:
   - registrar:
 rentabilidad:
   - reporte:
@@ -110,6 +113,9 @@ tareas:
   - crear:
   - marcar:
   - eliminar:
+ajustes:
+  - obtener:
+  - guardar:
 tenantAdmin:
   - crearTenant:
 equipo:

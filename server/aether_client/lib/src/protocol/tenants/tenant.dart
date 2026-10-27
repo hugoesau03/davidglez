@@ -10,7 +10,9 @@
 // ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:aether_client/src/protocol/protocol.dart' as _i4vlbx5d;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+import '../tenants/faq_item.dart' as _i8o8iiln;
 
 /// Un planeador de eventos (tenant). Ver CLAUDE.md secciones 1 y 11.
 abstract class Tenant
@@ -25,10 +27,26 @@ abstract class Tenant
     this.secondaryColor,
     String? plan,
     bool? ivaIncluido,
+    int? quoteValidityDays,
+    this.paymentMethods,
+    this.paymentPlanTemplate,
+    this.baseChecklist,
+    this.siteHeadline,
+    this.siteSubheadline,
+    this.siteWhatsapp,
+    this.sitePhone,
+    this.siteEmail,
+    this.siteAddress,
+    this.siteInstagram,
+    this.siteFacebook,
+    this.siteEventsDone,
+    this.siteRating,
+    this.siteFaq,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) : plan = plan ?? 'fundador',
        ivaIncluido = ivaIncluido ?? false,
+       quoteValidityDays = quoteValidityDays ?? 15,
        createdAt = createdAt ?? DateTime.now(),
        updatedAt = updatedAt ?? DateTime.now();
 
@@ -42,6 +60,21 @@ abstract class Tenant
     String? secondaryColor,
     String? plan,
     bool? ivaIncluido,
+    int? quoteValidityDays,
+    List<String>? paymentMethods,
+    List<int>? paymentPlanTemplate,
+    List<String>? baseChecklist,
+    String? siteHeadline,
+    String? siteSubheadline,
+    String? siteWhatsapp,
+    String? sitePhone,
+    String? siteEmail,
+    String? siteAddress,
+    String? siteInstagram,
+    String? siteFacebook,
+    int? siteEventsDone,
+    double? siteRating,
+    List<_i8o8iiln.FaqItem>? siteFaq,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) = _TenantImpl;
@@ -61,6 +94,37 @@ abstract class Tenant
       ivaIncluido: jsonSerialization['ivaIncluido'] == null
           ? null
           : _isc.BoolJsonExtension.fromJson(jsonSerialization['ivaIncluido']),
+      quoteValidityDays: jsonSerialization['quoteValidityDays'] as int?,
+      paymentMethods: jsonSerialization['paymentMethods'] == null
+          ? null
+          : _i4vlbx5d.Protocol().deserialize<List<String>>(
+              jsonSerialization['paymentMethods'],
+            ),
+      paymentPlanTemplate: jsonSerialization['paymentPlanTemplate'] == null
+          ? null
+          : _i4vlbx5d.Protocol().deserialize<List<int>>(
+              jsonSerialization['paymentPlanTemplate'],
+            ),
+      baseChecklist: jsonSerialization['baseChecklist'] == null
+          ? null
+          : _i4vlbx5d.Protocol().deserialize<List<String>>(
+              jsonSerialization['baseChecklist'],
+            ),
+      siteHeadline: jsonSerialization['siteHeadline'] as String?,
+      siteSubheadline: jsonSerialization['siteSubheadline'] as String?,
+      siteWhatsapp: jsonSerialization['siteWhatsapp'] as String?,
+      sitePhone: jsonSerialization['sitePhone'] as String?,
+      siteEmail: jsonSerialization['siteEmail'] as String?,
+      siteAddress: jsonSerialization['siteAddress'] as String?,
+      siteInstagram: jsonSerialization['siteInstagram'] as String?,
+      siteFacebook: jsonSerialization['siteFacebook'] as String?,
+      siteEventsDone: jsonSerialization['siteEventsDone'] as int?,
+      siteRating: (jsonSerialization['siteRating'] as num?)?.toDouble(),
+      siteFaq: jsonSerialization['siteFaq'] == null
+          ? null
+          : _i4vlbx5d.Protocol().deserialize<List<_i8o8iiln.FaqItem>>(
+              jsonSerialization['siteFaq'],
+            ),
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -97,6 +161,41 @@ abstract class Tenant
   /// Si el IVA se muestra desglosado o incluido en los precios por defecto.
   bool ivaIncluido;
 
+  /// Días que una cotización enviada sigue vigente.
+  int quoteValidityDays;
+
+  /// Métodos de pago que acepta el planeador.
+  List<String>? paymentMethods;
+
+  /// Plan de pagos base en porcentajes que suman 100 (p. ej. 30 / 35 / 35).
+  List<int>? paymentPlanTemplate;
+
+  /// Pendientes que se crean en cada evento nuevo.
+  List<String>? baseChecklist;
+
+  /// Contenido de la página web pública (P21).
+  String? siteHeadline;
+
+  String? siteSubheadline;
+
+  String? siteWhatsapp;
+
+  String? sitePhone;
+
+  String? siteEmail;
+
+  String? siteAddress;
+
+  String? siteInstagram;
+
+  String? siteFacebook;
+
+  int? siteEventsDone;
+
+  double? siteRating;
+
+  List<_i8o8iiln.FaqItem>? siteFaq;
+
   DateTime createdAt;
 
   DateTime updatedAt;
@@ -114,6 +213,21 @@ abstract class Tenant
     String? secondaryColor,
     String? plan,
     bool? ivaIncluido,
+    int? quoteValidityDays,
+    List<String>? paymentMethods,
+    List<int>? paymentPlanTemplate,
+    List<String>? baseChecklist,
+    String? siteHeadline,
+    String? siteSubheadline,
+    String? siteWhatsapp,
+    String? sitePhone,
+    String? siteEmail,
+    String? siteAddress,
+    String? siteInstagram,
+    String? siteFacebook,
+    int? siteEventsDone,
+    double? siteRating,
+    List<_i8o8iiln.FaqItem>? siteFaq,
     DateTime? createdAt,
     DateTime? updatedAt,
   });
@@ -130,6 +244,23 @@ abstract class Tenant
       if (secondaryColor != null) 'secondaryColor': secondaryColor,
       'plan': plan,
       'ivaIncluido': ivaIncluido,
+      'quoteValidityDays': quoteValidityDays,
+      if (paymentMethods != null) 'paymentMethods': paymentMethods?.toJson(),
+      if (paymentPlanTemplate != null)
+        'paymentPlanTemplate': paymentPlanTemplate?.toJson(),
+      if (baseChecklist != null) 'baseChecklist': baseChecklist?.toJson(),
+      if (siteHeadline != null) 'siteHeadline': siteHeadline,
+      if (siteSubheadline != null) 'siteSubheadline': siteSubheadline,
+      if (siteWhatsapp != null) 'siteWhatsapp': siteWhatsapp,
+      if (sitePhone != null) 'sitePhone': sitePhone,
+      if (siteEmail != null) 'siteEmail': siteEmail,
+      if (siteAddress != null) 'siteAddress': siteAddress,
+      if (siteInstagram != null) 'siteInstagram': siteInstagram,
+      if (siteFacebook != null) 'siteFacebook': siteFacebook,
+      if (siteEventsDone != null) 'siteEventsDone': siteEventsDone,
+      if (siteRating != null) 'siteRating': siteRating,
+      if (siteFaq != null)
+        'siteFaq': siteFaq?.toJson(valueToJson: (v) => v.toJson()),
       'createdAt': createdAt.toJson(),
       'updatedAt': updatedAt.toJson(),
     };
@@ -148,6 +279,23 @@ abstract class Tenant
       if (secondaryColor != null) 'secondaryColor': secondaryColor,
       'plan': plan,
       'ivaIncluido': ivaIncluido,
+      'quoteValidityDays': quoteValidityDays,
+      if (paymentMethods != null) 'paymentMethods': paymentMethods?.toJson(),
+      if (paymentPlanTemplate != null)
+        'paymentPlanTemplate': paymentPlanTemplate?.toJson(),
+      if (baseChecklist != null) 'baseChecklist': baseChecklist?.toJson(),
+      if (siteHeadline != null) 'siteHeadline': siteHeadline,
+      if (siteSubheadline != null) 'siteSubheadline': siteSubheadline,
+      if (siteWhatsapp != null) 'siteWhatsapp': siteWhatsapp,
+      if (sitePhone != null) 'sitePhone': sitePhone,
+      if (siteEmail != null) 'siteEmail': siteEmail,
+      if (siteAddress != null) 'siteAddress': siteAddress,
+      if (siteInstagram != null) 'siteInstagram': siteInstagram,
+      if (siteFacebook != null) 'siteFacebook': siteFacebook,
+      if (siteEventsDone != null) 'siteEventsDone': siteEventsDone,
+      if (siteRating != null) 'siteRating': siteRating,
+      if (siteFaq != null)
+        'siteFaq': siteFaq?.toJson(valueToJson: (v) => v.toJsonForProtocol()),
       'createdAt': createdAt.toJson(),
       'updatedAt': updatedAt.toJson(),
     };
@@ -172,6 +320,21 @@ class _TenantImpl extends Tenant {
     String? secondaryColor,
     String? plan,
     bool? ivaIncluido,
+    int? quoteValidityDays,
+    List<String>? paymentMethods,
+    List<int>? paymentPlanTemplate,
+    List<String>? baseChecklist,
+    String? siteHeadline,
+    String? siteSubheadline,
+    String? siteWhatsapp,
+    String? sitePhone,
+    String? siteEmail,
+    String? siteAddress,
+    String? siteInstagram,
+    String? siteFacebook,
+    int? siteEventsDone,
+    double? siteRating,
+    List<_i8o8iiln.FaqItem>? siteFaq,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) : super._(
@@ -184,6 +347,21 @@ class _TenantImpl extends Tenant {
          secondaryColor: secondaryColor,
          plan: plan,
          ivaIncluido: ivaIncluido,
+         quoteValidityDays: quoteValidityDays,
+         paymentMethods: paymentMethods,
+         paymentPlanTemplate: paymentPlanTemplate,
+         baseChecklist: baseChecklist,
+         siteHeadline: siteHeadline,
+         siteSubheadline: siteSubheadline,
+         siteWhatsapp: siteWhatsapp,
+         sitePhone: sitePhone,
+         siteEmail: siteEmail,
+         siteAddress: siteAddress,
+         siteInstagram: siteInstagram,
+         siteFacebook: siteFacebook,
+         siteEventsDone: siteEventsDone,
+         siteRating: siteRating,
+         siteFaq: siteFaq,
          createdAt: createdAt,
          updatedAt: updatedAt,
        );
@@ -202,6 +380,21 @@ class _TenantImpl extends Tenant {
     Object? secondaryColor = _Undefined,
     String? plan,
     bool? ivaIncluido,
+    int? quoteValidityDays,
+    Object? paymentMethods = _Undefined,
+    Object? paymentPlanTemplate = _Undefined,
+    Object? baseChecklist = _Undefined,
+    Object? siteHeadline = _Undefined,
+    Object? siteSubheadline = _Undefined,
+    Object? siteWhatsapp = _Undefined,
+    Object? sitePhone = _Undefined,
+    Object? siteEmail = _Undefined,
+    Object? siteAddress = _Undefined,
+    Object? siteInstagram = _Undefined,
+    Object? siteFacebook = _Undefined,
+    Object? siteEventsDone = _Undefined,
+    Object? siteRating = _Undefined,
+    Object? siteFaq = _Undefined,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -217,6 +410,35 @@ class _TenantImpl extends Tenant {
           : this.secondaryColor,
       plan: plan ?? this.plan,
       ivaIncluido: ivaIncluido ?? this.ivaIncluido,
+      quoteValidityDays: quoteValidityDays ?? this.quoteValidityDays,
+      paymentMethods: paymentMethods is List<String>?
+          ? paymentMethods
+          : this.paymentMethods?.map((e0) => e0).toList(),
+      paymentPlanTemplate: paymentPlanTemplate is List<int>?
+          ? paymentPlanTemplate
+          : this.paymentPlanTemplate?.map((e0) => e0).toList(),
+      baseChecklist: baseChecklist is List<String>?
+          ? baseChecklist
+          : this.baseChecklist?.map((e0) => e0).toList(),
+      siteHeadline: siteHeadline is String? ? siteHeadline : this.siteHeadline,
+      siteSubheadline: siteSubheadline is String?
+          ? siteSubheadline
+          : this.siteSubheadline,
+      siteWhatsapp: siteWhatsapp is String? ? siteWhatsapp : this.siteWhatsapp,
+      sitePhone: sitePhone is String? ? sitePhone : this.sitePhone,
+      siteEmail: siteEmail is String? ? siteEmail : this.siteEmail,
+      siteAddress: siteAddress is String? ? siteAddress : this.siteAddress,
+      siteInstagram: siteInstagram is String?
+          ? siteInstagram
+          : this.siteInstagram,
+      siteFacebook: siteFacebook is String? ? siteFacebook : this.siteFacebook,
+      siteEventsDone: siteEventsDone is int?
+          ? siteEventsDone
+          : this.siteEventsDone,
+      siteRating: siteRating is double? ? siteRating : this.siteRating,
+      siteFaq: siteFaq is List<_i8o8iiln.FaqItem>?
+          ? siteFaq
+          : this.siteFaq?.map((e0) => e0.copyWith()).toList(),
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );

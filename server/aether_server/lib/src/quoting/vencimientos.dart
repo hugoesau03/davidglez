@@ -12,14 +12,25 @@ const int diasVigenciaCotizacion = 15;
 /// puede reabrirlo. Devuelve cuántas cotizaciones venció. [ahora] llega como
 /// parámetro para poder probarlo.
 Future<int> vencerCotizaciones(Session session, DateTime ahora) async {
-  final limite = ahora.toUtc().subtract(
-    const Duration(days: diasVigenciaCotizacion),
-  );
-  final viejas = await Quote.db.find(
+  // La vigencia es de cada planeador.
+  final enviadas = await Quote.db.find(
     session,
-    where: (t) =>
-        t.status.equals(EstadoCotizacion.enviada) & (t.sentAt < limite),
+    where: (t) => t.status.equals(EstadoCotizacion.enviada),
   );
+  final dias = <UuidValue, int>{};
+  for (final t in await Tenant.db.find(session)) {
+    dias[t.id!] = t.quoteValidityDays;
+  }
+  final viejas = [
+    for (final q in enviadas)
+      if (q.sentAt != null &&
+          q.sentAt!.isBefore(
+            ahora.toUtc().subtract(
+              Duration(days: dias[q.tenantId] ?? diasVigenciaCotizacion),
+            ),
+          ))
+        q,
+  ];
   var vencidas = 0;
   for (final q in viejas) {
     await session.db.transaction((tx) async {

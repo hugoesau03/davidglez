@@ -1,0 +1,285 @@
+/* AUTOMATICALLY GENERATED CODE DO NOT MODIFY */
+/*   To generate run: "serverpod generate"    */
+
+// ignore_for_file: implementation_imports
+// ignore_for_file: library_private_types_in_public_api
+// ignore_for_file: non_constant_identifier_names
+// ignore_for_file: public_member_api_docs
+// ignore_for_file: type_literal_in_constant_pattern
+// ignore_for_file: use_super_parameters
+// ignore_for_file: invalid_use_of_internal_member
+
+// ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:aether_server/src/generated/protocol.dart' as _ioikxmwd;
+import 'package:serverpod/serverpod.dart' as _is;
+import '../tenants/faq_item.dart' as _i8o8iiln;
+
+/// Ajustes del planeador: precios, pagos, plantillas y pagina web (P21, P23, P24).
+abstract class AjustesTenant
+    implements _is.SerializableModel, _is.ProtocolSerialization {
+  AjustesTenant._({
+    required this.ivaIncluido,
+    required this.quoteValidityDays,
+    required this.paymentMethods,
+    required this.paymentPlanTemplate,
+    required this.baseChecklist,
+    this.siteHeadline,
+    this.siteSubheadline,
+    this.siteWhatsapp,
+    this.sitePhone,
+    this.siteEmail,
+    this.siteAddress,
+    this.siteInstagram,
+    this.siteFacebook,
+    this.siteEventsDone,
+    this.siteRating,
+    required this.siteFaq,
+  });
+
+  factory AjustesTenant({
+    required bool ivaIncluido,
+    required int quoteValidityDays,
+    required List<String> paymentMethods,
+    required List<int> paymentPlanTemplate,
+    required List<String> baseChecklist,
+    String? siteHeadline,
+    String? siteSubheadline,
+    String? siteWhatsapp,
+    String? sitePhone,
+    String? siteEmail,
+    String? siteAddress,
+    String? siteInstagram,
+    String? siteFacebook,
+    int? siteEventsDone,
+    double? siteRating,
+    required List<_i8o8iiln.FaqItem> siteFaq,
+  }) = _AjustesTenantImpl;
+
+  factory AjustesTenant.fromJson(Map<String, dynamic> jsonSerialization) {
+    return AjustesTenant(
+      ivaIncluido: _is.BoolJsonExtension.fromJson(
+        jsonSerialization['ivaIncluido'],
+      ),
+      quoteValidityDays: jsonSerialization['quoteValidityDays'] as int,
+      paymentMethods: _ioikxmwd.Protocol().deserialize<List<String>>(
+        jsonSerialization['paymentMethods'],
+      ),
+      paymentPlanTemplate: _ioikxmwd.Protocol().deserialize<List<int>>(
+        jsonSerialization['paymentPlanTemplate'],
+      ),
+      baseChecklist: _ioikxmwd.Protocol().deserialize<List<String>>(
+        jsonSerialization['baseChecklist'],
+      ),
+      siteHeadline: jsonSerialization['siteHeadline'] as String?,
+      siteSubheadline: jsonSerialization['siteSubheadline'] as String?,
+      siteWhatsapp: jsonSerialization['siteWhatsapp'] as String?,
+      sitePhone: jsonSerialization['sitePhone'] as String?,
+      siteEmail: jsonSerialization['siteEmail'] as String?,
+      siteAddress: jsonSerialization['siteAddress'] as String?,
+      siteInstagram: jsonSerialization['siteInstagram'] as String?,
+      siteFacebook: jsonSerialization['siteFacebook'] as String?,
+      siteEventsDone: jsonSerialization['siteEventsDone'] as int?,
+      siteRating: (jsonSerialization['siteRating'] as num?)?.toDouble(),
+      siteFaq: _ioikxmwd.Protocol().deserialize<List<_i8o8iiln.FaqItem>>(
+        jsonSerialization['siteFaq'],
+      ),
+    );
+  }
+
+  bool ivaIncluido;
+
+  int quoteValidityDays;
+
+  List<String> paymentMethods;
+
+  /// Porcentajes del plan de pagos base; deben sumar 100.
+  List<int> paymentPlanTemplate;
+
+  List<String> baseChecklist;
+
+  String? siteHeadline;
+
+  String? siteSubheadline;
+
+  String? siteWhatsapp;
+
+  String? sitePhone;
+
+  String? siteEmail;
+
+  String? siteAddress;
+
+  String? siteInstagram;
+
+  String? siteFacebook;
+
+  int? siteEventsDone;
+
+  double? siteRating;
+
+  List<_i8o8iiln.FaqItem> siteFaq;
+
+  /// Returns a shallow copy of this [AjustesTenant]
+  /// with some or all fields replaced by the given arguments.
+  @_is.useResult
+  AjustesTenant copyWith({
+    bool? ivaIncluido,
+    int? quoteValidityDays,
+    List<String>? paymentMethods,
+    List<int>? paymentPlanTemplate,
+    List<String>? baseChecklist,
+    String? siteHeadline,
+    String? siteSubheadline,
+    String? siteWhatsapp,
+    String? sitePhone,
+    String? siteEmail,
+    String? siteAddress,
+    String? siteInstagram,
+    String? siteFacebook,
+    int? siteEventsDone,
+    double? siteRating,
+    List<_i8o8iiln.FaqItem>? siteFaq,
+  });
+  @override
+  Map<String, dynamic> toJson() {
+    return {
+      '__className__': 'AjustesTenant',
+      'ivaIncluido': ivaIncluido,
+      'quoteValidityDays': quoteValidityDays,
+      'paymentMethods': paymentMethods.toJson(),
+      'paymentPlanTemplate': paymentPlanTemplate.toJson(),
+      'baseChecklist': baseChecklist.toJson(),
+      if (siteHeadline != null) 'siteHeadline': siteHeadline,
+      if (siteSubheadline != null) 'siteSubheadline': siteSubheadline,
+      if (siteWhatsapp != null) 'siteWhatsapp': siteWhatsapp,
+      if (sitePhone != null) 'sitePhone': sitePhone,
+      if (siteEmail != null) 'siteEmail': siteEmail,
+      if (siteAddress != null) 'siteAddress': siteAddress,
+      if (siteInstagram != null) 'siteInstagram': siteInstagram,
+      if (siteFacebook != null) 'siteFacebook': siteFacebook,
+      if (siteEventsDone != null) 'siteEventsDone': siteEventsDone,
+      if (siteRating != null) 'siteRating': siteRating,
+      'siteFaq': siteFaq.toJson(valueToJson: (v) => v.toJson()),
+    };
+  }
+
+  @override
+  Map<String, dynamic> toJsonForProtocol() {
+    return {
+      '__className__': 'AjustesTenant',
+      'ivaIncluido': ivaIncluido,
+      'quoteValidityDays': quoteValidityDays,
+      'paymentMethods': paymentMethods.toJson(),
+      'paymentPlanTemplate': paymentPlanTemplate.toJson(),
+      'baseChecklist': baseChecklist.toJson(),
+      if (siteHeadline != null) 'siteHeadline': siteHeadline,
+      if (siteSubheadline != null) 'siteSubheadline': siteSubheadline,
+      if (siteWhatsapp != null) 'siteWhatsapp': siteWhatsapp,
+      if (sitePhone != null) 'sitePhone': sitePhone,
+      if (siteEmail != null) 'siteEmail': siteEmail,
+      if (siteAddress != null) 'siteAddress': siteAddress,
+      if (siteInstagram != null) 'siteInstagram': siteInstagram,
+      if (siteFacebook != null) 'siteFacebook': siteFacebook,
+      if (siteEventsDone != null) 'siteEventsDone': siteEventsDone,
+      if (siteRating != null) 'siteRating': siteRating,
+      'siteFaq': siteFaq.toJson(valueToJson: (v) => v.toJsonForProtocol()),
+    };
+  }
+
+  @override
+  String toString() {
+    return _is.SerializationManager.encode(this);
+  }
+}
+
+class _Undefined {}
+
+class _AjustesTenantImpl extends AjustesTenant {
+  _AjustesTenantImpl({
+    required bool ivaIncluido,
+    required int quoteValidityDays,
+    required List<String> paymentMethods,
+    required List<int> paymentPlanTemplate,
+    required List<String> baseChecklist,
+    String? siteHeadline,
+    String? siteSubheadline,
+    String? siteWhatsapp,
+    String? sitePhone,
+    String? siteEmail,
+    String? siteAddress,
+    String? siteInstagram,
+    String? siteFacebook,
+    int? siteEventsDone,
+    double? siteRating,
+    required List<_i8o8iiln.FaqItem> siteFaq,
+  }) : super._(
+         ivaIncluido: ivaIncluido,
+         quoteValidityDays: quoteValidityDays,
+         paymentMethods: paymentMethods,
+         paymentPlanTemplate: paymentPlanTemplate,
+         baseChecklist: baseChecklist,
+         siteHeadline: siteHeadline,
+         siteSubheadline: siteSubheadline,
+         siteWhatsapp: siteWhatsapp,
+         sitePhone: sitePhone,
+         siteEmail: siteEmail,
+         siteAddress: siteAddress,
+         siteInstagram: siteInstagram,
+         siteFacebook: siteFacebook,
+         siteEventsDone: siteEventsDone,
+         siteRating: siteRating,
+         siteFaq: siteFaq,
+       );
+
+  /// Returns a shallow copy of this [AjustesTenant]
+  /// with some or all fields replaced by the given arguments.
+  @_is.useResult
+  @override
+  AjustesTenant copyWith({
+    bool? ivaIncluido,
+    int? quoteValidityDays,
+    List<String>? paymentMethods,
+    List<int>? paymentPlanTemplate,
+    List<String>? baseChecklist,
+    Object? siteHeadline = _Undefined,
+    Object? siteSubheadline = _Undefined,
+    Object? siteWhatsapp = _Undefined,
+    Object? sitePhone = _Undefined,
+    Object? siteEmail = _Undefined,
+    Object? siteAddress = _Undefined,
+    Object? siteInstagram = _Undefined,
+    Object? siteFacebook = _Undefined,
+    Object? siteEventsDone = _Undefined,
+    Object? siteRating = _Undefined,
+    List<_i8o8iiln.FaqItem>? siteFaq,
+  }) {
+    return AjustesTenant(
+      ivaIncluido: ivaIncluido ?? this.ivaIncluido,
+      quoteValidityDays: quoteValidityDays ?? this.quoteValidityDays,
+      paymentMethods:
+          paymentMethods ?? this.paymentMethods.map((e0) => e0).toList(),
+      paymentPlanTemplate:
+          paymentPlanTemplate ??
+          this.paymentPlanTemplate.map((e0) => e0).toList(),
+      baseChecklist:
+          baseChecklist ?? this.baseChecklist.map((e0) => e0).toList(),
+      siteHeadline: siteHeadline is String? ? siteHeadline : this.siteHeadline,
+      siteSubheadline: siteSubheadline is String?
+          ? siteSubheadline
+          : this.siteSubheadline,
+      siteWhatsapp: siteWhatsapp is String? ? siteWhatsapp : this.siteWhatsapp,
+      sitePhone: sitePhone is String? ? sitePhone : this.sitePhone,
+      siteEmail: siteEmail is String? ? siteEmail : this.siteEmail,
+      siteAddress: siteAddress is String? ? siteAddress : this.siteAddress,
+      siteInstagram: siteInstagram is String?
+          ? siteInstagram
+          : this.siteInstagram,
+      siteFacebook: siteFacebook is String? ? siteFacebook : this.siteFacebook,
+      siteEventsDone: siteEventsDone is int?
+          ? siteEventsDone
+          : this.siteEventsDone,
+      siteRating: siteRating is double? ? siteRating : this.siteRating,
+      siteFaq: siteFaq ?? this.siteFaq.map((e0) => e0.copyWith()).toList(),
+    );
+  }
+}

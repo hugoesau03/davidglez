@@ -1,0 +1,6 @@
+### Pregunta frecuente de la pagina web del planeador.
+class: FaqItem
+
+fields:
+  question: String
+  answer: String

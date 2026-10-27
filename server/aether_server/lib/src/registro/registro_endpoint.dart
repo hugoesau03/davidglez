@@ -4,6 +4,8 @@ import 'package:serverpod/serverpod.dart';
 import '../audit/auditoria.dart';
 import '../events/eventos.dart';
 import '../generated/protocol.dart';
+import '../whatsapp/cola_whatsapp.dart';
+import '../tasks/checklist_base.dart';
 import '../portal/portal_tokens.dart';
 
 /// Máximo de registros por teléfono en un día y por planeador en una hora;
@@ -100,6 +102,102 @@ class RegistroEndpoint extends Endpoint {
     return ocupados > 0;
   }
 
+  /// Textos, contacto y preguntas frecuentes de la página web (W1, W5).
+  Future<SitioPublico> sitio(Session session, String tenant) async {
+    final t = await _tenant(session, tenant);
+    return SitioPublico(
+      tenantName: t.name,
+      headline: t.siteHeadline,
+      subheadline: t.siteSubheadline,
+      whatsapp: t.siteWhatsapp,
+      phone: t.sitePhone,
+      email: t.siteEmail,
+      address: t.siteAddress,
+      instagram: t.siteInstagram,
+      facebook: t.siteFacebook,
+      eventsDone: t.siteEventsDone,
+      rating: t.siteRating,
+      faq: t.siteFaq ?? const [],
+    );
+  }
+
+  /// "Mi evento" (W6): si el número es de un cliente con evento vigente, le
+  /// manda por WhatsApp un link nuevo a su portal (el anterior deja de
+  /// servir). Siempre responde lo mismo para no revelar quién es cliente.
+  Future<void> enviarLinkDelPortal(
+    Session session,
+    String tenant,
+    String phone,
+  ) async {
+    final t = await _tenant(session, tenant);
+    final telefono = dom.normalizarTelefono(phone);
+    if (telefono == null) {
+      throw _invalida('Escribe tu WhatsApp con 10 dígitos.');
+    }
+    final recientes = await WhatsappMessage.db.count(
+      session,
+      where: (m) =>
+          m.tenantId.equals(t.id!) &
+          m.toPhone.equals(telefono) &
+          m.template.equals('link_portal') &
+          (m.createdAt >
+              DateTime.now().toUtc().subtract(const Duration(hours: 1))),
+    );
+    if (recientes >= 3) {
+      throw AetherException(
+        code: 'rate_limited',
+        message: 'Ya te enviamos tu link. Intenta de nuevo en una hora.',
+      );
+    }
+    final cliente = await EventClient.db.findFirstRow(
+      session,
+      where: (c) => c.tenantId.equals(t.id!) & c.phone.equals(telefono),
+    );
+    if (cliente == null) return;
+    final hoy = dom.fechaParaServidor(DateTime.now().toUtc());
+    final evento = await Event.db.findFirstRow(
+      session,
+      where: (e) =>
+          e.tenantId.equals(t.id!) &
+          e.clientId.equals(cliente.id!) &
+          e.status.notEquals(EstadoEvento.perdido) &
+          (e.date >= hoy.subtract(const Duration(days: 60))),
+      orderByList: (e) => [e.date.asc()],
+    );
+    if (evento == null) return;
+    final link = emitirLinkDePortal(session, evento.date);
+    final base = session.passwords['appBaseUrl'] ?? 'http://localhost:5000';
+    await session.db.transaction((tx) async {
+      await Event.db.updateRow(
+        session,
+        evento.copyWith(
+          portalTokenHash: link.hash,
+          portalTokenExpiresAt: link.expiresAt,
+          updatedAt: DateTime.now().toUtc(),
+        ),
+        transaction: tx,
+      );
+      await encolarWhatsapp(
+        session,
+        tenantId: t.id!,
+        telefono: telefono,
+        plantilla: 'link_portal',
+        parametros: [cliente.name, '$base/mi-evento/${link.token}'],
+        eventId: evento.id,
+        transaction: tx,
+      );
+      await registrarAuditoria(
+        session,
+        tenantId: t.id!,
+        actor: const Actor.cliente(),
+        entity: 'event',
+        entityId: evento.id!,
+        action: 'portal_link_requested',
+        transaction: tx,
+      );
+    });
+  }
+
   /// Crea cliente y evento en Prospecto y devuelve el link de su portal.
   Future<PortalLink> registrar(
     Session session,
@@ -170,6 +268,7 @@ class RegistroEndpoint extends Endpoint {
         ),
         transaction: tx,
       );
+      await crearChecklistBase(session, t, evento, tx);
       await registrarAuditoria(
         session,
         tenantId: t.id!,

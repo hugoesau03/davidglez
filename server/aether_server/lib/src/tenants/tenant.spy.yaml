@@ -23,6 +23,28 @@ fields:
   ### Si el IVA se muestra desglosado o incluido en los precios por defecto.
   ivaIncluido: bool, default=false
 
+  ### Días que una cotización enviada sigue vigente.
+  quoteValidityDays: int, default=15
+  ### Métodos de pago que acepta el planeador.
+  paymentMethods: List<String>?
+  ### Plan de pagos base en porcentajes que suman 100 (p. ej. 30 / 35 / 35).
+  paymentPlanTemplate: List<int>?
+  ### Pendientes que se crean en cada evento nuevo.
+  baseChecklist: List<String>?
+
+  ### Contenido de la página web pública (P21).
+  siteHeadline: String?
+  siteSubheadline: String?
+  siteWhatsapp: String?
+  sitePhone: String?
+  siteEmail: String?
+  siteAddress: String?
+  siteInstagram: String?
+  siteFacebook: String?
+  siteEventsDone: int?
+  siteRating: double?
+  siteFaq: List<FaqItem>?
+
   createdAt: DateTime, default=now
   updatedAt: DateTime, default=now
 

@@ -111,6 +111,7 @@ import 'quoting/unidad_cobro.dart' as _irft92tb;
 import 'registro/categoria_publica.dart' as _iiyflkww;
 import 'registro/registro_info.dart' as _ixbsb5ow;
 import 'registro/registro_prospecto.dart' as _itzvd3du;
+import 'registro/sitio_publico.dart' as _iyrb2u8u;
 import 'rentabilidad/costos_evento.dart' as _im77vymh;
 import 'rentabilidad/event_cost.dart' as _ih0olfkz;
 import 'rentabilidad/rentabilidad_evento.dart' as _i3k4bv3q;
@@ -118,6 +119,8 @@ import 'tablero/proximo_evento.dart' as _indk6jky;
 import 'tablero/tablero_resumen.dart' as _id9l33lp;
 import 'tasks/event_task.dart' as _imswjo5r;
 import 'tasks/portal_tarea.dart' as _iqyf0d7h;
+import 'tenants/ajustes_tenant.dart' as _ixa2j5f1;
+import 'tenants/faq_item.dart' as _ip9d2j10;
 import 'tenants/tenant.dart' as _ioi3f3z7;
 import 'users/app_user.dart' as _iczy18ft;
 import 'users/role.dart' as _ii2q487v;
@@ -186,6 +189,7 @@ export 'quoting/unidad_cobro.dart';
 export 'registro/categoria_publica.dart';
 export 'registro/registro_info.dart';
 export 'registro/registro_prospecto.dart';
+export 'registro/sitio_publico.dart';
 export 'rentabilidad/costos_evento.dart';
 export 'rentabilidad/event_cost.dart';
 export 'rentabilidad/rentabilidad_evento.dart';
@@ -193,6 +197,8 @@ export 'tablero/proximo_evento.dart';
 export 'tablero/tablero_resumen.dart';
 export 'tasks/event_task.dart';
 export 'tasks/portal_tarea.dart';
+export 'tenants/ajustes_tenant.dart';
+export 'tenants/faq_item.dart';
 export 'tenants/tenant.dart';
 export 'users/app_user.dart';
 export 'users/role.dart';
@@ -423,6 +429,9 @@ class Protocol extends _isc.SerializationManager {
     if (t == _itzvd3du.RegistroProspecto) {
       return _itzvd3du.RegistroProspecto.fromJson(data) as T;
     }
+    if (t == _iyrb2u8u.SitioPublico) {
+      return _iyrb2u8u.SitioPublico.fromJson(data) as T;
+    }
     if (t == _im77vymh.CostosEvento) {
       return _im77vymh.CostosEvento.fromJson(data) as T;
     }
@@ -443,6 +452,12 @@ class Protocol extends _isc.SerializationManager {
     }
     if (t == _iqyf0d7h.PortalTarea) {
       return _iqyf0d7h.PortalTarea.fromJson(data) as T;
+    }
+    if (t == _ixa2j5f1.AjustesTenant) {
+      return _ixa2j5f1.AjustesTenant.fromJson(data) as T;
+    }
+    if (t == _ip9d2j10.FaqItem) {
+      return _ip9d2j10.FaqItem.fromJson(data) as T;
     }
     if (t == _ioi3f3z7.Tenant) {
       return _ioi3f3z7.Tenant.fromJson(data) as T;
@@ -679,6 +694,9 @@ class Protocol extends _isc.SerializationManager {
       return (data != null ? _itzvd3du.RegistroProspecto.fromJson(data) : null)
           as T;
     }
+    if (t == _isc.getType<_iyrb2u8u.SitioPublico?>()) {
+      return (data != null ? _iyrb2u8u.SitioPublico.fromJson(data) : null) as T;
+    }
     if (t == _isc.getType<_im77vymh.CostosEvento?>()) {
       return (data != null ? _im77vymh.CostosEvento.fromJson(data) : null) as T;
     }
@@ -702,6 +720,13 @@ class Protocol extends _isc.SerializationManager {
     }
     if (t == _isc.getType<_iqyf0d7h.PortalTarea?>()) {
       return (data != null ? _iqyf0d7h.PortalTarea.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ixa2j5f1.AjustesTenant?>()) {
+      return (data != null ? _ixa2j5f1.AjustesTenant.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_ip9d2j10.FaqItem?>()) {
+      return (data != null ? _ip9d2j10.FaqItem.fromJson(data) : null) as T;
     }
     if (t == _isc.getType<_ioi3f3z7.Tenant?>()) {
       return (data != null ? _ioi3f3z7.Tenant.fromJson(data) : null) as T;
@@ -847,6 +872,12 @@ class Protocol extends _isc.SerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_ip9d2j10.FaqItem>) {
+      return (data as List)
+              .map((e) => deserialize<_ip9d2j10.FaqItem>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_ih0olfkz.EventCost>) {
       return (data as List)
               .map((e) => deserialize<_ih0olfkz.EventCost>(e))
@@ -857,6 +888,14 @@ class Protocol extends _isc.SerializationManager {
       return (data as List)
               .map((e) => deserialize<_indk6jky.ProximoEvento>(e))
               .toList()
+          as T;
+    }
+    if (t == _isc.getType<List<_ip9d2j10.FaqItem>?>()) {
+      return (data != null
+              ? (data as List)
+                    .map((e) => deserialize<_ip9d2j10.FaqItem>(e))
+                    .toList()
+              : null)
           as T;
     }
     if (t == List<_iizcyipk.Appointment>) {
@@ -1038,6 +1077,7 @@ class Protocol extends _isc.SerializationManager {
       _iiyflkww.CategoriaPublica => 'CategoriaPublica',
       _ixbsb5ow.RegistroInfo => 'RegistroInfo',
       _itzvd3du.RegistroProspecto => 'RegistroProspecto',
+      _iyrb2u8u.SitioPublico => 'SitioPublico',
       _im77vymh.CostosEvento => 'CostosEvento',
       _ih0olfkz.EventCost => 'EventCost',
       _i3k4bv3q.RentabilidadEvento => 'RentabilidadEvento',
@@ -1045,6 +1085,8 @@ class Protocol extends _isc.SerializationManager {
       _id9l33lp.TableroResumen => 'TableroResumen',
       _imswjo5r.EventTask => 'EventTask',
       _iqyf0d7h.PortalTarea => 'PortalTarea',
+      _ixa2j5f1.AjustesTenant => 'AjustesTenant',
+      _ip9d2j10.FaqItem => 'FaqItem',
       _ioi3f3z7.Tenant => 'Tenant',
       _iczy18ft.AppUser => 'AppUser',
       _ii2q487v.Role => 'Role',
@@ -1190,6 +1232,8 @@ class Protocol extends _isc.SerializationManager {
         return 'RegistroInfo';
       case _itzvd3du.RegistroProspecto():
         return 'RegistroProspecto';
+      case _iyrb2u8u.SitioPublico():
+        return 'SitioPublico';
       case _im77vymh.CostosEvento():
         return 'CostosEvento';
       case _ih0olfkz.EventCost():
@@ -1204,6 +1248,10 @@ class Protocol extends _isc.SerializationManager {
         return 'EventTask';
       case _iqyf0d7h.PortalTarea():
         return 'PortalTarea';
+      case _ixa2j5f1.AjustesTenant():
+        return 'AjustesTenant';
+      case _ip9d2j10.FaqItem():
+        return 'FaqItem';
       case _ioi3f3z7.Tenant():
         return 'Tenant';
       case _iczy18ft.AppUser():
@@ -1425,6 +1473,9 @@ class Protocol extends _isc.SerializationManager {
     if (dataClassName == 'RegistroProspecto') {
       return deserialize<_itzvd3du.RegistroProspecto>(data['data']);
     }
+    if (dataClassName == 'SitioPublico') {
+      return deserialize<_iyrb2u8u.SitioPublico>(data['data']);
+    }
     if (dataClassName == 'CostosEvento') {
       return deserialize<_im77vymh.CostosEvento>(data['data']);
     }
@@ -1445,6 +1496,12 @@ class Protocol extends _isc.SerializationManager {
     }
     if (dataClassName == 'PortalTarea') {
       return deserialize<_iqyf0d7h.PortalTarea>(data['data']);
+    }
+    if (dataClassName == 'AjustesTenant') {
+      return deserialize<_ixa2j5f1.AjustesTenant>(data['data']);
+    }
+    if (dataClassName == 'FaqItem') {
+      return deserialize<_ip9d2j10.FaqItem>(data['data']);
     }
     if (dataClassName == 'Tenant') {
       return deserialize<_ioi3f3z7.Tenant>(data['data']);

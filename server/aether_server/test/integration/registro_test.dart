@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:aether_server/src/generated/protocol.dart';
 import 'package:aether_server/src/registro/registro_endpoint.dart';
 import 'package:test/test.dart';
@@ -268,6 +270,84 @@ void main() {
         await expectLater(
           () => endpoints.registro.categorias(sessionBuilder, 'no-existe'),
           throwsA(isA<AetherException>()),
+        );
+      },
+    );
+
+    test('when the planner fills the site then visitors read it', () async {
+      final session = sessionBuilder.build();
+      final e = await Escenario.sembrar(session, 'sitio-pub');
+      await endpoints.ajustes.guardar(
+        como(sessionBuilder, e.admin),
+        AjustesTenant(
+          ivaIncluido: false,
+          quoteValidityDays: 15,
+          paymentMethods: ['efectivo'],
+          paymentPlanTemplate: [100],
+          baseChecklist: [],
+          siteHeadline: 'Tu boda soñada',
+          siteWhatsapp: '5512345678',
+          siteRating: 4.9,
+          siteFaq: [FaqItem(question: '¿Anticipo?', answer: '30 %')],
+        ),
+      );
+
+      final sitio = await endpoints.registro.sitio(sessionBuilder, 'sitio-pub');
+
+      expect(sitio.headline, 'Tu boda soñada');
+      expect(sitio.rating, 4.9);
+      expect(sitio.faq.single.answer, '30 %');
+    });
+
+    test(
+      'when a client asks for the portal link then a new one is queued and the old one dies',
+      () async {
+        final session = sessionBuilder.build();
+        final e = await Escenario.sembrar(session, 'link-pedido');
+        final viejo = await endpoints.equipo.generarLinkPortal(
+          como(sessionBuilder, e.admin),
+          e.evento.id!,
+        );
+        final cliente = await EventClient.db.findById(
+          session,
+          e.evento.clientId,
+        );
+        await EventClient.db.updateRow(
+          session,
+          cliente!.copyWith(phone: '+525512345678'),
+        );
+
+        await endpoints.registro.enviarLinkDelPortal(
+          sessionBuilder,
+          'link-pedido',
+          '55 1234 5678',
+        );
+
+        final cola = await WhatsappMessage.db.find(
+          session,
+          where: (m) => m.template.equals('link_portal'),
+        );
+        expect(cola, hasLength(1));
+        final nuevo = (jsonDecode(cola.single.params) as List).last as String;
+        final token = nuevo.split('/mi-evento/').last;
+        await endpoints.portal.miEvento(sessionBuilder, token);
+        await expectLater(
+          () => endpoints.portal.miEvento(sessionBuilder, viejo.token),
+          throwsA(isA<AetherException>()),
+        );
+
+        // Un número desconocido responde igual y no encola nada.
+        await endpoints.registro.enviarLinkDelPortal(
+          sessionBuilder,
+          'link-pedido',
+          '5599999999',
+        );
+        expect(
+          await WhatsappMessage.db.count(
+            session,
+            where: (m) => m.template.equals('link_portal'),
+          ),
+          1,
         );
       },
     );

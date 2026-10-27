@@ -5,6 +5,7 @@ import '../audit/auditoria.dart';
 import '../auth/contexto.dart';
 import '../generated/protocol.dart';
 import '../inventory/inventario.dart';
+import '../tasks/checklist_base.dart';
 import 'eventos.dart';
 
 const _etapasIniciales = {
@@ -113,6 +114,12 @@ class EventosEndpoint extends Endpoint {
           quoteFormId: formularioId,
         ),
         transaction: tx,
+      );
+      await crearChecklistBase(
+        session,
+        (await Tenant.db.findById(session, ctx.tenantId, transaction: tx))!,
+        evento,
+        tx,
       );
       await registrarAuditoria(
         session,

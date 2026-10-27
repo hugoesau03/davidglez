@@ -1,0 +1,22 @@
+### Ajustes del planeador: precios, pagos, plantillas y pagina web (P21, P23, P24).
+class: AjustesTenant
+
+fields:
+  ivaIncluido: bool
+  quoteValidityDays: int
+  paymentMethods: List<String>
+  ### Porcentajes del plan de pagos base; deben sumar 100.
+  paymentPlanTemplate: List<int>
+  baseChecklist: List<String>
+
+  siteHeadline: String?
+  siteSubheadline: String?
+  siteWhatsapp: String?
+  sitePhone: String?
+  siteEmail: String?
+  siteAddress: String?
+  siteInstagram: String?
+  siteFacebook: String?
+  siteEventsDone: int?
+  siteRating: double?
+  siteFaq: List<FaqItem>

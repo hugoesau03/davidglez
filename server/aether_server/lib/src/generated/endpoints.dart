@@ -38,6 +38,8 @@ import 'package:aether_server/src/generated/quoting/quote_option.dart'
     as _izx40fma;
 import 'package:aether_server/src/generated/registro/registro_prospecto.dart'
     as _igi34755;
+import 'package:aether_server/src/generated/tenants/ajustes_tenant.dart'
+    as _ismx7nf2;
 import 'package:aether_server/src/generated/users/role.dart' as _itrtqemb;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
@@ -66,6 +68,7 @@ import '../registro/registro_endpoint.dart' as _it88tjyb;
 import '../rentabilidad/rentabilidad_endpoint.dart' as _itajiy33;
 import '../tablero/tablero_endpoint.dart' as _isvp2l6f;
 import '../tasks/tareas_endpoint.dart' as _i17jotd2;
+import '../tenants/ajustes_endpoint.dart' as _i0hene3j;
 import '../tenants/tenant_admin_endpoint.dart' as _i5h0u35m;
 import '../users/equipo_endpoint.dart' as _iuli17l9;
 export 'future_calls.dart' show ServerpodFutureCallsGetter;
@@ -228,6 +231,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'tareas',
+          null,
+        ),
+      'ajustes': _i0hene3j.AjustesEndpoint()
+        ..initialize(
+          server,
+          'ajustes',
           null,
         ),
       'tenantAdmin': _i5h0u35m.TenantAdminEndpoint()
@@ -1402,6 +1411,25 @@ class Endpoints extends _is.EndpointDispatch {
                     params['dueDate'],
                   ),
         ),
+        'generarPlanBase': _is.MethodConnector(
+          name: 'generarPlanBase',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['pagos'] as _iydou7lv.PagosEndpoint)
+                  .generarPlanBase(
+                    session,
+                    params['eventId'],
+                  ),
+        ),
         'registrarPago': _is.MethodConnector(
           name: 'registrarPago',
           params: {
@@ -2031,6 +2059,50 @@ class Endpoints extends _is.EndpointDispatch {
                     params['fecha'],
                   ),
         ),
+        'sitio': _is.MethodConnector(
+          name: 'sitio',
+          params: {
+            'tenant': _is.ParameterDescription(
+              name: 'tenant',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['registro'] as _it88tjyb.RegistroEndpoint).sitio(
+                    session,
+                    params['tenant'],
+                  ),
+        ),
+        'enviarLinkDelPortal': _is.MethodConnector(
+          name: 'enviarLinkDelPortal',
+          params: {
+            'tenant': _is.ParameterDescription(
+              name: 'tenant',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'phone': _is.ParameterDescription(
+              name: 'phone',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['registro'] as _it88tjyb.RegistroEndpoint)
+                  .enviarLinkDelPortal(
+                    session,
+                    params['tenant'],
+                    params['phone'],
+                  ),
+        ),
         'registrar': _is.MethodConnector(
           name: 'registrar',
           params: {
@@ -2297,6 +2369,41 @@ class Endpoints extends _is.EndpointDispatch {
                   (endpoints['tareas'] as _i17jotd2.TareasEndpoint).eliminar(
                     session,
                     params['taskId'],
+                  ),
+        ),
+      },
+    );
+    connectors['ajustes'] = _is.EndpointConnector(
+      name: 'ajustes',
+      endpoint: endpoints['ajustes']!,
+      methodConnectors: {
+        'obtener': _is.MethodConnector(
+          name: 'obtener',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['ajustes'] as _i0hene3j.AjustesEndpoint)
+                  .obtener(session),
+        ),
+        'guardar': _is.MethodConnector(
+          name: 'guardar',
+          params: {
+            'a': _is.ParameterDescription(
+              name: 'a',
+              type: _is.getType<_ismx7nf2.AjustesTenant>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['ajustes'] as _i0hene3j.AjustesEndpoint).guardar(
+                    session,
+                    params['a'],
                   ),
         ),
       },
