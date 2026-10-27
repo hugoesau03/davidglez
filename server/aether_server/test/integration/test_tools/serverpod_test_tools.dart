@@ -39,6 +39,7 @@ import 'package:aether_server/src/generated/quoting/quote_result.dart'
     as _iw0n38jq;
 import 'package:aether_server/src/generated/tablero/tablero_resumen.dart'
     as _ipfgqatg;
+import 'package:aether_server/src/generated/tasks/event_task.dart' as _isjyrsny;
 import 'package:aether_server/src/generated/tenants/tenant.dart' as _ianmq7xa;
 import 'package:aether_server/src/generated/users/app_user.dart' as _i380hysa;
 import 'package:aether_server/src/generated/users/role.dart' as _itrtqemb;
@@ -201,6 +202,8 @@ class TestEndpoints {
 
   late final _TableroEndpoint tablero;
 
+  late final _TareasEndpoint tareas;
+
   late final _TenantAdminEndpoint tenantAdmin;
 
   late final _EquipoEndpoint equipo;
@@ -254,6 +257,10 @@ class _InternalTestEndpoints extends TestEndpoints
       serializationManager,
     );
     tablero = _TableroEndpoint(
+      endpoints,
+      serializationManager,
+    );
+    tareas = _TareasEndpoint(
       endpoints,
       serializationManager,
     );
@@ -1422,6 +1429,151 @@ class _TableroEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<_ipfgqatg.TableroResumen>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
+class _TareasEndpoint {
+  _TareasEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<List<_isjyrsny.EventTask>> listar(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue eventId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'tareas',
+            method: 'listar',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'tareas',
+          methodName: 'listar',
+          parameters: _ist.testObjectToJson({'eventId': eventId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_isjyrsny.EventTask>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_isjyrsny.EventTask> crear(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue eventId,
+    String title,
+    DateTime? dueDate,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'tareas',
+            method: 'crear',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'tareas',
+          methodName: 'crear',
+          parameters: _ist.testObjectToJson({
+            'eventId': eventId,
+            'title': title,
+            'dueDate': dueDate,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_isjyrsny.EventTask>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_isjyrsny.EventTask> marcar(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue taskId,
+    bool done,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'tareas',
+            method: 'marcar',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'tareas',
+          methodName: 'marcar',
+          parameters: _ist.testObjectToJson({
+            'taskId': taskId,
+            'done': done,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_isjyrsny.EventTask>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<void> eliminar(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue taskId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'tareas',
+            method: 'eliminar',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'tareas',
+          methodName: 'eliminar',
+          parameters: _ist.testObjectToJson({'taskId': taskId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<void>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

@@ -31,6 +31,7 @@ import '../greetings/greeting_endpoint.dart' as _il624ik7;
 import '../portal/portal_endpoint.dart' as _iten501y;
 import '../quoting/quote_endpoint.dart' as _iekrs4o0;
 import '../tablero/tablero_endpoint.dart' as _isvp2l6f;
+import '../tasks/tareas_endpoint.dart' as _i17jotd2;
 import '../tenants/tenant_admin_endpoint.dart' as _i5h0u35m;
 import '../users/equipo_endpoint.dart' as _iuli17l9;
 
@@ -102,6 +103,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'tablero',
+          null,
+        ),
+      'tareas': _i17jotd2.TareasEndpoint()
+        ..initialize(
+          server,
+          'tareas',
           null,
         ),
       'tenantAdmin': _i5h0u35m.TenantAdminEndpoint()
@@ -839,6 +846,106 @@ class Endpoints extends _is.EndpointDispatch {
                 Map<String, dynamic> params,
               ) async => (endpoints['tablero'] as _isvp2l6f.TableroEndpoint)
                   .resumen(session),
+        ),
+      },
+    );
+    connectors['tareas'] = _is.EndpointConnector(
+      name: 'tareas',
+      endpoint: endpoints['tareas']!,
+      methodConnectors: {
+        'listar': _is.MethodConnector(
+          name: 'listar',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['tareas'] as _i17jotd2.TareasEndpoint).listar(
+                    session,
+                    params['eventId'],
+                  ),
+        ),
+        'crear': _is.MethodConnector(
+          name: 'crear',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'title': _is.ParameterDescription(
+              name: 'title',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'dueDate': _is.ParameterDescription(
+              name: 'dueDate',
+              type: _is.getType<DateTime?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['tareas'] as _i17jotd2.TareasEndpoint).crear(
+                    session,
+                    params['eventId'],
+                    params['title'],
+                    params['dueDate'],
+                  ),
+        ),
+        'marcar': _is.MethodConnector(
+          name: 'marcar',
+          params: {
+            'taskId': _is.ParameterDescription(
+              name: 'taskId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'done': _is.ParameterDescription(
+              name: 'done',
+              type: _is.getType<bool>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['tareas'] as _i17jotd2.TareasEndpoint).marcar(
+                    session,
+                    params['taskId'],
+                    params['done'],
+                  ),
+        ),
+        'eliminar': _is.MethodConnector(
+          name: 'eliminar',
+          params: {
+            'taskId': _is.ParameterDescription(
+              name: 'taskId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['tareas'] as _i17jotd2.TareasEndpoint).eliminar(
+                    session,
+                    params['taskId'],
+                  ),
         ),
       },
     );

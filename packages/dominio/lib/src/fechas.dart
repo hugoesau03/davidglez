@@ -53,3 +53,8 @@ String textoDiasParaEvento(int dias) => switch (dias) {
   > 1 => 'En $dias días',
   _ => 'Hace ${-dias} días',
 };
+
+/// La fecha elegida por una persona (año/mes/día locales) como medianoche UTC,
+/// que es como viajan las fechas de evento al servidor.
+DateTime fechaParaServidor(DateTime elegida) =>
+    DateTime.utc(elegida.year, elegida.month, elegida.day);

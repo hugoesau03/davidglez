@@ -1,0 +1,25 @@
+### Pendiente del checklist de un evento. Ver CLAUDE.md secciones 7 y 11.
+class: EventTask
+table: event_task
+
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  tenantId: UuidValue
+  tenant: Tenant?, relation(field=tenantId)
+
+  eventId: UuidValue
+  event: Event?, relation(field=eventId)
+
+  title: String
+  ### Fecha límite, sin hora.
+  dueDate: DateTime?
+  done: bool, default=false
+  doneAt: DateTime?
+
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+
+indexes:
+  event_task_event_idx:
+    fields: eventId

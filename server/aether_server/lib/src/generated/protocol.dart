@@ -17,6 +17,7 @@ import 'package:aether_server/src/generated/clients/cliente_resumen.dart'
     as _idno51sr;
 import 'package:aether_server/src/generated/events/event_summary.dart'
     as _iu6rzzj2;
+import 'package:aether_server/src/generated/tasks/event_task.dart' as _isjyrsny;
 import 'package:serverpod/protocol.dart' as _isp;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
@@ -57,6 +58,8 @@ import 'quoting/tipo_pricing_rule.dart' as _ibknuez2;
 import 'quoting/unidad_cobro.dart' as _irft92tb;
 import 'tablero/proximo_evento.dart' as _indk6jky;
 import 'tablero/tablero_resumen.dart' as _id9l33lp;
+import 'tasks/event_task.dart' as _imswjo5r;
+import 'tasks/portal_tarea.dart' as _iqyf0d7h;
 import 'tenants/tenant.dart' as _ioi3f3z7;
 import 'users/app_user.dart' as _iczy18ft;
 import 'users/role.dart' as _ii2q487v;
@@ -94,6 +97,8 @@ export 'quoting/tipo_pricing_rule.dart';
 export 'quoting/unidad_cobro.dart';
 export 'tablero/proximo_evento.dart';
 export 'tablero/tablero_resumen.dart';
+export 'tasks/event_task.dart';
+export 'tasks/portal_tarea.dart';
 export 'tenants/tenant.dart';
 export 'users/app_user.dart';
 export 'users/role.dart';
@@ -631,6 +636,110 @@ class Protocol extends _is.DatabaseSerializationManager {
         ),
       ],
       indexes: [],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'event_task',
+      dartName: 'EventTask',
+      schema: 'public',
+      module: 'aether',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isp.ColumnDefinition(
+          name: 'tenantId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'eventId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'title',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'dueDate',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'done',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'false',
+        ),
+        _isp.ColumnDefinition(
+          name: 'doneAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+        _isp.ColumnDefinition(
+          name: 'updatedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'event_task_fk_0',
+          columns: ['tenantId'],
+          referenceTable: 'tenant',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'event_task_fk_1',
+          columns: ['eventId'],
+          referenceTable: 'event',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'event_task_event_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'eventId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
       managed: true,
     ),
     _isp.TableDefinition(
@@ -1729,6 +1838,12 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _id9l33lp.TableroResumen) {
       return _id9l33lp.TableroResumen.fromJson(data) as T;
     }
+    if (t == _imswjo5r.EventTask) {
+      return _imswjo5r.EventTask.fromJson(data) as T;
+    }
+    if (t == _iqyf0d7h.PortalTarea) {
+      return _iqyf0d7h.PortalTarea.fromJson(data) as T;
+    }
     if (t == _ioi3f3z7.Tenant) {
       return _ioi3f3z7.Tenant.fromJson(data) as T;
     }
@@ -1855,6 +1970,12 @@ class Protocol extends _is.DatabaseSerializationManager {
       return (data != null ? _id9l33lp.TableroResumen.fromJson(data) : null)
           as T;
     }
+    if (t == _is.getType<_imswjo5r.EventTask?>()) {
+      return (data != null ? _imswjo5r.EventTask.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_iqyf0d7h.PortalTarea?>()) {
+      return (data != null ? _iqyf0d7h.PortalTarea.fromJson(data) : null) as T;
+    }
     if (t == _is.getType<_ioi3f3z7.Tenant?>()) {
       return (data != null ? _ioi3f3z7.Tenant.fromJson(data) : null) as T;
     }
@@ -1867,6 +1988,12 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == List<_ihg11vp8.PortalAviso>) {
       return (data as List)
               .map((e) => deserialize<_ihg11vp8.PortalAviso>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_iqyf0d7h.PortalTarea>) {
+      return (data as List)
+              .map((e) => deserialize<_iqyf0d7h.PortalTarea>(e))
               .toList()
           as T;
     }
@@ -1971,6 +2098,12 @@ class Protocol extends _is.DatabaseSerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_isjyrsny.EventTask>) {
+      return (data as List)
+              .map((e) => deserialize<_isjyrsny.EventTask>(e))
+              .toList()
+          as T;
+    }
     try {
       return _iais.Protocol().deserialize<T>(data, t);
     } on _is.DeserializationTypeNotFoundException catch (_) {}
@@ -2019,6 +2152,8 @@ class Protocol extends _is.DatabaseSerializationManager {
       _irft92tb.UnidadCobro => 'UnidadCobro',
       _indk6jky.ProximoEvento => 'ProximoEvento',
       _id9l33lp.TableroResumen => 'TableroResumen',
+      _imswjo5r.EventTask => 'EventTask',
+      _iqyf0d7h.PortalTarea => 'PortalTarea',
       _ioi3f3z7.Tenant => 'Tenant',
       _iczy18ft.AppUser => 'AppUser',
       _ii2q487v.Role => 'Role',
@@ -2104,6 +2239,10 @@ class Protocol extends _is.DatabaseSerializationManager {
         return 'ProximoEvento';
       case _id9l33lp.TableroResumen():
         return 'TableroResumen';
+      case _imswjo5r.EventTask():
+        return 'EventTask';
+      case _iqyf0d7h.PortalTarea():
+        return 'PortalTarea';
       case _ioi3f3z7.Tenant():
         return 'Tenant';
       case _iczy18ft.AppUser():
@@ -2238,6 +2377,12 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (dataClassName == 'TableroResumen') {
       return deserialize<_id9l33lp.TableroResumen>(data['data']);
     }
+    if (dataClassName == 'EventTask') {
+      return deserialize<_imswjo5r.EventTask>(data['data']);
+    }
+    if (dataClassName == 'PortalTarea') {
+      return deserialize<_iqyf0d7h.PortalTarea>(data['data']);
+    }
     if (dataClassName == 'Tenant') {
       return deserialize<_ioi3f3z7.Tenant>(data['data']);
     }
@@ -2310,6 +2455,8 @@ class Protocol extends _is.DatabaseSerializationManager {
         return _izgkc3y5.QuoteLine.t;
       case _ikdmxwmj.QuoteOption:
         return _ikdmxwmj.QuoteOption.t;
+      case _imswjo5r.EventTask:
+        return _imswjo5r.EventTask.t;
       case _ioi3f3z7.Tenant:
         return _ioi3f3z7.Tenant.t;
       case _iczy18ft.AppUser:

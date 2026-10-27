@@ -37,6 +37,7 @@ import 'package:aether_client/src/protocol/quoting/quote_result.dart'
     as _i50v1oq7;
 import 'package:aether_client/src/protocol/tablero/tablero_resumen.dart'
     as _ixkxqf6p;
+import 'package:aether_client/src/protocol/tasks/event_task.dart' as _icjhlcs3;
 import 'package:aether_client/src/protocol/tenants/tenant.dart' as _ivairilz;
 import 'package:aether_client/src/protocol/users/app_user.dart' as _ixtuw7mm;
 import 'package:aether_client/src/protocol/users/role.dart' as _i1fubttj;
@@ -603,6 +604,56 @@ class EndpointTablero extends _isc.EndpointRef {
       );
 }
 
+/// Checklist de pendientes de un evento (módulo "Checklist", ver CLAUDE.md
+/// sección 7). El coordinador solo opera los de sus eventos.
+/// {@category Endpoint}
+class EndpointTareas extends _isc.EndpointRef {
+  EndpointTareas(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'tareas';
+
+  _ida.Future<List<_icjhlcs3.EventTask>> listar(_isc.UuidValue eventId) =>
+      caller.callServerEndpoint<List<_icjhlcs3.EventTask>>(
+        'tareas',
+        'listar',
+        {'eventId': eventId},
+      );
+
+  _ida.Future<_icjhlcs3.EventTask> crear(
+    _isc.UuidValue eventId,
+    String title,
+    DateTime? dueDate,
+  ) => caller.callServerEndpoint<_icjhlcs3.EventTask>(
+    'tareas',
+    'crear',
+    {
+      'eventId': eventId,
+      'title': title,
+      'dueDate': dueDate,
+    },
+  );
+
+  _ida.Future<_icjhlcs3.EventTask> marcar(
+    _isc.UuidValue taskId,
+    bool done,
+  ) => caller.callServerEndpoint<_icjhlcs3.EventTask>(
+    'tareas',
+    'marcar',
+    {
+      'taskId': taskId,
+      'done': done,
+    },
+  );
+
+  _ida.Future<void> eliminar(_isc.UuidValue taskId) =>
+      caller.callServerEndpoint<void>(
+        'tareas',
+        'eliminar',
+        {'taskId': taskId},
+      );
+}
+
 /// Alta de planeadores. Solo el super admin de Aether; vive aparte de los
 /// endpoints de tenant (ver CLAUDE.md sección 4).
 /// {@category Endpoint}
@@ -729,6 +780,7 @@ class Client extends _isc.ServerpodClientShared {
     portal = EndpointPortal(this);
     quote = EndpointQuote(this);
     tablero = EndpointTablero(this);
+    tareas = EndpointTareas(this);
     tenantAdmin = EndpointTenantAdmin(this);
     equipo = EndpointEquipo(this);
     modules = Modules(this);
@@ -756,6 +808,8 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointTablero tablero;
 
+  late final EndpointTareas tareas;
+
   late final EndpointTenantAdmin tenantAdmin;
 
   late final EndpointEquipo equipo;
@@ -775,6 +829,7 @@ class Client extends _isc.ServerpodClientShared {
     'portal': portal,
     'quote': quote,
     'tablero': tablero,
+    'tareas': tareas,
     'tenantAdmin': tenantAdmin,
     'equipo': equipo,
   };

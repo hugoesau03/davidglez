@@ -17,6 +17,7 @@ import 'package:aether_client/src/protocol/clients/cliente_resumen.dart'
     as _itdv92bm;
 import 'package:aether_client/src/protocol/events/event_summary.dart'
     as _ih14735f;
+import 'package:aether_client/src/protocol/tasks/event_task.dart' as _icjhlcs3;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
     as _iacc;
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
@@ -56,6 +57,8 @@ import 'quoting/tipo_pricing_rule.dart' as _ibknuez2;
 import 'quoting/unidad_cobro.dart' as _irft92tb;
 import 'tablero/proximo_evento.dart' as _indk6jky;
 import 'tablero/tablero_resumen.dart' as _id9l33lp;
+import 'tasks/event_task.dart' as _imswjo5r;
+import 'tasks/portal_tarea.dart' as _iqyf0d7h;
 import 'tenants/tenant.dart' as _ioi3f3z7;
 import 'users/app_user.dart' as _iczy18ft;
 import 'users/role.dart' as _ii2q487v;
@@ -93,6 +96,8 @@ export 'quoting/tipo_pricing_rule.dart';
 export 'quoting/unidad_cobro.dart';
 export 'tablero/proximo_evento.dart';
 export 'tablero/tablero_resumen.dart';
+export 'tasks/event_task.dart';
+export 'tasks/portal_tarea.dart';
 export 'tenants/tenant.dart';
 export 'users/app_user.dart';
 export 'users/role.dart';
@@ -234,6 +239,12 @@ class Protocol extends _isc.SerializationManager {
     if (t == _id9l33lp.TableroResumen) {
       return _id9l33lp.TableroResumen.fromJson(data) as T;
     }
+    if (t == _imswjo5r.EventTask) {
+      return _imswjo5r.EventTask.fromJson(data) as T;
+    }
+    if (t == _iqyf0d7h.PortalTarea) {
+      return _iqyf0d7h.PortalTarea.fromJson(data) as T;
+    }
     if (t == _ioi3f3z7.Tenant) {
       return _ioi3f3z7.Tenant.fromJson(data) as T;
     }
@@ -360,6 +371,12 @@ class Protocol extends _isc.SerializationManager {
       return (data != null ? _id9l33lp.TableroResumen.fromJson(data) : null)
           as T;
     }
+    if (t == _isc.getType<_imswjo5r.EventTask?>()) {
+      return (data != null ? _imswjo5r.EventTask.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_iqyf0d7h.PortalTarea?>()) {
+      return (data != null ? _iqyf0d7h.PortalTarea.fromJson(data) : null) as T;
+    }
     if (t == _isc.getType<_ioi3f3z7.Tenant?>()) {
       return (data != null ? _ioi3f3z7.Tenant.fromJson(data) : null) as T;
     }
@@ -372,6 +389,12 @@ class Protocol extends _isc.SerializationManager {
     if (t == List<_ihg11vp8.PortalAviso>) {
       return (data as List)
               .map((e) => deserialize<_ihg11vp8.PortalAviso>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_iqyf0d7h.PortalTarea>) {
+      return (data as List)
+              .map((e) => deserialize<_iqyf0d7h.PortalTarea>(e))
               .toList()
           as T;
     }
@@ -478,6 +501,12 @@ class Protocol extends _isc.SerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_icjhlcs3.EventTask>) {
+      return (data as List)
+              .map((e) => deserialize<_icjhlcs3.EventTask>(e))
+              .toList()
+          as T;
+    }
     try {
       return _iaic.Protocol().deserialize<T>(data, t);
     } on _isc.DeserializationTypeNotFoundException catch (_) {}
@@ -523,6 +552,8 @@ class Protocol extends _isc.SerializationManager {
       _irft92tb.UnidadCobro => 'UnidadCobro',
       _indk6jky.ProximoEvento => 'ProximoEvento',
       _id9l33lp.TableroResumen => 'TableroResumen',
+      _imswjo5r.EventTask => 'EventTask',
+      _iqyf0d7h.PortalTarea => 'PortalTarea',
       _ioi3f3z7.Tenant => 'Tenant',
       _iczy18ft.AppUser => 'AppUser',
       _ii2q487v.Role => 'Role',
@@ -608,6 +639,10 @@ class Protocol extends _isc.SerializationManager {
         return 'ProximoEvento';
       case _id9l33lp.TableroResumen():
         return 'TableroResumen';
+      case _imswjo5r.EventTask():
+        return 'EventTask';
+      case _iqyf0d7h.PortalTarea():
+        return 'PortalTarea';
       case _ioi3f3z7.Tenant():
         return 'Tenant';
       case _iczy18ft.AppUser():
@@ -737,6 +772,12 @@ class Protocol extends _isc.SerializationManager {
     }
     if (dataClassName == 'TableroResumen') {
       return deserialize<_id9l33lp.TableroResumen>(data['data']);
+    }
+    if (dataClassName == 'EventTask') {
+      return deserialize<_imswjo5r.EventTask>(data['data']);
+    }
+    if (dataClassName == 'PortalTarea') {
+      return deserialize<_iqyf0d7h.PortalTarea>(data['data']);
     }
     if (dataClassName == 'Tenant') {
       return deserialize<_ioi3f3z7.Tenant>(data['data']);

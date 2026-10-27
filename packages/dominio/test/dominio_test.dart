@@ -205,4 +205,11 @@ void main() {
       );
     });
   });
+
+  test('fechaParaServidor conserva el día elegido sin importar la hora', () {
+    expect(
+      fechaParaServidor(DateTime(2026, 11, 5, 23, 59)),
+      DateTime.utc(2026, 11, 5),
+    );
+  });
 }

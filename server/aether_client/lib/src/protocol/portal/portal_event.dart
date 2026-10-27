@@ -15,6 +15,7 @@ import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import '../announcements/portal_aviso.dart' as _iekiamep;
 import '../events/estado_evento.dart' as _iyv6fwux;
 import '../quoting/quote_detail.dart' as _i238bdgt;
+import '../tasks/portal_tarea.dart' as _ix09i6mc;
 
 /// Lo que el cliente ve de su evento en el portal. Nunca incluye costos ni
 /// datos de otros clientes (ver CLAUDE.md sección 13).
@@ -33,6 +34,7 @@ abstract class PortalEvent
     this.quoteFormId,
     this.quote,
     required this.announcements,
+    required this.tasks,
   });
 
   factory PortalEvent({
@@ -48,6 +50,7 @@ abstract class PortalEvent
     _isc.UuidValue? quoteFormId,
     _i238bdgt.QuoteDetail? quote,
     required List<_iekiamep.PortalAviso> announcements,
+    required List<_ix09i6mc.PortalTarea> tasks,
   }) = _PortalEventImpl;
 
   factory PortalEvent.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -79,6 +82,9 @@ abstract class PortalEvent
           .deserialize<List<_iekiamep.PortalAviso>>(
             jsonSerialization['announcements'],
           ),
+      tasks: _i4vlbx5d.Protocol().deserialize<List<_ix09i6mc.PortalTarea>>(
+        jsonSerialization['tasks'],
+      ),
     );
   }
 
@@ -108,6 +114,9 @@ abstract class PortalEvent
   /// Avisos del planeador, del más reciente al más antiguo.
   List<_iekiamep.PortalAviso> announcements;
 
+  /// Pendientes del checklist, por fecha límite.
+  List<_ix09i6mc.PortalTarea> tasks;
+
   /// Returns a shallow copy of this [PortalEvent]
   /// with some or all fields replaced by the given arguments.
   @_isc.useResult
@@ -124,6 +133,7 @@ abstract class PortalEvent
     _isc.UuidValue? quoteFormId,
     _i238bdgt.QuoteDetail? quote,
     List<_iekiamep.PortalAviso>? announcements,
+    List<_ix09i6mc.PortalTarea>? tasks,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -141,6 +151,7 @@ abstract class PortalEvent
       if (quoteFormId != null) 'quoteFormId': quoteFormId?.toJson(),
       if (quote != null) 'quote': quote?.toJson(),
       'announcements': announcements.toJson(valueToJson: (v) => v.toJson()),
+      'tasks': tasks.toJson(valueToJson: (v) => v.toJson()),
     };
   }
 
@@ -162,6 +173,7 @@ abstract class PortalEvent
       'announcements': announcements.toJson(
         valueToJson: (v) => v.toJsonForProtocol(),
       ),
+      'tasks': tasks.toJson(valueToJson: (v) => v.toJsonForProtocol()),
     };
   }
 
@@ -187,6 +199,7 @@ class _PortalEventImpl extends PortalEvent {
     _isc.UuidValue? quoteFormId,
     _i238bdgt.QuoteDetail? quote,
     required List<_iekiamep.PortalAviso> announcements,
+    required List<_ix09i6mc.PortalTarea> tasks,
   }) : super._(
          eventId: eventId,
          tenantName: tenantName,
@@ -200,6 +213,7 @@ class _PortalEventImpl extends PortalEvent {
          quoteFormId: quoteFormId,
          quote: quote,
          announcements: announcements,
+         tasks: tasks,
        );
 
   /// Returns a shallow copy of this [PortalEvent]
@@ -219,6 +233,7 @@ class _PortalEventImpl extends PortalEvent {
     Object? quoteFormId = _Undefined,
     Object? quote = _Undefined,
     List<_iekiamep.PortalAviso>? announcements,
+    List<_ix09i6mc.PortalTarea>? tasks,
   }) {
     return PortalEvent(
       eventId: eventId ?? this.eventId,
@@ -239,6 +254,7 @@ class _PortalEventImpl extends PortalEvent {
       announcements:
           announcements ??
           this.announcements.map((e0) => e0.copyWith()).toList(),
+      tasks: tasks ?? this.tasks.map((e0) => e0.copyWith()).toList(),
     );
   }
 }

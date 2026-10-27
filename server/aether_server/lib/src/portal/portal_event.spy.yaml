@@ -19,3 +19,5 @@ fields:
   quote: QuoteDetail?
   ### Avisos del planeador, del más reciente al más antiguo.
   announcements: List<PortalAviso>
+  ### Pendientes del checklist, por fecha límite.
+  tasks: List<PortalTarea>

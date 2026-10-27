@@ -1,0 +1,7 @@
+### Un pendiente tal como lo ve el cliente en su portal.
+class: PortalTarea
+
+fields:
+  title: String
+  dueDate: DateTime?
+  done: bool

@@ -41,6 +41,11 @@ quote:
   - rechazar:
 tablero:
   - resumen:
+tareas:
+  - listar:
+  - crear:
+  - marcar:
+  - eliminar:
 tenantAdmin:
   - crearTenant:
 equipo:

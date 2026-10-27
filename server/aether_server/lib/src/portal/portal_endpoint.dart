@@ -3,6 +3,7 @@ import 'package:serverpod/serverpod.dart';
 import '../audit/auditoria.dart';
 import '../generated/protocol.dart';
 import '../quoting/cotizaciones.dart';
+import '../tasks/tareas_endpoint.dart';
 import 'portal_tokens.dart';
 
 /// Portal del cliente final: entra con el link que comparte el planeador,
@@ -36,6 +37,17 @@ class PortalEndpoint extends Endpoint {
           orderByList: (t) => [t.createdAt.desc()],
         ))
           PortalAviso(title: a.title, body: a.body, createdAt: a.createdAt),
+      ],
+      tasks: [
+        for (final t in ordenarPendientes(
+          await EventTask.db.find(
+            session,
+            where: (t) =>
+                t.eventId.equals(evento.id!) &
+                t.tenantId.equals(evento.tenantId),
+          ),
+        ))
+          PortalTarea(title: t.title, dueDate: t.dueDate, done: t.done),
       ],
     );
   }
