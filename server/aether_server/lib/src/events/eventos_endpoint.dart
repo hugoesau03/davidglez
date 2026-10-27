@@ -1,7 +1,14 @@
 import 'package:serverpod/serverpod.dart';
 
+import '../audit/auditoria.dart';
 import '../auth/contexto.dart';
 import '../generated/protocol.dart';
+
+const _etapasIniciales = {
+  EstadoEvento.prospecto,
+  EstadoEvento.cotizado,
+  EstadoEvento.confirmado,
+};
 
 /// Eventos del planeador para el panel (ver CLAUDE.md sección 8).
 class EventosEndpoint extends Endpoint {
@@ -35,5 +42,95 @@ class EventosEndpoint extends Endpoint {
           clientName: e.client?.name ?? '',
         ),
     ];
+  }
+
+  /// Alta manual de un evento (y de su cliente) desde el panel. Solo el admin:
+  /// el coordinador opera únicamente eventos ya asignados.
+  Future<EventSummary> crear(Session session, NuevoEvento datos) async {
+    final ctx = await requerirEquipo(session, roles: {Role.adminPlaneador});
+
+    final nombre = datos.clientName.trim();
+    final tipo = datos.type.trim();
+    if (nombre.isEmpty || tipo.isEmpty) {
+      throw AetherException(
+        code: 'invalid_request',
+        message: 'Faltan el nombre del cliente o el tipo de evento.',
+      );
+    }
+    if (!_etapasIniciales.contains(datos.status)) {
+      throw AetherException(
+        code: 'invalid_request',
+        message: 'La etapa inicial debe ser Prospecto, Cotizado o Confirmado.',
+      );
+    }
+    final coordinadorId = datos.coordinatorUserId;
+    if (coordinadorId != null) {
+      final coordinador = await AppUser.db.findFirstRow(
+        session,
+        where: (t) =>
+            t.id.equals(coordinadorId) & t.tenantId.equals(ctx.tenantId),
+      );
+      if (coordinador == null) {
+        throw AetherException(
+          code: 'invalid_request',
+          message: 'El coordinador no existe.',
+        );
+      }
+    }
+
+    final telefono = datos.clientPhone?.trim();
+    final fecha = DateTime.utc(
+      datos.date.year,
+      datos.date.month,
+      datos.date.day,
+    );
+
+    return session.db.transaction((tx) async {
+      final cliente = await EventClient.db.insertRow(
+        session,
+        EventClient(
+          tenantId: ctx.tenantId,
+          name: nombre,
+          phone: telefono == null || telefono.isEmpty ? null : telefono,
+          origin: 'manual',
+        ),
+        transaction: tx,
+      );
+      final evento = await Event.db.insertRow(
+        session,
+        Event(
+          tenantId: ctx.tenantId,
+          clientId: cliente.id!,
+          type: tipo,
+          date: fecha,
+          place: datos.place?.trim(),
+          status: datos.status,
+          coordinatorUserId: coordinadorId,
+        ),
+        transaction: tx,
+      );
+      await registrarAuditoria(
+        session,
+        tenantId: ctx.tenantId,
+        actor: Actor.equipo(ctx.userId),
+        entity: 'event',
+        entityId: evento.id!,
+        action: 'create',
+        after: {
+          'type': tipo,
+          'date': fecha.toIso8601String(),
+          'status': datos.status.name,
+        },
+        transaction: tx,
+      );
+      return EventSummary(
+        id: evento.id!,
+        type: evento.type,
+        date: evento.date,
+        place: evento.place,
+        status: evento.status,
+        clientName: cliente.name,
+      );
+    });
   }
 }

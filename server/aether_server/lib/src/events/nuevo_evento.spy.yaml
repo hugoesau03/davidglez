@@ -1,0 +1,12 @@
+### Datos para dar de alta un evento a mano desde el panel (P4).
+class: NuevoEvento
+
+fields:
+  clientName: String
+  clientPhone: String?
+  type: String
+  date: DateTime
+  place: String?
+  ### Solo prospecto, cotizado o confirmado.
+  status: EstadoEvento
+  coordinatorUserId: UuidValue?

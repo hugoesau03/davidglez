@@ -50,5 +50,89 @@ void main() {
         expect(ajenos, isEmpty);
       },
     );
+    test(
+      'when an admin creates an event then the client and event are saved in their tenant with an audit entry',
+      () async {
+        final session = sessionBuilder.build();
+        final e = await Escenario.sembrar(session, 'crear');
+
+        final creado = await endpoints.eventos.crear(
+          como(sessionBuilder, e.admin),
+          NuevoEvento(
+            clientName: ' Luis Pérez ',
+            clientPhone: '+525512345678',
+            type: 'bautizo',
+            date: DateTime(2027, 5, 8, 15),
+            status: EstadoEvento.cotizado,
+          ),
+        );
+
+        expect(creado.clientName, 'Luis Pérez');
+        expect(creado.date, DateTime.utc(2027, 5, 8));
+        final evento = await Event.db.findById(session, creado.id);
+        expect(evento!.tenantId, e.tenant.id);
+        expect(evento.status, EstadoEvento.cotizado);
+        final auditoria = await AuditLog.db.find(
+          session,
+          where: (t) =>
+              t.entityId.equals(creado.id) & t.action.equals('create'),
+        );
+        expect(auditoria, hasLength(1));
+      },
+    );
+
+    test(
+      'when a coordinator creates an event then it is forbidden',
+      () async {
+        final e = await Escenario.sembrar(
+          sessionBuilder.build(),
+          'crear-coord',
+        );
+
+        expect(
+          () => endpoints.eventos.crear(
+            como(sessionBuilder, e.coordinador),
+            NuevoEvento(
+              clientName: 'Luis',
+              type: 'boda',
+              date: DateTime.utc(2027, 5, 8),
+              status: EstadoEvento.prospecto,
+            ),
+          ),
+          throwsA(
+            isA<AetherException>().having((x) => x.code, 'code', 'forbidden'),
+          ),
+        );
+      },
+    );
+
+    test(
+      'when the initial stage is not allowed then the request is rejected',
+      () async {
+        final e = await Escenario.sembrar(
+          sessionBuilder.build(),
+          'crear-etapa',
+        );
+
+        expect(
+          () => endpoints.eventos.crear(
+            como(sessionBuilder, e.admin),
+            NuevoEvento(
+              clientName: 'Luis',
+              type: 'boda',
+              date: DateTime.utc(2027, 5, 8),
+              status: EstadoEvento.realizado,
+            ),
+          ),
+          throwsA(
+            isA<AetherException>().having(
+              (x) => x.code,
+              'code',
+              'invalid_request',
+            ),
+          ),
+        );
+      },
+    );
   });
 }

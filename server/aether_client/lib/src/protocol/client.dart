@@ -15,6 +15,8 @@ import 'package:aether_client/src/protocol/clients/cliente_resumen.dart'
     as _itdv92bm;
 import 'package:aether_client/src/protocol/events/event_summary.dart'
     as _ih14735f;
+import 'package:aether_client/src/protocol/events/nuevo_evento.dart'
+    as _ivppy0ii;
 import 'package:aether_client/src/protocol/greetings/greeting.dart'
     as _imeb8z4j;
 import 'package:aether_client/src/protocol/portal/portal_event.dart'
@@ -369,6 +371,15 @@ class EndpointEventos extends _isc.EndpointRef {
         'eventos',
         'listar',
         {},
+      );
+
+  /// Alta manual de un evento (y de su cliente) desde el panel. Solo el admin:
+  /// el coordinador opera únicamente eventos ya asignados.
+  _ida.Future<_ih14735f.EventSummary> crear(_ivppy0ii.NuevoEvento datos) =>
+      caller.callServerEndpoint<_ih14735f.EventSummary>(
+        'eventos',
+        'crear',
+        {'datos': datos},
       );
 }
 

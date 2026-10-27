@@ -28,6 +28,7 @@ import 'common/aether_exception.dart' as _ivercdij;
 import 'events/estado_evento.dart' as _ics8ijw6;
 import 'events/event.dart' as _iq09ghc5;
 import 'events/event_summary.dart' as _i41vm8xm;
+import 'events/nuevo_evento.dart' as _ibq7acxb;
 import 'greetings/greeting.dart' as _izw8z7ou;
 import 'portal/portal_event.dart' as _iky0dzqh;
 import 'portal/portal_link.dart' as _ipilyohc;
@@ -61,6 +62,7 @@ export 'common/aether_exception.dart';
 export 'events/estado_evento.dart';
 export 'events/event.dart';
 export 'events/event_summary.dart';
+export 'events/nuevo_evento.dart';
 export 'greetings/greeting.dart';
 export 'portal/portal_event.dart';
 export 'portal/portal_link.dart';
@@ -1541,6 +1543,9 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _i41vm8xm.EventSummary) {
       return _i41vm8xm.EventSummary.fromJson(data) as T;
     }
+    if (t == _ibq7acxb.NuevoEvento) {
+      return _ibq7acxb.NuevoEvento.fromJson(data) as T;
+    }
     if (t == _izw8z7ou.Greeting) {
       return _izw8z7ou.Greeting.fromJson(data) as T;
     }
@@ -1641,6 +1646,9 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (t == _is.getType<_i41vm8xm.EventSummary?>()) {
       return (data != null ? _i41vm8xm.EventSummary.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ibq7acxb.NuevoEvento?>()) {
+      return (data != null ? _ibq7acxb.NuevoEvento.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_izw8z7ou.Greeting?>()) {
       return (data != null ? _izw8z7ou.Greeting.fromJson(data) : null) as T;
@@ -1849,6 +1857,7 @@ class Protocol extends _is.DatabaseSerializationManager {
       _ics8ijw6.EstadoEvento => 'EstadoEvento',
       _iq09ghc5.Event => 'Event',
       _i41vm8xm.EventSummary => 'EventSummary',
+      _ibq7acxb.NuevoEvento => 'NuevoEvento',
       _izw8z7ou.Greeting => 'Greeting',
       _iky0dzqh.PortalEvent => 'PortalEvent',
       _ipilyohc.PortalLink => 'PortalLink',
@@ -1903,6 +1912,8 @@ class Protocol extends _is.DatabaseSerializationManager {
         return 'Event';
       case _i41vm8xm.EventSummary():
         return 'EventSummary';
+      case _ibq7acxb.NuevoEvento():
+        return 'NuevoEvento';
       case _izw8z7ou.Greeting():
         return 'Greeting';
       case _iky0dzqh.PortalEvent():
@@ -2001,6 +2012,9 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (dataClassName == 'EventSummary') {
       return deserialize<_i41vm8xm.EventSummary>(data['data']);
+    }
+    if (dataClassName == 'NuevoEvento') {
+      return deserialize<_ibq7acxb.NuevoEvento>(data['data']);
     }
     if (dataClassName == 'Greeting') {
       return deserialize<_izw8z7ou.Greeting>(data['data']);

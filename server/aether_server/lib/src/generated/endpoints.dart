@@ -10,6 +10,8 @@
 // ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:aether_server/src/generated/events/nuevo_evento.dart'
+    as _il48ax7r;
 import 'package:aether_server/src/generated/quoting/quote_calculation_request.dart'
     as _itjv174v;
 import 'package:aether_server/src/generated/users/role.dart' as _itrtqemb;
@@ -438,6 +440,25 @@ class Endpoints extends _is.EndpointDispatch {
                 Map<String, dynamic> params,
               ) async => (endpoints['eventos'] as _i2ft9i3g.EventosEndpoint)
                   .listar(session),
+        ),
+        'crear': _is.MethodConnector(
+          name: 'crear',
+          params: {
+            'datos': _is.ParameterDescription(
+              name: 'datos',
+              type: _is.getType<_il48ax7r.NuevoEvento>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['eventos'] as _i2ft9i3g.EventosEndpoint).crear(
+                    session,
+                    params['datos'],
+                  ),
         ),
       },
     );

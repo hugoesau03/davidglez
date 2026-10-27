@@ -19,6 +19,7 @@ dev:
   - entrarComoDemo:
 eventos:
   - listar:
+  - crear:
 greeting:
   - hello:
 portal:
