@@ -40,6 +40,10 @@ class _Falsa implements GestionPagos {
       metodo = m;
 
   bool plan = false;
+  bool recordado = false;
+
+  @override
+  Future<void> enviarRecordatorio(UuidValue p) async => recordado = true;
 
   @override
   Future<void> generarPlanBase(UuidValue e) async => plan = true;

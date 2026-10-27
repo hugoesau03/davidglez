@@ -53,6 +53,59 @@ class SeccionInvitados extends ConsumerWidget {
     );
   }
 
+  Future<void> _recordar(BuildContext context, WidgetRef ref) async {
+    final mensajes = ScaffoldMessenger.of(context);
+    try {
+      final n = await ref
+          .read(gestionInvitadosProvider)
+          .recordarPendientes(eventoId);
+      mensajes.showSnackBar(
+        SnackBar(
+          content: Text(
+            n == 0
+                ? 'Todos los invitados ya respondieron o aún no reciben su invitación.'
+                : '$n recordatorios en la cola de WhatsApp.',
+          ),
+        ),
+      );
+    } on AetherException catch (e) {
+      mensajes.showSnackBar(SnackBar(content: Text(e.message)));
+    } on Object {
+      mensajes.showSnackBar(
+        const SnackBar(content: Text('No pudimos encolar los recordatorios.')),
+      );
+    }
+  }
+
+  Future<void> _exportar(BuildContext context, WidgetRef ref) async {
+    final lista = datoSiCargo(ref.read(invitadosProvider(eventoId)));
+    if (lista == null) return;
+    final mensajes = ScaffoldMessenger.of(context);
+    await Clipboard.setData(ClipboardData(text: csvDeInvitados(lista)));
+    mensajes.showSnackBar(
+      const SnackBar(content: Text('Lista copiada: pégala en Excel.')),
+    );
+  }
+
+  Future<void> _editarInvitado(
+    BuildContext context,
+    WidgetRef ref,
+    InvitadoInfo i,
+  ) async {
+    final r = await showDialog<(String, String?, int, String?)>(
+      context: context,
+      builder: (_) => _DialogoEditarInvitado(invitado: i.guest),
+    );
+    if (r == null || !context.mounted) return;
+    await _intentar(
+      context,
+      () => ref
+          .read(gestionInvitadosProvider)
+          .actualizar(eventoId, i.guest.id!, r.$1, r.$2, r.$3, r.$4),
+      'No pudimos guardar al invitado.',
+    );
+  }
+
   Future<void> _enviar(BuildContext context, WidgetRef ref) async {
     final mensajes = ScaffoldMessenger.of(context);
     try {
@@ -91,6 +144,16 @@ class SeccionInvitados extends ConsumerWidget {
               title: Text('Invitados', style: tema.textTheme.titleMedium),
               trailing: Wrap(
                 children: [
+                  TextButton.icon(
+                    onPressed: () => _recordar(context, ref),
+                    icon: const Icon(Icons.notifications_none),
+                    label: const Text('Recordar'),
+                  ),
+                  IconButton(
+                    tooltip: 'Exportar invitados',
+                    onPressed: () => _exportar(context, ref),
+                    icon: const Icon(Icons.file_download_outlined),
+                  ),
                   TextButton.icon(
                     onPressed: () => _enviar(context, ref),
                     icon: const Icon(Icons.send),
@@ -140,6 +203,7 @@ class SeccionInvitados extends ConsumerWidget {
                     ),
                     for (final i in lista)
                       ListTile(
+                        onTap: () => _editarInvitado(context, ref, i),
                         title: Text(i.guest.name),
                         subtitle: Text(
                           '${etiquetaRsvp(i.guest.rsvp)} · '
@@ -267,6 +331,112 @@ class _DialogoInvitadosState extends State<DialogoInvitados> {
                 ])
               : null,
           child: const Text('Agregar'),
+        ),
+      ],
+    );
+  }
+}
+
+/// La lista de invitados como CSV, para el banquete o para Excel.
+String csvDeInvitados(List<InvitadoInfo> invitados) {
+  String celda(String? v) {
+    final t = v ?? '';
+    return t.contains(RegExp(r'[",\n]')) ? '"${t.replaceAll('"', '""')}"' : t;
+  }
+
+  return [
+    'Nombre,Teléfono,Lugares asignados,Lugares confirmados,Mesa,Estado',
+    for (final i in invitados)
+      [
+        celda(i.guest.name),
+        celda(i.guest.phone),
+        '${i.guest.seatsAssigned}',
+        '${i.guest.seatsConfirmed ?? ''}',
+        celda(i.guest.tableLabel),
+        etiquetaRsvp(i.guest.rsvp),
+      ].join(','),
+  ].join(String.fromCharCode(10));
+}
+
+class _DialogoEditarInvitado extends StatefulWidget {
+  const _DialogoEditarInvitado({required this.invitado});
+
+  final Guest invitado;
+
+  @override
+  State<_DialogoEditarInvitado> createState() => _DialogoEditarInvitadoState();
+}
+
+class _DialogoEditarInvitadoState extends State<_DialogoEditarInvitado> {
+  late final _nombre = TextEditingController(text: widget.invitado.name);
+  late final _telefono = TextEditingController(
+    text: widget.invitado.phone ?? '',
+  );
+  late final _lugares = TextEditingController(
+    text: '${widget.invitado.seatsAssigned}',
+  );
+  late final _mesa = TextEditingController(
+    text: widget.invitado.tableLabel ?? '',
+  );
+
+  @override
+  void dispose() {
+    for (final c in [_nombre, _telefono, _lugares, _mesa]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final lugares = int.tryParse(_lugares.text.trim());
+    final valido =
+        _nombre.text.trim().isNotEmpty &&
+        lugares != null &&
+        lugares >= 1 &&
+        lugares <= 50;
+    return AlertDialog(
+      title: const Text('Editar invitado'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _nombre,
+            decoration: const InputDecoration(labelText: 'Nombre'),
+            onChanged: (_) => setState(() {}),
+          ),
+          TextField(
+            controller: _telefono,
+            keyboardType: TextInputType.phone,
+            decoration: const InputDecoration(labelText: 'WhatsApp'),
+          ),
+          TextField(
+            controller: _lugares,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(labelText: 'Lugares'),
+            onChanged: (_) => setState(() {}),
+          ),
+          TextField(
+            controller: _mesa,
+            decoration: const InputDecoration(labelText: 'Mesa'),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          onPressed: valido
+              ? () => Navigator.pop(context, (
+                  _nombre.text.trim(),
+                  _telefono.text.trim().isEmpty ? null : _telefono.text.trim(),
+                  lugares,
+                  _mesa.text.trim().isEmpty ? null : _mesa.text.trim(),
+                ))
+              : null,
+          child: const Text('Guardar'),
         ),
       ],
     );

@@ -44,6 +44,9 @@ class _Falsa implements GestionCotizaciones {
   Future<void> enviar(UuidValue e, UuidValue q) async => accion = 'enviar';
 
   @override
+  Future<void> enviarPorWhatsApp(UuidValue q) async => accion = 'whatsapp';
+
+  @override
   Future<void> resolver(UuidValue e, UuidValue q, bool acepta) async =>
       accion = acepta ? 'aceptar' : 'rechazar';
 }

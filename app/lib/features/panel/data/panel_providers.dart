@@ -229,6 +229,9 @@ class GestionPagos {
     _ref.invalidate(pagosProvider(eventoId));
   }
 
+  Future<void> enviarRecordatorio(UuidValue pagoId) =>
+      client.pagos.enviarRecordatorio(pagoId);
+
   /// Crea el plan con la plantilla del planeador sobre la última cotización.
   Future<void> generarPlanBase(UuidValue eventoId) async {
     await client.pagos.generarPlanBase(eventoId);
@@ -269,6 +272,10 @@ class GestionCotizaciones {
     await client.quote.enviar(quoteId);
     _refrescar(eventoId);
   }
+
+  /// Avisa al cliente por WhatsApp que su cotización está lista.
+  Future<void> enviarPorWhatsApp(UuidValue quoteId) =>
+      client.quote.enviarPorWhatsApp(quoteId);
 
   Future<void> resolver(
     UuidValue eventoId,
@@ -394,6 +401,31 @@ class GestionInvitados {
   Future<void> agregar(UuidValue eventoId, List<NuevoInvitado> nuevos) async {
     await client.invitados.agregar(eventoId, nuevos);
     _ref.invalidate(invitadosProvider(eventoId));
+  }
+
+  Future<void> actualizar(
+    UuidValue eventoId,
+    UuidValue invitadoId,
+    String nombre,
+    String? telefono,
+    int lugares,
+    String? mesa,
+  ) async {
+    await client.invitados.actualizar(
+      invitadoId,
+      nombre,
+      telefono,
+      lugares,
+      mesa,
+    );
+    _ref.invalidate(invitadosProvider(eventoId));
+  }
+
+  /// Recuerda por WhatsApp a quienes no han respondido; devuelve cuántos.
+  Future<int> recordarPendientes(UuidValue eventoId) async {
+    final n = await client.invitados.recordarPendientes(eventoId);
+    _ref.invalidate(invitadosProvider(eventoId));
+    return n;
   }
 
   /// Encola la invitación por WhatsApp; devuelve cuántas quedaron en la cola.
@@ -598,4 +630,33 @@ T? datoSiCargo<T>(AsyncValue<T> v) => switch (v) {
 final rentabilidadCategoriasProvider =
     FutureProvider.autoDispose<List<RentabilidadCategoria>>(
       (ref) => client.rentabilidad.porCategoria(),
+    );
+
+/// Guarda los datos editables del expediente y refresca su detalle.
+final actualizarEventoProvider =
+    Provider<
+      Future<void> Function(
+        UuidValue,
+        String?,
+        int?,
+        String?,
+        UuidValue?,
+        String,
+        String?,
+      )
+    >(
+      (ref) =>
+          (id, lugar, invitados, notas, coordinador, cliente, telefono) async {
+            await client.eventos.actualizar(
+              id,
+              lugar,
+              invitados,
+              notas,
+              coordinador,
+              cliente,
+              telefono,
+            );
+            ref.invalidate(eventoDetalleProvider(id));
+            ref.invalidate(eventosProvider);
+          },
     );

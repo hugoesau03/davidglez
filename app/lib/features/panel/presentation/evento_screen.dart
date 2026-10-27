@@ -7,6 +7,7 @@ import 'package:ui/ui.dart';
 
 import '../data/panel_providers.dart';
 import 'aviso_cambios.dart';
+import 'dialogo_editar_evento.dart';
 import 'dialogo_link_portal.dart';
 import 'etiquetas_evento.dart';
 import 'seccion_avisos.dart';
@@ -69,6 +70,39 @@ class _Contenido extends ConsumerWidget {
 
   final EventDetail evento;
   final DateTime hoy;
+
+  Future<void> _editar(BuildContext context, WidgetRef ref) async {
+    final datos = await showDialog<DatosEvento>(
+      context: context,
+      builder: (_) => DialogoEditarEvento(
+        evento: evento,
+        equipo: [
+          for (final u
+              in datoSiCargo(ref.read(equipoProvider)) ?? const <AppUser>[])
+            if (u.active) u,
+        ],
+      ),
+    );
+    if (datos == null || !context.mounted) return;
+    final mensajes = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(actualizarEventoProvider)(
+        evento.id,
+        datos.lugar,
+        datos.invitados,
+        datos.notas,
+        datos.coordinadorId,
+        datos.clienteNombre,
+        datos.clienteTelefono,
+      );
+    } on AetherException catch (e) {
+      mensajes.showSnackBar(SnackBar(content: Text(e.message)));
+    } on Object {
+      mensajes.showSnackBar(
+        const SnackBar(content: Text('No pudimos guardar los cambios.')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -142,6 +176,12 @@ class _Contenido extends ConsumerWidget {
               icon: const Icon(Icons.link),
               label: const Text('Link del portal'),
             ),
+            if (ref.watch(yoProvider).value?.role == Role.adminPlaneador)
+              OutlinedButton.icon(
+                onPressed: () => _editar(context, ref),
+                icon: const Icon(Icons.edit_outlined),
+                label: const Text('Editar datos'),
+              ),
             OutlinedButton.icon(
               onPressed: () => context.go('/checkin/${evento.id.uuid}'),
               icon: const Icon(Icons.qr_code_scanner),

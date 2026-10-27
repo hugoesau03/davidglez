@@ -62,12 +62,58 @@ class SeccionPagos extends ConsumerWidget {
       ),
     );
     if (metodo == null || !context.mounted) return;
+    final primero =
+        (datoSiCargo(ref.read(pagosProvider(eventoId)))?.paid ?? 0) == 0;
     await _intentar(
       context,
       () =>
           ref.read(gestionPagosProvider).registrar(eventoId, pago.id!, metodo),
       'No pudimos registrar el pago.',
     );
+    if (!primero || !context.mounted) return;
+    // El primer pago confirma el evento si aún no lo está (CLAUDE.md §5).
+    final estado = datoSiCargo(
+      ref.read(eventoDetalleProvider(eventoId)),
+    )?.status;
+    if (estado != EstadoEvento.prospecto && estado != EstadoEvento.cotizado) {
+      return;
+    }
+    final confirmar = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('¿Confirmar el evento?'),
+        content: const Text(
+          'Con el primer pago registrado se aparta la fecha y se reserva el '
+          'inventario.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Todavía no'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Confirmar'),
+          ),
+        ],
+      ),
+    );
+    if (confirmar != true || !context.mounted) return;
+    await _intentar(context, () async {
+      // Un prospecto pasa primero por Cotizado (CLAUDE.md sección 5).
+      if (estado == EstadoEvento.prospecto) {
+        await ref.read(cambiarEtapaProvider)(
+          eventoId,
+          EstadoEvento.cotizado,
+          null,
+        );
+      }
+      await ref.read(cambiarEtapaProvider)(
+        eventoId,
+        EstadoEvento.confirmado,
+        null,
+      );
+    }, 'No pudimos confirmar el evento.');
   }
 
   @override
@@ -157,6 +203,30 @@ class SeccionPagos extends ConsumerWidget {
                                   TextButton(
                                     onPressed: () => _cobrar(context, ref, p),
                                     child: const Text('Registrar pago'),
+                                  ),
+                                  IconButton(
+                                    tooltip: 'Enviar recordatorio',
+                                    onPressed: () => _intentar(
+                                      context,
+                                      () async {
+                                        await ref
+                                            .read(gestionPagosProvider)
+                                            .enviarRecordatorio(p.id!);
+                                        if (context.mounted) {
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).showSnackBar(
+                                            const SnackBar(
+                                              content: Text(
+                                                'Recordatorio en la cola de WhatsApp',
+                                              ),
+                                            ),
+                                          );
+                                        }
+                                      },
+                                      'No pudimos enviar el recordatorio.',
+                                    ),
+                                    icon: const Icon(Icons.notifications_none),
                                   ),
                                   IconButton(
                                     tooltip: 'Eliminar pago',

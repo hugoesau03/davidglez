@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../shared/compartir_pdf.dart';
 import '../data/panel_providers.dart';
+import 'comparar_cotizaciones.dart';
 
 String etiquetaEstadoCotizacion(EstadoCotizacion e) => switch (e) {
   EstadoCotizacion.borrador => 'Borrador',
@@ -49,6 +50,18 @@ class SeccionCotizaciones extends ConsumerWidget {
           children: [
             ListTile(
               title: Text('Cotización', style: tema.textTheme.titleMedium),
+              trailing: (datoSiCargo(cotizaciones)?.length ?? 0) >= 2
+                  ? TextButton.icon(
+                      onPressed: () => showDialog<void>(
+                        context: context,
+                        builder: (_) => DialogoComparar(
+                          versiones: datoSiCargo(cotizaciones)!,
+                        ),
+                      ),
+                      icon: const Icon(Icons.compare_arrows),
+                      label: const Text('Comparar'),
+                    )
+                  : null,
             ),
             cotizaciones.when(
               loading: () => const Padding(
@@ -115,6 +128,34 @@ class SeccionCotizaciones extends ConsumerWidget {
                                     icon: const Icon(Icons.picture_as_pdf),
                                     label: const Text('PDF'),
                                   ),
+                                  if (d.quote.status ==
+                                          EstadoCotizacion.enviada ||
+                                      d.quote.status ==
+                                          EstadoCotizacion.aceptada)
+                                    OutlinedButton.icon(
+                                      onPressed: () => _intentar(
+                                        context,
+                                        () async {
+                                          await gestion.enviarPorWhatsApp(
+                                            d.quote.id!,
+                                          );
+                                          if (context.mounted) {
+                                            ScaffoldMessenger.of(
+                                              context,
+                                            ).showSnackBar(
+                                              const SnackBar(
+                                                content: Text(
+                                                  'Aviso en la cola de WhatsApp',
+                                                ),
+                                              ),
+                                            );
+                                          }
+                                        },
+                                        'No pudimos avisar por WhatsApp.',
+                                      ),
+                                      icon: const Icon(Icons.send),
+                                      label: const Text('Enviar por WhatsApp'),
+                                    ),
                                   if (d.quote.status ==
                                       EstadoCotizacion.borrador)
                                     FilledButton(

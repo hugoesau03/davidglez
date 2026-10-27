@@ -35,6 +35,21 @@ class _Falsa implements GestionInvitados {
   @override
   Future<int> enviarInvitaciones(UuidValue e) async => encoladas;
 
+  Map<String, Object?>? editado;
+
+  @override
+  Future<void> actualizar(
+    UuidValue e,
+    UuidValue i,
+    String n,
+    String? t,
+    int l,
+    String? m,
+  ) async => editado = {'nombre': n, 'lugares': l, 'mesa': m};
+
+  @override
+  Future<int> recordarPendientes(UuidValue e) async => 3;
+
   @override
   Future<void> eliminar(UuidValue e, UuidValue i) async => eliminado = true;
 }
