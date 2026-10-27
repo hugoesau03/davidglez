@@ -18,7 +18,10 @@ String? _obligatorio(String? v) =>
 
 /// P4 · Nuevo evento: alta a mano cuando el cliente llama o escribe.
 class NuevoEventoScreen extends ConsumerStatefulWidget {
-  const NuevoEventoScreen({super.key});
+  const NuevoEventoScreen({super.key, this.fechaInicial});
+
+  /// Día tocado en el calendario (P3).
+  final DateTime? fechaInicial;
 
   @override
   ConsumerState<NuevoEventoScreen> createState() => _NuevoEventoScreenState();
@@ -33,6 +36,12 @@ class _NuevoEventoScreenState extends ConsumerState<NuevoEventoScreen> {
   DateTime? _fecha;
   EstadoEvento _etapa = EstadoEvento.prospecto;
   bool _guardando = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _fecha = widget.fechaInicial;
+  }
 
   @override
   void dispose() {

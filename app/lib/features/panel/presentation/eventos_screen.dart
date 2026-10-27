@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
 
 import '../data/panel_providers.dart';
+import 'calendario_eventos.dart';
 import 'etiquetas_evento.dart';
 import 'filtro_eventos.dart';
 
@@ -19,12 +20,22 @@ class EventosScreen extends ConsumerStatefulWidget {
 class _EventosScreenState extends ConsumerState<EventosScreen> {
   String _busqueda = '';
   FiltroEtapa _filtro = const FiltroEtapa.activos();
+  bool _calendario = false;
 
   @override
   Widget build(BuildContext context) {
     final eventos = ref.watch(eventosProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Eventos')),
+      appBar: AppBar(
+        title: const Text('Eventos'),
+        actions: [
+          IconButton(
+            tooltip: _calendario ? 'Ver lista' : 'Ver calendario',
+            onPressed: () => setState(() => _calendario = !_calendario),
+            icon: Icon(_calendario ? Icons.view_list : Icons.calendar_month),
+          ),
+        ],
+      ),
       floatingActionButton:
           ref.watch(yoProvider).value?.role == Role.adminPlaneador
           ? FloatingActionButton.extended(
@@ -68,7 +79,16 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
                     alFiltrar: (f) => setState(() => _filtro = f),
                   ),
                   Expanded(
-                    child: visibles.isEmpty
+                    child: _calendario
+                        ? CalendarioEventos(
+                            eventos: visibles,
+                            alAbrirEvento: (e) =>
+                                context.go('/panel/eventos/${e.id}'),
+                            alTocarDia: (d) => context.go(
+                              '/panel/eventos/nuevo?fecha=${d.toIso8601String().substring(0, 10)}',
+                            ),
+                          )
+                        : visibles.isEmpty
                         ? _Mensaje(
                             texto: lista.isEmpty
                                 ? 'Aún no hay eventos.'

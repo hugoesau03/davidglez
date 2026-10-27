@@ -72,7 +72,11 @@ GoRouter crearRouter({
           ),
           GoRoute(
             path: '/panel/eventos/nuevo',
-            builder: (context, state) => const NuevoEventoScreen(),
+            builder: (context, state) => NuevoEventoScreen(
+              fechaInicial: DateTime.tryParse(
+                state.uri.queryParameters['fecha'] ?? '',
+              ),
+            ),
           ),
           GoRoute(
             path: '/panel/eventos/:id',
