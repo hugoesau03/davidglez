@@ -39,7 +39,10 @@ const _rutasImplementadas = {
 
 /// `/panel` exige sesión del equipo; quien ya tiene sesión no ve el login.
 String? redireccionPorSesion(String ruta, bool autenticado) {
-  if (ruta.startsWith('/panel') && !autenticado) return '/login';
+  if ((ruta.startsWith('/panel') || ruta.startsWith('/checkin')) &&
+      !autenticado) {
+    return '/login';
+  }
   if (ruta == '/login' && autenticado) return '/panel';
   return null;
 }

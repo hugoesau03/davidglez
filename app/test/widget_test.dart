@@ -19,6 +19,7 @@ void main() {
 
   test('el panel exige sesión y el login se salta si ya hay sesión', () {
     expect(redireccionPorSesion('/panel', false), '/login');
+    expect(redireccionPorSesion('/checkin/abc', false), '/login');
     expect(redireccionPorSesion('/panel', true), isNull);
     expect(redireccionPorSesion('/login', true), '/panel');
     expect(redireccionPorSesion('/login', false), isNull);

@@ -138,6 +138,11 @@ class _Contenido extends ConsumerWidget {
               icon: const Icon(Icons.link),
               label: const Text('Link del portal'),
             ),
+            OutlinedButton.icon(
+              onPressed: () => context.go('/checkin/${evento.id.uuid}'),
+              icon: const Icon(Icons.qr_code_scanner),
+              label: const Text('Check-in'),
+            ),
           ],
         ),
         const SizedBox(height: 16),
