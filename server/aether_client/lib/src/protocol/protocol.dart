@@ -13,6 +13,8 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:aether_client/src/protocol/announcements/announcement.dart'
     as _il1fg716;
+import 'package:aether_client/src/protocol/cambios/quote_change_request.dart'
+    as _iw3gl3t4;
 import 'package:aether_client/src/protocol/clients/cliente_resumen.dart'
     as _itdv92bm;
 import 'package:aether_client/src/protocol/events/event_summary.dart'
@@ -29,6 +31,9 @@ import 'announcements/announcement.dart' as _inas0diz;
 import 'announcements/portal_aviso.dart' as _ihg11vp8;
 import 'audit/audit_log.dart' as _irpmza1e;
 import 'branding/marca_tenant.dart' as _indhdyzv;
+import 'cambios/estado_cambio.dart' as _iz4pjrdb;
+import 'cambios/portal_cambio.dart' as _ibi39pti;
+import 'cambios/quote_change_request.dart' as _igs70vd3;
 import 'clients/cliente_resumen.dart' as _ifjmp15z;
 import 'clients/event_client.dart' as _iq85vlc4;
 import 'common/aether_exception.dart' as _ivercdij;
@@ -74,6 +79,9 @@ export 'announcements/announcement.dart';
 export 'announcements/portal_aviso.dart';
 export 'audit/audit_log.dart';
 export 'branding/marca_tenant.dart';
+export 'cambios/estado_cambio.dart';
+export 'cambios/portal_cambio.dart';
+export 'cambios/quote_change_request.dart';
 export 'clients/cliente_resumen.dart';
 export 'clients/event_client.dart';
 export 'common/aether_exception.dart';
@@ -162,6 +170,15 @@ class Protocol extends _isc.SerializationManager {
     }
     if (t == _indhdyzv.MarcaTenant) {
       return _indhdyzv.MarcaTenant.fromJson(data) as T;
+    }
+    if (t == _iz4pjrdb.EstadoCambio) {
+      return _iz4pjrdb.EstadoCambio.fromJson(data) as T;
+    }
+    if (t == _ibi39pti.PortalCambio) {
+      return _ibi39pti.PortalCambio.fromJson(data) as T;
+    }
+    if (t == _igs70vd3.QuoteChangeRequest) {
+      return _igs70vd3.QuoteChangeRequest.fromJson(data) as T;
     }
     if (t == _ifjmp15z.ClienteResumen) {
       return _ifjmp15z.ClienteResumen.fromJson(data) as T;
@@ -297,6 +314,16 @@ class Protocol extends _isc.SerializationManager {
     }
     if (t == _isc.getType<_indhdyzv.MarcaTenant?>()) {
       return (data != null ? _indhdyzv.MarcaTenant.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_iz4pjrdb.EstadoCambio?>()) {
+      return (data != null ? _iz4pjrdb.EstadoCambio.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ibi39pti.PortalCambio?>()) {
+      return (data != null ? _ibi39pti.PortalCambio.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_igs70vd3.QuoteChangeRequest?>()) {
+      return (data != null ? _igs70vd3.QuoteChangeRequest.fromJson(data) : null)
+          as T;
     }
     if (t == _isc.getType<_ifjmp15z.ClienteResumen?>()) {
       return (data != null ? _ifjmp15z.ClienteResumen.fromJson(data) : null)
@@ -561,6 +588,12 @@ class Protocol extends _isc.SerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_iw3gl3t4.QuoteChangeRequest>) {
+      return (data as List)
+              .map((e) => deserialize<_iw3gl3t4.QuoteChangeRequest>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_itdv92bm.ClienteResumen>) {
       return (data as List)
               .map((e) => deserialize<_itdv92bm.ClienteResumen>(e))
@@ -603,6 +636,9 @@ class Protocol extends _isc.SerializationManager {
       _ihg11vp8.PortalAviso => 'PortalAviso',
       _irpmza1e.AuditLog => 'AuditLog',
       _indhdyzv.MarcaTenant => 'MarcaTenant',
+      _iz4pjrdb.EstadoCambio => 'EstadoCambio',
+      _ibi39pti.PortalCambio => 'PortalCambio',
+      _igs70vd3.QuoteChangeRequest => 'QuoteChangeRequest',
       _ifjmp15z.ClienteResumen => 'ClienteResumen',
       _iq85vlc4.EventClient => 'EventClient',
       _ivercdij.AetherException => 'AetherException',
@@ -666,6 +702,12 @@ class Protocol extends _isc.SerializationManager {
         return 'AuditLog';
       case _indhdyzv.MarcaTenant():
         return 'MarcaTenant';
+      case _iz4pjrdb.EstadoCambio():
+        return 'EstadoCambio';
+      case _ibi39pti.PortalCambio():
+        return 'PortalCambio';
+      case _igs70vd3.QuoteChangeRequest():
+        return 'QuoteChangeRequest';
       case _ifjmp15z.ClienteResumen():
         return 'ClienteResumen';
       case _iq85vlc4.EventClient():
@@ -781,6 +823,15 @@ class Protocol extends _isc.SerializationManager {
     }
     if (dataClassName == 'MarcaTenant') {
       return deserialize<_indhdyzv.MarcaTenant>(data['data']);
+    }
+    if (dataClassName == 'EstadoCambio') {
+      return deserialize<_iz4pjrdb.EstadoCambio>(data['data']);
+    }
+    if (dataClassName == 'PortalCambio') {
+      return deserialize<_ibi39pti.PortalCambio>(data['data']);
+    }
+    if (dataClassName == 'QuoteChangeRequest') {
+      return deserialize<_igs70vd3.QuoteChangeRequest>(data['data']);
     }
     if (dataClassName == 'ClienteResumen') {
       return deserialize<_ifjmp15z.ClienteResumen>(data['data']);

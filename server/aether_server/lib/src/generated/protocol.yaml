@@ -20,6 +20,10 @@ jwtRefresh:
 marca:
   - obtener:
   - guardar:
+cambios:
+  - pendientes:
+  - aprobar:
+  - rechazar:
 clientes:
   - listar:
 dev:
@@ -34,6 +38,7 @@ greeting:
 portal:
   - miEvento:
   - formulario:
+  - enviarCambio:
   - calcular:
   - aceptar:
   - rechazar:

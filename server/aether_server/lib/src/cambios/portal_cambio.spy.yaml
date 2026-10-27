@@ -1,0 +1,7 @@
+### La propuesta pendiente tal como la ve el cliente en su portal.
+class: PortalCambio
+
+fields:
+  description: String
+  total: int
+  createdAt: DateTime

@@ -3,6 +3,7 @@ import 'package:serverpod/serverpod.dart';
 import '../audit/auditoria.dart';
 import '../generated/protocol.dart';
 import '../quoting/cotizaciones.dart';
+import '../cambios/cambios_endpoint.dart';
 import '../quoting/formulario_arbol.dart';
 import '../tasks/tareas_endpoint.dart';
 import 'portal_tokens.dart';
@@ -50,6 +51,7 @@ class PortalEndpoint extends Endpoint {
         ))
           PortalTarea(title: t.title, dueDate: t.dueDate, done: t.done),
       ],
+      pendingChange: await cambioPendienteDelCliente(session, evento),
     );
   }
 
@@ -72,6 +74,17 @@ class PortalEndpoint extends Endpoint {
       );
     }
     return construirFormularioCompleto(session, form, paraCliente: true);
+  }
+
+  /// El cliente envía su cotización como propuesta; queda pendiente de que el
+  /// planeador la apruebe. Reemplaza a la propuesta pendiente anterior.
+  Future<PortalCambio> enviarCambio(
+    Session session,
+    String token,
+    QuoteCalculationRequest request,
+  ) async {
+    final evento = await _eventoDelToken(session, token);
+    return proponerCambio(session, evento, request);
   }
 
   /// Precio en vivo mientras el cliente arma su cotización.

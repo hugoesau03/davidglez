@@ -1,0 +1,33 @@
+### Cotización que el cliente propone desde el portal; el planeador la aprueba
+### o rechaza (ver CLAUDE.md sección 6, "Flujo de cambios del cliente").
+class: QuoteChangeRequest
+table: quote_change_request
+
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  tenantId: UuidValue
+  tenant: Tenant?, relation(field=tenantId)
+
+  eventId: UuidValue
+  event: Event?, relation(field=eventId)
+
+  ### Las respuestas propuestas (QuoteCalculationRequest en JSON).
+  proposal: String
+  ### Resumen legible de lo que eligió el cliente.
+  description: String
+  ### Total oficial calculado por el servidor al recibirla, en centavos.
+  total: int
+
+  status: EstadoCambio, default=pendiente
+  resolvedByUserId: UuidValue?
+  resolvedAt: DateTime?
+  ### La cotización creada al aprobar.
+  quoteId: UuidValue?
+
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+
+indexes:
+  quote_change_request_event_idx:
+    fields: eventId, status

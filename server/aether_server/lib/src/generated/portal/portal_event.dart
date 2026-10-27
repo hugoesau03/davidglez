@@ -13,6 +13,7 @@
 import 'package:aether_server/src/generated/protocol.dart' as _ioikxmwd;
 import 'package:serverpod/serverpod.dart' as _is;
 import '../announcements/portal_aviso.dart' as _iekiamep;
+import '../cambios/portal_cambio.dart' as _i4ui72lk;
 import '../events/estado_evento.dart' as _iyv6fwux;
 import '../quoting/quote_detail.dart' as _i238bdgt;
 import '../tasks/portal_tarea.dart' as _ix09i6mc;
@@ -35,6 +36,7 @@ abstract class PortalEvent
     this.quote,
     required this.announcements,
     required this.tasks,
+    this.pendingChange,
   });
 
   factory PortalEvent({
@@ -51,6 +53,7 @@ abstract class PortalEvent
     _i238bdgt.QuoteDetail? quote,
     required List<_iekiamep.PortalAviso> announcements,
     required List<_ix09i6mc.PortalTarea> tasks,
+    _i4ui72lk.PortalCambio? pendingChange,
   }) = _PortalEventImpl;
 
   factory PortalEvent.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -85,6 +88,11 @@ abstract class PortalEvent
       tasks: _ioikxmwd.Protocol().deserialize<List<_ix09i6mc.PortalTarea>>(
         jsonSerialization['tasks'],
       ),
+      pendingChange: jsonSerialization['pendingChange'] == null
+          ? null
+          : _ioikxmwd.Protocol().deserialize<_i4ui72lk.PortalCambio>(
+              jsonSerialization['pendingChange'],
+            ),
     );
   }
 
@@ -117,6 +125,9 @@ abstract class PortalEvent
   /// Pendientes del checklist, por fecha límite.
   List<_ix09i6mc.PortalTarea> tasks;
 
+  /// Su propuesta de cotización en revisión, si hay una.
+  _i4ui72lk.PortalCambio? pendingChange;
+
   /// Returns a shallow copy of this [PortalEvent]
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
@@ -134,6 +145,7 @@ abstract class PortalEvent
     _i238bdgt.QuoteDetail? quote,
     List<_iekiamep.PortalAviso>? announcements,
     List<_ix09i6mc.PortalTarea>? tasks,
+    _i4ui72lk.PortalCambio? pendingChange,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -152,6 +164,7 @@ abstract class PortalEvent
       if (quote != null) 'quote': quote?.toJson(),
       'announcements': announcements.toJson(valueToJson: (v) => v.toJson()),
       'tasks': tasks.toJson(valueToJson: (v) => v.toJson()),
+      if (pendingChange != null) 'pendingChange': pendingChange?.toJson(),
     };
   }
 
@@ -174,6 +187,8 @@ abstract class PortalEvent
         valueToJson: (v) => v.toJsonForProtocol(),
       ),
       'tasks': tasks.toJson(valueToJson: (v) => v.toJsonForProtocol()),
+      if (pendingChange != null)
+        'pendingChange': pendingChange?.toJsonForProtocol(),
     };
   }
 
@@ -200,6 +215,7 @@ class _PortalEventImpl extends PortalEvent {
     _i238bdgt.QuoteDetail? quote,
     required List<_iekiamep.PortalAviso> announcements,
     required List<_ix09i6mc.PortalTarea> tasks,
+    _i4ui72lk.PortalCambio? pendingChange,
   }) : super._(
          eventId: eventId,
          tenantName: tenantName,
@@ -214,6 +230,7 @@ class _PortalEventImpl extends PortalEvent {
          quote: quote,
          announcements: announcements,
          tasks: tasks,
+         pendingChange: pendingChange,
        );
 
   /// Returns a shallow copy of this [PortalEvent]
@@ -234,6 +251,7 @@ class _PortalEventImpl extends PortalEvent {
     Object? quote = _Undefined,
     List<_iekiamep.PortalAviso>? announcements,
     List<_ix09i6mc.PortalTarea>? tasks,
+    Object? pendingChange = _Undefined,
   }) {
     return PortalEvent(
       eventId: eventId ?? this.eventId,
@@ -255,6 +273,9 @@ class _PortalEventImpl extends PortalEvent {
           announcements ??
           this.announcements.map((e0) => e0.copyWith()).toList(),
       tasks: tasks ?? this.tasks.map((e0) => e0.copyWith()).toList(),
+      pendingChange: pendingChange is _i4ui72lk.PortalCambio?
+          ? pendingChange
+          : this.pendingChange?.copyWith(),
     );
   }
 }

@@ -13,6 +13,8 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:aether_server/src/generated/announcements/announcement.dart'
     as _iw1uxxv4;
+import 'package:aether_server/src/generated/cambios/quote_change_request.dart'
+    as _ihaznoi7;
 import 'package:aether_server/src/generated/clients/cliente_resumen.dart'
     as _idno51sr;
 import 'package:aether_server/src/generated/events/event_summary.dart'
@@ -30,6 +32,9 @@ import 'announcements/announcement.dart' as _inas0diz;
 import 'announcements/portal_aviso.dart' as _ihg11vp8;
 import 'audit/audit_log.dart' as _irpmza1e;
 import 'branding/marca_tenant.dart' as _indhdyzv;
+import 'cambios/estado_cambio.dart' as _iz4pjrdb;
+import 'cambios/portal_cambio.dart' as _ibi39pti;
+import 'cambios/quote_change_request.dart' as _igs70vd3;
 import 'clients/cliente_resumen.dart' as _ifjmp15z;
 import 'clients/event_client.dart' as _iq85vlc4;
 import 'common/aether_exception.dart' as _ivercdij;
@@ -75,6 +80,9 @@ export 'announcements/announcement.dart';
 export 'announcements/portal_aviso.dart';
 export 'audit/audit_log.dart';
 export 'branding/marca_tenant.dart';
+export 'cambios/estado_cambio.dart';
+export 'cambios/portal_cambio.dart';
+export 'cambios/quote_change_request.dart';
 export 'clients/cliente_resumen.dart';
 export 'clients/event_client.dart';
 export 'common/aether_exception.dart';
@@ -1191,6 +1199,132 @@ class Protocol extends _is.DatabaseSerializationManager {
       managed: true,
     ),
     _isp.TableDefinition(
+      name: 'quote_change_request',
+      dartName: 'QuoteChangeRequest',
+      schema: 'public',
+      module: 'aether',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isp.ColumnDefinition(
+          name: 'tenantId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'eventId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'proposal',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'description',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'total',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'status',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'protocol:EstadoCambio',
+          columnDefault: '\'pendiente\'',
+        ),
+        _isp.ColumnDefinition(
+          name: 'resolvedByUserId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: true,
+          dartType: 'UuidValue?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'resolvedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'quoteId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: true,
+          dartType: 'UuidValue?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+        _isp.ColumnDefinition(
+          name: 'updatedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'quote_change_request_fk_0',
+          columns: ['tenantId'],
+          referenceTable: 'tenant',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'quote_change_request_fk_1',
+          columns: ['eventId'],
+          referenceTable: 'event',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'quote_change_request_event_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'eventId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'status',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
       name: 'quote_field',
       dartName: 'QuoteField',
       schema: 'public',
@@ -1774,6 +1908,15 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _indhdyzv.MarcaTenant) {
       return _indhdyzv.MarcaTenant.fromJson(data) as T;
     }
+    if (t == _iz4pjrdb.EstadoCambio) {
+      return _iz4pjrdb.EstadoCambio.fromJson(data) as T;
+    }
+    if (t == _ibi39pti.PortalCambio) {
+      return _ibi39pti.PortalCambio.fromJson(data) as T;
+    }
+    if (t == _igs70vd3.QuoteChangeRequest) {
+      return _igs70vd3.QuoteChangeRequest.fromJson(data) as T;
+    }
     if (t == _ifjmp15z.ClienteResumen) {
       return _ifjmp15z.ClienteResumen.fromJson(data) as T;
     }
@@ -1908,6 +2051,16 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (t == _is.getType<_indhdyzv.MarcaTenant?>()) {
       return (data != null ? _indhdyzv.MarcaTenant.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_iz4pjrdb.EstadoCambio?>()) {
+      return (data != null ? _iz4pjrdb.EstadoCambio.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ibi39pti.PortalCambio?>()) {
+      return (data != null ? _ibi39pti.PortalCambio.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_igs70vd3.QuoteChangeRequest?>()) {
+      return (data != null ? _igs70vd3.QuoteChangeRequest.fromJson(data) : null)
+          as T;
     }
     if (t == _is.getType<_ifjmp15z.ClienteResumen?>()) {
       return (data != null ? _ifjmp15z.ClienteResumen.fromJson(data) : null)
@@ -2170,6 +2323,12 @@ class Protocol extends _is.DatabaseSerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_ihaznoi7.QuoteChangeRequest>) {
+      return (data as List)
+              .map((e) => deserialize<_ihaznoi7.QuoteChangeRequest>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_idno51sr.ClienteResumen>) {
       return (data as List)
               .map((e) => deserialize<_idno51sr.ClienteResumen>(e))
@@ -2215,6 +2374,9 @@ class Protocol extends _is.DatabaseSerializationManager {
       _ihg11vp8.PortalAviso => 'PortalAviso',
       _irpmza1e.AuditLog => 'AuditLog',
       _indhdyzv.MarcaTenant => 'MarcaTenant',
+      _iz4pjrdb.EstadoCambio => 'EstadoCambio',
+      _ibi39pti.PortalCambio => 'PortalCambio',
+      _igs70vd3.QuoteChangeRequest => 'QuoteChangeRequest',
       _ifjmp15z.ClienteResumen => 'ClienteResumen',
       _iq85vlc4.EventClient => 'EventClient',
       _ivercdij.AetherException => 'AetherException',
@@ -2278,6 +2440,12 @@ class Protocol extends _is.DatabaseSerializationManager {
         return 'AuditLog';
       case _indhdyzv.MarcaTenant():
         return 'MarcaTenant';
+      case _iz4pjrdb.EstadoCambio():
+        return 'EstadoCambio';
+      case _ibi39pti.PortalCambio():
+        return 'PortalCambio';
+      case _igs70vd3.QuoteChangeRequest():
+        return 'QuoteChangeRequest';
       case _ifjmp15z.ClienteResumen():
         return 'ClienteResumen';
       case _iq85vlc4.EventClient():
@@ -2397,6 +2565,15 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (dataClassName == 'MarcaTenant') {
       return deserialize<_indhdyzv.MarcaTenant>(data['data']);
+    }
+    if (dataClassName == 'EstadoCambio') {
+      return deserialize<_iz4pjrdb.EstadoCambio>(data['data']);
+    }
+    if (dataClassName == 'PortalCambio') {
+      return deserialize<_ibi39pti.PortalCambio>(data['data']);
+    }
+    if (dataClassName == 'QuoteChangeRequest') {
+      return deserialize<_igs70vd3.QuoteChangeRequest>(data['data']);
     }
     if (dataClassName == 'ClienteResumen') {
       return deserialize<_ifjmp15z.ClienteResumen>(data['data']);
@@ -2566,6 +2743,8 @@ class Protocol extends _is.DatabaseSerializationManager {
         return _inas0diz.Announcement.t;
       case _irpmza1e.AuditLog:
         return _irpmza1e.AuditLog.t;
+      case _igs70vd3.QuoteChangeRequest:
+        return _igs70vd3.QuoteChangeRequest.t;
       case _iq85vlc4.EventClient:
         return _iq85vlc4.EventClient.t;
       case _iq09ghc5.Event:

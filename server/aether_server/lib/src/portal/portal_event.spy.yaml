@@ -21,3 +21,5 @@ fields:
   announcements: List<PortalAviso>
   ### Pendientes del checklist, por fecha límite.
   tasks: List<PortalTarea>
+  ### Su propuesta de cotización en revisión, si hay una.
+  pendingChange: PortalCambio?

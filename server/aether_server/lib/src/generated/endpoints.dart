@@ -37,6 +37,7 @@ import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
 import '../announcements/avisos_endpoint.dart' as _ijte99fn;
 import '../auth/auth_endpoints.dart' as _iv2b7hcx;
 import '../branding/marca_endpoint.dart' as _ihdpdos9;
+import '../cambios/cambios_endpoint.dart' as _im3fm1ta;
 import '../clients/clientes_endpoint.dart' as _i51p46jk;
 import '../dev/dev_endpoint.dart' as _ifx9z153;
 import '../events/eventos_endpoint.dart' as _i2ft9i3g;
@@ -82,6 +83,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'marca',
+          null,
+        ),
+      'cambios': _im3fm1ta.CambiosEndpoint()
+        ..initialize(
+          server,
+          'cambios',
           null,
         ),
       'clientes': _i51p46jk.ClientesEndpoint()
@@ -545,6 +552,69 @@ class Endpoints extends _is.EndpointDispatch {
         ),
       },
     );
+    connectors['cambios'] = _is.EndpointConnector(
+      name: 'cambios',
+      endpoint: endpoints['cambios']!,
+      methodConnectors: {
+        'pendientes': _is.MethodConnector(
+          name: 'pendientes',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['cambios'] as _im3fm1ta.CambiosEndpoint)
+                  .pendientes(
+                    session,
+                    params['eventId'],
+                  ),
+        ),
+        'aprobar': _is.MethodConnector(
+          name: 'aprobar',
+          params: {
+            'changeId': _is.ParameterDescription(
+              name: 'changeId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['cambios'] as _im3fm1ta.CambiosEndpoint).aprobar(
+                    session,
+                    params['changeId'],
+                  ),
+        ),
+        'rechazar': _is.MethodConnector(
+          name: 'rechazar',
+          params: {
+            'changeId': _is.ParameterDescription(
+              name: 'changeId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['cambios'] as _im3fm1ta.CambiosEndpoint).rechazar(
+                    session,
+                    params['changeId'],
+                  ),
+        ),
+      },
+    );
     connectors['clientes'] = _is.EndpointConnector(
       name: 'clientes',
       endpoint: endpoints['clientes']!,
@@ -736,6 +806,31 @@ class Endpoints extends _is.EndpointDispatch {
                   (endpoints['portal'] as _iten501y.PortalEndpoint).formulario(
                     session,
                     params['token'],
+                  ),
+        ),
+        'enviarCambio': _is.MethodConnector(
+          name: 'enviarCambio',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'request': _is.ParameterDescription(
+              name: 'request',
+              type: _is.getType<_itjv174v.QuoteCalculationRequest>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['portal'] as _iten501y.PortalEndpoint)
+                  .enviarCambio(
+                    session,
+                    params['token'],
+                    params['request'],
                   ),
         ),
         'calcular': _is.MethodConnector(

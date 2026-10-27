@@ -1,0 +1,8 @@
+### Estado de una propuesta de cambio de cotización del cliente.
+enum: EstadoCambio
+serialized: byName
+values:
+  - pendiente
+  - aprobado
+  - rechazado
+  - reemplazado

@@ -15,6 +15,10 @@ import 'package:aether_client/src/protocol/announcements/announcement.dart'
     as _il1fg716;
 import 'package:aether_client/src/protocol/branding/marca_tenant.dart'
     as _ig7v4npr;
+import 'package:aether_client/src/protocol/cambios/portal_cambio.dart'
+    as _isih54d8;
+import 'package:aether_client/src/protocol/cambios/quote_change_request.dart'
+    as _iw3gl3t4;
 import 'package:aether_client/src/protocol/clients/cliente_resumen.dart'
     as _itdv92bm;
 import 'package:aether_client/src/protocol/events/estado_evento.dart'
@@ -404,6 +408,39 @@ class EndpointMarca extends _isc.EndpointRef {
       );
 }
 
+/// Propuestas de cambio de cotización, del lado del planeador.
+/// {@category Endpoint}
+class EndpointCambios extends _isc.EndpointRef {
+  EndpointCambios(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'cambios';
+
+  _ida.Future<List<_iw3gl3t4.QuoteChangeRequest>> pendientes(
+    _isc.UuidValue eventId,
+  ) => caller.callServerEndpoint<List<_iw3gl3t4.QuoteChangeRequest>>(
+    'cambios',
+    'pendientes',
+    {'eventId': eventId},
+  );
+
+  /// Crea una nueva versión de la cotización con lo que propuso el cliente y
+  /// la envía, congelando precios al momento de aprobar.
+  _ida.Future<_iphg37d0.QuoteDetail> aprobar(_isc.UuidValue changeId) =>
+      caller.callServerEndpoint<_iphg37d0.QuoteDetail>(
+        'cambios',
+        'aprobar',
+        {'changeId': changeId},
+      );
+
+  _ida.Future<void> rechazar(_isc.UuidValue changeId) =>
+      caller.callServerEndpoint<void>(
+        'cambios',
+        'rechazar',
+        {'changeId': changeId},
+      );
+}
+
 /// Clientes del planeador para el panel.
 /// {@category Endpoint}
 class EndpointClientes extends _isc.EndpointRef {
@@ -537,6 +574,20 @@ class EndpointPortal extends _isc.EndpointRef {
         'formulario',
         {'token': token},
       );
+
+  /// El cliente envía su cotización como propuesta; queda pendiente de que el
+  /// planeador la apruebe. Reemplaza a la propuesta pendiente anterior.
+  _ida.Future<_isih54d8.PortalCambio> enviarCambio(
+    String token,
+    _ig6cuw8e.QuoteCalculationRequest request,
+  ) => caller.callServerEndpoint<_isih54d8.PortalCambio>(
+    'portal',
+    'enviarCambio',
+    {
+      'token': token,
+      'request': request,
+    },
+  );
 
   /// Precio en vivo mientras el cliente arma su cotización.
   _ida.Future<_i50v1oq7.QuoteResult> calcular(
@@ -945,6 +996,7 @@ class Client extends _isc.ServerpodClientShared {
     googleIdp = EndpointGoogleIdp(this);
     jwtRefresh = EndpointJwtRefresh(this);
     marca = EndpointMarca(this);
+    cambios = EndpointCambios(this);
     clientes = EndpointClientes(this);
     dev = EndpointDev(this);
     eventos = EndpointEventos(this);
@@ -969,6 +1021,8 @@ class Client extends _isc.ServerpodClientShared {
   late final EndpointJwtRefresh jwtRefresh;
 
   late final EndpointMarca marca;
+
+  late final EndpointCambios cambios;
 
   late final EndpointClientes clientes;
 
@@ -1003,6 +1057,7 @@ class Client extends _isc.ServerpodClientShared {
     'googleIdp': googleIdp,
     'jwtRefresh': jwtRefresh,
     'marca': marca,
+    'cambios': cambios,
     'clientes': clientes,
     'dev': dev,
     'eventos': eventos,

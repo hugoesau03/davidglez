@@ -17,6 +17,10 @@ import 'package:aether_server/src/generated/announcements/announcement.dart'
     as _iw1uxxv4;
 import 'package:aether_server/src/generated/branding/marca_tenant.dart'
     as _is4psour;
+import 'package:aether_server/src/generated/cambios/portal_cambio.dart'
+    as _ijmmxmzb;
+import 'package:aether_server/src/generated/cambios/quote_change_request.dart'
+    as _ihaznoi7;
 import 'package:aether_server/src/generated/clients/cliente_resumen.dart'
     as _idno51sr;
 import 'package:aether_server/src/generated/events/estado_evento.dart'
@@ -206,6 +210,8 @@ class TestEndpoints {
 
   late final _MarcaEndpoint marca;
 
+  late final _CambiosEndpoint cambios;
+
   late final _ClientesEndpoint clientes;
 
   late final _DevEndpoint dev;
@@ -255,6 +261,10 @@ class _InternalTestEndpoints extends TestEndpoints
       serializationManager,
     );
     marca = _MarcaEndpoint(
+      endpoints,
+      serializationManager,
+    );
+    cambios = _CambiosEndpoint(
       endpoints,
       serializationManager,
     );
@@ -920,6 +930,110 @@ class _MarcaEndpoint {
   }
 }
 
+class _CambiosEndpoint {
+  _CambiosEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<List<_ihaznoi7.QuoteChangeRequest>> pendientes(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue eventId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'cambios',
+            method: 'pendientes',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'cambios',
+          methodName: 'pendientes',
+          parameters: _ist.testObjectToJson({'eventId': eventId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_ihaznoi7.QuoteChangeRequest>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_iaojro8l.QuoteDetail> aprobar(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue changeId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'cambios',
+            method: 'aprobar',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'cambios',
+          methodName: 'aprobar',
+          parameters: _ist.testObjectToJson({'changeId': changeId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_iaojro8l.QuoteDetail>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<void> rechazar(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue changeId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'cambios',
+            method: 'rechazar',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'cambios',
+          methodName: 'rechazar',
+          parameters: _ist.testObjectToJson({'changeId': changeId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<void>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
 class _ClientesEndpoint {
   _ClientesEndpoint(
     this._endpointDispatch,
@@ -1250,6 +1364,41 @@ class _PortalEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<_iwngn64j.FormularioCompleto>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_ijmmxmzb.PortalCambio> enviarCambio(
+    _ist.TestSessionBuilder sessionBuilder,
+    String token,
+    _itjv174v.QuoteCalculationRequest request,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'portal',
+            method: 'enviarCambio',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'portal',
+          methodName: 'enviarCambio',
+          parameters: _ist.testObjectToJson({
+            'token': token,
+            'request': request,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_ijmmxmzb.PortalCambio>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
