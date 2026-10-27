@@ -1,3 +1,7 @@
+avisos:
+  - listar:
+  - crear:
+  - eliminar:
 emailIdp:
   - login:
   - startRegistration:

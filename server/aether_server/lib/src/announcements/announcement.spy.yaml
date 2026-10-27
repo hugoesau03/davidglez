@@ -1,0 +1,25 @@
+### Aviso que el planeador publica en el portal de un evento. Ver CLAUDE.md
+### secciones 7 y 11.
+class: Announcement
+table: announcement
+
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  tenantId: UuidValue
+  tenant: Tenant?, relation(field=tenantId)
+
+  eventId: UuidValue
+  event: Event?, relation(field=eventId)
+
+  title: String
+  body: String
+
+  createdByUserId: UuidValue?
+
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+
+indexes:
+  announcement_event_idx:
+    fields: eventId

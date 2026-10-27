@@ -11,6 +11,8 @@
 // ignore_for_file: dead_code, unnecessary_type_check
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:aether_server/src/generated/announcements/announcement.dart'
+    as _iw1uxxv4;
 import 'package:aether_server/src/generated/clients/cliente_resumen.dart'
     as _idno51sr;
 import 'package:aether_server/src/generated/events/event_summary.dart'
@@ -21,6 +23,8 @@ import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
     as _iacs;
 import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _iais;
+import 'announcements/announcement.dart' as _inas0diz;
+import 'announcements/portal_aviso.dart' as _ihg11vp8;
 import 'audit/audit_log.dart' as _irpmza1e;
 import 'clients/cliente_resumen.dart' as _ifjmp15z;
 import 'clients/event_client.dart' as _iq85vlc4;
@@ -56,6 +60,8 @@ import 'tablero/tablero_resumen.dart' as _id9l33lp;
 import 'tenants/tenant.dart' as _ioi3f3z7;
 import 'users/app_user.dart' as _iczy18ft;
 import 'users/role.dart' as _ii2q487v;
+export 'announcements/announcement.dart';
+export 'announcements/portal_aviso.dart';
 export 'audit/audit_log.dart';
 export 'clients/cliente_resumen.dart';
 export 'clients/event_client.dart';
@@ -100,6 +106,103 @@ class Protocol extends _is.DatabaseSerializationManager {
   static final Protocol _instance = Protocol._().._registerHostProtocols();
 
   static List<_isp.TableDefinition> get targetTableDefinitions => [
+    _isp.TableDefinition(
+      name: 'announcement',
+      dartName: 'Announcement',
+      schema: 'public',
+      module: 'aether',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isp.ColumnDefinition(
+          name: 'tenantId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'eventId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'title',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'body',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdByUserId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: true,
+          dartType: 'UuidValue?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+        _isp.ColumnDefinition(
+          name: 'updatedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'announcement_fk_0',
+          columns: ['tenantId'],
+          referenceTable: 'tenant',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'announcement_fk_1',
+          columns: ['eventId'],
+          referenceTable: 'event',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'announcement_event_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'eventId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
     _isp.TableDefinition(
       name: 'app_user',
       dartName: 'AppUser',
@@ -1524,6 +1627,12 @@ class Protocol extends _is.DatabaseSerializationManager {
       }
     }
 
+    if (t == _inas0diz.Announcement) {
+      return _inas0diz.Announcement.fromJson(data) as T;
+    }
+    if (t == _ihg11vp8.PortalAviso) {
+      return _ihg11vp8.PortalAviso.fromJson(data) as T;
+    }
     if (t == _irpmza1e.AuditLog) {
       return _irpmza1e.AuditLog.fromJson(data) as T;
     }
@@ -1628,6 +1737,12 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (t == _ii2q487v.Role) {
       return _ii2q487v.Role.fromJson(data) as T;
+    }
+    if (t == _is.getType<_inas0diz.Announcement?>()) {
+      return (data != null ? _inas0diz.Announcement.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ihg11vp8.PortalAviso?>()) {
+      return (data != null ? _ihg11vp8.PortalAviso.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_irpmza1e.AuditLog?>()) {
       return (data != null ? _irpmza1e.AuditLog.fromJson(data) : null) as T;
@@ -1749,6 +1864,12 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _is.getType<_ii2q487v.Role?>()) {
       return (data != null ? _ii2q487v.Role.fromJson(data) : null) as T;
     }
+    if (t == List<_ihg11vp8.PortalAviso>) {
+      return (data as List)
+              .map((e) => deserialize<_ihg11vp8.PortalAviso>(e))
+              .toList()
+          as T;
+    }
     if (t == List<int>) {
       return (data as List).map((e) => deserialize<int>(e)).toList() as T;
     }
@@ -1832,6 +1953,12 @@ class Protocol extends _is.DatabaseSerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_iw1uxxv4.Announcement>) {
+      return (data as List)
+              .map((e) => deserialize<_iw1uxxv4.Announcement>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_idno51sr.ClienteResumen>) {
       return (data as List)
               .map((e) => deserialize<_idno51sr.ClienteResumen>(e))
@@ -1858,6 +1985,8 @@ class Protocol extends _is.DatabaseSerializationManager {
 
   static String? getClassNameForType(Type type) {
     return switch (type) {
+      _inas0diz.Announcement => 'Announcement',
+      _ihg11vp8.PortalAviso => 'PortalAviso',
       _irpmza1e.AuditLog => 'AuditLog',
       _ifjmp15z.ClienteResumen => 'ClienteResumen',
       _iq85vlc4.EventClient => 'EventClient',
@@ -1907,6 +2036,10 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
 
     switch (data) {
+      case _inas0diz.Announcement():
+        return 'Announcement';
+      case _ihg11vp8.PortalAviso():
+        return 'PortalAviso';
       case _irpmza1e.AuditLog():
         return 'AuditLog';
       case _ifjmp15z.ClienteResumen():
@@ -2002,6 +2135,12 @@ class Protocol extends _is.DatabaseSerializationManager {
     var dataClassName = data['className'];
     if (dataClassName is! String) {
       return super.deserializeByClassName(data);
+    }
+    if (dataClassName == 'Announcement') {
+      return deserialize<_inas0diz.Announcement>(data['data']);
+    }
+    if (dataClassName == 'PortalAviso') {
+      return deserialize<_ihg11vp8.PortalAviso>(data['data']);
     }
     if (dataClassName == 'AuditLog') {
       return deserialize<_irpmza1e.AuditLog>(data['data']);
@@ -2149,6 +2288,8 @@ class Protocol extends _is.DatabaseSerializationManager {
       }
     }
     switch (t) {
+      case _inas0diz.Announcement:
+        return _inas0diz.Announcement.t;
       case _irpmza1e.AuditLog:
         return _irpmza1e.AuditLog.t;
       case _iq85vlc4.EventClient:

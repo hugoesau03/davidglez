@@ -22,6 +22,7 @@ import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
     as _iacs;
 import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _iais;
+import '../announcements/avisos_endpoint.dart' as _ijte99fn;
 import '../auth/auth_endpoints.dart' as _iv2b7hcx;
 import '../clients/clientes_endpoint.dart' as _i51p46jk;
 import '../dev/dev_endpoint.dart' as _ifx9z153;
@@ -37,6 +38,12 @@ class Endpoints extends _is.EndpointDispatch {
   @override
   void initializeEndpoints(_is.Server server) {
     var endpoints = <String, _is.Endpoint>{
+      'avisos': _ijte99fn.AvisosEndpoint()
+        ..initialize(
+          server,
+          'avisos',
+          null,
+        ),
       'emailIdp': _iv2b7hcx.EmailIdpEndpoint()
         ..initialize(
           server,
@@ -110,6 +117,81 @@ class Endpoints extends _is.EndpointDispatch {
           null,
         ),
     };
+    connectors['avisos'] = _is.EndpointConnector(
+      name: 'avisos',
+      endpoint: endpoints['avisos']!,
+      methodConnectors: {
+        'listar': _is.MethodConnector(
+          name: 'listar',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['avisos'] as _ijte99fn.AvisosEndpoint).listar(
+                    session,
+                    params['eventId'],
+                  ),
+        ),
+        'crear': _is.MethodConnector(
+          name: 'crear',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'title': _is.ParameterDescription(
+              name: 'title',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'body': _is.ParameterDescription(
+              name: 'body',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['avisos'] as _ijte99fn.AvisosEndpoint).crear(
+                    session,
+                    params['eventId'],
+                    params['title'],
+                    params['body'],
+                  ),
+        ),
+        'eliminar': _is.MethodConnector(
+          name: 'eliminar',
+          params: {
+            'announcementId': _is.ParameterDescription(
+              name: 'announcementId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['avisos'] as _ijte99fn.AvisosEndpoint).eliminar(
+                    session,
+                    params['announcementId'],
+                  ),
+        ),
+      },
+    );
     connectors['emailIdp'] = _is.EndpointConnector(
       name: 'emailIdp',
       endpoint: endpoints['emailIdp']!,

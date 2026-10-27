@@ -1,0 +1,7 @@
+### Un aviso tal como lo ve el cliente en su portal (sin datos internos).
+class: PortalAviso
+
+fields:
+  title: String
+  body: String
+  createdAt: DateTime

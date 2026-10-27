@@ -28,6 +28,15 @@ class PortalEndpoint extends Endpoint {
       status: evento.status,
       quoteFormId: evento.quoteFormId,
       quote: await _cotizaciones.visibleParaCliente(session, evento),
+      announcements: [
+        for (final a in await Announcement.db.find(
+          session,
+          where: (t) =>
+              t.eventId.equals(evento.id!) & t.tenantId.equals(evento.tenantId),
+          orderByList: (t) => [t.createdAt.desc()],
+        ))
+          PortalAviso(title: a.title, body: a.body, createdAt: a.createdAt),
+      ],
     );
   }
 

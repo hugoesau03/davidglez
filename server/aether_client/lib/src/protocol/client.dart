@@ -11,6 +11,8 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
+import 'package:aether_client/src/protocol/announcements/announcement.dart'
+    as _il1fg716;
 import 'package:aether_client/src/protocol/clients/cliente_resumen.dart'
     as _itdv92bm;
 import 'package:aether_client/src/protocol/events/estado_evento.dart'
@@ -45,6 +47,44 @@ import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
     as _iaic;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'protocol.dart' as _il2as5qe;
+
+/// Avisos que el planeador publica en el portal de un evento (módulo
+/// "Avisos", ver CLAUDE.md sección 7). El coordinador solo los de sus eventos.
+/// {@category Endpoint}
+class EndpointAvisos extends _isc.EndpointRef {
+  EndpointAvisos(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'avisos';
+
+  _ida.Future<List<_il1fg716.Announcement>> listar(_isc.UuidValue eventId) =>
+      caller.callServerEndpoint<List<_il1fg716.Announcement>>(
+        'avisos',
+        'listar',
+        {'eventId': eventId},
+      );
+
+  _ida.Future<_il1fg716.Announcement> crear(
+    _isc.UuidValue eventId,
+    String title,
+    String body,
+  ) => caller.callServerEndpoint<_il1fg716.Announcement>(
+    'avisos',
+    'crear',
+    {
+      'eventId': eventId,
+      'title': title,
+      'body': body,
+    },
+  );
+
+  _ida.Future<void> eliminar(_isc.UuidValue announcementId) =>
+      caller.callServerEndpoint<void>(
+        'avisos',
+        'eliminar',
+        {'announcementId': announcementId},
+      );
+}
 
 /// Registro, verificación, login y recuperación de contraseña por correo.
 /// {@category Endpoint}
@@ -678,6 +718,7 @@ class Client extends _isc.ServerpodClientShared {
              disconnectStreamsOnLostInternetConnection,
          httpClientOverride: httpClientOverride,
        ) {
+    avisos = EndpointAvisos(this);
     emailIdp = EndpointEmailIdp(this);
     googleIdp = EndpointGoogleIdp(this);
     jwtRefresh = EndpointJwtRefresh(this);
@@ -692,6 +733,8 @@ class Client extends _isc.ServerpodClientShared {
     equipo = EndpointEquipo(this);
     modules = Modules(this);
   }
+
+  late final EndpointAvisos avisos;
 
   late final EndpointEmailIdp emailIdp;
 
@@ -721,6 +764,7 @@ class Client extends _isc.ServerpodClientShared {
 
   @override
   Map<String, _isc.EndpointRef> get endpointRefLookup => {
+    'avisos': avisos,
     'emailIdp': emailIdp,
     'googleIdp': googleIdp,
     'jwtRefresh': jwtRefresh,

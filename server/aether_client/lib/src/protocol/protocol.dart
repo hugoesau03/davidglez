@@ -11,6 +11,8 @@
 // ignore_for_file: dead_code, unnecessary_type_check
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:aether_client/src/protocol/announcements/announcement.dart'
+    as _il1fg716;
 import 'package:aether_client/src/protocol/clients/cliente_resumen.dart'
     as _itdv92bm;
 import 'package:aether_client/src/protocol/events/event_summary.dart'
@@ -20,6 +22,8 @@ import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
     as _iaic;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+import 'announcements/announcement.dart' as _inas0diz;
+import 'announcements/portal_aviso.dart' as _ihg11vp8;
 import 'audit/audit_log.dart' as _irpmza1e;
 import 'clients/cliente_resumen.dart' as _ifjmp15z;
 import 'clients/event_client.dart' as _iq85vlc4;
@@ -55,6 +59,8 @@ import 'tablero/tablero_resumen.dart' as _id9l33lp;
 import 'tenants/tenant.dart' as _ioi3f3z7;
 import 'users/app_user.dart' as _iczy18ft;
 import 'users/role.dart' as _ii2q487v;
+export 'announcements/announcement.dart';
+export 'announcements/portal_aviso.dart';
 export 'audit/audit_log.dart';
 export 'clients/cliente_resumen.dart';
 export 'clients/event_client.dart';
@@ -126,6 +132,12 @@ class Protocol extends _isc.SerializationManager {
       }
     }
 
+    if (t == _inas0diz.Announcement) {
+      return _inas0diz.Announcement.fromJson(data) as T;
+    }
+    if (t == _ihg11vp8.PortalAviso) {
+      return _ihg11vp8.PortalAviso.fromJson(data) as T;
+    }
     if (t == _irpmza1e.AuditLog) {
       return _irpmza1e.AuditLog.fromJson(data) as T;
     }
@@ -230,6 +242,12 @@ class Protocol extends _isc.SerializationManager {
     }
     if (t == _ii2q487v.Role) {
       return _ii2q487v.Role.fromJson(data) as T;
+    }
+    if (t == _isc.getType<_inas0diz.Announcement?>()) {
+      return (data != null ? _inas0diz.Announcement.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ihg11vp8.PortalAviso?>()) {
+      return (data != null ? _ihg11vp8.PortalAviso.fromJson(data) : null) as T;
     }
     if (t == _isc.getType<_irpmza1e.AuditLog?>()) {
       return (data != null ? _irpmza1e.AuditLog.fromJson(data) : null) as T;
@@ -351,6 +369,12 @@ class Protocol extends _isc.SerializationManager {
     if (t == _isc.getType<_ii2q487v.Role?>()) {
       return (data != null ? _ii2q487v.Role.fromJson(data) : null) as T;
     }
+    if (t == List<_ihg11vp8.PortalAviso>) {
+      return (data as List)
+              .map((e) => deserialize<_ihg11vp8.PortalAviso>(e))
+              .toList()
+          as T;
+    }
     if (t == List<int>) {
       return (data as List).map((e) => deserialize<int>(e)).toList() as T;
     }
@@ -436,6 +460,12 @@ class Protocol extends _isc.SerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_il1fg716.Announcement>) {
+      return (data as List)
+              .map((e) => deserialize<_il1fg716.Announcement>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_itdv92bm.ClienteResumen>) {
       return (data as List)
               .map((e) => deserialize<_itdv92bm.ClienteResumen>(e))
@@ -459,6 +489,8 @@ class Protocol extends _isc.SerializationManager {
 
   static String? getClassNameForType(Type type) {
     return switch (type) {
+      _inas0diz.Announcement => 'Announcement',
+      _ihg11vp8.PortalAviso => 'PortalAviso',
       _irpmza1e.AuditLog => 'AuditLog',
       _ifjmp15z.ClienteResumen => 'ClienteResumen',
       _iq85vlc4.EventClient => 'EventClient',
@@ -508,6 +540,10 @@ class Protocol extends _isc.SerializationManager {
     }
 
     switch (data) {
+      case _inas0diz.Announcement():
+        return 'Announcement';
+      case _ihg11vp8.PortalAviso():
+        return 'PortalAviso';
       case _irpmza1e.AuditLog():
         return 'AuditLog';
       case _ifjmp15z.ClienteResumen():
@@ -599,6 +635,12 @@ class Protocol extends _isc.SerializationManager {
     var dataClassName = data['className'];
     if (dataClassName is! String) {
       return super.deserializeByClassName(data);
+    }
+    if (dataClassName == 'Announcement') {
+      return deserialize<_inas0diz.Announcement>(data['data']);
+    }
+    if (dataClassName == 'PortalAviso') {
+      return deserialize<_ihg11vp8.PortalAviso>(data['data']);
     }
     if (dataClassName == 'AuditLog') {
       return deserialize<_irpmza1e.AuditLog>(data['data']);

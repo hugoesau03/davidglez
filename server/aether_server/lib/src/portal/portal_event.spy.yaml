@@ -17,3 +17,5 @@ fields:
 
   ### Última versión enviada o aceptada; nulo si el planeador no ha enviado ninguna.
   quote: QuoteDetail?
+  ### Avisos del planeador, del más reciente al más antiguo.
+  announcements: List<PortalAviso>
