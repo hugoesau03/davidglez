@@ -112,6 +112,8 @@ import 'tasks/portal_tarea.dart' as _iqyf0d7h;
 import 'tenants/tenant.dart' as _ioi3f3z7;
 import 'users/app_user.dart' as _iczy18ft;
 import 'users/role.dart' as _ii2q487v;
+import 'whatsapp/estado_mensaje.dart' as _ielje5t8;
+import 'whatsapp/whatsapp_message.dart' as _ia7484zq;
 export 'agenda/appointment.dart';
 export 'agenda/estado_cita.dart';
 export 'agenda/tipo_cita.dart';
@@ -181,6 +183,8 @@ export 'tasks/portal_tarea.dart';
 export 'tenants/tenant.dart';
 export 'users/app_user.dart';
 export 'users/role.dart';
+export 'whatsapp/estado_mensaje.dart';
+export 'whatsapp/whatsapp_message.dart';
 export 'client.dart';
 
 class Protocol extends _isc.SerializationManager {
@@ -424,6 +428,12 @@ class Protocol extends _isc.SerializationManager {
     if (t == _ii2q487v.Role) {
       return _ii2q487v.Role.fromJson(data) as T;
     }
+    if (t == _ielje5t8.EstadoMensaje) {
+      return _ielje5t8.EstadoMensaje.fromJson(data) as T;
+    }
+    if (t == _ia7484zq.WhatsappMessage) {
+      return _ia7484zq.WhatsappMessage.fromJson(data) as T;
+    }
     if (t == _isc.getType<_ijfqxsd8.Appointment?>()) {
       return (data != null ? _ijfqxsd8.Appointment.fromJson(data) : null) as T;
     }
@@ -661,6 +671,14 @@ class Protocol extends _isc.SerializationManager {
     }
     if (t == _isc.getType<_ii2q487v.Role?>()) {
       return (data != null ? _ii2q487v.Role.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ielje5t8.EstadoMensaje?>()) {
+      return (data != null ? _ielje5t8.EstadoMensaje.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_ia7484zq.WhatsappMessage?>()) {
+      return (data != null ? _ia7484zq.WhatsappMessage.fromJson(data) : null)
+          as T;
     }
     if (t == List<_iekxjly3.EventPayment>) {
       return (data as List)
@@ -962,6 +980,8 @@ class Protocol extends _isc.SerializationManager {
       _ioi3f3z7.Tenant => 'Tenant',
       _iczy18ft.AppUser => 'AppUser',
       _ii2q487v.Role => 'Role',
+      _ielje5t8.EstadoMensaje => 'EstadoMensaje',
+      _ia7484zq.WhatsappMessage => 'WhatsappMessage',
       _ => null,
     };
   }
@@ -1114,6 +1134,10 @@ class Protocol extends _isc.SerializationManager {
         return 'AppUser';
       case _ii2q487v.Role():
         return 'Role';
+      case _ielje5t8.EstadoMensaje():
+        return 'EstadoMensaje';
+      case _ia7484zq.WhatsappMessage():
+        return 'WhatsappMessage';
     }
     className = _iaic.Protocol().getClassNameForObject(data);
     if (className != null) {
@@ -1342,6 +1366,12 @@ class Protocol extends _isc.SerializationManager {
     }
     if (dataClassName == 'Role') {
       return deserialize<_ii2q487v.Role>(data['data']);
+    }
+    if (dataClassName == 'EstadoMensaje') {
+      return deserialize<_ielje5t8.EstadoMensaje>(data['data']);
+    }
+    if (dataClassName == 'WhatsappMessage') {
+      return deserialize<_ia7484zq.WhatsappMessage>(data['data']);
     }
     if (dataClassName.startsWith('serverpod_auth_idp.')) {
       data['className'] = dataClassName.substring(19);

@@ -1,0 +1,9 @@
+### Estado de entrega de un mensaje de WhatsApp.
+enum: EstadoMensaje
+serialized: byName
+values:
+  - encolado
+  - enviado
+  - entregado
+  - leido
+  - fallido

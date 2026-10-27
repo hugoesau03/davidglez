@@ -43,6 +43,7 @@ greeting:
 invitados:
   - listar:
   - agregar:
+  - enviarInvitaciones:
   - eliminar:
 rsvp:
   - invitacion:

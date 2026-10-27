@@ -15,6 +15,7 @@ import 'dart:async' as _ida;
 import 'package:clock/clock.dart' as _io0w16m8;
 import 'package:serverpod/serverpod.dart' as _is;
 import '../future_calls/vencimientos_future_call.dart' as _ii7vzgek;
+import '../future_calls/whatsapp_future_call.dart' as _i1bmmrdp;
 
 /// Invokes a future call.
 typedef _InvokeFutureCall =
@@ -59,6 +60,7 @@ class FutureCalls extends _is.FutureCallDispatch<_FutureCallRef> {
   ) {
     var registeredFutureCalls = <String, _is.InvokableFutureCall>{
       'VencimientosRevisarFutureCall': VencimientosRevisarFutureCall(),
+      'WhatsappProcesarColaFutureCall': WhatsappProcesarColaFutureCall(),
     };
     _futureCallManager = futureCallManager;
     _serverId = serverId;
@@ -182,6 +184,8 @@ class _FutureCallRef {
   late final vencimientos = _VencimientosFutureCallDispatcher(
     _invokeFutureCall,
   );
+
+  late final whatsapp = _WhatsappFutureCallDispatcher(_invokeFutureCall);
 }
 
 class _VencimientosFutureCallDispatcher {
@@ -197,6 +201,19 @@ class _VencimientosFutureCallDispatcher {
   }
 }
 
+class _WhatsappFutureCallDispatcher {
+  _WhatsappFutureCallDispatcher(this._invokeFutureCall);
+
+  final _InvokeFutureCall _invokeFutureCall;
+
+  Future<void> procesarCola() {
+    return _invokeFutureCall(
+      'WhatsappProcesarColaFutureCall',
+      null,
+    );
+  }
+}
+
 class VencimientosRevisarFutureCall extends _is.FutureCall
     implements _is.InvokableFutureCall {
   @override
@@ -205,5 +222,16 @@ class VencimientosRevisarFutureCall extends _is.FutureCall
     _is.SerializableModel? object,
   ) async {
     await _ii7vzgek.VencimientosFutureCall().revisar(session);
+  }
+}
+
+class WhatsappProcesarColaFutureCall extends _is.FutureCall
+    implements _is.InvokableFutureCall {
+  @override
+  _ida.Future<void> invoke(
+    _is.Session session,
+    _is.SerializableModel? object,
+  ) async {
+    await _i1bmmrdp.WhatsappFutureCall().procesarCola(session);
   }
 }

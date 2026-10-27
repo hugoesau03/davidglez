@@ -399,6 +399,8 @@ class _InternalTestEndpoints extends TestEndpoints
 
 class _FutureCalls {
   late final vencimientos = _VencimientosFutureCall();
+
+  late final whatsapp = _WhatsappFutureCall();
 }
 
 class _CitasEndpoint {
@@ -1607,6 +1609,37 @@ class _InvitadosEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<List<_i9fd2d08.InvitadoInfo>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<int> enviarInvitaciones(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue eventId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'invitados',
+            method: 'enviarInvitaciones',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'invitados',
+          methodName: 'enviarInvitaciones',
+          parameters: _ist.testObjectToJson({'eventId': eventId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<int>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -3558,6 +3591,21 @@ class _VencimientosFutureCall {
         (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild();
     try {
       await _igph86m4.VencimientosRevisarFutureCall().invoke(
+        _localUniqueSession,
+        null,
+      );
+    } finally {
+      await _localUniqueSession.close();
+    }
+  }
+}
+
+class _WhatsappFutureCall {
+  Future<void> procesarCola(_ist.TestSessionBuilder sessionBuilder) async {
+    var _localUniqueSession =
+        (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild();
+    try {
+      await _igph86m4.WhatsappProcesarColaFutureCall().invoke(
         _localUniqueSession,
         null,
       );

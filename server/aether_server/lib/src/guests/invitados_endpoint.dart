@@ -5,6 +5,7 @@ import '../audit/auditoria.dart';
 import '../auth/contexto.dart';
 import '../events/eventos.dart';
 import '../generated/protocol.dart';
+import '../whatsapp/cola_whatsapp.dart';
 import 'invitados.dart';
 
 /// Un invitado a cargar, sin id (alta manual o importación CSV).
@@ -99,6 +100,62 @@ class InvitadosEndpoint extends Endpoint {
       );
     });
     return infoDeInvitados(session, ctx.tenantId, eventId);
+  }
+
+  /// Encola la invitación por WhatsApp para quienes tienen teléfono, no
+  /// pidieron BAJA y aún no la reciben. Devuelve cuántas encoló; el envío real
+  /// lo hace la cola. Repetirlo no duplica mensajes.
+  Future<int> enviarInvitaciones(Session session, UuidValue eventId) async {
+    final ctx = await requerirEquipo(session);
+    final evento = await eventoOperable(session, ctx, eventId);
+    final base = session.passwords['appBaseUrl'] ?? 'http://localhost:5000';
+    final pendientes = await Guest.db.find(
+      session,
+      where: (t) =>
+          t.eventId.equals(eventId) &
+          t.tenantId.equals(ctx.tenantId) &
+          t.rsvp.equals(EstadoRsvp.pendiente) &
+          t.optOut.equals(false) &
+          t.phone.notEquals(null),
+    );
+    if (pendientes.isEmpty) return 0;
+    await session.db.transaction((tx) async {
+      for (final g in pendientes) {
+        await encolarWhatsapp(
+          session,
+          tenantId: ctx.tenantId,
+          telefono: g.phone!,
+          plantilla: 'invitacion_evento',
+          parametros: [
+            g.name,
+            evento.type,
+            '$base/invitado/${tokenDeInvitado(session, g.id!)}',
+          ],
+          guestId: g.id,
+          eventId: eventId,
+          transaction: tx,
+        );
+        await Guest.db.updateRow(
+          session,
+          g.copyWith(
+            rsvp: EstadoRsvp.enviado,
+            updatedAt: DateTime.now().toUtc(),
+          ),
+          transaction: tx,
+        );
+      }
+      await registrarAuditoria(
+        session,
+        tenantId: ctx.tenantId,
+        actor: Actor.equipo(ctx.userId),
+        entity: 'guest',
+        entityId: pendientes.first.id!,
+        action: 'invite_queued',
+        after: {'eventId': eventId.toString(), 'count': pendientes.length},
+        transaction: tx,
+      );
+    });
+    return pendientes.length;
   }
 
   Future<void> eliminar(Session session, UuidValue guestId) async {

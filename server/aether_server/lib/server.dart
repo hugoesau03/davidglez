@@ -46,4 +46,12 @@ void run(List<String> args) async {
       .cron('0 9 * * *')
       .vencimientos
       .revisar();
+
+  const tareaWhatsapp = 'cola-whatsapp';
+  await pod.futureCalls.cancel(tareaWhatsapp);
+  await pod.futureCalls
+      .callRecurring(identifier: tareaWhatsapp)
+      .every(const Duration(minutes: 1))
+      .whatsapp
+      .procesarCola();
 }

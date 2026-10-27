@@ -665,6 +665,16 @@ class EndpointInvitados extends _isc.EndpointRef {
     },
   );
 
+  /// Encola la invitación por WhatsApp para quienes tienen teléfono, no
+  /// pidieron BAJA y aún no la reciben. Devuelve cuántas encoló; el envío real
+  /// lo hace la cola. Repetirlo no duplica mensajes.
+  _ida.Future<int> enviarInvitaciones(_isc.UuidValue eventId) =>
+      caller.callServerEndpoint<int>(
+        'invitados',
+        'enviarInvitaciones',
+        {'eventId': eventId},
+      );
+
   _ida.Future<void> eliminar(_isc.UuidValue guestId) =>
       caller.callServerEndpoint<void>(
         'invitados',

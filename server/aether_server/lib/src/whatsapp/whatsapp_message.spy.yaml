@@ -1,0 +1,36 @@
+### Mensaje de WhatsApp en la cola de salida. Nunca se envia dentro de la
+### peticion del usuario: la cola lo procesa y reintenta (CLAUDE.md principio 7).
+class: WhatsappMessage
+table: whatsapp_message
+
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  tenantId: UuidValue
+  tenant: Tenant?, relation(field=tenantId)
+
+  guestId: UuidValue?
+  eventId: UuidValue?
+
+  ### E.164.
+  toPhone: String
+  ### Plantilla aprobada por Meta.
+  template: String
+  ### JSON con los parametros de la plantilla.
+  params: String, default='[]'
+
+  status: EstadoMensaje, default=encolado
+  ### Id del mensaje en Meta (idempotencia de los webhooks).
+  providerMessageId: String?
+  attempts: int, default=0
+  lastError: String?
+  nextAttemptAt: DateTime, default=now
+
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+
+indexes:
+  whatsapp_message_queue_idx:
+    fields: status, nextAttemptAt
+  whatsapp_message_provider_idx:
+    fields: providerMessageId

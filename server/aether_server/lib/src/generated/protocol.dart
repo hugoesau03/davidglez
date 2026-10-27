@@ -113,6 +113,8 @@ import 'tasks/portal_tarea.dart' as _iqyf0d7h;
 import 'tenants/tenant.dart' as _ioi3f3z7;
 import 'users/app_user.dart' as _iczy18ft;
 import 'users/role.dart' as _ii2q487v;
+import 'whatsapp/estado_mensaje.dart' as _ielje5t8;
+import 'whatsapp/whatsapp_message.dart' as _ia7484zq;
 export 'agenda/appointment.dart';
 export 'agenda/estado_cita.dart';
 export 'agenda/tipo_cita.dart';
@@ -182,6 +184,8 @@ export 'tasks/portal_tarea.dart';
 export 'tenants/tenant.dart';
 export 'users/app_user.dart';
 export 'users/role.dart';
+export 'whatsapp/estado_mensaje.dart';
+export 'whatsapp/whatsapp_message.dart';
 
 class Protocol extends _is.DatabaseSerializationManager {
   Protocol._();
@@ -2723,6 +2727,150 @@ class Protocol extends _is.DatabaseSerializationManager {
       ],
       managed: true,
     ),
+    _isp.TableDefinition(
+      name: 'whatsapp_message',
+      dartName: 'WhatsappMessage',
+      schema: 'public',
+      module: 'aether',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isp.ColumnDefinition(
+          name: 'tenantId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'guestId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: true,
+          dartType: 'UuidValue?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'eventId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: true,
+          dartType: 'UuidValue?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'toPhone',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'template',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'params',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+          columnDefault: '\'[]\'',
+        ),
+        _isp.ColumnDefinition(
+          name: 'status',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'protocol:EstadoMensaje',
+          columnDefault: '\'encolado\'',
+        ),
+        _isp.ColumnDefinition(
+          name: 'providerMessageId',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'attempts',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '0',
+        ),
+        _isp.ColumnDefinition(
+          name: 'lastError',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'nextAttemptAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+        _isp.ColumnDefinition(
+          name: 'updatedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'whatsapp_message_fk_0',
+          columns: ['tenantId'],
+          referenceTable: 'tenant',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'whatsapp_message_queue_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'status',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'nextAttemptAt',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+        _isp.IndexDefinition(
+          indexName: 'whatsapp_message_provider_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'providerMessageId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
     ..._iais.Protocol.targetTableDefinitions,
     ..._iacs.Protocol.targetTableDefinitions,
     ..._isp.Protocol.targetTableDefinitions,
@@ -2962,6 +3110,12 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _ii2q487v.Role) {
       return _ii2q487v.Role.fromJson(data) as T;
     }
+    if (t == _ielje5t8.EstadoMensaje) {
+      return _ielje5t8.EstadoMensaje.fromJson(data) as T;
+    }
+    if (t == _ia7484zq.WhatsappMessage) {
+      return _ia7484zq.WhatsappMessage.fromJson(data) as T;
+    }
     if (t == _is.getType<_ijfqxsd8.Appointment?>()) {
       return (data != null ? _ijfqxsd8.Appointment.fromJson(data) : null) as T;
     }
@@ -3199,6 +3353,14 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (t == _is.getType<_ii2q487v.Role?>()) {
       return (data != null ? _ii2q487v.Role.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ielje5t8.EstadoMensaje?>()) {
+      return (data != null ? _ielje5t8.EstadoMensaje.fromJson(data) : null)
+          as T;
+    }
+    if (t == _is.getType<_ia7484zq.WhatsappMessage?>()) {
+      return (data != null ? _ia7484zq.WhatsappMessage.fromJson(data) : null)
+          as T;
     }
     if (t == List<_iekxjly3.EventPayment>) {
       return (data as List)
@@ -3501,6 +3663,8 @@ class Protocol extends _is.DatabaseSerializationManager {
       _ioi3f3z7.Tenant => 'Tenant',
       _iczy18ft.AppUser => 'AppUser',
       _ii2q487v.Role => 'Role',
+      _ielje5t8.EstadoMensaje => 'EstadoMensaje',
+      _ia7484zq.WhatsappMessage => 'WhatsappMessage',
       _ => null,
     };
   }
@@ -3653,6 +3817,10 @@ class Protocol extends _is.DatabaseSerializationManager {
         return 'AppUser';
       case _ii2q487v.Role():
         return 'Role';
+      case _ielje5t8.EstadoMensaje():
+        return 'EstadoMensaje';
+      case _ia7484zq.WhatsappMessage():
+        return 'WhatsappMessage';
     }
     className = _iais.Protocol().getClassNameForObject(data);
     if (className != null) {
@@ -3886,6 +4054,12 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (dataClassName == 'Role') {
       return deserialize<_ii2q487v.Role>(data['data']);
     }
+    if (dataClassName == 'EstadoMensaje') {
+      return deserialize<_ielje5t8.EstadoMensaje>(data['data']);
+    }
+    if (dataClassName == 'WhatsappMessage') {
+      return deserialize<_ia7484zq.WhatsappMessage>(data['data']);
+    }
     if (dataClassName.startsWith('serverpod_auth_idp.')) {
       data['className'] = dataClassName.substring(19);
       return _iais.Protocol().deserializeByClassName(data);
@@ -3971,6 +4145,8 @@ class Protocol extends _is.DatabaseSerializationManager {
         return _ioi3f3z7.Tenant.t;
       case _iczy18ft.AppUser:
         return _iczy18ft.AppUser.t;
+      case _ia7484zq.WhatsappMessage:
+        return _ia7484zq.WhatsappMessage.t;
     }
     return null;
   }

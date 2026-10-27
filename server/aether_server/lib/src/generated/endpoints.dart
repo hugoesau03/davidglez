@@ -1005,6 +1005,25 @@ class Endpoints extends _is.EndpointDispatch {
                     params['invitados'],
                   ),
         ),
+        'enviarInvitaciones': _is.MethodConnector(
+          name: 'enviarInvitaciones',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['invitados'] as _iwlefjkk.InvitadosEndpoint)
+                  .enviarInvitaciones(
+                    session,
+                    params['eventId'],
+                  ),
+        ),
         'eliminar': _is.MethodConnector(
           name: 'eliminar',
           params: {
