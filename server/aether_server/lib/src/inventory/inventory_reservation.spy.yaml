@@ -1,0 +1,29 @@
+### Reserva de piezas del inventario para un evento. Se genera al confirmar
+### el evento, a partir de las líneas de la cotización con artículo de inventario.
+class: InventoryReservation
+table: inventory_reservation
+
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  tenantId: UuidValue
+  tenant: Tenant?, relation(field=tenantId)
+
+  itemId: UuidValue
+  item: InventoryItem?, relation(field=itemId)
+
+  eventId: UuidValue
+  event: Event?, relation(field=eventId)
+
+  quantity: int
+  ### Salida y regreso, sin hora (incluyen montaje y recolección).
+  outDate: DateTime
+  returnDate: DateTime
+
+  createdAt: DateTime, default=now
+
+indexes:
+  inventory_reservation_item_idx:
+    fields: itemId
+  inventory_reservation_event_idx:
+    fields: eventId

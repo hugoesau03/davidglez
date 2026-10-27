@@ -40,6 +40,9 @@ eventos:
   - cambiarEtapa:
 greeting:
   - hello:
+inventario:
+  - listar:
+  - guardar:
 pagos:
   - resumen:
   - agregar:

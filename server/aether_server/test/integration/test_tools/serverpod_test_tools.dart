@@ -38,6 +38,10 @@ import 'package:aether_server/src/generated/events/nuevo_evento.dart'
     as _il48ax7r;
 import 'package:aether_server/src/generated/greetings/greeting.dart'
     as _iw2kk83n;
+import 'package:aether_server/src/generated/inventory/disponibilidad_articulo.dart'
+    as _im1195pv;
+import 'package:aether_server/src/generated/inventory/inventory_item.dart'
+    as _iu3gmwq6;
 import 'package:aether_server/src/generated/pagos/resumen_pagos.dart'
     as _iwmpgsj5;
 import 'package:aether_server/src/generated/portal/portal_event.dart'
@@ -229,6 +233,8 @@ class TestEndpoints {
 
   late final _GreetingEndpoint greeting;
 
+  late final _InventarioEndpoint inventario;
+
   late final _PagosEndpoint pagos;
 
   late final _PortalEndpoint portal;
@@ -296,6 +302,10 @@ class _InternalTestEndpoints extends TestEndpoints
       serializationManager,
     );
     greeting = _GreetingEndpoint(
+      endpoints,
+      serializationManager,
+    );
+    inventario = _InventarioEndpoint(
       endpoints,
       serializationManager,
     );
@@ -1467,6 +1477,93 @@ class _GreetingEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<_iw2kk83n.Greeting>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
+class _InventarioEndpoint {
+  _InventarioEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<List<_im1195pv.DisponibilidadArticulo>> listar(
+    _ist.TestSessionBuilder sessionBuilder,
+    DateTime fecha,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'inventario',
+            method: 'listar',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'inventario',
+          methodName: 'listar',
+          parameters: _ist.testObjectToJson({'fecha': fecha}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_im1195pv.DisponibilidadArticulo>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_iu3gmwq6.InventoryItem> guardar(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue? itemId,
+    String name,
+    String? category,
+    int total,
+    int cost,
+    int inMaintenance,
+    bool active,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'inventario',
+            method: 'guardar',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'inventario',
+          methodName: 'guardar',
+          parameters: _ist.testObjectToJson({
+            'itemId': itemId,
+            'name': name,
+            'category': category,
+            'total': total,
+            'cost': cost,
+            'inMaintenance': inMaintenance,
+            'active': active,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_iu3gmwq6.InventoryItem>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

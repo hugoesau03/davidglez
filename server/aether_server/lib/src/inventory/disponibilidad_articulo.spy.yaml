@@ -1,0 +1,9 @@
+### Un artículo con su disponibilidad en una fecha (P-inventario).
+class: DisponibilidadArticulo
+
+fields:
+  item: InventoryItem
+  ### Piezas reservadas por eventos que se traslapan con la fecha.
+  reserved: int
+  ### total - mantenimiento - reservado; negativo significa faltante.
+  available: int

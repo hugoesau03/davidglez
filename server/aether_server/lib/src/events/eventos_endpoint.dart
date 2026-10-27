@@ -4,6 +4,7 @@ import 'package:serverpod/serverpod.dart';
 import '../audit/auditoria.dart';
 import '../auth/contexto.dart';
 import '../generated/protocol.dart';
+import '../inventory/inventario.dart';
 import 'eventos.dart';
 
 const _etapasIniciales = {
@@ -206,6 +207,12 @@ class EventosEndpoint extends Endpoint {
         evento.copyWith(status: hacia, updatedAt: DateTime.now().toUtc()),
         transaction: tx,
       );
+      // Confirmar aparta el inventario; perder el evento lo libera.
+      if (hacia == EstadoEvento.confirmado) {
+        await reservarInventarioDelEvento(session, evento, tx);
+      } else if (hacia == EstadoEvento.perdido) {
+        await liberarInventarioDelEvento(session, evento, tx);
+      }
       await registrarAuditoria(
         session,
         tenantId: ctx.tenantId,

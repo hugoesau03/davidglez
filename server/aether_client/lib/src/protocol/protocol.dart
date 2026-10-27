@@ -21,6 +21,8 @@ import 'package:aether_client/src/protocol/clients/cliente_resumen.dart'
     as _itdv92bm;
 import 'package:aether_client/src/protocol/events/event_summary.dart'
     as _ih14735f;
+import 'package:aether_client/src/protocol/inventory/disponibilidad_articulo.dart'
+    as _ibaykli1;
 import 'package:aether_client/src/protocol/quoting/quote_detail.dart'
     as _iphg37d0;
 import 'package:aether_client/src/protocol/quoting/quote_form.dart'
@@ -50,6 +52,9 @@ import 'events/event_detail.dart' as _indy3di7;
 import 'events/event_summary.dart' as _i41vm8xm;
 import 'events/nuevo_evento.dart' as _ibq7acxb;
 import 'greetings/greeting.dart' as _izw8z7ou;
+import 'inventory/disponibilidad_articulo.dart' as _i936df2q;
+import 'inventory/inventory_item.dart' as _iiy2iszd;
+import 'inventory/inventory_reservation.dart' as _imhf6f1m;
 import 'pagos/estado_pago.dart' as _ieh7k6ww;
 import 'pagos/event_payment.dart' as _iekxjly3;
 import 'pagos/portal_pago.dart' as _iaq5my6s;
@@ -105,6 +110,9 @@ export 'events/event_detail.dart';
 export 'events/event_summary.dart';
 export 'events/nuevo_evento.dart';
 export 'greetings/greeting.dart';
+export 'inventory/disponibilidad_articulo.dart';
+export 'inventory/inventory_item.dart';
+export 'inventory/inventory_reservation.dart';
 export 'pagos/estado_pago.dart';
 export 'pagos/event_payment.dart';
 export 'pagos/portal_pago.dart';
@@ -233,6 +241,15 @@ class Protocol extends _isc.SerializationManager {
     }
     if (t == _izw8z7ou.Greeting) {
       return _izw8z7ou.Greeting.fromJson(data) as T;
+    }
+    if (t == _i936df2q.DisponibilidadArticulo) {
+      return _i936df2q.DisponibilidadArticulo.fromJson(data) as T;
+    }
+    if (t == _iiy2iszd.InventoryItem) {
+      return _iiy2iszd.InventoryItem.fromJson(data) as T;
+    }
+    if (t == _imhf6f1m.InventoryReservation) {
+      return _imhf6f1m.InventoryReservation.fromJson(data) as T;
     }
     if (t == _ieh7k6ww.EstadoPago) {
       return _ieh7k6ww.EstadoPago.fromJson(data) as T;
@@ -401,6 +418,22 @@ class Protocol extends _isc.SerializationManager {
     }
     if (t == _isc.getType<_izw8z7ou.Greeting?>()) {
       return (data != null ? _izw8z7ou.Greeting.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_i936df2q.DisponibilidadArticulo?>()) {
+      return (data != null
+              ? _i936df2q.DisponibilidadArticulo.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _isc.getType<_iiy2iszd.InventoryItem?>()) {
+      return (data != null ? _iiy2iszd.InventoryItem.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_imhf6f1m.InventoryReservation?>()) {
+      return (data != null
+              ? _imhf6f1m.InventoryReservation.fromJson(data)
+              : null)
+          as T;
     }
     if (t == _isc.getType<_ieh7k6ww.EstadoPago?>()) {
       return (data != null ? _ieh7k6ww.EstadoPago.fromJson(data) : null) as T;
@@ -684,6 +717,12 @@ class Protocol extends _isc.SerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_ibaykli1.DisponibilidadArticulo>) {
+      return (data as List)
+              .map((e) => deserialize<_ibaykli1.DisponibilidadArticulo>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_ihat2iqi.QuoteForm>) {
       return (data as List)
               .map((e) => deserialize<_ihat2iqi.QuoteForm>(e))
@@ -735,6 +774,9 @@ class Protocol extends _isc.SerializationManager {
       _i41vm8xm.EventSummary => 'EventSummary',
       _ibq7acxb.NuevoEvento => 'NuevoEvento',
       _izw8z7ou.Greeting => 'Greeting',
+      _i936df2q.DisponibilidadArticulo => 'DisponibilidadArticulo',
+      _iiy2iszd.InventoryItem => 'InventoryItem',
+      _imhf6f1m.InventoryReservation => 'InventoryReservation',
       _ieh7k6ww.EstadoPago => 'EstadoPago',
       _iekxjly3.EventPayment => 'EventPayment',
       _iaq5my6s.PortalPago => 'PortalPago',
@@ -823,6 +865,12 @@ class Protocol extends _isc.SerializationManager {
         return 'NuevoEvento';
       case _izw8z7ou.Greeting():
         return 'Greeting';
+      case _i936df2q.DisponibilidadArticulo():
+        return 'DisponibilidadArticulo';
+      case _iiy2iszd.InventoryItem():
+        return 'InventoryItem';
+      case _imhf6f1m.InventoryReservation():
+        return 'InventoryReservation';
       case _ieh7k6ww.EstadoPago():
         return 'EstadoPago';
       case _iekxjly3.EventPayment():
@@ -973,6 +1021,15 @@ class Protocol extends _isc.SerializationManager {
     }
     if (dataClassName == 'Greeting') {
       return deserialize<_izw8z7ou.Greeting>(data['data']);
+    }
+    if (dataClassName == 'DisponibilidadArticulo') {
+      return deserialize<_i936df2q.DisponibilidadArticulo>(data['data']);
+    }
+    if (dataClassName == 'InventoryItem') {
+      return deserialize<_iiy2iszd.InventoryItem>(data['data']);
+    }
+    if (dataClassName == 'InventoryReservation') {
+      return deserialize<_imhf6f1m.InventoryReservation>(data['data']);
     }
     if (dataClassName == 'EstadoPago') {
       return deserialize<_ieh7k6ww.EstadoPago>(data['data']);

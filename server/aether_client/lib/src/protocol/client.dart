@@ -36,6 +36,10 @@ import 'package:aether_client/src/protocol/events/nuevo_evento.dart'
     as _ivppy0ii;
 import 'package:aether_client/src/protocol/greetings/greeting.dart'
     as _imeb8z4j;
+import 'package:aether_client/src/protocol/inventory/disponibilidad_articulo.dart'
+    as _ibaykli1;
+import 'package:aether_client/src/protocol/inventory/inventory_item.dart'
+    as _i9ksm3q3;
 import 'package:aether_client/src/protocol/pagos/resumen_pagos.dart'
     as _ivh9d8o5;
 import 'package:aether_client/src/protocol/portal/portal_event.dart'
@@ -617,6 +621,46 @@ class EndpointGreeting extends _isc.EndpointRef {
       );
 }
 
+/// Inventario de mobiliario (CLAUDE.md sección 9). Solo el admin.
+/// {@category Endpoint}
+class EndpointInventario extends _isc.EndpointRef {
+  EndpointInventario(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'inventario';
+
+  /// Artículos activos con su disponibilidad en [fecha].
+  _ida.Future<List<_ibaykli1.DisponibilidadArticulo>> listar(DateTime fecha) =>
+      caller.callServerEndpoint<List<_ibaykli1.DisponibilidadArticulo>>(
+        'inventario',
+        'listar',
+        {'fecha': fecha},
+      );
+
+  /// Crea (sin [itemId]) o edita un artículo.
+  _ida.Future<_i9ksm3q3.InventoryItem> guardar(
+    _isc.UuidValue? itemId,
+    String name,
+    String? category,
+    int total,
+    int cost,
+    int inMaintenance,
+    bool active,
+  ) => caller.callServerEndpoint<_i9ksm3q3.InventoryItem>(
+    'inventario',
+    'guardar',
+    {
+      'itemId': itemId,
+      'name': name,
+      'category': category,
+      'total': total,
+      'cost': cost,
+      'inMaintenance': inMaintenance,
+      'active': active,
+    },
+  );
+}
+
 /// Plan de pagos de un evento (P7, ver CLAUDE.md sección 8). Es información
 /// financiera: solo el admin la ve y la edita.
 /// {@category Endpoint}
@@ -1136,6 +1180,7 @@ class Client extends _isc.ServerpodClientShared {
     dev = EndpointDev(this);
     eventos = EndpointEventos(this);
     greeting = EndpointGreeting(this);
+    inventario = EndpointInventario(this);
     pagos = EndpointPagos(this);
     portal = EndpointPortal(this);
     formularios = EndpointFormularios(this);
@@ -1170,6 +1215,8 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointGreeting greeting;
 
+  late final EndpointInventario inventario;
+
   late final EndpointPagos pagos;
 
   late final EndpointPortal portal;
@@ -1203,6 +1250,7 @@ class Client extends _isc.ServerpodClientShared {
     'dev': dev,
     'eventos': eventos,
     'greeting': greeting,
+    'inventario': inventario,
     'pagos': pagos,
     'portal': portal,
     'formularios': formularios,

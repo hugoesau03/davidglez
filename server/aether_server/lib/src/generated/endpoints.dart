@@ -46,6 +46,7 @@ import '../clients/clientes_endpoint.dart' as _i51p46jk;
 import '../dev/dev_endpoint.dart' as _ifx9z153;
 import '../events/eventos_endpoint.dart' as _i2ft9i3g;
 import '../greetings/greeting_endpoint.dart' as _il624ik7;
+import '../inventory/inventario_endpoint.dart' as _ifrk7ecz;
 import '../pagos/pagos_endpoint.dart' as _iydou7lv;
 import '../portal/portal_endpoint.dart' as _iten501y;
 import '../quoting/formularios_endpoint.dart' as _ijd8igof;
@@ -124,6 +125,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'greeting',
+          null,
+        ),
+      'inventario': _ifrk7ecz.InventarioEndpoint()
+        ..initialize(
+          server,
+          'inventario',
           null,
         ),
       'pagos': _iydou7lv.PagosEndpoint()
@@ -908,6 +915,88 @@ class Endpoints extends _is.EndpointDispatch {
                     session,
                     params['name'],
                   ),
+        ),
+      },
+    );
+    connectors['inventario'] = _is.EndpointConnector(
+      name: 'inventario',
+      endpoint: endpoints['inventario']!,
+      methodConnectors: {
+        'listar': _is.MethodConnector(
+          name: 'listar',
+          params: {
+            'fecha': _is.ParameterDescription(
+              name: 'fecha',
+              type: _is.getType<DateTime>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['inventario'] as _ifrk7ecz.InventarioEndpoint)
+                      .listar(
+                        session,
+                        params['fecha'],
+                      ),
+        ),
+        'guardar': _is.MethodConnector(
+          name: 'guardar',
+          params: {
+            'itemId': _is.ParameterDescription(
+              name: 'itemId',
+              type: _is.getType<_is.UuidValue?>(),
+              nullable: true,
+            ),
+            'name': _is.ParameterDescription(
+              name: 'name',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'category': _is.ParameterDescription(
+              name: 'category',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'total': _is.ParameterDescription(
+              name: 'total',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'cost': _is.ParameterDescription(
+              name: 'cost',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'inMaintenance': _is.ParameterDescription(
+              name: 'inMaintenance',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'active': _is.ParameterDescription(
+              name: 'active',
+              type: _is.getType<bool>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['inventario'] as _ifrk7ecz.InventarioEndpoint)
+                      .guardar(
+                        session,
+                        params['itemId'],
+                        params['name'],
+                        params['category'],
+                        params['total'],
+                        params['cost'],
+                        params['inMaintenance'],
+                        params['active'],
+                      ),
         ),
       },
     );

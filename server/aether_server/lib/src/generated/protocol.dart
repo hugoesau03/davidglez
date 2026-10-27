@@ -21,6 +21,8 @@ import 'package:aether_server/src/generated/clients/cliente_resumen.dart'
     as _idno51sr;
 import 'package:aether_server/src/generated/events/event_summary.dart'
     as _iu6rzzj2;
+import 'package:aether_server/src/generated/inventory/disponibilidad_articulo.dart'
+    as _im1195pv;
 import 'package:aether_server/src/generated/quoting/quote_detail.dart'
     as _iaojro8l;
 import 'package:aether_server/src/generated/quoting/quote_form.dart'
@@ -51,6 +53,9 @@ import 'events/event_detail.dart' as _indy3di7;
 import 'events/event_summary.dart' as _i41vm8xm;
 import 'events/nuevo_evento.dart' as _ibq7acxb;
 import 'greetings/greeting.dart' as _izw8z7ou;
+import 'inventory/disponibilidad_articulo.dart' as _i936df2q;
+import 'inventory/inventory_item.dart' as _iiy2iszd;
+import 'inventory/inventory_reservation.dart' as _imhf6f1m;
 import 'pagos/estado_pago.dart' as _ieh7k6ww;
 import 'pagos/event_payment.dart' as _iekxjly3;
 import 'pagos/portal_pago.dart' as _iaq5my6s;
@@ -106,6 +111,9 @@ export 'events/event_detail.dart';
 export 'events/event_summary.dart';
 export 'events/nuevo_evento.dart';
 export 'greetings/greeting.dart';
+export 'inventory/disponibilidad_articulo.dart';
+export 'inventory/inventory_item.dart';
+export 'inventory/inventory_reservation.dart';
 export 'pagos/estado_pago.dart';
 export 'pagos/event_payment.dart';
 export 'pagos/portal_pago.dart';
@@ -1023,6 +1031,227 @@ class Protocol extends _is.DatabaseSerializationManager {
       indexes: [
         _isp.IndexDefinition(
           indexName: 'event_task_event_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'eventId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'inventory_item',
+      dartName: 'InventoryItem',
+      schema: 'public',
+      module: 'aether',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isp.ColumnDefinition(
+          name: 'tenantId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'name',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'category',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'total',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'cost',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '0',
+        ),
+        _isp.ColumnDefinition(
+          name: 'inMaintenance',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '0',
+        ),
+        _isp.ColumnDefinition(
+          name: 'active',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'true',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+        _isp.ColumnDefinition(
+          name: 'updatedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'inventory_item_fk_0',
+          columns: ['tenantId'],
+          referenceTable: 'tenant',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'inventory_item_tenant_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'tenantId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'inventory_reservation',
+      dartName: 'InventoryReservation',
+      schema: 'public',
+      module: 'aether',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isp.ColumnDefinition(
+          name: 'tenantId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'itemId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'eventId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'quantity',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'outDate',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+        ),
+        _isp.ColumnDefinition(
+          name: 'returnDate',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'inventory_reservation_fk_0',
+          columns: ['tenantId'],
+          referenceTable: 'tenant',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'inventory_reservation_fk_1',
+          columns: ['itemId'],
+          referenceTable: 'inventory_item',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'inventory_reservation_fk_2',
+          columns: ['eventId'],
+          referenceTable: 'event',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'inventory_reservation_item_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'itemId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+        _isp.IndexDefinition(
+          indexName: 'inventory_reservation_event_idx',
           tableSpace: null,
           elements: [
             _isp.IndexElementDefinition(
@@ -2214,6 +2443,15 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _izw8z7ou.Greeting) {
       return _izw8z7ou.Greeting.fromJson(data) as T;
     }
+    if (t == _i936df2q.DisponibilidadArticulo) {
+      return _i936df2q.DisponibilidadArticulo.fromJson(data) as T;
+    }
+    if (t == _iiy2iszd.InventoryItem) {
+      return _iiy2iszd.InventoryItem.fromJson(data) as T;
+    }
+    if (t == _imhf6f1m.InventoryReservation) {
+      return _imhf6f1m.InventoryReservation.fromJson(data) as T;
+    }
     if (t == _ieh7k6ww.EstadoPago) {
       return _ieh7k6ww.EstadoPago.fromJson(data) as T;
     }
@@ -2381,6 +2619,22 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (t == _is.getType<_izw8z7ou.Greeting?>()) {
       return (data != null ? _izw8z7ou.Greeting.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_i936df2q.DisponibilidadArticulo?>()) {
+      return (data != null
+              ? _i936df2q.DisponibilidadArticulo.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _is.getType<_iiy2iszd.InventoryItem?>()) {
+      return (data != null ? _iiy2iszd.InventoryItem.fromJson(data) : null)
+          as T;
+    }
+    if (t == _is.getType<_imhf6f1m.InventoryReservation?>()) {
+      return (data != null
+              ? _imhf6f1m.InventoryReservation.fromJson(data)
+              : null)
+          as T;
     }
     if (t == _is.getType<_ieh7k6ww.EstadoPago?>()) {
       return (data != null ? _ieh7k6ww.EstadoPago.fromJson(data) : null) as T;
@@ -2662,6 +2916,12 @@ class Protocol extends _is.DatabaseSerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_im1195pv.DisponibilidadArticulo>) {
+      return (data as List)
+              .map((e) => deserialize<_im1195pv.DisponibilidadArticulo>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_i3hv0ip0.QuoteForm>) {
       return (data as List)
               .map((e) => deserialize<_i3hv0ip0.QuoteForm>(e))
@@ -2716,6 +2976,9 @@ class Protocol extends _is.DatabaseSerializationManager {
       _i41vm8xm.EventSummary => 'EventSummary',
       _ibq7acxb.NuevoEvento => 'NuevoEvento',
       _izw8z7ou.Greeting => 'Greeting',
+      _i936df2q.DisponibilidadArticulo => 'DisponibilidadArticulo',
+      _iiy2iszd.InventoryItem => 'InventoryItem',
+      _imhf6f1m.InventoryReservation => 'InventoryReservation',
       _ieh7k6ww.EstadoPago => 'EstadoPago',
       _iekxjly3.EventPayment => 'EventPayment',
       _iaq5my6s.PortalPago => 'PortalPago',
@@ -2804,6 +3067,12 @@ class Protocol extends _is.DatabaseSerializationManager {
         return 'NuevoEvento';
       case _izw8z7ou.Greeting():
         return 'Greeting';
+      case _i936df2q.DisponibilidadArticulo():
+        return 'DisponibilidadArticulo';
+      case _iiy2iszd.InventoryItem():
+        return 'InventoryItem';
+      case _imhf6f1m.InventoryReservation():
+        return 'InventoryReservation';
       case _ieh7k6ww.EstadoPago():
         return 'EstadoPago';
       case _iekxjly3.EventPayment():
@@ -2958,6 +3227,15 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (dataClassName == 'Greeting') {
       return deserialize<_izw8z7ou.Greeting>(data['data']);
+    }
+    if (dataClassName == 'DisponibilidadArticulo') {
+      return deserialize<_i936df2q.DisponibilidadArticulo>(data['data']);
+    }
+    if (dataClassName == 'InventoryItem') {
+      return deserialize<_iiy2iszd.InventoryItem>(data['data']);
+    }
+    if (dataClassName == 'InventoryReservation') {
+      return deserialize<_imhf6f1m.InventoryReservation>(data['data']);
     }
     if (dataClassName == 'EstadoPago') {
       return deserialize<_ieh7k6ww.EstadoPago>(data['data']);
@@ -3120,6 +3398,10 @@ class Protocol extends _is.DatabaseSerializationManager {
         return _iq85vlc4.EventClient.t;
       case _iq09ghc5.Event:
         return _iq09ghc5.Event.t;
+      case _iiy2iszd.InventoryItem:
+        return _iiy2iszd.InventoryItem.t;
+      case _imhf6f1m.InventoryReservation:
+        return _imhf6f1m.InventoryReservation.t;
       case _iekxjly3.EventPayment:
         return _iekxjly3.EventPayment.t;
       case _i8bif7g3.PricingRule:

@@ -1,0 +1,27 @@
+### Artículo del inventario de mobiliario. Ver CLAUDE.md secciones 9 y 11.
+### Los artículos no se borran: se marcan como inactivos.
+class: InventoryItem
+table: inventory_item
+
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  tenantId: UuidValue
+  tenant: Tenant?, relation(field=tenantId)
+
+  name: String
+  category: String?
+  ### Piezas que posee el planeador.
+  total: int
+  ### Costo por pieza, en centavos.
+  cost: int, default=0
+  ### Piezas fuera de servicio.
+  inMaintenance: int, default=0
+  active: bool, default=true
+
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+
+indexes:
+  inventory_item_tenant_idx:
+    fields: tenantId
