@@ -158,6 +158,119 @@ class InvitadosEndpoint extends Endpoint {
     return pendientes.length;
   }
 
+  /// Edita un invitado: nombre, teléfono, lugares y mesa.
+  Future<InvitadoInfo> actualizar(
+    Session session,
+    UuidValue guestId,
+    String name,
+    String? phone,
+    int seats,
+    String? tableLabel,
+  ) async {
+    final ctx = await requerirEquipo(session);
+    final g = await Guest.db.findFirstRow(
+      session,
+      where: (t) => t.id.equals(guestId) & t.tenantId.equals(ctx.tenantId),
+    );
+    if (g == null) {
+      throw AetherException(
+        code: 'not_found',
+        message: 'El invitado no existe.',
+      );
+    }
+    await eventoOperable(session, ctx, g.eventId);
+    final nuevo = invitadoNuevo(
+      ctx.tenantId,
+      g.eventId,
+      name,
+      phone,
+      seats,
+      tableLabel,
+    );
+    if (g.seatsConfirmed != null && seats < g.seatsConfirmed!) {
+      throw AetherException(
+        code: 'invalid_request',
+        message: 'Ya confirmó ${g.seatsConfirmed} lugares.',
+      );
+    }
+    await session.db.transaction((tx) async {
+      await Guest.db.updateRow(
+        session,
+        g.copyWith(
+          name: nuevo.name,
+          phone: nuevo.phone,
+          seatsAssigned: nuevo.seatsAssigned,
+          tableLabel: nuevo.tableLabel,
+          updatedAt: DateTime.now().toUtc(),
+        ),
+        transaction: tx,
+      );
+      await registrarAuditoria(
+        session,
+        tenantId: ctx.tenantId,
+        actor: Actor.equipo(ctx.userId),
+        entity: 'guest',
+        entityId: g.id!,
+        action: 'update',
+        before: {'seats': g.seatsAssigned, 'table': g.tableLabel},
+        after: {'seats': seats, 'table': nuevo.tableLabel},
+        transaction: tx,
+      );
+    });
+    return (await infoDeInvitados(
+      session,
+      ctx.tenantId,
+      g.eventId,
+    )).firstWhere((i) => i.guest.id == g.id);
+  }
+
+  /// Recordatorio por WhatsApp a quienes ya recibieron la invitación y no
+  /// han respondido. Devuelve cuántos encoló.
+  Future<int> recordarPendientes(Session session, UuidValue eventId) async {
+    final ctx = await requerirEquipo(session);
+    final evento = await eventoOperable(session, ctx, eventId);
+    final base = session.passwords['appBaseUrl'] ?? 'http://localhost:5000';
+    final sinResponder = await Guest.db.find(
+      session,
+      where: (t) =>
+          t.eventId.equals(eventId) &
+          t.tenantId.equals(ctx.tenantId) &
+          t.rsvp.equals(EstadoRsvp.enviado) &
+          t.optOut.equals(false) &
+          t.phone.notEquals(null),
+    );
+    if (sinResponder.isEmpty) return 0;
+    await session.db.transaction((tx) async {
+      for (final g in sinResponder) {
+        await encolarWhatsapp(
+          session,
+          tenantId: ctx.tenantId,
+          telefono: g.phone!,
+          plantilla: 'recordatorio_invitacion',
+          parametros: [
+            g.name,
+            evento.type,
+            '$base/invitado/${tokenDeInvitado(session, g.id!)}',
+          ],
+          guestId: g.id,
+          eventId: eventId,
+          transaction: tx,
+        );
+      }
+      await registrarAuditoria(
+        session,
+        tenantId: ctx.tenantId,
+        actor: Actor.equipo(ctx.userId),
+        entity: 'guest',
+        entityId: sinResponder.first.id!,
+        action: 'reminder_queued',
+        after: {'eventId': eventId.toString(), 'count': sinResponder.length},
+        transaction: tx,
+      );
+    });
+    return sinResponder.length;
+  }
+
   Future<void> eliminar(Session session, UuidValue guestId) async {
     final ctx = await requerirEquipo(session);
     final g = await Guest.db.findFirstRow(

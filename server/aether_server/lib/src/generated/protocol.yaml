@@ -39,6 +39,7 @@ eventos:
   - listar:
   - crear:
   - detalle:
+  - actualizar:
   - cambiarEtapa:
 greeting:
   - hello:
@@ -46,6 +47,8 @@ invitados:
   - listar:
   - agregar:
   - enviarInvitaciones:
+  - actualizar:
+  - recordarPendientes:
   - eliminar:
 rsvp:
   - invitacion:
@@ -67,6 +70,7 @@ pagos:
   - resumen:
   - agregar:
   - generarPlanBase:
+  - enviarRecordatorio:
   - registrarPago:
   - eliminar:
 portal:
@@ -96,6 +100,7 @@ quote:
   - delEvento:
   - crear:
   - enviar:
+  - enviarPorWhatsApp:
   - aceptar:
   - rechazar:
 reglas:

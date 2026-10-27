@@ -26,6 +26,7 @@ abstract class EventDetail
     this.clientPhone,
     this.clientEmail,
     this.coordinatorName,
+    this.coordinatorId,
     this.quoteFormName,
     this.guests,
     this.notes,
@@ -41,6 +42,7 @@ abstract class EventDetail
     String? clientPhone,
     String? clientEmail,
     String? coordinatorName,
+    _isc.UuidValue? coordinatorId,
     String? quoteFormName,
     int? guests,
     String? notes,
@@ -59,6 +61,11 @@ abstract class EventDetail
       clientPhone: jsonSerialization['clientPhone'] as String?,
       clientEmail: jsonSerialization['clientEmail'] as String?,
       coordinatorName: jsonSerialization['coordinatorName'] as String?,
+      coordinatorId: jsonSerialization['coordinatorId'] == null
+          ? null
+          : _isc.UuidValueJsonExtension.fromJson(
+              jsonSerialization['coordinatorId'],
+            ),
       quoteFormName: jsonSerialization['quoteFormName'] as String?,
       guests: jsonSerialization['guests'] as int?,
       notes: jsonSerialization['notes'] as String?,
@@ -83,6 +90,8 @@ abstract class EventDetail
 
   String? coordinatorName;
 
+  _isc.UuidValue? coordinatorId;
+
   String? quoteFormName;
 
   int? guests;
@@ -102,6 +111,7 @@ abstract class EventDetail
     String? clientPhone,
     String? clientEmail,
     String? coordinatorName,
+    _isc.UuidValue? coordinatorId,
     String? quoteFormName,
     int? guests,
     String? notes,
@@ -119,6 +129,7 @@ abstract class EventDetail
       if (clientPhone != null) 'clientPhone': clientPhone,
       if (clientEmail != null) 'clientEmail': clientEmail,
       if (coordinatorName != null) 'coordinatorName': coordinatorName,
+      if (coordinatorId != null) 'coordinatorId': coordinatorId?.toJson(),
       if (quoteFormName != null) 'quoteFormName': quoteFormName,
       if (guests != null) 'guests': guests,
       if (notes != null) 'notes': notes,
@@ -138,6 +149,7 @@ abstract class EventDetail
       if (clientPhone != null) 'clientPhone': clientPhone,
       if (clientEmail != null) 'clientEmail': clientEmail,
       if (coordinatorName != null) 'coordinatorName': coordinatorName,
+      if (coordinatorId != null) 'coordinatorId': coordinatorId?.toJson(),
       if (quoteFormName != null) 'quoteFormName': quoteFormName,
       if (guests != null) 'guests': guests,
       if (notes != null) 'notes': notes,
@@ -163,6 +175,7 @@ class _EventDetailImpl extends EventDetail {
     String? clientPhone,
     String? clientEmail,
     String? coordinatorName,
+    _isc.UuidValue? coordinatorId,
     String? quoteFormName,
     int? guests,
     String? notes,
@@ -176,6 +189,7 @@ class _EventDetailImpl extends EventDetail {
          clientPhone: clientPhone,
          clientEmail: clientEmail,
          coordinatorName: coordinatorName,
+         coordinatorId: coordinatorId,
          quoteFormName: quoteFormName,
          guests: guests,
          notes: notes,
@@ -195,6 +209,7 @@ class _EventDetailImpl extends EventDetail {
     Object? clientPhone = _Undefined,
     Object? clientEmail = _Undefined,
     Object? coordinatorName = _Undefined,
+    Object? coordinatorId = _Undefined,
     Object? quoteFormName = _Undefined,
     Object? guests = _Undefined,
     Object? notes = _Undefined,
@@ -211,6 +226,9 @@ class _EventDetailImpl extends EventDetail {
       coordinatorName: coordinatorName is String?
           ? coordinatorName
           : this.coordinatorName,
+      coordinatorId: coordinatorId is _isc.UuidValue?
+          ? coordinatorId
+          : this.coordinatorId,
       quoteFormName: quoteFormName is String?
           ? quoteFormName
           : this.quoteFormName,

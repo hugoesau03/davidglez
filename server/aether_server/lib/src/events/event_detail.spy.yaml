@@ -11,6 +11,7 @@ fields:
   clientPhone: String?
   clientEmail: String?
   coordinatorName: String?
+  coordinatorId: UuidValue?
   quoteFormName: String?
   guests: int?
   notes: String?

@@ -987,6 +987,61 @@ class Endpoints extends _is.EndpointDispatch {
                     params['eventId'],
                   ),
         ),
+        'actualizar': _is.MethodConnector(
+          name: 'actualizar',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'place': _is.ParameterDescription(
+              name: 'place',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'guests': _is.ParameterDescription(
+              name: 'guests',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+            'notes': _is.ParameterDescription(
+              name: 'notes',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'coordinatorUserId': _is.ParameterDescription(
+              name: 'coordinatorUserId',
+              type: _is.getType<_is.UuidValue?>(),
+              nullable: true,
+            ),
+            'clientName': _is.ParameterDescription(
+              name: 'clientName',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'clientPhone': _is.ParameterDescription(
+              name: 'clientPhone',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['eventos'] as _i2ft9i3g.EventosEndpoint)
+                  .actualizar(
+                    session,
+                    params['eventId'],
+                    params['place'],
+                    params['guests'],
+                    params['notes'],
+                    params['coordinatorUserId'],
+                    params['clientName'],
+                    params['clientPhone'],
+                  ),
+        ),
         'cambiarEtapa': _is.MethodConnector(
           name: 'cambiarEtapa',
           params: {
@@ -1108,6 +1163,68 @@ class Endpoints extends _is.EndpointDispatch {
                 Map<String, dynamic> params,
               ) async => (endpoints['invitados'] as _iwlefjkk.InvitadosEndpoint)
                   .enviarInvitaciones(
+                    session,
+                    params['eventId'],
+                  ),
+        ),
+        'actualizar': _is.MethodConnector(
+          name: 'actualizar',
+          params: {
+            'guestId': _is.ParameterDescription(
+              name: 'guestId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'name': _is.ParameterDescription(
+              name: 'name',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'phone': _is.ParameterDescription(
+              name: 'phone',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'seats': _is.ParameterDescription(
+              name: 'seats',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'tableLabel': _is.ParameterDescription(
+              name: 'tableLabel',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['invitados'] as _iwlefjkk.InvitadosEndpoint)
+                  .actualizar(
+                    session,
+                    params['guestId'],
+                    params['name'],
+                    params['phone'],
+                    params['seats'],
+                    params['tableLabel'],
+                  ),
+        ),
+        'recordarPendientes': _is.MethodConnector(
+          name: 'recordarPendientes',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['invitados'] as _iwlefjkk.InvitadosEndpoint)
+                  .recordarPendientes(
                     session,
                     params['eventId'],
                   ),
@@ -1555,6 +1672,25 @@ class Endpoints extends _is.EndpointDispatch {
                   .generarPlanBase(
                     session,
                     params['eventId'],
+                  ),
+        ),
+        'enviarRecordatorio': _is.MethodConnector(
+          name: 'enviarRecordatorio',
+          params: {
+            'paymentId': _is.ParameterDescription(
+              name: 'paymentId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['pagos'] as _iydou7lv.PagosEndpoint)
+                  .enviarRecordatorio(
+                    session,
+                    params['paymentId'],
                   ),
         ),
         'registrarPago': _is.MethodConnector(
@@ -2124,6 +2260,25 @@ class Endpoints extends _is.EndpointDispatch {
                 session,
                 params['quoteId'],
               ),
+        ),
+        'enviarPorWhatsApp': _is.MethodConnector(
+          name: 'enviarPorWhatsApp',
+          params: {
+            'quoteId': _is.ParameterDescription(
+              name: 'quoteId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['quote'] as _iekrs4o0.QuoteEndpoint)
+                  .enviarPorWhatsApp(
+                    session,
+                    params['quoteId'],
+                  ),
         ),
         'aceptar': _is.MethodConnector(
           name: 'aceptar',

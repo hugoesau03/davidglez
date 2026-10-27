@@ -7,6 +7,7 @@ import '../events/eventos.dart';
 import '../generated/protocol.dart';
 import '../tenants/ajustes_endpoint.dart'
     show metodosDePagoBase, planDePagosBase;
+import '../whatsapp/cola_whatsapp.dart';
 import 'plan_base.dart';
 
 /// Totales del plan de pagos. [hoy] llega como parámetro para que sea una
@@ -160,6 +161,41 @@ class PagosEndpoint extends Endpoint {
       }
     });
     return _resumen(session, ctx, eventId);
+  }
+
+  /// Recordatorio de pago por WhatsApp al cliente. Solo para pagos pendientes.
+  Future<void> enviarRecordatorio(Session session, UuidValue paymentId) async {
+    final ctx = await _admin(session);
+    final pago = await _pago(session, ctx, paymentId);
+    if (pago.status == EstadoPago.pagado) {
+      throw _invalida('Este pago ya está registrado.');
+    }
+    final evento = (await Event.db.findById(session, pago.eventId))!;
+    final cliente = await EventClient.db.findById(session, evento.clientId);
+    final telefono = cliente?.phone;
+    if (cliente == null || telefono == null || telefono.isEmpty) {
+      throw _invalida('El cliente no tiene WhatsApp registrado.');
+    }
+    await session.db.transaction((tx) async {
+      await encolarWhatsapp(
+        session,
+        tenantId: ctx.tenantId,
+        telefono: telefono,
+        plantilla: 'recordatorio_pago',
+        parametros: [
+          cliente.name,
+          pago.concept,
+          (pago.amount / 100).toStringAsFixed(2),
+          '${pago.dueDate.day.toString().padLeft(2, '0')}/'
+              '${pago.dueDate.month.toString().padLeft(2, '0')}/${pago.dueDate.year}',
+        ],
+        eventId: evento.id,
+        transaction: tx,
+      );
+      await _auditar(session, ctx, tx, pago.id!, 'reminder_queued', null, {
+        'concept': pago.concept,
+      });
+    });
   }
 
   /// Registra que el cliente pagó. Por defecto, hoy.

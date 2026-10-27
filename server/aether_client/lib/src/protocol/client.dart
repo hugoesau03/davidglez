@@ -647,6 +647,31 @@ class EndpointEventos extends _isc.EndpointRef {
         {'eventId': eventId},
       );
 
+  /// Edita los datos del expediente (P5): lugar, invitados, comentarios,
+  /// coordinador y nombre o teléfono del cliente. Solo el admin; la fecha se
+  /// cambia aparte porque mueve inventario y calendario.
+  _ida.Future<_ipwrled8.EventDetail> actualizar(
+    _isc.UuidValue eventId,
+    String? place,
+    int? guests,
+    String? notes,
+    _isc.UuidValue? coordinatorUserId,
+    String clientName,
+    String? clientPhone,
+  ) => caller.callServerEndpoint<_ipwrled8.EventDetail>(
+    'eventos',
+    'actualizar',
+    {
+      'eventId': eventId,
+      'place': place,
+      'guests': guests,
+      'notes': notes,
+      'coordinatorUserId': coordinatorUserId,
+      'clientName': clientName,
+      'clientPhone': clientPhone,
+    },
+  );
+
   /// Mueve el evento a otra etapa si el flujo lo permite (ver CLAUDE.md
   /// sección 5). Para marcarlo como Perdido se exige el motivo.
   _ida.Future<_ipwrled8.EventDetail> cambiarEtapa(
@@ -718,6 +743,34 @@ class EndpointInvitados extends _isc.EndpointRef {
       caller.callServerEndpoint<int>(
         'invitados',
         'enviarInvitaciones',
+        {'eventId': eventId},
+      );
+
+  /// Edita un invitado: nombre, teléfono, lugares y mesa.
+  _ida.Future<_iw2u6jcj.InvitadoInfo> actualizar(
+    _isc.UuidValue guestId,
+    String name,
+    String? phone,
+    int seats,
+    String? tableLabel,
+  ) => caller.callServerEndpoint<_iw2u6jcj.InvitadoInfo>(
+    'invitados',
+    'actualizar',
+    {
+      'guestId': guestId,
+      'name': name,
+      'phone': phone,
+      'seats': seats,
+      'tableLabel': tableLabel,
+    },
+  );
+
+  /// Recordatorio por WhatsApp a quienes ya recibieron la invitación y no
+  /// han respondido. Devuelve cuántos encoló.
+  _ida.Future<int> recordarPendientes(_isc.UuidValue eventId) =>
+      caller.callServerEndpoint<int>(
+        'invitados',
+        'recordarPendientes',
         {'eventId': eventId},
       );
 
@@ -955,6 +1008,14 @@ class EndpointPagos extends _isc.EndpointRef {
         'pagos',
         'generarPlanBase',
         {'eventId': eventId},
+      );
+
+  /// Recordatorio de pago por WhatsApp al cliente. Solo para pagos pendientes.
+  _ida.Future<void> enviarRecordatorio(_isc.UuidValue paymentId) =>
+      caller.callServerEndpoint<void>(
+        'pagos',
+        'enviarRecordatorio',
+        {'paymentId': paymentId},
       );
 
   /// Registra que el cliente pagó. Por defecto, hoy.
@@ -1247,6 +1308,16 @@ class EndpointQuote extends _isc.EndpointRef {
       caller.callServerEndpoint<_iphg37d0.QuoteDetail>(
         'quote',
         'enviar',
+        {'quoteId': quoteId},
+      );
+
+  /// Avisa al cliente por WhatsApp que su cotización está lista, con un link
+  /// nuevo a su portal (el anterior deja de servir). La cotización debe estar
+  /// enviada o aceptada y el cliente tener teléfono.
+  _ida.Future<void> enviarPorWhatsApp(_isc.UuidValue quoteId) =>
+      caller.callServerEndpoint<void>(
+        'quote',
+        'enviarPorWhatsApp',
         {'quoteId': quoteId},
       );
 

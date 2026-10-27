@@ -218,10 +218,119 @@ class EventosEndpoint extends Endpoint {
       clientPhone: cliente?.phone,
       clientEmail: cliente?.email,
       coordinatorName: evento.coordinator?.name,
+      coordinatorId: evento.coordinatorUserId,
       quoteFormName: evento.quoteForm?.name,
       guests: evento.guests,
       notes: evento.notes,
     );
+  }
+
+  /// Edita los datos del expediente (P5): lugar, invitados, comentarios,
+  /// coordinador y nombre o teléfono del cliente. Solo el admin; la fecha se
+  /// cambia aparte porque mueve inventario y calendario.
+  Future<EventDetail> actualizar(
+    Session session,
+    UuidValue eventId,
+    String? place,
+    int? guests,
+    String? notes,
+    UuidValue? coordinatorUserId,
+    String clientName,
+    String? clientPhone,
+  ) async {
+    final ctx = await requerirEquipo(session, roles: {Role.adminPlaneador});
+    final evento = await eventoOperable(session, ctx, eventId);
+    final nombre = clientName.trim();
+    if (nombre.isEmpty) {
+      throw AetherException(
+        code: 'invalid_request',
+        message: 'Escribe el nombre del cliente.',
+      );
+    }
+    if (guests != null && (guests < 1 || guests > 5000)) {
+      throw AetherException(
+        code: 'invalid_request',
+        message: 'Los invitados deben ser de 1 a 5000.',
+      );
+    }
+    final telefono = (clientPhone == null || clientPhone.trim().isEmpty)
+        ? null
+        : dom.normalizarTelefono(clientPhone);
+    if (clientPhone != null &&
+        clientPhone.trim().isNotEmpty &&
+        telefono == null) {
+      throw AetherException(
+        code: 'invalid_request',
+        message: 'El teléfono no es válido.',
+      );
+    }
+    if (coordinatorUserId != null) {
+      final u = await AppUser.db.findFirstRow(
+        session,
+        where: (t) =>
+            t.id.equals(coordinatorUserId) &
+            t.tenantId.equals(ctx.tenantId) &
+            t.active.equals(true),
+      );
+      if (u == null) {
+        throw AetherException(
+          code: 'invalid_request',
+          message: 'El coordinador no existe.',
+        );
+      }
+    }
+    String? limpio(String? v) => (v?.trim().isEmpty ?? true) ? null : v!.trim();
+
+    await session.db.transaction((tx) async {
+      final cliente = await EventClient.db.findFirstRow(
+        session,
+        where: (t) =>
+            t.id.equals(evento.clientId) & t.tenantId.equals(ctx.tenantId),
+        transaction: tx,
+      );
+      await Event.db.updateRow(
+        session,
+        evento.copyWith(
+          place: limpio(place),
+          guests: guests,
+          notes: limpio(notes),
+          coordinatorUserId: coordinatorUserId,
+          updatedAt: DateTime.now().toUtc(),
+        ),
+        transaction: tx,
+      );
+      if (cliente != null) {
+        await EventClient.db.updateRow(
+          session,
+          cliente.copyWith(
+            name: nombre,
+            phone: telefono,
+            updatedAt: DateTime.now().toUtc(),
+          ),
+          transaction: tx,
+        );
+      }
+      await registrarAuditoria(
+        session,
+        tenantId: ctx.tenantId,
+        actor: Actor.equipo(ctx.userId),
+        entity: 'event',
+        entityId: evento.id!,
+        action: 'update',
+        before: {
+          'place': evento.place,
+          'guests': evento.guests,
+          'coordinatorUserId': evento.coordinatorUserId?.toString(),
+        },
+        after: {
+          'place': limpio(place),
+          'guests': guests,
+          'coordinatorUserId': coordinatorUserId?.toString(),
+        },
+        transaction: tx,
+      );
+    });
+    return detalle(session, eventId);
   }
 
   /// Mueve el evento a otra etapa si el flujo lo permite (ver CLAUDE.md

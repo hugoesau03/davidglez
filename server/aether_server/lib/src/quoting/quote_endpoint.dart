@@ -4,6 +4,8 @@ import '../audit/auditoria.dart';
 import '../auth/contexto.dart';
 import '../events/eventos.dart';
 import '../generated/protocol.dart';
+import '../portal/portal_tokens.dart';
+import '../whatsapp/cola_whatsapp.dart';
 import 'cotizaciones.dart';
 
 /// Cotizaciones desde el panel del planeador. Requiere sesión del equipo; el
@@ -85,6 +87,66 @@ class QuoteEndpoint extends Endpoint {
       actor: Actor.equipo(ctx.userId),
       veCostos: ctx.veCostos,
     );
+  }
+
+  /// Avisa al cliente por WhatsApp que su cotización está lista, con un link
+  /// nuevo a su portal (el anterior deja de servir). La cotización debe estar
+  /// enviada o aceptada y el cliente tener teléfono.
+  Future<void> enviarPorWhatsApp(Session session, UuidValue quoteId) async {
+    final ctx = await requerirEquipo(session);
+    await _verificarCotizacionOperable(session, ctx, quoteId);
+    final quote = (await Quote.db.findById(session, quoteId))!;
+    if (quote.status != EstadoCotizacion.enviada &&
+        quote.status != EstadoCotizacion.aceptada) {
+      throw AetherException(
+        code: 'invalid_transition',
+        message: 'Primero envía la cotización al cliente.',
+      );
+    }
+    final evento = (await Event.db.findById(session, quote.eventId))!;
+    final cliente = await EventClient.db.findById(session, evento.clientId);
+    final telefono = cliente?.phone;
+    if (cliente == null || telefono == null || telefono.isEmpty) {
+      throw AetherException(
+        code: 'invalid_request',
+        message: 'El cliente no tiene WhatsApp registrado.',
+      );
+    }
+    final link = emitirLinkDePortal(session, evento.date);
+    final base = session.passwords['appBaseUrl'] ?? 'http://localhost:5000';
+    await session.db.transaction((tx) async {
+      await Event.db.updateRow(
+        session,
+        evento.copyWith(
+          portalTokenHash: link.hash,
+          portalTokenExpiresAt: link.expiresAt,
+          updatedAt: DateTime.now().toUtc(),
+        ),
+        transaction: tx,
+      );
+      await encolarWhatsapp(
+        session,
+        tenantId: ctx.tenantId,
+        telefono: telefono,
+        plantilla: 'cotizacion_lista',
+        parametros: [
+          cliente.name,
+          (quote.total / 100).toStringAsFixed(2),
+          '$base/mi-evento/${link.token}',
+        ],
+        eventId: evento.id,
+        transaction: tx,
+      );
+      await registrarAuditoria(
+        session,
+        tenantId: ctx.tenantId,
+        actor: Actor.equipo(ctx.userId),
+        entity: 'quote',
+        entityId: quote.id!,
+        action: 'whatsapp_queued',
+        transaction: tx,
+      );
+    });
   }
 
   /// `enviada → aceptada`, cuando el cliente acepta fuera del portal.
