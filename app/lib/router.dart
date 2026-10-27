@@ -1,3 +1,4 @@
+import 'package:aether_client/aether_client.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 
@@ -5,6 +6,7 @@ import 'features/auth/presentation/login_screen.dart';
 import 'features/checkin/presentation/checkin_screen.dart';
 import 'features/invitados/presentation/invitado_screen.dart';
 import 'features/panel/presentation/clientes_screen.dart';
+import 'features/panel/presentation/evento_screen.dart';
 import 'features/panel/presentation/eventos_screen.dart';
 import 'features/panel/presentation/mas_screen.dart';
 import 'features/panel/presentation/nuevo_evento_screen.dart';
@@ -71,6 +73,12 @@ GoRouter crearRouter({
           GoRoute(
             path: '/panel/eventos/nuevo',
             builder: (context, state) => const NuevoEventoScreen(),
+          ),
+          GoRoute(
+            path: '/panel/eventos/:id',
+            builder: (context, state) => EventoScreen(
+              eventoId: UuidValue.fromString(state.pathParameters['id']!),
+            ),
           ),
           GoRoute(
             path: '/panel/clientes',

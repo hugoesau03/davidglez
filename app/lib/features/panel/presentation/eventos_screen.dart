@@ -79,6 +79,7 @@ class _TarjetaEvento extends StatelessWidget {
 
     return Card(
       child: ListTile(
+        onTap: () => context.go('/panel/eventos/${evento.id}'),
         title: Text(
           '${etiquetaTipoEvento(evento.type)} · ${evento.clientName}',
         ),

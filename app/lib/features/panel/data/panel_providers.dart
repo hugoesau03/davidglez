@@ -30,3 +30,6 @@ final crearEventoProvider =
         return creado;
       },
     );
+
+final eventoDetalleProvider = FutureProvider.autoDispose
+    .family<EventDetail, UuidValue>((ref, id) => client.eventos.detalle(id));
