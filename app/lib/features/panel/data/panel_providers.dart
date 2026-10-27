@@ -245,3 +245,45 @@ class GestionPagos {
 }
 
 final gestionPagosProvider = Provider<GestionPagos>(GestionPagos.new);
+
+final cotizacionesProvider = FutureProvider.autoDispose
+    .family<List<QuoteDetail>, UuidValue>(
+      (ref, eventoId) => client.quote.delEvento(eventoId),
+    );
+
+/// Envía una versión en borrador o registra que el cliente aceptó o rechazó
+/// fuera del portal. Refresca cotizaciones y el expediente (la etapa puede
+/// cambiar al enviar).
+class GestionCotizaciones {
+  GestionCotizaciones(this._ref);
+
+  final Ref _ref;
+
+  Future<void> enviar(UuidValue eventoId, UuidValue quoteId) async {
+    await client.quote.enviar(quoteId);
+    _refrescar(eventoId);
+  }
+
+  Future<void> resolver(
+    UuidValue eventoId,
+    UuidValue quoteId,
+    bool acepta,
+  ) async {
+    if (acepta) {
+      await client.quote.aceptar(quoteId);
+    } else {
+      await client.quote.rechazar(quoteId);
+    }
+    _refrescar(eventoId);
+  }
+
+  void _refrescar(UuidValue eventoId) {
+    _ref.invalidate(cotizacionesProvider(eventoId));
+    _ref.invalidate(eventoDetalleProvider(eventoId));
+    _ref.invalidate(eventosProvider);
+  }
+}
+
+final gestionCotizacionesProvider = Provider<GestionCotizaciones>(
+  GestionCotizaciones.new,
+);

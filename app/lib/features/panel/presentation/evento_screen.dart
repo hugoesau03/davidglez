@@ -10,6 +10,7 @@ import 'aviso_cambios.dart';
 import 'dialogo_link_portal.dart';
 import 'etiquetas_evento.dart';
 import 'seccion_avisos.dart';
+import 'seccion_cotizaciones.dart';
 import 'seccion_pagos.dart';
 import 'seccion_pendientes.dart';
 
@@ -155,6 +156,8 @@ class _Contenido extends ConsumerWidget {
             ],
           ),
         ),
+        const SizedBox(height: 16),
+        SeccionCotizaciones(eventoId: evento.id),
         const SizedBox(height: 16),
         if (ref.watch(yoProvider).value?.role == Role.adminPlaneador) ...[
           SeccionPagos(eventoId: evento.id),
