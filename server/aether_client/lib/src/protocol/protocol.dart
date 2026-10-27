@@ -29,6 +29,8 @@ import 'package:aether_client/src/protocol/historial/movimiento_historial.dart'
     as _i7xxv0u7;
 import 'package:aether_client/src/protocol/inventory/disponibilidad_articulo.dart'
     as _ibaykli1;
+import 'package:aether_client/src/protocol/modulos/event_module.dart'
+    as _iomqz97e;
 import 'package:aether_client/src/protocol/quoting/pricing_rule.dart'
     as _icrvlqkw;
 import 'package:aether_client/src/protocol/quoting/quote_detail.dart'
@@ -76,6 +78,9 @@ import 'historial/movimiento_historial.dart' as _itydsmhs;
 import 'inventory/disponibilidad_articulo.dart' as _i936df2q;
 import 'inventory/inventory_item.dart' as _iiy2iszd;
 import 'inventory/inventory_reservation.dart' as _imhf6f1m;
+import 'modulos/event_module.dart' as _i4rxixl0;
+import 'modulos/modulo_portal.dart' as _iu631wkh;
+import 'modulos/portal_modulo.dart' as _i1cpljdb;
 import 'pagos/estado_pago.dart' as _ieh7k6ww;
 import 'pagos/event_payment.dart' as _iekxjly3;
 import 'pagos/portal_pago.dart' as _iaq5my6s;
@@ -148,6 +153,9 @@ export 'historial/movimiento_historial.dart';
 export 'inventory/disponibilidad_articulo.dart';
 export 'inventory/inventory_item.dart';
 export 'inventory/inventory_reservation.dart';
+export 'modulos/event_module.dart';
+export 'modulos/modulo_portal.dart';
+export 'modulos/portal_modulo.dart';
 export 'pagos/estado_pago.dart';
 export 'pagos/event_payment.dart';
 export 'pagos/portal_pago.dart';
@@ -315,6 +323,15 @@ class Protocol extends _isc.SerializationManager {
     }
     if (t == _imhf6f1m.InventoryReservation) {
       return _imhf6f1m.InventoryReservation.fromJson(data) as T;
+    }
+    if (t == _i4rxixl0.EventModule) {
+      return _i4rxixl0.EventModule.fromJson(data) as T;
+    }
+    if (t == _iu631wkh.ModuloPortal) {
+      return _iu631wkh.ModuloPortal.fromJson(data) as T;
+    }
+    if (t == _i1cpljdb.PortalModulo) {
+      return _i1cpljdb.PortalModulo.fromJson(data) as T;
     }
     if (t == _ieh7k6ww.EstadoPago) {
       return _ieh7k6ww.EstadoPago.fromJson(data) as T;
@@ -547,6 +564,15 @@ class Protocol extends _isc.SerializationManager {
               : null)
           as T;
     }
+    if (t == _isc.getType<_i4rxixl0.EventModule?>()) {
+      return (data != null ? _i4rxixl0.EventModule.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_iu631wkh.ModuloPortal?>()) {
+      return (data != null ? _iu631wkh.ModuloPortal.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_i1cpljdb.PortalModulo?>()) {
+      return (data != null ? _i1cpljdb.PortalModulo.fromJson(data) : null) as T;
+    }
     if (t == _isc.getType<_ieh7k6ww.EstadoPago?>()) {
       return (data != null ? _ieh7k6ww.EstadoPago.fromJson(data) : null) as T;
     }
@@ -718,6 +744,12 @@ class Protocol extends _isc.SerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_i1cpljdb.PortalModulo>) {
+      return (data as List)
+              .map((e) => deserialize<_i1cpljdb.PortalModulo>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_ikdmxwmj.QuoteOption>) {
       return (data as List)
               .map((e) => deserialize<_ikdmxwmj.QuoteOption>(e))
@@ -881,6 +913,12 @@ class Protocol extends _isc.SerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_iomqz97e.EventModule>) {
+      return (data as List)
+              .map((e) => deserialize<_iomqz97e.EventModule>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_ihat2iqi.QuoteForm>) {
       return (data as List)
               .map((e) => deserialize<_ihat2iqi.QuoteForm>(e))
@@ -967,6 +1005,9 @@ class Protocol extends _isc.SerializationManager {
       _i936df2q.DisponibilidadArticulo => 'DisponibilidadArticulo',
       _iiy2iszd.InventoryItem => 'InventoryItem',
       _imhf6f1m.InventoryReservation => 'InventoryReservation',
+      _i4rxixl0.EventModule => 'EventModule',
+      _iu631wkh.ModuloPortal => 'ModuloPortal',
+      _i1cpljdb.PortalModulo => 'PortalModulo',
       _ieh7k6ww.EstadoPago => 'EstadoPago',
       _iekxjly3.EventPayment => 'EventPayment',
       _iaq5my6s.PortalPago => 'PortalPago',
@@ -1083,6 +1124,12 @@ class Protocol extends _isc.SerializationManager {
         return 'InventoryItem';
       case _imhf6f1m.InventoryReservation():
         return 'InventoryReservation';
+      case _i4rxixl0.EventModule():
+        return 'EventModule';
+      case _iu631wkh.ModuloPortal():
+        return 'ModuloPortal';
+      case _i1cpljdb.PortalModulo():
+        return 'PortalModulo';
       case _ieh7k6ww.EstadoPago():
         return 'EstadoPago';
       case _iekxjly3.EventPayment():
@@ -1278,6 +1325,15 @@ class Protocol extends _isc.SerializationManager {
     }
     if (dataClassName == 'InventoryReservation') {
       return deserialize<_imhf6f1m.InventoryReservation>(data['data']);
+    }
+    if (dataClassName == 'EventModule') {
+      return deserialize<_i4rxixl0.EventModule>(data['data']);
+    }
+    if (dataClassName == 'ModuloPortal') {
+      return deserialize<_iu631wkh.ModuloPortal>(data['data']);
+    }
+    if (dataClassName == 'PortalModulo') {
+      return deserialize<_i1cpljdb.PortalModulo>(data['data']);
     }
     if (dataClassName == 'EstadoPago') {
       return deserialize<_ieh7k6ww.EstadoPago>(data['data']);

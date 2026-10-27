@@ -22,6 +22,8 @@ import 'package:aether_server/src/generated/events/nuevo_evento.dart'
 import 'package:aether_server/src/generated/future_calls.dart' as _igph86m4;
 import 'package:aether_server/src/generated/guests/nuevo_invitado.dart'
     as _it44btv3;
+import 'package:aether_server/src/generated/modulos/modulo_portal.dart'
+    as _i0znrgz2;
 import 'package:aether_server/src/generated/quoting/pricing_rule.dart'
     as _i6ry6aim;
 import 'package:aether_server/src/generated/quoting/quote_calculation_request.dart'
@@ -54,6 +56,7 @@ import '../greetings/greeting_endpoint.dart' as _il624ik7;
 import '../guests/invitados_endpoint.dart' as _iwlefjkk;
 import '../historial/historial_endpoint.dart' as _iqar2xqd;
 import '../inventory/inventario_endpoint.dart' as _ifrk7ecz;
+import '../modulos/modulos_endpoint.dart' as _iytdy7ca;
 import '../pagos/pagos_endpoint.dart' as _iydou7lv;
 import '../portal/portal_endpoint.dart' as _iten501y;
 import '../quoting/formularios_endpoint.dart' as _ijd8igof;
@@ -165,6 +168,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'inventario',
+          null,
+        ),
+      'modulos': _iytdy7ca.ModulosEndpoint()
+        ..initialize(
+          server,
+          'modulos',
           null,
         ),
       'pagos': _iydou7lv.PagosEndpoint()
@@ -1268,6 +1277,68 @@ class Endpoints extends _is.EndpointDispatch {
                         params['inMaintenance'],
                         params['active'],
                       ),
+        ),
+      },
+    );
+    connectors['modulos'] = _is.EndpointConnector(
+      name: 'modulos',
+      endpoint: endpoints['modulos']!,
+      methodConnectors: {
+        'listar': _is.MethodConnector(
+          name: 'listar',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['modulos'] as _iytdy7ca.ModulosEndpoint).listar(
+                    session,
+                    params['eventId'],
+                  ),
+        ),
+        'guardar': _is.MethodConnector(
+          name: 'guardar',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'module': _is.ParameterDescription(
+              name: 'module',
+              type: _is.getType<_i0znrgz2.ModuloPortal>(),
+              nullable: false,
+            ),
+            'active': _is.ParameterDescription(
+              name: 'active',
+              type: _is.getType<bool>(),
+              nullable: false,
+            ),
+            'closesAt': _is.ParameterDescription(
+              name: 'closesAt',
+              type: _is.getType<DateTime?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['modulos'] as _iytdy7ca.ModulosEndpoint).guardar(
+                    session,
+                    params['eventId'],
+                    params['module'],
+                    params['active'],
+                    params['closesAt'],
+                  ),
         ),
       },
     );

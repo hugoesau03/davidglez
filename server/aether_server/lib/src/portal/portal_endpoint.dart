@@ -3,6 +3,7 @@ import 'package:serverpod/serverpod.dart';
 import '../audit/auditoria.dart';
 import '../generated/protocol.dart';
 import '../guests/invitados_endpoint.dart';
+import '../modulos/modulos.dart';
 import '../quoting/cotizaciones.dart';
 import '../cambios/cambios_endpoint.dart';
 import '../pagos/pagos_endpoint.dart';
@@ -21,7 +22,28 @@ class PortalEndpoint extends Endpoint {
   Future<PortalEvent> miEvento(Session session, String token) async {
     final evento = await _eventoDelToken(session, token);
     final tenant = (await Tenant.db.findById(session, evento.tenantId))!;
+    final modulos = await cargarModulos(session, evento);
+    final avisos = modulos.activo(ModuloPortal.avisos)
+        ? await Announcement.db.find(
+            session,
+            where: (t) =>
+                t.eventId.equals(evento.id!) &
+                t.tenantId.equals(evento.tenantId),
+            orderByList: (t) => [t.createdAt.desc()],
+          )
+        : <Announcement>[];
+    final pagos = modulos.activo(ModuloPortal.pagos)
+        ? ordenarPagos(
+            await EventPayment.db.find(
+              session,
+              where: (t) =>
+                  t.eventId.equals(evento.id!) &
+                  t.tenantId.equals(evento.tenantId),
+            ),
+          )
+        : <EventPayment>[];
     return PortalEvent(
+      modules: modulos.paraPortal(),
       eventId: evento.id!,
       tenantName: tenant.name,
       logoUrl: tenant.logoUrl,
@@ -32,14 +54,11 @@ class PortalEndpoint extends Endpoint {
       place: evento.place,
       status: evento.status,
       quoteFormId: evento.quoteFormId,
-      quote: await _cotizaciones.visibleParaCliente(session, evento),
+      quote: modulos.activo(ModuloPortal.cotizador)
+          ? await _cotizaciones.visibleParaCliente(session, evento)
+          : null,
       announcements: [
-        for (final a in await Announcement.db.find(
-          session,
-          where: (t) =>
-              t.eventId.equals(evento.id!) & t.tenantId.equals(evento.tenantId),
-          orderByList: (t) => [t.createdAt.desc()],
-        ))
+        for (final a in avisos)
           PortalAviso(title: a.title, body: a.body, createdAt: a.createdAt),
       ],
       tasks: [
@@ -55,14 +74,7 @@ class PortalEndpoint extends Endpoint {
       ],
       pendingChange: await cambioPendienteDelCliente(session, evento),
       payments: [
-        for (final p in ordenarPagos(
-          await EventPayment.db.find(
-            session,
-            where: (t) =>
-                t.eventId.equals(evento.id!) &
-                t.tenantId.equals(evento.tenantId),
-          ),
-        ))
+        for (final p in pagos)
           PortalPago(
             concept: p.concept,
             amount: p.amount,
@@ -102,6 +114,9 @@ class PortalEndpoint extends Endpoint {
     QuoteCalculationRequest request,
   ) async {
     final evento = await _eventoDelToken(session, token);
+    (await cargarModulos(session, evento)).exigirEditable(
+      ModuloPortal.cotizador,
+    );
     return proponerCambio(session, evento, request);
   }
 
@@ -112,6 +127,9 @@ class PortalEndpoint extends Endpoint {
     QuoteCalculationRequest request,
   ) async {
     final evento = await _eventoDelToken(session, token);
+    (await cargarModulos(session, evento)).exigirActivo(
+      ModuloPortal.cotizador,
+    );
     return _cotizaciones.calcular(
       session,
       evento.tenantId,
@@ -141,6 +159,9 @@ class PortalEndpoint extends Endpoint {
     EstadoCotizacion estado,
   ) async {
     final evento = await _eventoDelToken(session, token);
+    (await cargarModulos(session, evento)).exigirEditable(
+      ModuloPortal.cotizador,
+    );
     return _cotizaciones.resolver(
       session,
       evento.tenantId,
@@ -155,6 +176,9 @@ class PortalEndpoint extends Endpoint {
   /// Los invitados que el cliente cargó, con el link de cada invitación.
   Future<List<InvitadoInfo>> invitados(Session session, String token) async {
     final evento = await _eventoDelToken(session, token);
+    (await cargarModulos(session, evento)).exigirActivo(
+      ModuloPortal.invitados,
+    );
     return infoDeInvitados(session, evento.tenantId, evento.id!);
   }
 
@@ -166,6 +190,9 @@ class PortalEndpoint extends Endpoint {
     List<NuevoInvitado> nuevos,
   ) async {
     final evento = await _eventoDelToken(session, token);
+    (await cargarModulos(session, evento)).exigirEditable(
+      ModuloPortal.invitados,
+    );
     if (nuevos.isEmpty || nuevos.length > 1000) {
       throw AetherException(
         code: 'invalid_request',

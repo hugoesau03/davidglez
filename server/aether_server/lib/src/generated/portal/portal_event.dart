@@ -15,6 +15,7 @@ import 'package:serverpod/serverpod.dart' as _is;
 import '../announcements/portal_aviso.dart' as _iekiamep;
 import '../cambios/portal_cambio.dart' as _i4ui72lk;
 import '../events/estado_evento.dart' as _iyv6fwux;
+import '../modulos/portal_modulo.dart' as _ix3go2un;
 import '../pagos/portal_pago.dart' as _i4iiaelf;
 import '../quoting/quote_detail.dart' as _i238bdgt;
 import '../tasks/portal_tarea.dart' as _ix09i6mc;
@@ -39,6 +40,7 @@ abstract class PortalEvent
     required this.tasks,
     this.pendingChange,
     required this.payments,
+    required this.modules,
   });
 
   factory PortalEvent({
@@ -57,6 +59,7 @@ abstract class PortalEvent
     required List<_ix09i6mc.PortalTarea> tasks,
     _i4ui72lk.PortalCambio? pendingChange,
     required List<_i4iiaelf.PortalPago> payments,
+    required List<_ix3go2un.PortalModulo> modules,
   }) = _PortalEventImpl;
 
   factory PortalEvent.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -99,6 +102,9 @@ abstract class PortalEvent
       payments: _ioikxmwd.Protocol().deserialize<List<_i4iiaelf.PortalPago>>(
         jsonSerialization['payments'],
       ),
+      modules: _ioikxmwd.Protocol().deserialize<List<_ix3go2un.PortalModulo>>(
+        jsonSerialization['modules'],
+      ),
     );
   }
 
@@ -137,6 +143,9 @@ abstract class PortalEvent
   /// Su plan de pagos, por fecha límite.
   List<_i4iiaelf.PortalPago> payments;
 
+  /// Qué módulos están encendidos y cuáles en solo lectura.
+  List<_ix3go2un.PortalModulo> modules;
+
   /// Returns a shallow copy of this [PortalEvent]
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
@@ -156,6 +165,7 @@ abstract class PortalEvent
     List<_ix09i6mc.PortalTarea>? tasks,
     _i4ui72lk.PortalCambio? pendingChange,
     List<_i4iiaelf.PortalPago>? payments,
+    List<_ix3go2un.PortalModulo>? modules,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -176,6 +186,7 @@ abstract class PortalEvent
       'tasks': tasks.toJson(valueToJson: (v) => v.toJson()),
       if (pendingChange != null) 'pendingChange': pendingChange?.toJson(),
       'payments': payments.toJson(valueToJson: (v) => v.toJson()),
+      'modules': modules.toJson(valueToJson: (v) => v.toJson()),
     };
   }
 
@@ -201,6 +212,7 @@ abstract class PortalEvent
       if (pendingChange != null)
         'pendingChange': pendingChange?.toJsonForProtocol(),
       'payments': payments.toJson(valueToJson: (v) => v.toJsonForProtocol()),
+      'modules': modules.toJson(valueToJson: (v) => v.toJsonForProtocol()),
     };
   }
 
@@ -229,6 +241,7 @@ class _PortalEventImpl extends PortalEvent {
     required List<_ix09i6mc.PortalTarea> tasks,
     _i4ui72lk.PortalCambio? pendingChange,
     required List<_i4iiaelf.PortalPago> payments,
+    required List<_ix3go2un.PortalModulo> modules,
   }) : super._(
          eventId: eventId,
          tenantName: tenantName,
@@ -245,6 +258,7 @@ class _PortalEventImpl extends PortalEvent {
          tasks: tasks,
          pendingChange: pendingChange,
          payments: payments,
+         modules: modules,
        );
 
   /// Returns a shallow copy of this [PortalEvent]
@@ -267,6 +281,7 @@ class _PortalEventImpl extends PortalEvent {
     List<_ix09i6mc.PortalTarea>? tasks,
     Object? pendingChange = _Undefined,
     List<_i4iiaelf.PortalPago>? payments,
+    List<_ix3go2un.PortalModulo>? modules,
   }) {
     return PortalEvent(
       eventId: eventId ?? this.eventId,
@@ -292,6 +307,7 @@ class _PortalEventImpl extends PortalEvent {
           ? pendingChange
           : this.pendingChange?.copyWith(),
       payments: payments ?? this.payments.map((e0) => e0.copyWith()).toList(),
+      modules: modules ?? this.modules.map((e0) => e0.copyWith()).toList(),
     );
   }
 }

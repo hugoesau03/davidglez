@@ -1,0 +1,10 @@
+### Modulos del portal que el planeador activa por evento (CLAUDE.md seccion 7).
+enum: ModuloPortal
+serialized: byName
+values:
+  - cotizador
+  - pagos
+  - invitados
+  - avisos
+  - documentos
+  - programa

@@ -49,6 +49,10 @@ import 'package:aether_client/src/protocol/inventory/disponibilidad_articulo.dar
     as _ibaykli1;
 import 'package:aether_client/src/protocol/inventory/inventory_item.dart'
     as _i9ksm3q3;
+import 'package:aether_client/src/protocol/modulos/event_module.dart'
+    as _iomqz97e;
+import 'package:aether_client/src/protocol/modulos/modulo_portal.dart'
+    as _ii15cooo;
 import 'package:aether_client/src/protocol/pagos/resumen_pagos.dart'
     as _ivh9d8o5;
 import 'package:aether_client/src/protocol/portal/portal_event.dart'
@@ -807,6 +811,40 @@ class EndpointInventario extends _isc.EndpointRef {
   );
 }
 
+/// Módulos del portal por evento (P10). El coordinador solo toca los suyos.
+/// {@category Endpoint}
+class EndpointModulos extends _isc.EndpointRef {
+  EndpointModulos(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'modulos';
+
+  /// Los seis módulos del evento; los que no tienen fila vienen activos y sin
+  /// fecha de cierre.
+  _ida.Future<List<_iomqz97e.EventModule>> listar(_isc.UuidValue eventId) =>
+      caller.callServerEndpoint<List<_iomqz97e.EventModule>>(
+        'modulos',
+        'listar',
+        {'eventId': eventId},
+      );
+
+  _ida.Future<List<_iomqz97e.EventModule>> guardar(
+    _isc.UuidValue eventId,
+    _ii15cooo.ModuloPortal module,
+    bool active,
+    DateTime? closesAt,
+  ) => caller.callServerEndpoint<List<_iomqz97e.EventModule>>(
+    'modulos',
+    'guardar',
+    {
+      'eventId': eventId,
+      'module': module,
+      'active': active,
+      'closesAt': closesAt,
+    },
+  );
+}
+
 /// Plan de pagos de un evento (P7, ver CLAUDE.md sección 8). Es información
 /// financiera: solo el admin la ve y la edita.
 /// {@category Endpoint}
@@ -1479,6 +1517,7 @@ class Client extends _isc.ServerpodClientShared {
     checkin = EndpointCheckin(this);
     historial = EndpointHistorial(this);
     inventario = EndpointInventario(this);
+    modulos = EndpointModulos(this);
     pagos = EndpointPagos(this);
     portal = EndpointPortal(this);
     formularios = EndpointFormularios(this);
@@ -1525,6 +1564,8 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointInventario inventario;
 
+  late final EndpointModulos modulos;
+
   late final EndpointPagos pagos;
 
   late final EndpointPortal portal;
@@ -1567,6 +1608,7 @@ class Client extends _isc.ServerpodClientShared {
     'checkin': checkin,
     'historial': historial,
     'inventario': inventario,
+    'modulos': modulos,
     'pagos': pagos,
     'portal': portal,
     'formularios': formularios,

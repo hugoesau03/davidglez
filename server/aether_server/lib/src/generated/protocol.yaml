@@ -56,6 +56,9 @@ historial:
 inventario:
   - listar:
   - guardar:
+modulos:
+  - listar:
+  - guardar:
 pagos:
   - resumen:
   - agregar:

@@ -29,6 +29,8 @@ import 'package:aether_server/src/generated/historial/movimiento_historial.dart'
     as _i6s0b4km;
 import 'package:aether_server/src/generated/inventory/disponibilidad_articulo.dart'
     as _im1195pv;
+import 'package:aether_server/src/generated/modulos/event_module.dart'
+    as _ir537jf2;
 import 'package:aether_server/src/generated/quoting/pricing_rule.dart'
     as _i6ry6aim;
 import 'package:aether_server/src/generated/quoting/quote_detail.dart'
@@ -77,6 +79,9 @@ import 'historial/movimiento_historial.dart' as _itydsmhs;
 import 'inventory/disponibilidad_articulo.dart' as _i936df2q;
 import 'inventory/inventory_item.dart' as _iiy2iszd;
 import 'inventory/inventory_reservation.dart' as _imhf6f1m;
+import 'modulos/event_module.dart' as _i4rxixl0;
+import 'modulos/modulo_portal.dart' as _iu631wkh;
+import 'modulos/portal_modulo.dart' as _i1cpljdb;
 import 'pagos/estado_pago.dart' as _ieh7k6ww;
 import 'pagos/event_payment.dart' as _iekxjly3;
 import 'pagos/portal_pago.dart' as _iaq5my6s;
@@ -149,6 +154,9 @@ export 'historial/movimiento_historial.dart';
 export 'inventory/disponibilidad_articulo.dart';
 export 'inventory/inventory_item.dart';
 export 'inventory/inventory_reservation.dart';
+export 'modulos/event_module.dart';
+export 'modulos/modulo_portal.dart';
+export 'modulos/portal_modulo.dart';
 export 'pagos/estado_pago.dart';
 export 'pagos/event_payment.dart';
 export 'pagos/portal_pago.dart';
@@ -971,6 +979,108 @@ class Protocol extends _is.DatabaseSerializationManager {
           ],
           type: 'btree',
           isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'event_module',
+      dartName: 'EventModule',
+      schema: 'public',
+      module: 'aether',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isp.ColumnDefinition(
+          name: 'tenantId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'eventId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'module',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'protocol:ModuloPortal',
+        ),
+        _isp.ColumnDefinition(
+          name: 'active',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'true',
+        ),
+        _isp.ColumnDefinition(
+          name: 'closesAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+        _isp.ColumnDefinition(
+          name: 'updatedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'event_module_fk_0',
+          columns: ['tenantId'],
+          referenceTable: 'tenant',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'event_module_fk_1',
+          columns: ['eventId'],
+          referenceTable: 'event',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'event_module_unique_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'eventId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'module',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
           isPrimary: false,
         ),
       ],
@@ -2998,6 +3108,15 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _imhf6f1m.InventoryReservation) {
       return _imhf6f1m.InventoryReservation.fromJson(data) as T;
     }
+    if (t == _i4rxixl0.EventModule) {
+      return _i4rxixl0.EventModule.fromJson(data) as T;
+    }
+    if (t == _iu631wkh.ModuloPortal) {
+      return _iu631wkh.ModuloPortal.fromJson(data) as T;
+    }
+    if (t == _i1cpljdb.PortalModulo) {
+      return _i1cpljdb.PortalModulo.fromJson(data) as T;
+    }
     if (t == _ieh7k6ww.EstadoPago) {
       return _ieh7k6ww.EstadoPago.fromJson(data) as T;
     }
@@ -3229,6 +3348,15 @@ class Protocol extends _is.DatabaseSerializationManager {
               : null)
           as T;
     }
+    if (t == _is.getType<_i4rxixl0.EventModule?>()) {
+      return (data != null ? _i4rxixl0.EventModule.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_iu631wkh.ModuloPortal?>()) {
+      return (data != null ? _iu631wkh.ModuloPortal.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_i1cpljdb.PortalModulo?>()) {
+      return (data != null ? _i1cpljdb.PortalModulo.fromJson(data) : null) as T;
+    }
     if (t == _is.getType<_ieh7k6ww.EstadoPago?>()) {
       return (data != null ? _ieh7k6ww.EstadoPago.fromJson(data) : null) as T;
     }
@@ -3400,6 +3528,12 @@ class Protocol extends _is.DatabaseSerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_i1cpljdb.PortalModulo>) {
+      return (data as List)
+              .map((e) => deserialize<_i1cpljdb.PortalModulo>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_ikdmxwmj.QuoteOption>) {
       return (data as List)
               .map((e) => deserialize<_ikdmxwmj.QuoteOption>(e))
@@ -3561,6 +3695,12 @@ class Protocol extends _is.DatabaseSerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_ir537jf2.EventModule>) {
+      return (data as List)
+              .map((e) => deserialize<_ir537jf2.EventModule>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_i3hv0ip0.QuoteForm>) {
       return (data as List)
               .map((e) => deserialize<_i3hv0ip0.QuoteForm>(e))
@@ -3650,6 +3790,9 @@ class Protocol extends _is.DatabaseSerializationManager {
       _i936df2q.DisponibilidadArticulo => 'DisponibilidadArticulo',
       _iiy2iszd.InventoryItem => 'InventoryItem',
       _imhf6f1m.InventoryReservation => 'InventoryReservation',
+      _i4rxixl0.EventModule => 'EventModule',
+      _iu631wkh.ModuloPortal => 'ModuloPortal',
+      _i1cpljdb.PortalModulo => 'PortalModulo',
       _ieh7k6ww.EstadoPago => 'EstadoPago',
       _iekxjly3.EventPayment => 'EventPayment',
       _iaq5my6s.PortalPago => 'PortalPago',
@@ -3766,6 +3909,12 @@ class Protocol extends _is.DatabaseSerializationManager {
         return 'InventoryItem';
       case _imhf6f1m.InventoryReservation():
         return 'InventoryReservation';
+      case _i4rxixl0.EventModule():
+        return 'EventModule';
+      case _iu631wkh.ModuloPortal():
+        return 'ModuloPortal';
+      case _i1cpljdb.PortalModulo():
+        return 'PortalModulo';
       case _ieh7k6ww.EstadoPago():
         return 'EstadoPago';
       case _iekxjly3.EventPayment():
@@ -3966,6 +4115,15 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (dataClassName == 'InventoryReservation') {
       return deserialize<_imhf6f1m.InventoryReservation>(data['data']);
     }
+    if (dataClassName == 'EventModule') {
+      return deserialize<_i4rxixl0.EventModule>(data['data']);
+    }
+    if (dataClassName == 'ModuloPortal') {
+      return deserialize<_iu631wkh.ModuloPortal>(data['data']);
+    }
+    if (dataClassName == 'PortalModulo') {
+      return deserialize<_i1cpljdb.PortalModulo>(data['data']);
+    }
     if (dataClassName == 'EstadoPago') {
       return deserialize<_ieh7k6ww.EstadoPago>(data['data']);
     }
@@ -4153,6 +4311,8 @@ class Protocol extends _is.DatabaseSerializationManager {
         return _iiy2iszd.InventoryItem.t;
       case _imhf6f1m.InventoryReservation:
         return _imhf6f1m.InventoryReservation.t;
+      case _i4rxixl0.EventModule:
+        return _i4rxixl0.EventModule.t;
       case _iekxjly3.EventPayment:
         return _iekxjly3.EventPayment.t;
       case _i8bif7g3.PricingRule:

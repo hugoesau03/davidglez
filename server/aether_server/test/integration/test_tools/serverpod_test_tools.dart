@@ -53,6 +53,10 @@ import 'package:aether_server/src/generated/inventory/disponibilidad_articulo.da
     as _im1195pv;
 import 'package:aether_server/src/generated/inventory/inventory_item.dart'
     as _iu3gmwq6;
+import 'package:aether_server/src/generated/modulos/event_module.dart'
+    as _ir537jf2;
+import 'package:aether_server/src/generated/modulos/modulo_portal.dart'
+    as _i0znrgz2;
 import 'package:aether_server/src/generated/pagos/resumen_pagos.dart'
     as _iwmpgsj5;
 import 'package:aether_server/src/generated/portal/portal_event.dart'
@@ -264,6 +268,8 @@ class TestEndpoints {
 
   late final _InventarioEndpoint inventario;
 
+  late final _ModulosEndpoint modulos;
+
   late final _PagosEndpoint pagos;
 
   late final _PortalEndpoint portal;
@@ -355,6 +361,10 @@ class _InternalTestEndpoints extends TestEndpoints
       serializationManager,
     );
     inventario = _InventarioEndpoint(
+      endpoints,
+      serializationManager,
+    );
+    modulos = _ModulosEndpoint(
       endpoints,
       serializationManager,
     );
@@ -1966,6 +1976,87 @@ class _InventarioEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<_iu3gmwq6.InventoryItem>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
+class _ModulosEndpoint {
+  _ModulosEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<List<_ir537jf2.EventModule>> listar(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue eventId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'modulos',
+            method: 'listar',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'modulos',
+          methodName: 'listar',
+          parameters: _ist.testObjectToJson({'eventId': eventId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_ir537jf2.EventModule>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<List<_ir537jf2.EventModule>> guardar(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue eventId,
+    _i0znrgz2.ModuloPortal module,
+    bool active,
+    DateTime? closesAt,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'modulos',
+            method: 'guardar',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'modulos',
+          methodName: 'guardar',
+          parameters: _ist.testObjectToJson({
+            'eventId': eventId,
+            'module': module,
+            'active': active,
+            'closesAt': closesAt,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_ir537jf2.EventModule>>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

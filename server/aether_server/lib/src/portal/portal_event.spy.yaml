@@ -25,3 +25,5 @@ fields:
   pendingChange: PortalCambio?
   ### Su plan de pagos, por fecha límite.
   payments: List<PortalPago>
+  ### Qué módulos están encendidos y cuáles en solo lectura.
+  modules: List<PortalModulo>

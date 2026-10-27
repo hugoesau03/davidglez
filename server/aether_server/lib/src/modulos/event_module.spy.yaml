@@ -1,0 +1,25 @@
+### Un modulo del portal en un evento. Sin fila, el modulo esta activo.
+class: EventModule
+table: event_module
+
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  tenantId: UuidValue
+  tenant: Tenant?, relation(field=tenantId)
+
+  eventId: UuidValue
+  event: Event?, relation(field=eventId)
+
+  module: ModuloPortal
+  active: bool, default=true
+  ### Despues de esta fecha el cliente lo ve en solo lectura.
+  closesAt: DateTime?
+
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+
+indexes:
+  event_module_unique_idx:
+    fields: eventId, module
+    unique: true
