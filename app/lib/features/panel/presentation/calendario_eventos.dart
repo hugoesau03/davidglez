@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'etiquetas_evento.dart';
 
-const _meses = [
+const mesesDelAnio = [
   'Enero',
   'Febrero',
   'Marzo',
@@ -93,7 +93,7 @@ class _CalendarioEventosState extends State<CalendarioEventos> {
               icon: const Icon(Icons.chevron_left),
             ),
             Text(
-              '${_meses[_mes.month - 1]} ${_mes.year}',
+              '${mesesDelAnio[_mes.month - 1]} ${_mes.year}',
               style: Theme.of(context).textTheme.titleMedium,
             ),
             IconButton(
@@ -299,7 +299,7 @@ class _ListaPorDia extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 8, bottom: 4),
             child: Text(
-              '$d de ${_meses[mes.month - 1].toLowerCase()}',
+              '$d de ${mesesDelAnio[mes.month - 1].toLowerCase()}',
               style: Theme.of(context).textTheme.titleSmall,
             ),
           ),

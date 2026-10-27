@@ -287,3 +287,41 @@ class GestionCotizaciones {
 final gestionCotizacionesProvider = Provider<GestionCotizaciones>(
   GestionCotizaciones.new,
 );
+
+/// Citas del mes que empieza en [mes] (día 1, hora local).
+final citasProvider = FutureProvider.autoDispose
+    .family<List<Appointment>, DateTime>(
+      (ref, mes) => client.citas.listar(
+        mes.toUtc(),
+        DateTime(mes.year, mes.month + 1).toUtc(),
+      ),
+    );
+
+class GestionCitas {
+  GestionCitas(this._ref);
+
+  final Ref _ref;
+
+  Future<void> crear(
+    TipoCita tipo,
+    String titulo,
+    DateTime inicio,
+    int minutos,
+    String? lugar,
+  ) async {
+    await client.citas.crear(tipo, titulo, inicio, minutos, lugar, null, null);
+    _ref.invalidate(citasProvider);
+  }
+
+  Future<void> cambiarEstado(UuidValue id, EstadoCita estado) async {
+    await client.citas.cambiarEstado(id, estado);
+    _ref.invalidate(citasProvider);
+  }
+
+  Future<void> eliminar(UuidValue id) async {
+    await client.citas.eliminar(id);
+    _ref.invalidate(citasProvider);
+  }
+}
+
+final gestionCitasProvider = Provider<GestionCitas>(GestionCitas.new);

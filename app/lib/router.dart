@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'features/auth/presentation/login_screen.dart';
 import 'features/checkin/presentation/checkin_screen.dart';
 import 'features/invitados/presentation/invitado_screen.dart';
+import 'features/panel/presentation/agenda_screen.dart';
 import 'features/panel/presentation/clientes_screen.dart';
 import 'features/panel/presentation/configuracion_screen.dart';
 import 'features/panel/presentation/evento_screen.dart';
@@ -28,7 +29,11 @@ import 'shared/home_screen.dart';
 ///
 /// Secciones del panel que ya tienen su pantalla; el resto muestra el aviso
 /// de "pendiente".
-const _rutasImplementadas = {'/panel/configuracion', '/panel/formularios'};
+const _rutasImplementadas = {
+  '/panel/configuracion',
+  '/panel/formularios',
+  '/panel/agenda',
+};
 
 /// `/panel` exige sesión del equipo; quien ya tiene sesión no ve el login.
 String? redireccionPorSesion(String ruta, bool autenticado) {
@@ -108,6 +113,10 @@ GoRouter crearRouter({
           GoRoute(
             path: '/panel/configuracion',
             builder: (context, state) => const ConfiguracionScreen(),
+          ),
+          GoRoute(
+            path: '/panel/agenda',
+            builder: (context, state) => const AgendaScreen(),
           ),
           GoRoute(
             path: '/panel/formularios',
