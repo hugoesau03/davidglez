@@ -1,0 +1,15 @@
+### Un movimiento del historial de un evento (P12).
+class: MovimientoHistorial
+
+fields:
+  ### "event", "quote", "payment", "quote_change_request", "guest"...
+  entity: String
+  ### "create", "status_change", "paid", "approve"...
+  action: String
+  before: String?
+  after: String?
+  ### "team", "aether", "client" o "system".
+  actor: String
+  ### Nombre de quien lo hizo, si fue del equipo.
+  actorName: String?
+  createdAt: DateTime

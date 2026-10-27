@@ -43,6 +43,8 @@ import 'package:aether_client/src/protocol/guests/nuevo_invitado.dart'
     as _i1wxf7fx;
 import 'package:aether_client/src/protocol/guests/resultado_checkin.dart'
     as _ijyu0cfg;
+import 'package:aether_client/src/protocol/historial/movimiento_historial.dart'
+    as _i7xxv0u7;
 import 'package:aether_client/src/protocol/inventory/disponibilidad_articulo.dart'
     as _ibaykli1;
 import 'package:aether_client/src/protocol/inventory/inventory_item.dart'
@@ -746,6 +748,25 @@ class EndpointCheckin extends _isc.EndpointRef {
   );
 }
 
+/// Línea de tiempo de un evento: lo que le pasó a él y a sus cotizaciones,
+/// pagos, propuestas e invitados, con quién y cuándo (CLAUDE.md principio 5).
+/// Los montos de pagos solo los ve el admin.
+/// {@category Endpoint}
+class EndpointHistorial extends _isc.EndpointRef {
+  EndpointHistorial(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'historial';
+
+  _ida.Future<List<_i7xxv0u7.MovimientoHistorial>> delEvento(
+    _isc.UuidValue eventId,
+  ) => caller.callServerEndpoint<List<_i7xxv0u7.MovimientoHistorial>>(
+    'historial',
+    'delEvento',
+    {'eventId': eventId},
+  );
+}
+
 /// Inventario de mobiliario (CLAUDE.md sección 9). Solo el admin.
 /// {@category Endpoint}
 class EndpointInventario extends _isc.EndpointRef {
@@ -1356,6 +1377,36 @@ class EndpointEquipo extends _isc.EndpointRef {
     },
   );
 
+  /// El equipo del tenant (activos e inactivos). Solo el admin.
+  _ida.Future<List<_ixtuw7mm.AppUser>> listar() =>
+      caller.callServerEndpoint<List<_ixtuw7mm.AppUser>>(
+        'equipo',
+        'listar',
+        {},
+      );
+
+  /// Cambia el rol de alguien del equipo (admin o coordinador). Un admin no
+  /// puede cambiar su propio rol, para que el tenant nunca se quede sin admin.
+  _ida.Future<_ixtuw7mm.AppUser> cambiarRol(
+    _isc.UuidValue appUserId,
+    _i1fubttj.Role rol,
+  ) => caller.callServerEndpoint<_ixtuw7mm.AppUser>(
+    'equipo',
+    'cambiarRol',
+    {
+      'appUserId': appUserId,
+      'rol': rol,
+    },
+  );
+
+  /// Devuelve el acceso a alguien que se había desactivado.
+  _ida.Future<_ixtuw7mm.AppUser> reactivar(_isc.UuidValue appUserId) =>
+      caller.callServerEndpoint<_ixtuw7mm.AppUser>(
+        'equipo',
+        'reactivar',
+        {'appUserId': appUserId},
+      );
+
   /// Quita el acceso a alguien del equipo sin borrar su historial.
   _ida.Future<_ixtuw7mm.AppUser> desactivar(_isc.UuidValue appUserId) =>
       caller.callServerEndpoint<_ixtuw7mm.AppUser>(
@@ -1426,6 +1477,7 @@ class Client extends _isc.ServerpodClientShared {
     invitados = EndpointInvitados(this);
     rsvp = EndpointRsvp(this);
     checkin = EndpointCheckin(this);
+    historial = EndpointHistorial(this);
     inventario = EndpointInventario(this);
     pagos = EndpointPagos(this);
     portal = EndpointPortal(this);
@@ -1469,6 +1521,8 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointCheckin checkin;
 
+  late final EndpointHistorial historial;
+
   late final EndpointInventario inventario;
 
   late final EndpointPagos pagos;
@@ -1511,6 +1565,7 @@ class Client extends _isc.ServerpodClientShared {
     'invitados': invitados,
     'rsvp': rsvp,
     'checkin': checkin,
+    'historial': historial,
     'inventario': inventario,
     'pagos': pagos,
     'portal': portal,

@@ -25,6 +25,8 @@ import 'package:aether_client/src/protocol/guests/invitado_info.dart'
     as _iw2u6jcj;
 import 'package:aether_client/src/protocol/guests/nuevo_invitado.dart'
     as _i1wxf7fx;
+import 'package:aether_client/src/protocol/historial/movimiento_historial.dart'
+    as _i7xxv0u7;
 import 'package:aether_client/src/protocol/inventory/disponibilidad_articulo.dart'
     as _ibaykli1;
 import 'package:aether_client/src/protocol/quoting/pricing_rule.dart'
@@ -38,6 +40,7 @@ import 'package:aether_client/src/protocol/registro/categoria_publica.dart'
 import 'package:aether_client/src/protocol/rentabilidad/rentabilidad_evento.dart'
     as _is6ryc1g;
 import 'package:aether_client/src/protocol/tasks/event_task.dart' as _icjhlcs3;
+import 'package:aether_client/src/protocol/users/app_user.dart' as _ixtuw7mm;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
     as _iacc;
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
@@ -69,6 +72,7 @@ import 'guests/invitacion.dart' as _i3ym8aza;
 import 'guests/invitado_info.dart' as _ikyfrqoi;
 import 'guests/nuevo_invitado.dart' as _is7s3ymu;
 import 'guests/resultado_checkin.dart' as _ipxz3fnn;
+import 'historial/movimiento_historial.dart' as _itydsmhs;
 import 'inventory/disponibilidad_articulo.dart' as _i936df2q;
 import 'inventory/inventory_item.dart' as _iiy2iszd;
 import 'inventory/inventory_reservation.dart' as _imhf6f1m;
@@ -140,6 +144,7 @@ export 'guests/invitacion.dart';
 export 'guests/invitado_info.dart';
 export 'guests/nuevo_invitado.dart';
 export 'guests/resultado_checkin.dart';
+export 'historial/movimiento_historial.dart';
 export 'inventory/disponibilidad_articulo.dart';
 export 'inventory/inventory_item.dart';
 export 'inventory/inventory_reservation.dart';
@@ -298,6 +303,9 @@ class Protocol extends _isc.SerializationManager {
     }
     if (t == _ipxz3fnn.ResultadoCheckin) {
       return _ipxz3fnn.ResultadoCheckin.fromJson(data) as T;
+    }
+    if (t == _itydsmhs.MovimientoHistorial) {
+      return _itydsmhs.MovimientoHistorial.fromJson(data) as T;
     }
     if (t == _i936df2q.DisponibilidadArticulo) {
       return _i936df2q.DisponibilidadArticulo.fromJson(data) as T;
@@ -515,6 +523,12 @@ class Protocol extends _isc.SerializationManager {
     }
     if (t == _isc.getType<_ipxz3fnn.ResultadoCheckin?>()) {
       return (data != null ? _ipxz3fnn.ResultadoCheckin.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_itydsmhs.MovimientoHistorial?>()) {
+      return (data != null
+              ? _itydsmhs.MovimientoHistorial.fromJson(data)
+              : null)
           as T;
     }
     if (t == _isc.getType<_i936df2q.DisponibilidadArticulo?>()) {
@@ -855,6 +869,12 @@ class Protocol extends _isc.SerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_i7xxv0u7.MovimientoHistorial>) {
+      return (data as List)
+              .map((e) => deserialize<_i7xxv0u7.MovimientoHistorial>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_ibaykli1.DisponibilidadArticulo>) {
       return (data as List)
               .map((e) => deserialize<_ibaykli1.DisponibilidadArticulo>(e))
@@ -900,6 +920,12 @@ class Protocol extends _isc.SerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_ixtuw7mm.AppUser>) {
+      return (data as List)
+              .map((e) => deserialize<_ixtuw7mm.AppUser>(e))
+              .toList()
+          as T;
+    }
     try {
       return _iaic.Protocol().deserialize<T>(data, t);
     } on _isc.DeserializationTypeNotFoundException catch (_) {}
@@ -937,6 +963,7 @@ class Protocol extends _isc.SerializationManager {
       _ikyfrqoi.InvitadoInfo => 'InvitadoInfo',
       _is7s3ymu.NuevoInvitado => 'NuevoInvitado',
       _ipxz3fnn.ResultadoCheckin => 'ResultadoCheckin',
+      _itydsmhs.MovimientoHistorial => 'MovimientoHistorial',
       _i936df2q.DisponibilidadArticulo => 'DisponibilidadArticulo',
       _iiy2iszd.InventoryItem => 'InventoryItem',
       _imhf6f1m.InventoryReservation => 'InventoryReservation',
@@ -1048,6 +1075,8 @@ class Protocol extends _isc.SerializationManager {
         return 'NuevoInvitado';
       case _ipxz3fnn.ResultadoCheckin():
         return 'ResultadoCheckin';
+      case _itydsmhs.MovimientoHistorial():
+        return 'MovimientoHistorial';
       case _i936df2q.DisponibilidadArticulo():
         return 'DisponibilidadArticulo';
       case _iiy2iszd.InventoryItem():
@@ -1237,6 +1266,9 @@ class Protocol extends _isc.SerializationManager {
     }
     if (dataClassName == 'ResultadoCheckin') {
       return deserialize<_ipxz3fnn.ResultadoCheckin>(data['data']);
+    }
+    if (dataClassName == 'MovimientoHistorial') {
+      return deserialize<_itydsmhs.MovimientoHistorial>(data['data']);
     }
     if (dataClassName == 'DisponibilidadArticulo') {
       return deserialize<_i936df2q.DisponibilidadArticulo>(data['data']);

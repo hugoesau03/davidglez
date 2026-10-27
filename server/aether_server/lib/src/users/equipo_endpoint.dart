@@ -73,6 +73,82 @@ class EquipoEndpoint extends Endpoint {
     });
   }
 
+  /// El equipo del tenant (activos e inactivos). Solo el admin.
+  Future<List<AppUser>> listar(Session session) async {
+    final ctx = await requerirEquipo(session, roles: {Role.adminPlaneador});
+    return AppUser.db.find(
+      session,
+      where: (t) => t.tenantId.equals(ctx.tenantId),
+      orderByList: (t) => [t.name.asc()],
+    );
+  }
+
+  /// Cambia el rol de alguien del equipo (admin o coordinador). Un admin no
+  /// puede cambiar su propio rol, para que el tenant nunca se quede sin admin.
+  Future<AppUser> cambiarRol(
+    Session session,
+    UuidValue appUserId,
+    Role rol,
+  ) => _cambiar(session, appUserId, rol: rol);
+
+  /// Devuelve el acceso a alguien que se había desactivado.
+  Future<AppUser> reactivar(Session session, UuidValue appUserId) =>
+      _cambiar(session, appUserId, activo: true);
+
+  Future<AppUser> _cambiar(
+    Session session,
+    UuidValue appUserId, {
+    Role? rol,
+    bool? activo,
+  }) async {
+    final ctx = await requerirEquipo(session, roles: {Role.adminPlaneador});
+    if (rol != null && !rolesDeEquipo.contains(rol)) {
+      throw AetherException(
+        code: 'invalid_request',
+        message: 'Solo puede ser administrador o coordinador.',
+      );
+    }
+    if (rol != null && appUserId == ctx.userId) {
+      throw AetherException(
+        code: 'invalid_request',
+        message: 'No puedes cambiar tu propio rol.',
+      );
+    }
+    final usuario = await AppUser.db.findFirstRow(
+      session,
+      where: (t) => t.id.equals(appUserId) & t.tenantId.equals(ctx.tenantId),
+    );
+    if (usuario == null) {
+      throw AetherException(
+        code: 'not_found',
+        message: 'El usuario no existe.',
+      );
+    }
+    return session.db.transaction((tx) async {
+      final actualizado = await AppUser.db.updateRow(
+        session,
+        usuario.copyWith(
+          role: rol ?? usuario.role,
+          active: activo ?? usuario.active,
+          updatedAt: DateTime.now().toUtc(),
+        ),
+        transaction: tx,
+      );
+      await registrarAuditoria(
+        session,
+        tenantId: ctx.tenantId,
+        actor: Actor.equipo(ctx.userId),
+        entity: 'app_user',
+        entityId: usuario.id!,
+        action: rol != null ? 'change_role' : 'reactivate',
+        before: {'role': usuario.role.name, 'active': usuario.active},
+        after: {'role': actualizado.role.name, 'active': actualizado.active},
+        transaction: tx,
+      );
+      return actualizado;
+    });
+  }
+
   /// Quita el acceso a alguien del equipo sin borrar su historial.
   Future<AppUser> desactivar(Session session, UuidValue appUserId) async {
     final ctx = await requerirEquipo(session, roles: {Role.adminPlaneador});

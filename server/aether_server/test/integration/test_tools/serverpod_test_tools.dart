@@ -47,6 +47,8 @@ import 'package:aether_server/src/generated/guests/nuevo_invitado.dart'
     as _it44btv3;
 import 'package:aether_server/src/generated/guests/resultado_checkin.dart'
     as _izc88yjp;
+import 'package:aether_server/src/generated/historial/movimiento_historial.dart'
+    as _i6s0b4km;
 import 'package:aether_server/src/generated/inventory/disponibilidad_articulo.dart'
     as _im1195pv;
 import 'package:aether_server/src/generated/inventory/inventory_item.dart'
@@ -258,6 +260,8 @@ class TestEndpoints {
 
   late final _CheckinEndpoint checkin;
 
+  late final _HistorialEndpoint historial;
+
   late final _InventarioEndpoint inventario;
 
   late final _PagosEndpoint pagos;
@@ -343,6 +347,10 @@ class _InternalTestEndpoints extends TestEndpoints
       serializationManager,
     );
     checkin = _CheckinEndpoint(
+      endpoints,
+      serializationManager,
+    );
+    historial = _HistorialEndpoint(
       endpoints,
       serializationManager,
     );
@@ -1829,6 +1837,48 @@ class _CheckinEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<_izc88yjp.ResultadoCheckin>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
+class _HistorialEndpoint {
+  _HistorialEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<List<_i6s0b4km.MovimientoHistorial>> delEvento(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue eventId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'historial',
+            method: 'delEvento',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'historial',
+          methodName: 'delEvento',
+          parameters: _ist.testObjectToJson({'eventId': eventId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_i6s0b4km.MovimientoHistorial>>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -3507,6 +3557,102 @@ class _EquipoEndpoint {
             'nombre': nombre,
             'rol': rol,
           }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_i380hysa.AppUser>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<List<_i380hysa.AppUser>> listar(
+    _ist.TestSessionBuilder sessionBuilder,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'equipo',
+            method: 'listar',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'equipo',
+          methodName: 'listar',
+          parameters: _ist.testObjectToJson({}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_i380hysa.AppUser>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_i380hysa.AppUser> cambiarRol(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue appUserId,
+    _itrtqemb.Role rol,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'equipo',
+            method: 'cambiarRol',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'equipo',
+          methodName: 'cambiarRol',
+          parameters: _ist.testObjectToJson({
+            'appUserId': appUserId,
+            'rol': rol,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_i380hysa.AppUser>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_i380hysa.AppUser> reactivar(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue appUserId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'equipo',
+            method: 'reactivar',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'equipo',
+          methodName: 'reactivar',
+          parameters: _ist.testObjectToJson({'appUserId': appUserId}),
           serializationManager: _serializationManager,
         );
         var _localReturnValue =

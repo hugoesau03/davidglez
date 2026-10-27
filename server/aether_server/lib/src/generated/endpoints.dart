@@ -52,6 +52,7 @@ import '../dev/dev_endpoint.dart' as _ifx9z153;
 import '../events/eventos_endpoint.dart' as _i2ft9i3g;
 import '../greetings/greeting_endpoint.dart' as _il624ik7;
 import '../guests/invitados_endpoint.dart' as _iwlefjkk;
+import '../historial/historial_endpoint.dart' as _iqar2xqd;
 import '../inventory/inventario_endpoint.dart' as _ifrk7ecz;
 import '../pagos/pagos_endpoint.dart' as _iydou7lv;
 import '../portal/portal_endpoint.dart' as _iten501y;
@@ -152,6 +153,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'checkin',
+          null,
+        ),
+      'historial': _iqar2xqd.HistorialEndpoint()
+        ..initialize(
+          server,
+          'historial',
           null,
         ),
       'inventario': _ifrk7ecz.InventarioEndpoint()
@@ -1153,6 +1160,31 @@ class Endpoints extends _is.EndpointDispatch {
                     params['eventId'],
                     params['token'],
                     params['personas'],
+                  ),
+        ),
+      },
+    );
+    connectors['historial'] = _is.EndpointConnector(
+      name: 'historial',
+      endpoint: endpoints['historial']!,
+      methodConnectors: {
+        'delEvento': _is.MethodConnector(
+          name: 'delEvento',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['historial'] as _iqar2xqd.HistorialEndpoint)
+                  .delEvento(
+                    session,
+                    params['eventId'],
                   ),
         ),
       },
@@ -2285,6 +2317,60 @@ class Endpoints extends _is.EndpointDispatch {
                     params['email'],
                     params['nombre'],
                     params['rol'],
+                  ),
+        ),
+        'listar': _is.MethodConnector(
+          name: 'listar',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['equipo'] as _iuli17l9.EquipoEndpoint)
+                  .listar(session),
+        ),
+        'cambiarRol': _is.MethodConnector(
+          name: 'cambiarRol',
+          params: {
+            'appUserId': _is.ParameterDescription(
+              name: 'appUserId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'rol': _is.ParameterDescription(
+              name: 'rol',
+              type: _is.getType<_itrtqemb.Role>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['equipo'] as _iuli17l9.EquipoEndpoint).cambiarRol(
+                    session,
+                    params['appUserId'],
+                    params['rol'],
+                  ),
+        ),
+        'reactivar': _is.MethodConnector(
+          name: 'reactivar',
+          params: {
+            'appUserId': _is.ParameterDescription(
+              name: 'appUserId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['equipo'] as _iuli17l9.EquipoEndpoint).reactivar(
+                    session,
+                    params['appUserId'],
                   ),
         ),
         'desactivar': _is.MethodConnector(
