@@ -375,3 +375,57 @@ class GestionInvitados {
 final gestionInvitadosProvider = Provider<GestionInvitados>(
   GestionInvitados.new,
 );
+
+final rentabilidadProvider =
+    FutureProvider.autoDispose<List<RentabilidadEvento>>(
+      (ref) => client.rentabilidad.reporte(),
+    );
+
+final costosProvider = FutureProvider.autoDispose
+    .family<CostosEvento, UuidValue>(
+      (ref, eventoId) => client.rentabilidad.costos(eventoId),
+    );
+
+class GestionCostos {
+  GestionCostos(this._ref);
+
+  final Ref _ref;
+
+  Future<void> agregar(
+    UuidValue eventoId,
+    String? proveedor,
+    String concepto,
+    String? categoria,
+    int monto,
+  ) async {
+    await client.rentabilidad.agregarCosto(
+      eventoId,
+      proveedor,
+      concepto,
+      categoria,
+      monto,
+    );
+    _refrescar(eventoId);
+  }
+
+  Future<void> marcarPagado(
+    UuidValue eventoId,
+    UuidValue id,
+    bool pagado,
+  ) async {
+    await client.rentabilidad.marcarCostoPagado(id, pagado);
+    _refrescar(eventoId);
+  }
+
+  Future<void> eliminar(UuidValue eventoId, UuidValue id) async {
+    await client.rentabilidad.eliminarCosto(id);
+    _refrescar(eventoId);
+  }
+
+  void _refrescar(UuidValue eventoId) {
+    _ref.invalidate(costosProvider(eventoId));
+    _ref.invalidate(rentabilidadProvider);
+  }
+}
+
+final gestionCostosProvider = Provider<GestionCostos>(GestionCostos.new);

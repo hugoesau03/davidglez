@@ -18,6 +18,16 @@ Widget _app(
     avisosProvider.overrideWith((ref, id) async => avisos),
     cotizacionesProvider.overrideWith((ref, id) async => const []),
     invitadosProvider.overrideWith((ref, id) async => const []),
+    costosProvider.overrideWith(
+      (ref, id) async => CostosEvento(
+        costs: [],
+        income: 0,
+        cost: 0,
+        costIsReal: false,
+        margin: 0,
+        marginPercent: 0,
+      ),
+    ),
     tareasProvider.overrideWith((ref, id) async => const []),
     yoProvider.overrideWith(
       (ref) async => AppUser(
