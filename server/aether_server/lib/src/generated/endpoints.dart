@@ -1456,6 +1456,50 @@ class Endpoints extends _is.EndpointDispatch {
                     params['quoteId'],
                   ),
         ),
+        'invitados': _is.MethodConnector(
+          name: 'invitados',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['portal'] as _iten501y.PortalEndpoint).invitados(
+                    session,
+                    params['token'],
+                  ),
+        ),
+        'agregarInvitados': _is.MethodConnector(
+          name: 'agregarInvitados',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'nuevos': _is.ParameterDescription(
+              name: 'nuevos',
+              type: _is.getType<List<_it44btv3.NuevoInvitado>>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['portal'] as _iten501y.PortalEndpoint)
+                  .agregarInvitados(
+                    session,
+                    params['token'],
+                    params['nuevos'],
+                  ),
+        ),
       },
     );
     connectors['formularios'] = _is.EndpointConnector(

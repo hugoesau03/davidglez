@@ -904,6 +904,28 @@ class EndpointPortal extends _isc.EndpointRef {
       'quoteId': quoteId,
     },
   );
+
+  /// Los invitados que el cliente cargó, con el link de cada invitación.
+  _ida.Future<List<_iw2u6jcj.InvitadoInfo>> invitados(String token) =>
+      caller.callServerEndpoint<List<_iw2u6jcj.InvitadoInfo>>(
+        'portal',
+        'invitados',
+        {'token': token},
+      );
+
+  /// El cliente carga invitados (uno o una lista importada). Si alguno es
+  /// inválido no se guarda ninguno.
+  _ida.Future<List<_iw2u6jcj.InvitadoInfo>> agregarInvitados(
+    String token,
+    List<_i1wxf7fx.NuevoInvitado> nuevos,
+  ) => caller.callServerEndpoint<List<_iw2u6jcj.InvitadoInfo>>(
+    'portal',
+    'agregarInvitados',
+    {
+      'token': token,
+      'nuevos': nuevos,
+    },
+  );
 }
 
 /// Editor de formularios de cotización (P13/P14, ver CLAUDE.md secciones 6 y

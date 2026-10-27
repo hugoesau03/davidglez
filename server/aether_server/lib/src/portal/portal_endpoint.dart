@@ -2,6 +2,7 @@ import 'package:serverpod/serverpod.dart';
 
 import '../audit/auditoria.dart';
 import '../generated/protocol.dart';
+import '../guests/invitados_endpoint.dart';
 import '../quoting/cotizaciones.dart';
 import '../cambios/cambios_endpoint.dart';
 import '../pagos/pagos_endpoint.dart';
@@ -149,6 +150,53 @@ class PortalEndpoint extends Endpoint {
       veCostos: false,
       eventId: evento.id!,
     );
+  }
+
+  /// Los invitados que el cliente cargó, con el link de cada invitación.
+  Future<List<InvitadoInfo>> invitados(Session session, String token) async {
+    final evento = await _eventoDelToken(session, token);
+    return infoDeInvitados(session, evento.tenantId, evento.id!);
+  }
+
+  /// El cliente carga invitados (uno o una lista importada). Si alguno es
+  /// inválido no se guarda ninguno.
+  Future<List<InvitadoInfo>> agregarInvitados(
+    Session session,
+    String token,
+    List<NuevoInvitado> nuevos,
+  ) async {
+    final evento = await _eventoDelToken(session, token);
+    if (nuevos.isEmpty || nuevos.length > 1000) {
+      throw AetherException(
+        code: 'invalid_request',
+        message: 'Agrega de 1 a 1000 invitados por vez.',
+      );
+    }
+    final guests = [
+      for (final n in nuevos)
+        invitadoNuevo(
+          evento.tenantId,
+          evento.id!,
+          n.name,
+          n.phone,
+          n.seats,
+          n.tableLabel,
+        ),
+    ];
+    await session.db.transaction((tx) async {
+      final guardados = await Guest.db.insert(session, guests, transaction: tx);
+      await registrarAuditoria(
+        session,
+        tenantId: evento.tenantId,
+        actor: const Actor.cliente(),
+        entity: 'guest',
+        entityId: guardados.first.id!,
+        action: 'create',
+        after: {'eventId': evento.id.toString(), 'count': guardados.length},
+        transaction: tx,
+      );
+    });
+    return infoDeInvitados(session, evento.tenantId, evento.id!);
   }
 
   Future<Event> _eventoDelToken(Session session, String token) async {

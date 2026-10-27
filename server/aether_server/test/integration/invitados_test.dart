@@ -210,5 +210,46 @@ void main() {
         _lanza('not_found'),
       );
     });
+
+    test(
+      'when the client loads guests from the portal then they are scoped to its event',
+      () async {
+        final session = sessionBuilder.build();
+        final a = await Escenario.sembrar(session, 'inv-portal-a');
+        final b = await Escenario.sembrar(session, 'inv-portal-b');
+        final linkA = await endpoints.equipo.generarLinkPortal(
+          como(sessionBuilder, a.admin),
+          a.evento.id!,
+        );
+        final linkB = await endpoints.equipo.generarLinkPortal(
+          como(sessionBuilder, b.admin),
+          b.evento.id!,
+        );
+
+        final lista = await endpoints.portal.agregarInvitados(
+          sessionBuilder,
+          linkA.token,
+          [NuevoInvitado(name: 'Ana', seats: 2)],
+        );
+
+        expect(lista.single.guest.eventId, a.evento.id);
+        expect(
+          await endpoints.portal.invitados(sessionBuilder, linkB.token),
+          isEmpty,
+        );
+        await expectLater(
+          () => endpoints.portal.agregarInvitados(
+            sessionBuilder,
+            linkA.token,
+            [],
+          ),
+          _lanza('invalid_request'),
+        );
+        await expectLater(
+          () => endpoints.portal.invitados(sessionBuilder, 'token-falso'),
+          _lanza('invalid_link'),
+        );
+      },
+    );
   });
 }
