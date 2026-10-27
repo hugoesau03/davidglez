@@ -1,0 +1,24 @@
+### Un momento del programa del dia de un evento (C7).
+class: ProgramItem
+table: program_item
+
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  tenantId: UuidValue
+  tenant: Tenant?, relation(field=tenantId)
+
+  eventId: UuidValue
+  event: Event?, relation(field=eventId)
+
+  ### Minutos desde la medianoche (0 a 1439).
+  minuteOfDay: int
+  title: String
+  notes: String?
+
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+
+indexes:
+  program_item_event_idx:
+    fields: eventId

@@ -1,0 +1,7 @@
+### Un momento del programa tal como lo ve el cliente.
+class: PortalPrograma
+
+fields:
+  minuteOfDay: int
+  title: String
+  notes: String?

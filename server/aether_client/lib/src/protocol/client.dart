@@ -59,6 +59,8 @@ import 'package:aether_client/src/protocol/portal/portal_event.dart'
     as _ij5lvfnk;
 import 'package:aether_client/src/protocol/portal/portal_link.dart'
     as _i2fgo7ie;
+import 'package:aether_client/src/protocol/programa/program_item.dart'
+    as _ic40fkjw;
 import 'package:aether_client/src/protocol/quoting/formulario_completo.dart'
     as _ikqwps2d;
 import 'package:aether_client/src/protocol/quoting/pricing_rule.dart'
@@ -1019,6 +1021,46 @@ class EndpointPortal extends _isc.EndpointRef {
   );
 }
 
+/// Programa del día de un evento (módulo "Programa del día"). El coordinador
+/// solo toca el de sus eventos.
+/// {@category Endpoint}
+class EndpointPrograma extends _isc.EndpointRef {
+  EndpointPrograma(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'programa';
+
+  _ida.Future<List<_ic40fkjw.ProgramItem>> listar(_isc.UuidValue eventId) =>
+      caller.callServerEndpoint<List<_ic40fkjw.ProgramItem>>(
+        'programa',
+        'listar',
+        {'eventId': eventId},
+      );
+
+  _ida.Future<List<_ic40fkjw.ProgramItem>> agregar(
+    _isc.UuidValue eventId,
+    int minuteOfDay,
+    String title,
+    String? notes,
+  ) => caller.callServerEndpoint<List<_ic40fkjw.ProgramItem>>(
+    'programa',
+    'agregar',
+    {
+      'eventId': eventId,
+      'minuteOfDay': minuteOfDay,
+      'title': title,
+      'notes': notes,
+    },
+  );
+
+  _ida.Future<List<_ic40fkjw.ProgramItem>> eliminar(_isc.UuidValue itemId) =>
+      caller.callServerEndpoint<List<_ic40fkjw.ProgramItem>>(
+        'programa',
+        'eliminar',
+        {'itemId': itemId},
+      );
+}
+
 /// Editor de formularios de cotización (P13/P14, ver CLAUDE.md secciones 6 y
 /// 8). Solo el admin. Las categorías y opciones no se borran: se marcan
 /// inactivas, porque pueden estar en cotizaciones ya enviadas (sección 11).
@@ -1580,6 +1622,7 @@ class Client extends _isc.ServerpodClientShared {
     modulos = EndpointModulos(this);
     pagos = EndpointPagos(this);
     portal = EndpointPortal(this);
+    programa = EndpointPrograma(this);
     formularios = EndpointFormularios(this);
     quote = EndpointQuote(this);
     reglas = EndpointReglas(this);
@@ -1631,6 +1674,8 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointPortal portal;
 
+  late final EndpointPrograma programa;
+
   late final EndpointFormularios formularios;
 
   late final EndpointQuote quote;
@@ -1674,6 +1719,7 @@ class Client extends _isc.ServerpodClientShared {
     'modulos': modulos,
     'pagos': pagos,
     'portal': portal,
+    'programa': programa,
     'formularios': formularios,
     'quote': quote,
     'reglas': reglas,

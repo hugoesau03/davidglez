@@ -63,6 +63,8 @@ import 'package:aether_server/src/generated/portal/portal_event.dart'
     as _i4gndjtt;
 import 'package:aether_server/src/generated/portal/portal_link.dart'
     as _iv2as7w6;
+import 'package:aether_server/src/generated/programa/program_item.dart'
+    as _icjoqf28;
 import 'package:aether_server/src/generated/quoting/formulario_completo.dart'
     as _iwngn64j;
 import 'package:aether_server/src/generated/quoting/pricing_rule.dart'
@@ -278,6 +280,8 @@ class TestEndpoints {
 
   late final _PortalEndpoint portal;
 
+  late final _ProgramaEndpoint programa;
+
   late final _FormulariosEndpoint formularios;
 
   late final _QuoteEndpoint quote;
@@ -379,6 +383,10 @@ class _InternalTestEndpoints extends TestEndpoints
       serializationManager,
     );
     portal = _PortalEndpoint(
+      endpoints,
+      serializationManager,
+    );
+    programa = _ProgramaEndpoint(
       endpoints,
       serializationManager,
     );
@@ -2526,6 +2534,118 @@ class _PortalEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<List<_i9fd2d08.InvitadoInfo>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
+class _ProgramaEndpoint {
+  _ProgramaEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<List<_icjoqf28.ProgramItem>> listar(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue eventId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'programa',
+            method: 'listar',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'programa',
+          methodName: 'listar',
+          parameters: _ist.testObjectToJson({'eventId': eventId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_icjoqf28.ProgramItem>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<List<_icjoqf28.ProgramItem>> agregar(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue eventId,
+    int minuteOfDay,
+    String title,
+    String? notes,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'programa',
+            method: 'agregar',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'programa',
+          methodName: 'agregar',
+          parameters: _ist.testObjectToJson({
+            'eventId': eventId,
+            'minuteOfDay': minuteOfDay,
+            'title': title,
+            'notes': notes,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_icjoqf28.ProgramItem>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<List<_icjoqf28.ProgramItem>> eliminar(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue itemId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'programa',
+            method: 'eliminar',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'programa',
+          methodName: 'eliminar',
+          parameters: _ist.testObjectToJson({'itemId': itemId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_icjoqf28.ProgramItem>>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

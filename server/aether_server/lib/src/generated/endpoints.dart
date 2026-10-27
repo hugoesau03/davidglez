@@ -61,6 +61,7 @@ import '../inventory/inventario_endpoint.dart' as _ifrk7ecz;
 import '../modulos/modulos_endpoint.dart' as _iytdy7ca;
 import '../pagos/pagos_endpoint.dart' as _iydou7lv;
 import '../portal/portal_endpoint.dart' as _iten501y;
+import '../programa/programa_endpoint.dart' as _izih3kk2;
 import '../quoting/formularios_endpoint.dart' as _ijd8igof;
 import '../quoting/quote_endpoint.dart' as _iekrs4o0;
 import '../quoting/reglas_endpoint.dart' as _iaqmea7d;
@@ -189,6 +190,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'portal',
+          null,
+        ),
+      'programa': _izih3kk2.ProgramaEndpoint()
+        ..initialize(
+          server,
+          'programa',
           null,
         ),
       'formularios': _ijd8igof.FormulariosEndpoint()
@@ -1666,6 +1673,87 @@ class Endpoints extends _is.EndpointDispatch {
                     session,
                     params['token'],
                     params['nuevos'],
+                  ),
+        ),
+      },
+    );
+    connectors['programa'] = _is.EndpointConnector(
+      name: 'programa',
+      endpoint: endpoints['programa']!,
+      methodConnectors: {
+        'listar': _is.MethodConnector(
+          name: 'listar',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['programa'] as _izih3kk2.ProgramaEndpoint).listar(
+                    session,
+                    params['eventId'],
+                  ),
+        ),
+        'agregar': _is.MethodConnector(
+          name: 'agregar',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'minuteOfDay': _is.ParameterDescription(
+              name: 'minuteOfDay',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'title': _is.ParameterDescription(
+              name: 'title',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'notes': _is.ParameterDescription(
+              name: 'notes',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['programa'] as _izih3kk2.ProgramaEndpoint).agregar(
+                    session,
+                    params['eventId'],
+                    params['minuteOfDay'],
+                    params['title'],
+                    params['notes'],
+                  ),
+        ),
+        'eliminar': _is.MethodConnector(
+          name: 'eliminar',
+          params: {
+            'itemId': _is.ParameterDescription(
+              name: 'itemId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['programa'] as _izih3kk2.ProgramaEndpoint)
+                  .eliminar(
+                    session,
+                    params['itemId'],
                   ),
         ),
       },

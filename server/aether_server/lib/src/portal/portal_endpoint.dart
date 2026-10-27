@@ -4,6 +4,7 @@ import '../audit/auditoria.dart';
 import '../generated/protocol.dart';
 import '../guests/invitados_endpoint.dart';
 import '../modulos/modulos.dart';
+import '../programa/programa_endpoint.dart' show ordenarPrograma;
 import '../quoting/cotizaciones.dart';
 import '../cambios/cambios_endpoint.dart';
 import '../pagos/pagos_endpoint.dart';
@@ -42,8 +43,26 @@ class PortalEndpoint extends Endpoint {
             ),
           )
         : <EventPayment>[];
+    final programa = modulos.activo(ModuloPortal.programa)
+        ? ordenarPrograma(
+            await ProgramItem.db.find(
+              session,
+              where: (t) =>
+                  t.eventId.equals(evento.id!) &
+                  t.tenantId.equals(evento.tenantId),
+            ),
+          )
+        : <ProgramItem>[];
     return PortalEvent(
       modules: modulos.paraPortal(),
+      program: [
+        for (final p in programa)
+          PortalPrograma(
+            minuteOfDay: p.minuteOfDay,
+            title: p.title,
+            notes: p.notes,
+          ),
+      ],
       eventId: evento.id!,
       tenantName: tenant.name,
       logoUrl: tenant.logoUrl,

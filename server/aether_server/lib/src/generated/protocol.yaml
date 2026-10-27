@@ -74,6 +74,10 @@ portal:
   - rechazar:
   - invitados:
   - agregarInvitados:
+programa:
+  - listar:
+  - agregar:
+  - eliminar:
 formularios:
   - listar:
   - obtener:

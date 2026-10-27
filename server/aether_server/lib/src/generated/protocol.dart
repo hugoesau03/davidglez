@@ -31,6 +31,8 @@ import 'package:aether_server/src/generated/inventory/disponibilidad_articulo.da
     as _im1195pv;
 import 'package:aether_server/src/generated/modulos/event_module.dart'
     as _ir537jf2;
+import 'package:aether_server/src/generated/programa/program_item.dart'
+    as _icjoqf28;
 import 'package:aether_server/src/generated/quoting/pricing_rule.dart'
     as _i6ry6aim;
 import 'package:aether_server/src/generated/quoting/quote_detail.dart'
@@ -88,6 +90,8 @@ import 'pagos/portal_pago.dart' as _iaq5my6s;
 import 'pagos/resumen_pagos.dart' as _imo4jhrw;
 import 'portal/portal_event.dart' as _iky0dzqh;
 import 'portal/portal_link.dart' as _ipilyohc;
+import 'programa/portal_programa.dart' as _i6bn16bk;
+import 'programa/program_item.dart' as _inl9f9x4;
 import 'quoting/campo_completo.dart' as _iaukd4dh;
 import 'quoting/categoria_completa.dart' as _idg6cbvu;
 import 'quoting/estado_cotizacion.dart' as _ivyaz6rr;
@@ -166,6 +170,8 @@ export 'pagos/portal_pago.dart';
 export 'pagos/resumen_pagos.dart';
 export 'portal/portal_event.dart';
 export 'portal/portal_link.dart';
+export 'programa/portal_programa.dart';
+export 'programa/program_item.dart';
 export 'quoting/campo_completo.dart';
 export 'quoting/categoria_completa.dart';
 export 'quoting/estado_cotizacion.dart';
@@ -1872,6 +1878,103 @@ class Protocol extends _is.DatabaseSerializationManager {
       managed: true,
     ),
     _isp.TableDefinition(
+      name: 'program_item',
+      dartName: 'ProgramItem',
+      schema: 'public',
+      module: 'aether',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isp.ColumnDefinition(
+          name: 'tenantId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'eventId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'minuteOfDay',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'title',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'notes',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+        _isp.ColumnDefinition(
+          name: 'updatedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'program_item_fk_0',
+          columns: ['tenantId'],
+          referenceTable: 'tenant',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'program_item_fk_1',
+          columns: ['eventId'],
+          referenceTable: 'event',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'program_item_event_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'eventId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
       name: 'quote',
       dartName: 'Quote',
       schema: 'public',
@@ -3232,6 +3335,12 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _ipilyohc.PortalLink) {
       return _ipilyohc.PortalLink.fromJson(data) as T;
     }
+    if (t == _i6bn16bk.PortalPrograma) {
+      return _i6bn16bk.PortalPrograma.fromJson(data) as T;
+    }
+    if (t == _inl9f9x4.ProgramItem) {
+      return _inl9f9x4.ProgramItem.fromJson(data) as T;
+    }
     if (t == _iaukd4dh.CampoCompleto) {
       return _iaukd4dh.CampoCompleto.fromJson(data) as T;
     }
@@ -3481,6 +3590,13 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _is.getType<_ipilyohc.PortalLink?>()) {
       return (data != null ? _ipilyohc.PortalLink.fromJson(data) : null) as T;
     }
+    if (t == _is.getType<_i6bn16bk.PortalPrograma?>()) {
+      return (data != null ? _i6bn16bk.PortalPrograma.fromJson(data) : null)
+          as T;
+    }
+    if (t == _is.getType<_inl9f9x4.ProgramItem?>()) {
+      return (data != null ? _inl9f9x4.ProgramItem.fromJson(data) : null) as T;
+    }
     if (t == _is.getType<_iaukd4dh.CampoCompleto?>()) {
       return (data != null ? _iaukd4dh.CampoCompleto.fromJson(data) : null)
           as T;
@@ -3647,6 +3763,12 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == List<_i1cpljdb.PortalModulo>) {
       return (data as List)
               .map((e) => deserialize<_i1cpljdb.PortalModulo>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i6bn16bk.PortalPrograma>) {
+      return (data as List)
+              .map((e) => deserialize<_i6bn16bk.PortalPrograma>(e))
               .toList()
           as T;
     }
@@ -3831,6 +3953,12 @@ class Protocol extends _is.DatabaseSerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_icjoqf28.ProgramItem>) {
+      return (data as List)
+              .map((e) => deserialize<_icjoqf28.ProgramItem>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_i3hv0ip0.QuoteForm>) {
       return (data as List)
               .map((e) => deserialize<_i3hv0ip0.QuoteForm>(e))
@@ -3929,6 +4057,8 @@ class Protocol extends _is.DatabaseSerializationManager {
       _imo4jhrw.ResumenPagos => 'ResumenPagos',
       _iky0dzqh.PortalEvent => 'PortalEvent',
       _ipilyohc.PortalLink => 'PortalLink',
+      _i6bn16bk.PortalPrograma => 'PortalPrograma',
+      _inl9f9x4.ProgramItem => 'ProgramItem',
       _iaukd4dh.CampoCompleto => 'CampoCompleto',
       _idg6cbvu.CategoriaCompleta => 'CategoriaCompleta',
       _ivyaz6rr.EstadoCotizacion => 'EstadoCotizacion',
@@ -4060,6 +4190,10 @@ class Protocol extends _is.DatabaseSerializationManager {
         return 'PortalEvent';
       case _ipilyohc.PortalLink():
         return 'PortalLink';
+      case _i6bn16bk.PortalPrograma():
+        return 'PortalPrograma';
+      case _inl9f9x4.ProgramItem():
+        return 'ProgramItem';
       case _iaukd4dh.CampoCompleto():
         return 'CampoCompleto';
       case _idg6cbvu.CategoriaCompleta():
@@ -4281,6 +4415,12 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (dataClassName == 'PortalLink') {
       return deserialize<_ipilyohc.PortalLink>(data['data']);
     }
+    if (dataClassName == 'PortalPrograma') {
+      return deserialize<_i6bn16bk.PortalPrograma>(data['data']);
+    }
+    if (dataClassName == 'ProgramItem') {
+      return deserialize<_inl9f9x4.ProgramItem>(data['data']);
+    }
     if (dataClassName == 'CampoCompleto') {
       return deserialize<_iaukd4dh.CampoCompleto>(data['data']);
     }
@@ -4463,6 +4603,8 @@ class Protocol extends _is.DatabaseSerializationManager {
         return _i4rxixl0.EventModule.t;
       case _iekxjly3.EventPayment:
         return _iekxjly3.EventPayment.t;
+      case _inl9f9x4.ProgramItem:
+        return _inl9f9x4.ProgramItem.t;
       case _i8bif7g3.PricingRule:
         return _i8bif7g3.PricingRule.t;
       case _iait4rch.Quote:

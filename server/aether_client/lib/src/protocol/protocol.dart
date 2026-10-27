@@ -31,6 +31,8 @@ import 'package:aether_client/src/protocol/inventory/disponibilidad_articulo.dar
     as _ibaykli1;
 import 'package:aether_client/src/protocol/modulos/event_module.dart'
     as _iomqz97e;
+import 'package:aether_client/src/protocol/programa/program_item.dart'
+    as _ic40fkjw;
 import 'package:aether_client/src/protocol/quoting/pricing_rule.dart'
     as _icrvlqkw;
 import 'package:aether_client/src/protocol/quoting/quote_detail.dart'
@@ -87,6 +89,8 @@ import 'pagos/portal_pago.dart' as _iaq5my6s;
 import 'pagos/resumen_pagos.dart' as _imo4jhrw;
 import 'portal/portal_event.dart' as _iky0dzqh;
 import 'portal/portal_link.dart' as _ipilyohc;
+import 'programa/portal_programa.dart' as _i6bn16bk;
+import 'programa/program_item.dart' as _inl9f9x4;
 import 'quoting/campo_completo.dart' as _iaukd4dh;
 import 'quoting/categoria_completa.dart' as _idg6cbvu;
 import 'quoting/estado_cotizacion.dart' as _ivyaz6rr;
@@ -165,6 +169,8 @@ export 'pagos/portal_pago.dart';
 export 'pagos/resumen_pagos.dart';
 export 'portal/portal_event.dart';
 export 'portal/portal_link.dart';
+export 'programa/portal_programa.dart';
+export 'programa/program_item.dart';
 export 'quoting/campo_completo.dart';
 export 'quoting/categoria_completa.dart';
 export 'quoting/estado_cotizacion.dart';
@@ -356,6 +362,12 @@ class Protocol extends _isc.SerializationManager {
     }
     if (t == _ipilyohc.PortalLink) {
       return _ipilyohc.PortalLink.fromJson(data) as T;
+    }
+    if (t == _i6bn16bk.PortalPrograma) {
+      return _i6bn16bk.PortalPrograma.fromJson(data) as T;
+    }
+    if (t == _inl9f9x4.ProgramItem) {
+      return _inl9f9x4.ProgramItem.fromJson(data) as T;
     }
     if (t == _iaukd4dh.CampoCompleto) {
       return _iaukd4dh.CampoCompleto.fromJson(data) as T;
@@ -606,6 +618,13 @@ class Protocol extends _isc.SerializationManager {
     if (t == _isc.getType<_ipilyohc.PortalLink?>()) {
       return (data != null ? _ipilyohc.PortalLink.fromJson(data) : null) as T;
     }
+    if (t == _isc.getType<_i6bn16bk.PortalPrograma?>()) {
+      return (data != null ? _i6bn16bk.PortalPrograma.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_inl9f9x4.ProgramItem?>()) {
+      return (data != null ? _inl9f9x4.ProgramItem.fromJson(data) : null) as T;
+    }
     if (t == _isc.getType<_iaukd4dh.CampoCompleto?>()) {
       return (data != null ? _iaukd4dh.CampoCompleto.fromJson(data) : null)
           as T;
@@ -772,6 +791,12 @@ class Protocol extends _isc.SerializationManager {
     if (t == List<_i1cpljdb.PortalModulo>) {
       return (data as List)
               .map((e) => deserialize<_i1cpljdb.PortalModulo>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i6bn16bk.PortalPrograma>) {
+      return (data as List)
+              .map((e) => deserialize<_i6bn16bk.PortalPrograma>(e))
               .toList()
           as T;
     }
@@ -958,6 +983,12 @@ class Protocol extends _isc.SerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_ic40fkjw.ProgramItem>) {
+      return (data as List)
+              .map((e) => deserialize<_ic40fkjw.ProgramItem>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_ihat2iqi.QuoteForm>) {
       return (data as List)
               .map((e) => deserialize<_ihat2iqi.QuoteForm>(e))
@@ -1053,6 +1084,8 @@ class Protocol extends _isc.SerializationManager {
       _imo4jhrw.ResumenPagos => 'ResumenPagos',
       _iky0dzqh.PortalEvent => 'PortalEvent',
       _ipilyohc.PortalLink => 'PortalLink',
+      _i6bn16bk.PortalPrograma => 'PortalPrograma',
+      _inl9f9x4.ProgramItem => 'ProgramItem',
       _iaukd4dh.CampoCompleto => 'CampoCompleto',
       _idg6cbvu.CategoriaCompleta => 'CategoriaCompleta',
       _ivyaz6rr.EstadoCotizacion => 'EstadoCotizacion',
@@ -1184,6 +1217,10 @@ class Protocol extends _isc.SerializationManager {
         return 'PortalEvent';
       case _ipilyohc.PortalLink():
         return 'PortalLink';
+      case _i6bn16bk.PortalPrograma():
+        return 'PortalPrograma';
+      case _inl9f9x4.ProgramItem():
+        return 'ProgramItem';
       case _iaukd4dh.CampoCompleto():
         return 'CampoCompleto';
       case _idg6cbvu.CategoriaCompleta():
@@ -1400,6 +1437,12 @@ class Protocol extends _isc.SerializationManager {
     }
     if (dataClassName == 'PortalLink') {
       return deserialize<_ipilyohc.PortalLink>(data['data']);
+    }
+    if (dataClassName == 'PortalPrograma') {
+      return deserialize<_i6bn16bk.PortalPrograma>(data['data']);
+    }
+    if (dataClassName == 'ProgramItem') {
+      return deserialize<_inl9f9x4.ProgramItem>(data['data']);
     }
     if (dataClassName == 'CampoCompleto') {
       return deserialize<_iaukd4dh.CampoCompleto>(data['data']);

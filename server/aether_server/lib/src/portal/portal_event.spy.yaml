@@ -27,3 +27,5 @@ fields:
   payments: List<PortalPago>
   ### Qué módulos están encendidos y cuáles en solo lectura.
   modules: List<PortalModulo>
+  ### Programa del día, por hora; vacío si el módulo está apagado.
+  program: List<PortalPrograma>
