@@ -7,6 +7,7 @@ import 'features/invitados/presentation/invitado_screen.dart';
 import 'features/panel/presentation/clientes_screen.dart';
 import 'features/panel/presentation/eventos_screen.dart';
 import 'features/panel/presentation/mas_screen.dart';
+import 'features/panel/presentation/nuevo_evento_screen.dart';
 import 'features/panel/presentation/seccion_pendiente_screen.dart';
 import 'features/panel/presentation/secciones.dart';
 import 'features/panel/presentation/shell_panel.dart';
@@ -66,6 +67,10 @@ GoRouter crearRouter({
           GoRoute(
             path: '/panel/eventos',
             builder: (context, state) => const EventosScreen(),
+          ),
+          GoRoute(
+            path: '/panel/eventos/nuevo',
+            builder: (context, state) => const NuevoEventoScreen(),
           ),
           GoRoute(
             path: '/panel/clientes',

@@ -20,3 +20,13 @@ final clientesProvider = FutureProvider.autoDispose
       (ref, busqueda) =>
           client.clientes.listar(busqueda.isEmpty ? null : busqueda),
     );
+
+/// Alta manual de un evento; los tests lo reemplazan por uno falso.
+final crearEventoProvider =
+    Provider<Future<EventSummary> Function(NuevoEvento)>(
+      (ref) => (datos) async {
+        final creado = await client.eventos.crear(datos);
+        ref.invalidate(eventosProvider);
+        return creado;
+      },
+    );

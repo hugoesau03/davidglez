@@ -10,6 +10,8 @@ const _tiposDeEvento = {
   'renta': 'Renta de mobiliario',
 };
 
+List<String> get tiposDeEvento => _tiposDeEvento.keys.toList();
+
 String etiquetaTipoEvento(String tipo) => _tiposDeEvento[tipo] ?? tipo;
 
 String etiquetaEstadoEvento(EstadoEvento estado) => switch (estado) {
