@@ -1,0 +1,284 @@
+import 'package:aether_client/aether_client.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../data/panel_providers.dart';
+
+/// Texto con un elemento por línea → lista sin vacíos.
+List<String> lineas(String texto) => [
+  for (final l in texto.split('\n'))
+    if (l.trim().isNotEmpty) l.trim(),
+];
+
+/// Preguntas frecuentes escritas como `Pregunta | Respuesta` por línea.
+({List<FaqItem> faq, String? error}) leerFaq(String texto) {
+  final faq = <FaqItem>[];
+  for (final l in lineas(texto)) {
+    final partes = l.split('|');
+    if (partes.length < 2 ||
+        partes.first.trim().isEmpty ||
+        partes.sublist(1).join('|').trim().isEmpty) {
+      return (faq: faq, error: 'Usa el formato: Pregunta | Respuesta ("$l").');
+    }
+    faq.add(
+      FaqItem(
+        question: partes.first.trim(),
+        answer: partes.sublist(1).join('|').trim(),
+      ),
+    );
+  }
+  return (faq: faq, error: null);
+}
+
+/// Precios y pagos (P24), plantillas (P23) y contenido de la página web (P21).
+class AjustesScreen extends ConsumerWidget {
+  const AjustesScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ajustes = ref.watch(ajustesProvider);
+    return Scaffold(
+      appBar: AppBar(title: const Text('Ajustes del planeador')),
+      body: ajustes.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (_, _) => Center(
+          child: TextButton(
+            onPressed: () => ref.invalidate(ajustesProvider),
+            child: const Text('No pudimos cargar los ajustes. Reintentar'),
+          ),
+        ),
+        data: (a) => FormularioAjustes(ajustes: a),
+      ),
+    );
+  }
+}
+
+class FormularioAjustes extends ConsumerStatefulWidget {
+  const FormularioAjustes({super.key, required this.ajustes});
+
+  final AjustesTenant ajustes;
+
+  @override
+  ConsumerState<FormularioAjustes> createState() => _FormularioAjustesState();
+}
+
+class _FormularioAjustesState extends ConsumerState<FormularioAjustes> {
+  late final _vigencia = TextEditingController(
+    text: '${widget.ajustes.quoteValidityDays}',
+  );
+  late final _metodos = TextEditingController(
+    text: widget.ajustes.paymentMethods.join('\n'),
+  );
+  late final _plan = TextEditingController(
+    text: widget.ajustes.paymentPlanTemplate.join(' / '),
+  );
+  late final _checklist = TextEditingController(
+    text: widget.ajustes.baseChecklist.join('\n'),
+  );
+  late final _titulo = TextEditingController(text: widget.ajustes.siteHeadline);
+  late final _subtitulo = TextEditingController(
+    text: widget.ajustes.siteSubheadline,
+  );
+  late final _whatsapp = TextEditingController(
+    text: widget.ajustes.siteWhatsapp,
+  );
+  late final _telefono = TextEditingController(text: widget.ajustes.sitePhone);
+  late final _correo = TextEditingController(text: widget.ajustes.siteEmail);
+  late final _direccion = TextEditingController(
+    text: widget.ajustes.siteAddress,
+  );
+  late final _instagram = TextEditingController(
+    text: widget.ajustes.siteInstagram,
+  );
+  late final _facebook = TextEditingController(
+    text: widget.ajustes.siteFacebook,
+  );
+  late final _eventos = TextEditingController(
+    text: widget.ajustes.siteEventsDone?.toString() ?? '',
+  );
+  late final _calificacion = TextEditingController(
+    text: widget.ajustes.siteRating?.toString() ?? '',
+  );
+  late final _faq = TextEditingController(
+    text: widget.ajustes.siteFaq
+        .map((f) => '${f.question} | ${f.answer}')
+        .join('\n'),
+  );
+  late bool _ivaIncluido = widget.ajustes.ivaIncluido;
+  bool _guardando = false;
+
+  @override
+  void dispose() {
+    for (final c in [
+      _vigencia,
+      _metodos,
+      _plan,
+      _checklist,
+      _titulo,
+      _subtitulo,
+      _whatsapp,
+      _telefono,
+      _correo,
+      _direccion,
+      _instagram,
+      _facebook,
+      _eventos,
+      _calificacion,
+      _faq,
+    ]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  String? _texto(TextEditingController c) =>
+      c.text.trim().isEmpty ? null : c.text.trim();
+
+  Future<void> _guardar() async {
+    final mensajes = ScaffoldMessenger.of(context);
+    final plan = [
+      for (final p in _plan.text.split(RegExp(r'[/,\s]+')))
+        if (p.isNotEmpty) int.tryParse(p) ?? -1,
+    ];
+    final faq = leerFaq(_faq.text);
+    final vigencia = int.tryParse(_vigencia.text.trim());
+    final calificacion = _calificacion.text.trim().isEmpty
+        ? null
+        : double.tryParse(_calificacion.text.trim().replaceAll(',', '.'));
+    final eventos = _eventos.text.trim().isEmpty
+        ? null
+        : int.tryParse(_eventos.text.trim());
+    String? error;
+    if (vigencia == null) error = 'La vigencia debe ser un número de días.';
+    if (plan.any((p) => p <= 0) || plan.fold<int>(0, (s, p) => s + p) != 100) {
+      error = 'El plan de pagos base debe sumar 100 % (ej. 30 / 35 / 35).';
+    }
+    error ??= faq.error;
+    if (_calificacion.text.trim().isNotEmpty && calificacion == null) {
+      error = 'La calificación no es un número.';
+    }
+    if (_eventos.text.trim().isNotEmpty && eventos == null) {
+      error = 'Los eventos realizados deben ser un número.';
+    }
+    if (error != null) {
+      mensajes.showSnackBar(SnackBar(content: Text(error)));
+      return;
+    }
+    setState(() => _guardando = true);
+    try {
+      await ref.read(guardarAjustesProvider)(
+        AjustesTenant(
+          ivaIncluido: _ivaIncluido,
+          quoteValidityDays: vigencia!,
+          paymentMethods: lineas(_metodos.text),
+          paymentPlanTemplate: plan,
+          baseChecklist: lineas(_checklist.text),
+          siteHeadline: _texto(_titulo),
+          siteSubheadline: _texto(_subtitulo),
+          siteWhatsapp: _texto(_whatsapp),
+          sitePhone: _texto(_telefono),
+          siteEmail: _texto(_correo),
+          siteAddress: _texto(_direccion),
+          siteInstagram: _texto(_instagram),
+          siteFacebook: _texto(_facebook),
+          siteEventsDone: eventos,
+          siteRating: calificacion,
+          siteFaq: faq.faq,
+        ),
+      );
+      mensajes.showSnackBar(const SnackBar(content: Text('Ajustes guardados')));
+    } on AetherException catch (e) {
+      mensajes.showSnackBar(SnackBar(content: Text(e.message)));
+    } on Object {
+      mensajes.showSnackBar(
+        const SnackBar(content: Text('No pudimos guardar los ajustes.')),
+      );
+    } finally {
+      if (mounted) setState(() => _guardando = false);
+    }
+  }
+
+  Widget _campo(
+    TextEditingController c,
+    String etiqueta, {
+    int lineas = 1,
+    TextInputType? teclado,
+  }) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: TextField(
+      controller: c,
+      minLines: lineas,
+      maxLines: lineas == 1 ? 1 : lineas + 3,
+      keyboardType: teclado,
+      decoration: InputDecoration(labelText: etiqueta),
+    ),
+  );
+
+  Widget _titulo2(String t) => Padding(
+    padding: const EdgeInsets.only(top: 16, bottom: 8),
+    child: Text(t, style: Theme.of(context).textTheme.titleMedium),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 640),
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            _titulo2('Precios y pagos'),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Precios con IVA incluido'),
+              value: _ivaIncluido,
+              onChanged: (v) => setState(() => _ivaIncluido = v),
+            ),
+            _campo(
+              _vigencia,
+              'Vigencia de las cotizaciones (días)',
+              teclado: TextInputType.number,
+            ),
+            _campo(_metodos, 'Métodos de pago (uno por línea)', lineas: 3),
+            _titulo2('Plantillas de evento'),
+            _campo(_plan, 'Plan de pagos base (porcentajes que sumen 100)'),
+            _campo(
+              _checklist,
+              'Pendientes que se crean en cada evento (uno por línea)',
+              lineas: 3,
+            ),
+            _titulo2('Página web'),
+            _campo(_titulo, 'Frase principal'),
+            _campo(_subtitulo, 'Subtítulo', lineas: 2),
+            _campo(_whatsapp, 'WhatsApp', teclado: TextInputType.phone),
+            _campo(_telefono, 'Teléfono', teclado: TextInputType.phone),
+            _campo(_correo, 'Correo', teclado: TextInputType.emailAddress),
+            _campo(_direccion, 'Dirección'),
+            _campo(_instagram, 'Instagram'),
+            _campo(_facebook, 'Facebook'),
+            _campo(
+              _eventos,
+              'Eventos realizados',
+              teclado: TextInputType.number,
+            ),
+            _campo(
+              _calificacion,
+              'Calificación (0 a 5)',
+              teclado: const TextInputType.numberWithOptions(decimal: true),
+            ),
+            _campo(
+              _faq,
+              'Preguntas frecuentes (Pregunta | Respuesta, una por línea)',
+              lineas: 4,
+            ),
+            const SizedBox(height: 8),
+            FilledButton(
+              onPressed: _guardando ? null : _guardar,
+              child: Text(_guardando ? 'Guardando…' : 'Guardar ajustes'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

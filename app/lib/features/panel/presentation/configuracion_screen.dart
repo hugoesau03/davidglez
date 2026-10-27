@@ -24,6 +24,11 @@ class ConfiguracionScreen extends ConsumerWidget {
         title: const Text('Configuración'),
         actions: [
           TextButton.icon(
+            onPressed: () => context.go('/panel/ajustes'),
+            icon: const Icon(Icons.tune),
+            label: const Text('Ajustes'),
+          ),
+          TextButton.icon(
             onPressed: () => context.go('/panel/reglas'),
             icon: const Icon(Icons.rule),
             label: const Text('Reglas de precio'),

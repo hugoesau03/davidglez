@@ -104,7 +104,19 @@ class SeccionPagos extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (r.payments.isEmpty)
-                    const ListTile(title: Text('Aún no hay plan de pagos.'))
+                    ListTile(
+                      title: const Text('Aún no hay plan de pagos.'),
+                      trailing: TextButton(
+                        onPressed: () => _intentar(
+                          context,
+                          () => ref
+                              .read(gestionPagosProvider)
+                              .generarPlanBase(eventoId),
+                          'No pudimos generar el plan.',
+                        ),
+                        child: const Text('Generar plan base'),
+                      ),
+                    )
                   else ...[
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),

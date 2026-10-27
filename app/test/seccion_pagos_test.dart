@@ -39,6 +39,11 @@ class _Falsa implements GestionPagos {
   Future<void> registrar(UuidValue e, UuidValue p, String m) async =>
       metodo = m;
 
+  bool plan = false;
+
+  @override
+  Future<void> generarPlanBase(UuidValue e) async => plan = true;
+
   @override
   Future<void> eliminar(UuidValue e, UuidValue p) async {}
 }
@@ -55,6 +60,17 @@ Widget _app(ResumenPagos resumen, {GestionPagos? gestion}) => ProviderScope(
 );
 
 void main() {
+  testWidgets('sin plan se puede generar el plan base', (tester) async {
+    final falsa = _Falsa();
+    await tester.pumpWidget(_app(_resumen([]), gestion: falsa));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Generar plan base'));
+    await tester.pumpAndSettle();
+
+    expect(falsa.plan, isTrue);
+  });
+
   testWidgets('sin plan explica que aún no hay', (tester) async {
     await tester.pumpWidget(_app(_resumen([])));
     await tester.pumpAndSettle();

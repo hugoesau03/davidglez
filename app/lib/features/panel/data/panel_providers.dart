@@ -229,6 +229,12 @@ class GestionPagos {
     _ref.invalidate(pagosProvider(eventoId));
   }
 
+  /// Crea el plan con la plantilla del planeador sobre la última cotización.
+  Future<void> generarPlanBase(UuidValue eventoId) async {
+    await client.pagos.generarPlanBase(eventoId);
+    _ref.invalidate(pagosProvider(eventoId));
+  }
+
   Future<void> registrar(
     UuidValue eventoId,
     UuidValue pagoId,
@@ -496,3 +502,14 @@ final guardarModuloProvider =
         ref.invalidate(modulosProvider(eventoId));
       },
     );
+
+final ajustesProvider = FutureProvider.autoDispose<AjustesTenant>(
+  (ref) => client.ajustes.obtener(),
+);
+
+final guardarAjustesProvider = Provider<Future<void> Function(AjustesTenant)>(
+  (ref) => (a) async {
+    await client.ajustes.guardar(a);
+    ref.invalidate(ajustesProvider);
+  },
+);

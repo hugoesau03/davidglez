@@ -6,6 +6,7 @@ import 'features/auth/presentation/login_screen.dart';
 import 'features/checkin/presentation/checkin_screen.dart';
 import 'features/invitados/presentation/invitado_screen.dart';
 import 'features/panel/presentation/agenda_screen.dart';
+import 'features/panel/presentation/ajustes_screen.dart';
 import 'features/panel/presentation/clientes_screen.dart';
 import 'features/panel/presentation/configuracion_screen.dart';
 import 'features/panel/presentation/evento_screen.dart';
@@ -42,6 +43,7 @@ const _rutasImplementadas = {
   '/panel/rentabilidad',
   '/panel/reglas',
   '/panel/usuarios',
+  '/panel/ajustes',
 };
 
 /// `/panel` exige sesión del equipo; quien ya tiene sesión no ve el login.
@@ -138,6 +140,10 @@ GoRouter crearRouter({
           GoRoute(
             path: '/panel/usuarios',
             builder: (context, state) => const UsuariosScreen(),
+          ),
+          GoRoute(
+            path: '/panel/ajustes',
+            builder: (context, state) => const AjustesScreen(),
           ),
           GoRoute(
             path: '/panel/reglas',
