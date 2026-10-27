@@ -17,6 +17,9 @@ googleIdp:
   - hasAccount:
 jwtRefresh:
   - refreshAccessToken:
+marca:
+  - obtener:
+  - guardar:
 clientes:
   - listar:
 dev:

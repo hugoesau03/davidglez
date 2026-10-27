@@ -13,6 +13,8 @@
 import 'dart:async' as _ida;
 import 'package:aether_client/src/protocol/announcements/announcement.dart'
     as _il1fg716;
+import 'package:aether_client/src/protocol/branding/marca_tenant.dart'
+    as _ig7v4npr;
 import 'package:aether_client/src/protocol/clients/cliente_resumen.dart'
     as _itdv92bm;
 import 'package:aether_client/src/protocol/events/estado_evento.dart'
@@ -365,6 +367,30 @@ class EndpointJwtRefresh extends _iacc.EndpointRefreshJwtTokens {
         'refreshAccessToken',
         {'refreshToken': refreshToken},
         authenticated: false,
+      );
+}
+
+/// Marca del planeador (ver CLAUDE.md sección 10). Solo el admin la edita; el
+/// tenant sale siempre de la sesión.
+/// {@category Endpoint}
+class EndpointMarca extends _isc.EndpointRef {
+  EndpointMarca(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'marca';
+
+  _ida.Future<_ig7v4npr.MarcaTenant> obtener() =>
+      caller.callServerEndpoint<_ig7v4npr.MarcaTenant>(
+        'marca',
+        'obtener',
+        {},
+      );
+
+  _ida.Future<_ig7v4npr.MarcaTenant> guardar(_ig7v4npr.MarcaTenant marca) =>
+      caller.callServerEndpoint<_ig7v4npr.MarcaTenant>(
+        'marca',
+        'guardar',
+        {'marca': marca},
       );
 }
 
@@ -822,6 +848,7 @@ class Client extends _isc.ServerpodClientShared {
     emailIdp = EndpointEmailIdp(this);
     googleIdp = EndpointGoogleIdp(this);
     jwtRefresh = EndpointJwtRefresh(this);
+    marca = EndpointMarca(this);
     clientes = EndpointClientes(this);
     dev = EndpointDev(this);
     eventos = EndpointEventos(this);
@@ -843,6 +870,8 @@ class Client extends _isc.ServerpodClientShared {
   late final EndpointGoogleIdp googleIdp;
 
   late final EndpointJwtRefresh jwtRefresh;
+
+  late final EndpointMarca marca;
 
   late final EndpointClientes clientes;
 
@@ -874,6 +903,7 @@ class Client extends _isc.ServerpodClientShared {
     'emailIdp': emailIdp,
     'googleIdp': googleIdp,
     'jwtRefresh': jwtRefresh,
+    'marca': marca,
     'clientes': clientes,
     'dev': dev,
     'eventos': eventos,

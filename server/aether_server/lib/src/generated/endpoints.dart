@@ -10,6 +10,8 @@
 // ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:aether_server/src/generated/branding/marca_tenant.dart'
+    as _is4psour;
 import 'package:aether_server/src/generated/events/estado_evento.dart'
     as _id1ioi0p;
 import 'package:aether_server/src/generated/events/nuevo_evento.dart'
@@ -26,6 +28,7 @@ import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _iais;
 import '../announcements/avisos_endpoint.dart' as _ijte99fn;
 import '../auth/auth_endpoints.dart' as _iv2b7hcx;
+import '../branding/marca_endpoint.dart' as _ihdpdos9;
 import '../clients/clientes_endpoint.dart' as _i51p46jk;
 import '../dev/dev_endpoint.dart' as _ifx9z153;
 import '../events/eventos_endpoint.dart' as _i2ft9i3g;
@@ -64,6 +67,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'jwtRefresh',
+          null,
+        ),
+      'marca': _ihdpdos9.MarcaEndpoint()
+        ..initialize(
+          server,
+          'marca',
           null,
         ),
       'clientes': _i51p46jk.ClientesEndpoint()
@@ -483,6 +492,41 @@ class Endpoints extends _is.EndpointDispatch {
                         session,
                         refreshToken: params['refreshToken'],
                       ),
+        ),
+      },
+    );
+    connectors['marca'] = _is.EndpointConnector(
+      name: 'marca',
+      endpoint: endpoints['marca']!,
+      methodConnectors: {
+        'obtener': _is.MethodConnector(
+          name: 'obtener',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['marca'] as _ihdpdos9.MarcaEndpoint)
+                  .obtener(session),
+        ),
+        'guardar': _is.MethodConnector(
+          name: 'guardar',
+          params: {
+            'marca': _is.ParameterDescription(
+              name: 'marca',
+              type: _is.getType<_is4psour.MarcaTenant>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['marca'] as _ihdpdos9.MarcaEndpoint).guardar(
+                    session,
+                    params['marca'],
+                  ),
         ),
       },
     );

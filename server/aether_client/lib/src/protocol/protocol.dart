@@ -26,6 +26,7 @@ import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'announcements/announcement.dart' as _inas0diz;
 import 'announcements/portal_aviso.dart' as _ihg11vp8;
 import 'audit/audit_log.dart' as _irpmza1e;
+import 'branding/marca_tenant.dart' as _indhdyzv;
 import 'clients/cliente_resumen.dart' as _ifjmp15z;
 import 'clients/event_client.dart' as _iq85vlc4;
 import 'common/aether_exception.dart' as _ivercdij;
@@ -67,6 +68,7 @@ import 'users/role.dart' as _ii2q487v;
 export 'announcements/announcement.dart';
 export 'announcements/portal_aviso.dart';
 export 'audit/audit_log.dart';
+export 'branding/marca_tenant.dart';
 export 'clients/cliente_resumen.dart';
 export 'clients/event_client.dart';
 export 'common/aether_exception.dart';
@@ -149,6 +151,9 @@ class Protocol extends _isc.SerializationManager {
     }
     if (t == _irpmza1e.AuditLog) {
       return _irpmza1e.AuditLog.fromJson(data) as T;
+    }
+    if (t == _indhdyzv.MarcaTenant) {
+      return _indhdyzv.MarcaTenant.fromJson(data) as T;
     }
     if (t == _ifjmp15z.ClienteResumen) {
       return _ifjmp15z.ClienteResumen.fromJson(data) as T;
@@ -272,6 +277,9 @@ class Protocol extends _isc.SerializationManager {
     }
     if (t == _isc.getType<_irpmza1e.AuditLog?>()) {
       return (data != null ? _irpmza1e.AuditLog.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_indhdyzv.MarcaTenant?>()) {
+      return (data != null ? _indhdyzv.MarcaTenant.fromJson(data) : null) as T;
     }
     if (t == _isc.getType<_ifjmp15z.ClienteResumen?>()) {
       return (data != null ? _ifjmp15z.ClienteResumen.fromJson(data) : null)
@@ -538,6 +546,7 @@ class Protocol extends _isc.SerializationManager {
       _inas0diz.Announcement => 'Announcement',
       _ihg11vp8.PortalAviso => 'PortalAviso',
       _irpmza1e.AuditLog => 'AuditLog',
+      _indhdyzv.MarcaTenant => 'MarcaTenant',
       _ifjmp15z.ClienteResumen => 'ClienteResumen',
       _iq85vlc4.EventClient => 'EventClient',
       _ivercdij.AetherException => 'AetherException',
@@ -596,6 +605,8 @@ class Protocol extends _isc.SerializationManager {
         return 'PortalAviso';
       case _irpmza1e.AuditLog():
         return 'AuditLog';
+      case _indhdyzv.MarcaTenant():
+        return 'MarcaTenant';
       case _ifjmp15z.ClienteResumen():
         return 'ClienteResumen';
       case _iq85vlc4.EventClient():
@@ -702,6 +713,9 @@ class Protocol extends _isc.SerializationManager {
     }
     if (dataClassName == 'AuditLog') {
       return deserialize<_irpmza1e.AuditLog>(data['data']);
+    }
+    if (dataClassName == 'MarcaTenant') {
+      return deserialize<_indhdyzv.MarcaTenant>(data['data']);
     }
     if (dataClassName == 'ClienteResumen') {
       return deserialize<_ifjmp15z.ClienteResumen>(data['data']);

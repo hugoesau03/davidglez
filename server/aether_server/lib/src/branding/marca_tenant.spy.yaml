@@ -1,0 +1,11 @@
+### Marca del planeador que edita el admin en Configuración → Mi marca (P20).
+class: MarcaTenant
+
+fields:
+  name: String
+  ### Subdominio del link de registro; solo lectura.
+  subdomain: String
+  logoUrl: String?
+  ### "#RRGGBB"; nulo usa los colores de Aether.
+  primaryColor: String?
+  secondaryColor: String?
