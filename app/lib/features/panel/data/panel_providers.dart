@@ -121,3 +121,64 @@ final guardarMarcaProvider =
         return guardada;
       },
     );
+
+final formulariosProvider = FutureProvider.autoDispose<List<QuoteForm>>(
+  (ref) => client.formularios.listar(),
+);
+
+final formularioProvider = FutureProvider.autoDispose
+    .family<FormularioCompleto, UuidValue>(
+      (ref, id) => client.formularios.obtener(id),
+    );
+
+/// Crea un formulario de cotización; los tests lo reemplazan por uno falso.
+final crearFormularioProvider =
+    Provider<Future<QuoteForm> Function(String, List<String>)>(
+      (ref) => (nombre, tipos) async {
+        final form = await client.formularios.crear(nombre, tipos);
+        ref.invalidate(formulariosProvider);
+        return form;
+      },
+    );
+
+/// Operaciones del editor (P14). Todas recargan el formulario abierto.
+class EditorFormulario {
+  EditorFormulario(this._ref);
+
+  final Ref _ref;
+
+  void _recargar() {
+    _ref.invalidate(formularioProvider);
+    _ref.invalidate(formulariosProvider);
+  }
+
+  Future<void> guardarFormulario(QuoteForm form) async {
+    await client.formularios.guardarFormulario(form);
+    _recargar();
+  }
+
+  Future<void> guardarCategoria(QuoteCategory categoria) async {
+    await client.formularios.guardarCategoria(categoria);
+    _recargar();
+  }
+
+  Future<void> guardarCampo(QuoteField campo) async {
+    await client.formularios.guardarCampo(campo);
+    _recargar();
+  }
+
+  Future<void> eliminarCampo(UuidValue id) async {
+    await client.formularios.eliminarCampo(id);
+    _recargar();
+  }
+
+  Future<void> guardarOpcion(QuoteOption opcion) async {
+    await client.formularios.guardarOpcion(opcion);
+    _recargar();
+  }
+}
+
+/// El editor como proveedor para poder reemplazarlo en pruebas.
+final editorFormularioProvider = Provider<EditorFormulario>(
+  EditorFormulario.new,
+);

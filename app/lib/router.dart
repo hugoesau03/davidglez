@@ -9,6 +9,8 @@ import 'features/panel/presentation/clientes_screen.dart';
 import 'features/panel/presentation/configuracion_screen.dart';
 import 'features/panel/presentation/evento_screen.dart';
 import 'features/panel/presentation/eventos_screen.dart';
+import 'features/panel/presentation/formulario_editor_screen.dart';
+import 'features/panel/presentation/formularios_screen.dart';
 import 'features/panel/presentation/mas_screen.dart';
 import 'features/panel/presentation/nuevo_evento_screen.dart';
 import 'features/panel/presentation/seccion_pendiente_screen.dart';
@@ -23,6 +25,10 @@ import 'shared/home_screen.dart';
 /// como links directos en web y como deep links en nativo (ver CLAUDE.md
 /// secciones 3 y 10).
 ///
+/// Secciones del panel que ya tienen su pantalla; el resto muestra el aviso
+/// de "pendiente".
+const _rutasImplementadas = {'/panel/configuracion', '/panel/formularios'};
+
 /// `/panel` exige sesión del equipo; quien ya tiene sesión no ve el login.
 String? redireccionPorSesion(String ruta, bool autenticado) {
   if (ruta.startsWith('/panel') && !autenticado) return '/login';
@@ -97,8 +103,18 @@ GoRouter crearRouter({
             path: '/panel/configuracion',
             builder: (context, state) => const ConfiguracionScreen(),
           ),
+          GoRoute(
+            path: '/panel/formularios',
+            builder: (context, state) => const FormulariosScreen(),
+          ),
+          GoRoute(
+            path: '/panel/formularios/:id',
+            builder: (context, state) => FormularioEditorScreen(
+              formId: UuidValue.fromString(state.pathParameters['id']!),
+            ),
+          ),
           for (final s in seccionesPanel.skip(3))
-            if (s.ruta != '/panel/configuracion')
+            if (!_rutasImplementadas.contains(s.ruta))
               GoRoute(
                 path: s.ruta,
                 builder: (context, state) =>
