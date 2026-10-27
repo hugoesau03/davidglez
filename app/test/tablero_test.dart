@@ -6,22 +6,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui/ui.dart';
 
-Widget _app(TableroResumen resumen) => ProviderScope(
-  overrides: [
-    yoProvider.overrideWith(
-      (ref) async => AppUser(
-        email: 'alex@demo.mx',
-        name: 'Alex Torres',
-        role: Role.adminPlaneador,
+Widget _app(TableroResumen resumen, {List<CitaInfo> citas = const []}) =>
+    ProviderScope(
+      overrides: [
+        yoProvider.overrideWith(
+          (ref) async => AppUser(
+            email: 'alex@demo.mx',
+            name: 'Alex Torres',
+            role: Role.adminPlaneador,
+          ),
+        ),
+        tableroProvider.overrideWith((ref) async => resumen),
+        citasProvider.overrideWith((ref, r) async => citas),
+      ],
+      child: MaterialApp(
+        theme: temaAether(brillo: Brightness.dark, familiaFuente: null),
+        home: const Scaffold(body: TableroScreen()),
       ),
-    ),
-    tableroProvider.overrideWith((ref) async => resumen),
-  ],
-  child: MaterialApp(
-    theme: temaAether(brillo: Brightness.dark, familiaFuente: null),
-    home: const Scaffold(body: TableroScreen()),
-  ),
-);
+    );
 
 TableroResumen _resumen({
   int? ingresos,
@@ -104,5 +106,31 @@ void main() {
     expect(find.text('Por aprobar'), findsOneWidget);
     expect(find.text('Pagos vencidos'), findsOneWidget);
     expect(find.text(r'$5,000'), findsWidgets);
+  });
+
+  testWidgets('muestra las citas de hoy y mañana', (tester) async {
+    final hoy = DateTime.now();
+    final id = UuidValue.fromString('01a1662e-18a6-7d46-ab6f-34358e4a0337');
+    await tester.pumpWidget(
+      _app(
+        _resumen(ingresos: 100),
+        citas: [
+          CitaInfo(
+            appointment: Appointment(
+              id: id,
+              tenantId: id,
+              type: TipoCita.visita,
+              title: 'Salón',
+              startsAt: DateTime(hoy.year, hoy.month, hoy.day, 17),
+            ),
+            clientName: 'Ana López',
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Citas de hoy y mañana'), findsOneWidget);
+    expect(find.text('Visita · Ana López'), findsOneWidget);
   });
 }

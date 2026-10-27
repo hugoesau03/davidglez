@@ -7,6 +7,7 @@ import 'package:ui/ui.dart';
 
 import '../../../shared/servidor.dart';
 import '../data/panel_providers.dart';
+import 'agenda_screen.dart' show etiquetaTipoCita, horaTexto;
 import 'etiquetas_evento.dart';
 
 /// Tablero del planeador: saludo, indicadores y próximos eventos.
@@ -152,6 +153,8 @@ class _ContenidoTablero extends StatelessWidget {
         _Cuadricula(hijos: indicadores),
         const SizedBox(height: 20),
         _ProximosEventos(eventos: resumen.upcoming),
+        const SizedBox(height: 20),
+        const CitasProximas(),
       ],
     );
   }
@@ -346,6 +349,62 @@ class _ErrorTablero extends StatelessWidget {
         const SizedBox(height: 8),
         TextButton(onPressed: onReintentar, child: const Text('Reintentar')),
       ],
+    );
+  }
+}
+
+/// Citas de hoy y de mañana, para verlas sin entrar a la agenda.
+class CitasProximas extends ConsumerWidget {
+  const CitasProximas({super.key, this.hoy});
+
+  /// Solo para pruebas.
+  final DateTime? hoy;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ahora = hoy ?? DateTime.now();
+    final inicio = DateTime(ahora.year, ahora.month, ahora.day);
+    final citas = ref.watch(
+      citasProvider((
+        desde: inicio,
+        hasta: DateTime(inicio.year, inicio.month, inicio.day + 2),
+      )),
+    );
+    final lista = [
+      for (final c in citas.value ?? const <CitaInfo>[])
+        if (c.appointment.status != EstadoCita.cancelada) c,
+    ];
+    if (lista.isEmpty) return const SizedBox.shrink();
+    final manana = DateTime(inicio.year, inicio.month, inicio.day + 1);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ListTile(
+              title: Text(
+                'Citas de hoy y mañana',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
+            for (final c in lista)
+              ListTile(
+                dense: true,
+                leading: Text(
+                  c.appointment.startsAt.toLocal().isBefore(manana)
+                      ? 'Hoy'
+                      : 'Mañana',
+                ),
+                title: Text(
+                  '${etiquetaTipoCita(c.appointment.type)} · '
+                  '${c.clientName ?? c.appointment.title}',
+                ),
+                subtitle: Text(horaTexto(c.appointment.startsAt.toLocal())),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

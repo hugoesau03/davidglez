@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/panel_providers.dart';
 import 'calendario_eventos.dart' show mesesDelAnio;
+import 'etiquetas_evento.dart';
 
 String etiquetaTipoCita(TipoCita t) => switch (t) {
   TipoCita.visita => 'Visita',
@@ -20,10 +21,65 @@ String etiquetaEstadoCita(EstadoCita e) => switch (e) {
   EstadoCita.cancelada => 'Cancelada',
 };
 
+String etiquetaConfirmacion(ConfirmacionCita c) => switch (c) {
+  ConfirmacionCita.sinConfirmar => 'WhatsApp: sin confirmar',
+  ConfirmacionCita.enviada => 'WhatsApp: enviada',
+  ConfirmacionCita.recordatorioEnviado => 'WhatsApp: recordatorio enviado',
+  ConfirmacionCita.confirmada => 'WhatsApp: confirmada',
+  ConfirmacionCita.reagendar => 'WhatsApp: pidió reagendar',
+};
+
 String horaTexto(DateTime t) =>
     '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
-/// Agenda mensual de citas: visitas, degustaciones, pruebas y juntas.
+enum VistaAgenda { dia, semana, lista }
+
+/// Rango [desde, hasta) de la vista en torno a [ancla] (hora local). La
+/// semana empieza en lunes y la lista cubre el mes.
+RangoAgenda rangoDeAgenda(VistaAgenda vista, DateTime ancla) {
+  final dia = DateTime(ancla.year, ancla.month, ancla.day);
+  return switch (vista) {
+    VistaAgenda.dia => (
+      desde: dia,
+      hasta: DateTime(dia.year, dia.month, dia.day + 1),
+    ),
+    VistaAgenda.semana => () {
+      final lunes = DateTime(dia.year, dia.month, dia.day - (dia.weekday - 1));
+      return (
+        desde: lunes,
+        hasta: DateTime(lunes.year, lunes.month, lunes.day + 7),
+      );
+    }(),
+    VistaAgenda.lista => (
+      desde: DateTime(dia.year, dia.month),
+      hasta: DateTime(dia.year, dia.month + 1),
+    ),
+  };
+}
+
+DateTime moverAncla(VistaAgenda vista, DateTime ancla, int pasos) =>
+    switch (vista) {
+      VistaAgenda.dia => DateTime(ancla.year, ancla.month, ancla.day + pasos),
+      VistaAgenda.semana => DateTime(
+        ancla.year,
+        ancla.month,
+        ancla.day + 7 * pasos,
+      ),
+      VistaAgenda.lista => DateTime(ancla.year, ancla.month + pasos),
+    };
+
+String tituloDeRango(VistaAgenda vista, RangoAgenda r) => switch (vista) {
+  VistaAgenda.dia =>
+    '${r.desde.day} ${mesesDelAnio[r.desde.month - 1]} ${r.desde.year}',
+  VistaAgenda.semana =>
+    '${r.desde.day} ${mesesDelAnio[r.desde.month - 1]} – '
+        '${r.hasta.subtract(const Duration(days: 1)).day} '
+        '${mesesDelAnio[r.hasta.subtract(const Duration(days: 1)).month - 1]}',
+  VistaAgenda.lista => '${mesesDelAnio[r.desde.month - 1]} ${r.desde.year}',
+};
+
+/// Agenda de citas: visitas, degustaciones, pruebas y juntas, en vista de
+/// día, semana o lista (P17).
 class AgendaScreen extends ConsumerStatefulWidget {
   const AgendaScreen({super.key, this.hoy});
 
@@ -35,17 +91,8 @@ class AgendaScreen extends ConsumerStatefulWidget {
 }
 
 class _AgendaScreenState extends ConsumerState<AgendaScreen> {
-  late DateTime _mes;
-
-  @override
-  void initState() {
-    super.initState();
-    final hoy = widget.hoy ?? DateTime.now();
-    _mes = DateTime(hoy.year, hoy.month);
-  }
-
-  void _mover(int meses) =>
-      setState(() => _mes = DateTime(_mes.year, _mes.month + meses));
+  late DateTime _ancla = widget.hoy ?? DateTime.now();
+  VistaAgenda _vista = VistaAgenda.lista;
 
   Future<void> _intentar(Future<void> Function() accion, String falla) async {
     final mensajes = ScaffoldMessenger.of(context);
@@ -59,42 +106,130 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
   }
 
   Future<void> _nueva() async {
-    final datos = await showDialog<_DatosCita>(
+    final admin = ref.read(yoProvider).value?.role == Role.adminPlaneador;
+    final datos = await showDialog<DatosCita>(
       context: context,
-      builder: (_) => _DialogoCita(mes: _mes),
+      builder: (_) => DialogoCita(
+        base: _ancla,
+        eventos: ref.read(eventosProvider).value ?? const [],
+        equipo: admin ? (ref.read(equipoProvider).value ?? const []) : const [],
+      ),
     );
     if (datos == null || !mounted) return;
     await _intentar(
       () => ref
           .read(gestionCitasProvider)
           .crear(
-            datos.tipo,
+            datos.tipo!,
             datos.titulo,
             datos.inicio,
             datos.minutos,
             datos.lugar,
+            eventoId: datos.eventoId,
+            responsableId: datos.responsableId,
           ),
       'No pudimos agendar la cita.',
     );
   }
 
+  Future<void> _mover(Appointment c) async {
+    final datos = await showDialog<DatosCita>(
+      context: context,
+      builder: (_) => DialogoCita(base: c.startsAt.toLocal(), existente: c),
+    );
+    if (datos == null || !mounted) return;
+    await _intentar(
+      () => ref
+          .read(gestionCitasProvider)
+          .reagendar(c.id!, datos.inicio, datos.minutos, datos.lugar),
+      'No pudimos mover la cita.',
+    );
+  }
+
+  Widget _tarjeta(CitaInfo info) {
+    final c = info.appointment;
+    final gestion = ref.read(gestionCitasProvider);
+    final cancelada = c.status == EstadoCita.cancelada;
+    final quien = [
+      if (info.clientName != null) info.clientName!,
+      if (info.responsibleName != null) 'con ${info.responsibleName}',
+    ].join(' · ');
+    return Card(
+      child: ListTile(
+        leading: Text(
+          '${c.startsAt.toLocal().day}',
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+        title: Text(
+          '${etiquetaTipoCita(c.type)} · ${c.title}',
+          style: cancelada
+              ? const TextStyle(decoration: TextDecoration.lineThrough)
+              : null,
+        ),
+        isThreeLine: true,
+        subtitle: Text(
+          '${horaTexto(c.startsAt.toLocal())} · ${c.durationMinutes} min'
+          '${c.place == null ? '' : ' · ${c.place}'} · '
+          '${etiquetaEstadoCita(c.status)}\n'
+          '${quien.isEmpty ? '' : '$quien\n'}'
+          '${etiquetaConfirmacion(c.confirmation)}',
+        ),
+        trailing: PopupMenuButton<Object>(
+          tooltip: 'Acciones de la cita',
+          onSelected: (v) => _intentar(() async {
+            if (v is EstadoCita) {
+              await gestion.cambiarEstado(c.id!, v);
+            } else if (v == 'mover') {
+              await _mover(c);
+            } else if (v == 'reenviar') {
+              await gestion.reenviarConfirmacion(c.id!);
+            } else {
+              await gestion.eliminar(c.id!);
+            }
+          }, 'No pudimos actualizar la cita.'),
+          itemBuilder: (_) => [
+            const PopupMenuItem(value: 'mover', child: Text('Mover')),
+            if (info.clientName != null)
+              const PopupMenuItem(
+                value: 'reenviar',
+                child: Text('Reenviar confirmación'),
+              ),
+            for (final e in EstadoCita.values)
+              if (e != c.status)
+                PopupMenuItem(
+                  value: e,
+                  child: Text(
+                    e == EstadoCita.cancelada
+                        ? 'Cancelar cita'
+                        : 'Marcar ${etiquetaEstadoCita(e)}',
+                  ),
+                ),
+            const PopupMenuItem(value: 'eliminar', child: Text('Eliminar')),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final citas = ref.watch(citasProvider(_mes));
-    final gestion = ref.read(gestionCitasProvider);
+    final rango = rangoDeAgenda(_vista, _ancla);
+    final citas = ref.watch(citasProvider(rango));
     return Scaffold(
       appBar: AppBar(
         title: const Text('Agenda'),
         actions: [
           IconButton(
-            tooltip: 'Mes anterior',
-            onPressed: () => _mover(-1),
+            tooltip: 'Anterior',
+            onPressed: () =>
+                setState(() => _ancla = moverAncla(_vista, _ancla, -1)),
             icon: const Icon(Icons.chevron_left),
           ),
-          Center(child: Text('${mesesDelAnio[_mes.month - 1]} ${_mes.year}')),
+          Center(child: Text(tituloDeRango(_vista, rango))),
           IconButton(
-            tooltip: 'Mes siguiente',
-            onPressed: () => _mover(1),
+            tooltip: 'Siguiente',
+            onPressed: () =>
+                setState(() => _ancla = moverAncla(_vista, _ancla, 1)),
             icon: const Icon(Icons.chevron_right),
           ),
         ],
@@ -104,99 +239,100 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
         icon: const Icon(Icons.add),
         label: const Text('Nueva cita'),
       ),
-      body: citas.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => Center(
-          child: TextButton(
-            onPressed: () => ref.invalidate(citasProvider(_mes)),
-            child: const Text('No pudimos cargar la agenda. Reintentar'),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(8),
+            child: SegmentedButton<VistaAgenda>(
+              segments: const [
+                ButtonSegment(value: VistaAgenda.dia, label: Text('Día')),
+                ButtonSegment(value: VistaAgenda.semana, label: Text('Semana')),
+                ButtonSegment(value: VistaAgenda.lista, label: Text('Lista')),
+              ],
+              selected: {_vista},
+              onSelectionChanged: (v) => setState(() => _vista = v.first),
+            ),
           ),
-        ),
-        data: (lista) {
-          if (lista.isEmpty) {
-            return const Center(child: Text('No hay citas este mes.'));
-          }
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-            children: [
-              for (final c in lista)
-                Card(
-                  child: ListTile(
-                    leading: Text(
-                      '${c.startsAt.toLocal().day}',
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                    title: Text(
-                      '${etiquetaTipoCita(c.type)} · ${c.title}',
-                      style: c.status == EstadoCita.cancelada
-                          ? const TextStyle(
-                              decoration: TextDecoration.lineThrough,
-                            )
-                          : null,
-                    ),
-                    subtitle: Text(
-                      '${horaTexto(c.startsAt.toLocal())} · '
-                      '${c.durationMinutes} min'
-                      '${c.place == null ? '' : ' · ${c.place}'} · '
-                      '${etiquetaEstadoCita(c.status)}',
-                    ),
-                    trailing: PopupMenuButton<Object>(
-                      tooltip: 'Acciones de la cita',
-                      onSelected: (v) => _intentar(
-                        () => v is EstadoCita
-                            ? gestion.cambiarEstado(c.id!, v)
-                            : gestion.eliminar(c.id!),
-                        'No pudimos actualizar la cita.',
-                      ),
-                      itemBuilder: (_) => [
-                        for (final e in EstadoCita.values)
-                          if (e != c.status)
-                            PopupMenuItem(
-                              value: e,
-                              child: Text('Marcar ${etiquetaEstadoCita(e)}'),
-                            ),
-                        const PopupMenuItem(
-                          value: 'eliminar',
-                          child: Text('Eliminar'),
-                        ),
-                      ],
-                    ),
-                  ),
+          Expanded(
+            child: citas.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (_, _) => Center(
+                child: TextButton(
+                  onPressed: () => ref.invalidate(citasProvider(rango)),
+                  child: const Text('No pudimos cargar la agenda. Reintentar'),
                 ),
-            ],
-          );
-        },
+              ),
+              data: (lista) => lista.isEmpty
+                  ? Center(
+                      child: Text(
+                        _vista == VistaAgenda.lista
+                            ? 'No hay citas este mes.'
+                            : 'No hay citas en este periodo.',
+                      ),
+                    )
+                  : ListView(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+                      children: [for (final c in lista) _tarjeta(c)],
+                    ),
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-class _DatosCita {
-  _DatosCita(this.tipo, this.titulo, this.inicio, this.minutos, this.lugar);
+class DatosCita {
+  DatosCita({
+    required this.tipo,
+    required this.titulo,
+    required this.inicio,
+    required this.minutos,
+    required this.lugar,
+    this.eventoId,
+    this.responsableId,
+  });
 
-  final TipoCita tipo;
+  final TipoCita? tipo;
   final String titulo;
   final DateTime inicio;
   final int minutos;
   final String? lugar;
+  final UuidValue? eventoId;
+  final UuidValue? responsableId;
 }
 
-class _DialogoCita extends StatefulWidget {
-  const _DialogoCita({required this.mes});
+/// Alta de una cita o, con [existente], para moverla (solo fecha, hora,
+/// duración y lugar).
+class DialogoCita extends StatefulWidget {
+  const DialogoCita({
+    super.key,
+    required this.base,
+    this.existente,
+    this.eventos = const [],
+    this.equipo = const [],
+  });
 
-  final DateTime mes;
+  final DateTime base;
+  final Appointment? existente;
+  final List<EventSummary> eventos;
+  final List<AppUser> equipo;
 
   @override
-  State<_DialogoCita> createState() => _DialogoCitaState();
+  State<DialogoCita> createState() => _DialogoCitaState();
 }
 
-class _DialogoCitaState extends State<_DialogoCita> {
-  final _titulo = TextEditingController();
-  final _lugar = TextEditingController();
-  TipoCita _tipo = TipoCita.visita;
-  DateTime? _fecha;
-  TimeOfDay _hora = const TimeOfDay(hour: 12, minute: 0);
-  int _minutos = 60;
+class _DialogoCitaState extends State<DialogoCita> {
+  late final _titulo = TextEditingController(text: widget.existente?.title);
+  late final _lugar = TextEditingController(text: widget.existente?.place);
+  late TipoCita _tipo = widget.existente?.type ?? TipoCita.visita;
+  late DateTime? _fecha = widget.existente?.startsAt.toLocal();
+  late TimeOfDay _hora = widget.existente == null
+      ? const TimeOfDay(hour: 12, minute: 0)
+      : TimeOfDay.fromDateTime(widget.existente!.startsAt.toLocal());
+  late int _minutos = widget.existente?.durationMinutes ?? 60;
+  UuidValue? _evento;
+  UuidValue? _responsable;
 
   @override
   void dispose() {
@@ -208,9 +344,9 @@ class _DialogoCitaState extends State<_DialogoCita> {
   Future<void> _elegirFecha() async {
     final elegida = await showDatePicker(
       context: context,
-      initialDate: _fecha ?? widget.mes,
-      firstDate: DateTime(widget.mes.year - 1),
-      lastDate: DateTime(widget.mes.year + 5),
+      initialDate: _fecha ?? widget.base,
+      firstDate: DateTime(widget.base.year - 1),
+      lastDate: DateTime(widget.base.year + 5),
     );
     if (elegida != null) setState(() => _fecha = elegida);
   }
@@ -222,28 +358,74 @@ class _DialogoCitaState extends State<_DialogoCita> {
 
   @override
   Widget build(BuildContext context) {
+    final mover = widget.existente != null;
     final valido = _titulo.text.trim().isNotEmpty && _fecha != null;
     return AlertDialog(
-      title: const Text('Nueva cita'),
+      title: Text(mover ? 'Mover cita' : 'Nueva cita'),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            DropdownButtonFormField<TipoCita>(
-              initialValue: _tipo,
-              decoration: const InputDecoration(labelText: 'Tipo'),
-              items: [
-                for (final t in TipoCita.values)
-                  DropdownMenuItem(value: t, child: Text(etiquetaTipoCita(t))),
+            if (!mover) ...[
+              DropdownButtonFormField<TipoCita>(
+                initialValue: _tipo,
+                decoration: const InputDecoration(labelText: 'Tipo'),
+                items: [
+                  for (final t in TipoCita.values)
+                    DropdownMenuItem(
+                      value: t,
+                      child: Text(etiquetaTipoCita(t)),
+                    ),
+                ],
+                onChanged: (v) => setState(() => _tipo = v ?? _tipo),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _titulo,
+                decoration: const InputDecoration(labelText: 'Motivo'),
+                onChanged: (_) => setState(() {}),
+              ),
+              if (widget.eventos.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                DropdownButtonFormField<UuidValue?>(
+                  initialValue: _evento,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Cliente / evento (opcional)',
+                  ),
+                  items: [
+                    const DropdownMenuItem(value: null, child: Text('Ninguno')),
+                    for (final e in widget.eventos)
+                      DropdownMenuItem(
+                        value: e.id,
+                        child: Text(
+                          '${e.clientName} · ${etiquetaTipoEvento(e.type)}',
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                  ],
+                  onChanged: (v) => setState(() => _evento = v),
+                ),
               ],
-              onChanged: (v) => setState(() => _tipo = v ?? _tipo),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _titulo,
-              decoration: const InputDecoration(labelText: 'Motivo'),
-              onChanged: (_) => setState(() {}),
-            ),
+              if (widget.equipo.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                DropdownButtonFormField<UuidValue?>(
+                  initialValue: _responsable,
+                  decoration: const InputDecoration(labelText: 'Responsable'),
+                  items: [
+                    const DropdownMenuItem(value: null, child: Text('Yo')),
+                    for (final u in widget.equipo)
+                      DropdownMenuItem(value: u.id, child: Text(u.name)),
+                  ],
+                  onChanged: (v) => setState(() => _responsable = v),
+                ),
+              ],
+            ] else
+              TextField(
+                controller: _titulo,
+                enabled: false,
+                decoration: const InputDecoration(labelText: 'Motivo'),
+              ),
             const SizedBox(height: 12),
             TextField(
               controller: _lugar,
@@ -296,22 +478,26 @@ class _DialogoCitaState extends State<_DialogoCita> {
           onPressed: valido
               ? () => Navigator.pop(
                   context,
-                  _DatosCita(
-                    _tipo,
-                    _titulo.text.trim(),
-                    DateTime(
+                  DatosCita(
+                    tipo: _tipo,
+                    titulo: _titulo.text.trim(),
+                    inicio: DateTime(
                       _fecha!.year,
                       _fecha!.month,
                       _fecha!.day,
                       _hora.hour,
                       _hora.minute,
                     ),
-                    _minutos,
-                    _lugar.text.trim().isEmpty ? null : _lugar.text.trim(),
+                    minutos: _minutos,
+                    lugar: _lugar.text.trim().isEmpty
+                        ? null
+                        : _lugar.text.trim(),
+                    eventoId: _evento,
+                    responsableId: _responsable,
                   ),
                 )
               : null,
-          child: const Text('Agendar'),
+          child: Text(mover ? 'Mover' : 'Agendar'),
         ),
       ],
     );

@@ -294,13 +294,12 @@ final gestionCotizacionesProvider = Provider<GestionCotizaciones>(
   GestionCotizaciones.new,
 );
 
-/// Citas del mes que empieza en [mes] (día 1, hora local).
+/// Rango de la agenda: [desde] inclusive, [hasta] exclusive (hora local).
+typedef RangoAgenda = ({DateTime desde, DateTime hasta});
+
 final citasProvider = FutureProvider.autoDispose
-    .family<List<Appointment>, DateTime>(
-      (ref, mes) => client.citas.listar(
-        mes.toUtc(),
-        DateTime(mes.year, mes.month + 1).toUtc(),
-      ),
+    .family<List<CitaInfo>, RangoAgenda>(
+      (ref, r) => client.citas.listar(r.desde.toUtc(), r.hasta.toUtc()),
     );
 
 class GestionCitas {
@@ -313,9 +312,34 @@ class GestionCitas {
     String titulo,
     DateTime inicio,
     int minutos,
+    String? lugar, {
+    UuidValue? eventoId,
+    UuidValue? responsableId,
+  }) async {
+    await client.citas.crear(
+      tipo,
+      titulo,
+      inicio,
+      minutos,
+      lugar,
+      eventoId,
+      responsableId,
+    );
+    _ref.invalidate(citasProvider);
+  }
+
+  Future<void> reagendar(
+    UuidValue id,
+    DateTime inicio,
+    int minutos,
     String? lugar,
   ) async {
-    await client.citas.crear(tipo, titulo, inicio, minutos, lugar, null, null);
+    await client.citas.reagendar(id, inicio, minutos, lugar);
+    _ref.invalidate(citasProvider);
+  }
+
+  Future<void> reenviarConfirmacion(UuidValue id) async {
+    await client.citas.reenviarConfirmacion(id);
     _ref.invalidate(citasProvider);
   }
 
