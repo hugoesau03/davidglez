@@ -53,6 +53,30 @@ class SeccionInvitados extends ConsumerWidget {
     );
   }
 
+  Future<void> _enviar(BuildContext context, WidgetRef ref) async {
+    final mensajes = ScaffoldMessenger.of(context);
+    try {
+      final n = await ref
+          .read(gestionInvitadosProvider)
+          .enviarInvitaciones(eventoId);
+      mensajes.showSnackBar(
+        SnackBar(
+          content: Text(
+            n == 0
+                ? 'No hay invitaciones nuevas por enviar.'
+                : '$n invitaciones en la cola de WhatsApp.',
+          ),
+        ),
+      );
+    } on AetherException catch (e) {
+      mensajes.showSnackBar(SnackBar(content: Text(e.message)));
+    } on Object {
+      mensajes.showSnackBar(
+        const SnackBar(content: Text('No pudimos encolar las invitaciones.')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final invitados = ref.watch(invitadosProvider(eventoId));
@@ -65,10 +89,19 @@ class SeccionInvitados extends ConsumerWidget {
           children: [
             ListTile(
               title: Text('Invitados', style: tema.textTheme.titleMedium),
-              trailing: TextButton.icon(
-                onPressed: () => _agregar(context, ref),
-                icon: const Icon(Icons.add),
-                label: const Text('Agregar'),
+              trailing: Wrap(
+                children: [
+                  TextButton.icon(
+                    onPressed: () => _enviar(context, ref),
+                    icon: const Icon(Icons.send),
+                    label: const Text('Enviar invitaciones'),
+                  ),
+                  TextButton.icon(
+                    onPressed: () => _agregar(context, ref),
+                    icon: const Icon(Icons.add),
+                    label: const Text('Agregar'),
+                  ),
+                ],
               ),
             ),
             invitados.when(

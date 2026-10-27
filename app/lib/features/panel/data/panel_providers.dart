@@ -366,6 +366,13 @@ class GestionInvitados {
     _ref.invalidate(invitadosProvider(eventoId));
   }
 
+  /// Encola la invitación por WhatsApp; devuelve cuántas quedaron en la cola.
+  Future<int> enviarInvitaciones(UuidValue eventoId) async {
+    final n = await client.invitados.enviarInvitaciones(eventoId);
+    _ref.invalidate(invitadosProvider(eventoId));
+    return n;
+  }
+
   Future<void> eliminar(UuidValue eventoId, UuidValue invitadoId) async {
     await client.invitados.eliminar(invitadoId);
     _ref.invalidate(invitadosProvider(eventoId));

@@ -26,10 +26,14 @@ InvitadoInfo _info() => InvitadoInfo(
 class _Falsa implements GestionInvitados {
   List<NuevoInvitado>? agregados;
   bool eliminado = false;
+  int encoladas = 2;
 
   @override
   Future<void> agregar(UuidValue e, List<NuevoInvitado> n) async =>
       agregados = n;
+
+  @override
+  Future<int> enviarInvitaciones(UuidValue e) async => encoladas;
 
   @override
   Future<void> eliminar(UuidValue e, UuidValue i) async => eliminado = true;
@@ -120,5 +124,17 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(falsa.eliminado, isTrue);
+  });
+
+  testWidgets('enviar invitaciones avisa cuántas quedaron en la cola', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app([_info()], _Falsa()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Enviar invitaciones'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('2 invitaciones en la cola de WhatsApp.'), findsOneWidget);
   });
 }
