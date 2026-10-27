@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'features/auth/presentation/login_screen.dart';
 import 'features/checkin/presentation/checkin_screen.dart';
+import 'features/checkin/presentation/elegir_evento_screen.dart';
 import 'features/invitados/presentation/invitado_screen.dart';
 import 'features/panel/presentation/agenda_screen.dart';
 import 'features/panel/presentation/ajustes_screen.dart';
@@ -44,6 +45,7 @@ const _rutasImplementadas = {
   '/panel/reglas',
   '/panel/usuarios',
   '/panel/ajustes',
+  '/checkin',
 };
 
 /// `/panel` exige sesión del equipo; quien ya tiene sesión no ve el login.
@@ -175,6 +177,10 @@ GoRouter crearRouter({
                     SeccionPendienteScreen(titulo: s.etiqueta),
               ),
         ],
+      ),
+      GoRoute(
+        path: '/checkin',
+        builder: (context, state) => const ElegirEventoScreen(),
       ),
       GoRoute(
         path: '/checkin/:evento',

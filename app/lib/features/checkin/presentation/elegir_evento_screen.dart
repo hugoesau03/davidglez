@@ -1,0 +1,79 @@
+import 'package:aether_client/aether_client.dart';
+import 'package:dominio/dominio.dart' as dom;
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../panel/data/panel_providers.dart';
+import '../../panel/presentation/etiquetas_evento.dart';
+
+/// Eventos en los que tiene sentido abrir la puerta: confirmados, en
+/// planeación o ya realizados, los más próximos primero (K1).
+List<EventSummary> eventosParaCheckin(List<EventSummary> todos) {
+  const validos = {
+    EstadoEvento.confirmado,
+    EstadoEvento.enPlaneacion,
+    EstadoEvento.realizado,
+  };
+  final lista = [
+    for (final e in todos)
+      if (validos.contains(e.status)) e,
+  ];
+  lista.sort((a, b) => a.date.compareTo(b.date));
+  return lista;
+}
+
+/// K1 · Elegir evento: el equipo escoge a qué evento le toma la entrada.
+class ElegirEventoScreen extends ConsumerWidget {
+  const ElegirEventoScreen({super.key, this.alElegir});
+
+  /// Solo para pruebas: reemplaza la navegación.
+  final void Function(BuildContext, EventSummary)? alElegir;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final eventos = ref.watch(eventosProvider);
+    return Scaffold(
+      appBar: AppBar(title: const Text('Check-in · Elige el evento')),
+      body: eventos.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (_, _) => Center(
+          child: TextButton(
+            onPressed: () => ref.invalidate(eventosProvider),
+            child: const Text('No pudimos cargar los eventos. Reintentar'),
+          ),
+        ),
+        data: (todos) {
+          final lista = eventosParaCheckin(todos);
+          if (lista.isEmpty) {
+            return const Center(
+              child: Text('No hay eventos confirmados para el check-in.'),
+            );
+          }
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              for (final e in lista)
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.qr_code_scanner),
+                    title: Text(
+                      '${e.clientName} · ${etiquetaTipoEvento(e.type)}',
+                    ),
+                    subtitle: Text(
+                      '${dom.formatoFechaEvento(e.date)}'
+                      '${e.place == null ? '' : ' · ${e.place}'}',
+                    ),
+                    onTap: () => (alElegir ?? _abrir)(context, e),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  static void _abrir(BuildContext context, EventSummary e) =>
+      context.go('/checkin/${e.id.uuid}');
+}

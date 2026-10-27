@@ -52,6 +52,7 @@ Widget _app(
 );
 
 void main() {
+  _extra();
   test(
     'lugaresRestantes respeta confirmados, entradas y los que no vienen',
     () {
@@ -149,5 +150,23 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Este QR no corresponde a este evento.'), findsOneWidget);
+  });
+}
+
+void _extra() {
+  test('resumirCheckin cuenta esperados sin los que no vienen', () {
+    final ana = _info('Ana', 'a', dentro: 2);
+    final beto = InvitadoInfo(
+      guest: _info(
+        'Beto',
+        'b',
+      ).guest.copyWith(rsvp: EstadoRsvp.noAsistira, seatsConfirmed: 0),
+      token: 'b',
+      entered: 0,
+    );
+    final r = resumirCheckin([ana, beto]);
+    expect(r.dentro, 2);
+    expect(r.esperados, 3);
+    expect(r.faltan, 1);
   });
 }

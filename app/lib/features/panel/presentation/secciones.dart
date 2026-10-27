@@ -29,6 +29,7 @@ const seccionesPanel = [
     Icons.request_quote_outlined,
   ),
   SeccionPanel('/panel/agenda', 'Agenda', Icons.calendar_month_outlined),
+  SeccionPanel('/checkin', 'Check-in', Icons.qr_code_scanner),
   SeccionPanel(
     '/panel/inventario',
     'Inventario',

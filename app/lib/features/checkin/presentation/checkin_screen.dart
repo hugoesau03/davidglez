@@ -12,6 +12,25 @@ int lugaresRestantes(InvitadoInfo i) {
   return (permitidos - i.entered).clamp(0, permitidos);
 }
 
+/// Tablero en vivo (K5): personas dentro contra las esperadas (confirmadas, o
+/// asignadas si aún no responden; nadie de quien avisó que no viene).
+({int dentro, int esperados, int faltan}) resumirCheckin(
+  List<InvitadoInfo> invitados,
+) {
+  var dentro = 0;
+  var esperados = 0;
+  for (final i in invitados) {
+    dentro += i.entered;
+    if (i.guest.rsvp == EstadoRsvp.noAsistira) continue;
+    esperados += i.guest.seatsConfirmed ?? i.guest.seatsAssigned;
+  }
+  return (
+    dentro: dentro,
+    esperados: esperados,
+    faltan: (esperados - dentro).clamp(0, esperados),
+  );
+}
+
 typedef ConstructorEscaner =
     Widget Function(BuildContext context, void Function(String) alLeer);
 
@@ -187,10 +206,29 @@ class _CheckinScreenState extends ConsumerState<CheckinScreen> {
                       (i) => i.guest.name.toLowerCase().contains(_busqueda),
                     )
                     .toList();
-                final dentro = invitados.fold<int>(0, (s, i) => s + i.entered);
+                final resumen = resumirCheckin(invitados);
                 return Column(
                   children: [
-                    Text('Dentro: $dentro personas'),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Column(
+                        children: [
+                          LinearProgressIndicator(
+                            value: resumen.esperados == 0
+                                ? 0
+                                : (resumen.dentro / resumen.esperados).clamp(
+                                    0.0,
+                                    1.0,
+                                  ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Dentro ${resumen.dentro} de ${resumen.esperados} '
+                            'esperados · Faltan ${resumen.faltan}',
+                          ),
+                        ],
+                      ),
+                    ),
                     Expanded(
                       child: ListView(
                         children: [
