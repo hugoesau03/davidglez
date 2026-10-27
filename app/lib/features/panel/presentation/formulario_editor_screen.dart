@@ -140,6 +140,14 @@ class FormularioEditorScreen extends ConsumerWidget {
       appBar: AppBar(
         leading: BackButton(onPressed: () => context.go('/panel/formularios')),
         title: Text(formulario.value?.form.name ?? 'Formulario'),
+        actions: [
+          TextButton.icon(
+            onPressed: () =>
+                context.go('/panel/formularios/${formId.uuid}/probar'),
+            icon: const Icon(Icons.visibility),
+            label: const Text('Probar como cliente'),
+          ),
+        ],
       ),
       body: Center(
         child: ConstrainedBox(

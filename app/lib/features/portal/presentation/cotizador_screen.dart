@@ -13,9 +13,12 @@ import '../domain/respuestas_cotizador.dart';
 
 /// C2 · Cotizador por categorías: el cliente elige y ve su precio en vivo.
 class CotizadorScreen extends ConsumerWidget {
-  const CotizadorScreen({super.key, required this.token});
+  const CotizadorScreen({super.key, required this.token, this.rutaVolver});
 
   final String token;
+
+  /// A dónde vuelve la flecha; por defecto, al portal del cliente.
+  final String? rutaVolver;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -23,7 +26,9 @@ class CotizadorScreen extends ConsumerWidget {
     final formulario = ref.watch(portalFormularioProvider(token));
     return Scaffold(
       appBar: AppBar(
-        leading: BackButton(onPressed: () => context.go('/mi-evento/$token')),
+        leading: BackButton(
+          onPressed: () => context.go(rutaVolver ?? '/mi-evento/$token'),
+        ),
         title: const Text('Tu cotización'),
       ),
       body: switch ((evento, formulario)) {

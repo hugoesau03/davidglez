@@ -18,6 +18,7 @@ import 'features/panel/presentation/inventario_screen.dart';
 import 'features/panel/presentation/mas_screen.dart';
 import 'features/panel/presentation/nuevo_evento_screen.dart';
 import 'features/panel/presentation/reglas_screen.dart';
+import 'features/panel/presentation/prueba_cliente_screen.dart';
 import 'features/panel/presentation/rentabilidad_screen.dart';
 import 'features/panel/presentation/seccion_pendiente_screen.dart';
 import 'features/panel/presentation/usuarios_screen.dart';
@@ -162,6 +163,12 @@ GoRouter crearRouter({
           GoRoute(
             path: '/panel/formularios',
             builder: (context, state) => const FormulariosScreen(),
+          ),
+          GoRoute(
+            path: '/panel/formularios/:id/probar',
+            builder: (context, state) => PruebaClienteScreen(
+              formId: UuidValue.fromString(state.pathParameters['id']!),
+            ),
           ),
           GoRoute(
             path: '/panel/formularios/:id',
