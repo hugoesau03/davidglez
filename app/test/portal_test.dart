@@ -96,6 +96,53 @@ void main() {
     expect(find.text(r'$116,000.00'), findsOneWidget);
   });
 
+  testWidgets('el cliente acepta la cotización enviada', (tester) async {
+    UuidValue? aceptada;
+    final cot = _cotizacion().copyWith(
+      id: _id,
+      status: EstadoCotizacion.enviada,
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          portalEventoProvider.overrideWith(
+            (ref, t) async => _evento(
+              cotizacion: QuoteDetail(quote: cot, lines: [], costsHidden: true),
+            ),
+          ),
+          responderCotizacionProvider.overrideWithValue((t, q, acepta) async {
+            if (acepta) aceptada = q;
+          }),
+        ],
+        child: MaterialApp(
+          home: PortalScreen(token: 'abc', hoy: DateTime(2026, 10, 26)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Aceptar cotización'));
+    await tester.tap(find.text('Aceptar cotización'));
+    await tester.pumpAndSettle();
+
+    expect(aceptada, _id);
+  });
+
+  testWidgets('una cotización aceptada ya no ofrece responder', (tester) async {
+    final cot = _cotizacion().copyWith(status: EstadoCotizacion.aceptada);
+    await tester.pumpWidget(
+      _app(
+        (_) async => _evento(
+          cotizacion: QuoteDetail(quote: cot, lines: [], costsHidden: true),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Aceptar cotización'), findsNothing);
+    expect(find.text('Versión 2 · Aceptada'), findsOneWidget);
+  });
+
   testWidgets('un link vencido muestra el mensaje del servidor', (
     tester,
   ) async {

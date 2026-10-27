@@ -33,3 +33,16 @@ final enviarCambioPortalProvider =
         return cambio;
       },
     );
+
+/// El cliente acepta (`true`) o rechaza (`false`) la cotización enviada.
+final responderCotizacionProvider =
+    Provider<Future<void> Function(String, UuidValue, bool)>(
+      (ref) => (token, quoteId, acepta) async {
+        if (acepta) {
+          await client.portal.aceptar(token, quoteId);
+        } else {
+          await client.portal.rechazar(token, quoteId);
+        }
+        ref.invalidate(portalEventoProvider(token));
+      },
+    );

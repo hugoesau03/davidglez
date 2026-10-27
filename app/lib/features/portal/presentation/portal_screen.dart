@@ -62,15 +62,42 @@ class PortalScreen extends ConsumerWidget {
   }
 }
 
-class _Portal extends StatelessWidget {
+class _Portal extends ConsumerWidget {
   const _Portal({required this.token, required this.evento, required this.hoy});
 
   final String token;
   final PortalEvent evento;
   final DateTime hoy;
 
+  Future<void> _responder(
+    BuildContext context,
+    WidgetRef ref,
+    UuidValue quoteId,
+    bool acepta,
+  ) async {
+    final mensajes = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(responderCotizacionProvider)(token, quoteId, acepta);
+      mensajes.showSnackBar(
+        SnackBar(
+          content: Text(
+            acepta
+                ? '¡Gracias! Aceptaste tu cotización.'
+                : 'Cotización rechazada.',
+          ),
+        ),
+      );
+    } on AetherException catch (e) {
+      mensajes.showSnackBar(SnackBar(content: Text(e.message)));
+    } on Object {
+      mensajes.showSnackBar(
+        const SnackBar(content: Text('No pudimos enviar tu respuesta.')),
+      );
+    }
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tema = Theme.of(context);
     final cotizacion = evento.quote?.quote;
     return Scaffold(
@@ -197,14 +224,49 @@ class _Portal extends StatelessWidget {
               if (cotizacion != null) ...[
                 const SizedBox(height: 16),
                 Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.request_quote),
-                    title: const Text('Tu cotización'),
-                    subtitle: Text('Versión ${cotizacion.version}'),
-                    trailing: Text(
-                      dom.formatoMxn(cotizacion.total),
-                      style: tema.textTheme.titleMedium,
-                    ),
+                  child: Column(
+                    children: [
+                      ListTile(
+                        leading: const Icon(Icons.request_quote),
+                        title: const Text('Tu cotización'),
+                        subtitle: Text(
+                          cotizacion.status == EstadoCotizacion.aceptada
+                              ? 'Versión ${cotizacion.version} · Aceptada'
+                              : 'Versión ${cotizacion.version}',
+                        ),
+                        trailing: Text(
+                          dom.formatoMxn(cotizacion.total),
+                          style: tema.textTheme.titleMedium,
+                        ),
+                      ),
+                      if (cotizacion.status == EstadoCotizacion.enviada)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                          child: Wrap(
+                            spacing: 8,
+                            children: [
+                              FilledButton(
+                                onPressed: () => _responder(
+                                  context,
+                                  ref,
+                                  cotizacion.id!,
+                                  true,
+                                ),
+                                child: const Text('Aceptar cotización'),
+                              ),
+                              OutlinedButton(
+                                onPressed: () => _responder(
+                                  context,
+                                  ref,
+                                  cotizacion.id!,
+                                  false,
+                                ),
+                                child: const Text('Rechazar'),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
                   ),
                 ),
               ],
