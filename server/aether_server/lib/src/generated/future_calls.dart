@@ -14,6 +14,7 @@
 import 'dart:async' as _ida;
 import 'package:clock/clock.dart' as _io0w16m8;
 import 'package:serverpod/serverpod.dart' as _is;
+import '../future_calls/citas_future_call.dart' as _ivflvy76;
 import '../future_calls/vencimientos_future_call.dart' as _ii7vzgek;
 import '../future_calls/whatsapp_future_call.dart' as _i1bmmrdp;
 
@@ -59,6 +60,7 @@ class FutureCalls extends _is.FutureCallDispatch<_FutureCallRef> {
     String serverId,
   ) {
     var registeredFutureCalls = <String, _is.InvokableFutureCall>{
+      'CitasRecordatoriosFutureCall': CitasRecordatoriosFutureCall(),
       'VencimientosRevisarFutureCall': VencimientosRevisarFutureCall(),
       'WhatsappProcesarColaFutureCall': WhatsappProcesarColaFutureCall(),
     };
@@ -181,11 +183,26 @@ class _FutureCallRef {
 
   final _InvokeFutureCall _invokeFutureCall;
 
+  late final citas = _CitasFutureCallDispatcher(_invokeFutureCall);
+
   late final vencimientos = _VencimientosFutureCallDispatcher(
     _invokeFutureCall,
   );
 
   late final whatsapp = _WhatsappFutureCallDispatcher(_invokeFutureCall);
+}
+
+class _CitasFutureCallDispatcher {
+  _CitasFutureCallDispatcher(this._invokeFutureCall);
+
+  final _InvokeFutureCall _invokeFutureCall;
+
+  Future<void> recordatorios() {
+    return _invokeFutureCall(
+      'CitasRecordatoriosFutureCall',
+      null,
+    );
+  }
 }
 
 class _VencimientosFutureCallDispatcher {
@@ -211,6 +228,17 @@ class _WhatsappFutureCallDispatcher {
       'WhatsappProcesarColaFutureCall',
       null,
     );
+  }
+}
+
+class CitasRecordatoriosFutureCall extends _is.FutureCall
+    implements _is.InvokableFutureCall {
+  @override
+  _ida.Future<void> invoke(
+    _is.Session session,
+    _is.SerializableModel? object,
+  ) async {
+    await _ivflvy76.CitasFutureCall().recordatorios(session);
   }
 }
 

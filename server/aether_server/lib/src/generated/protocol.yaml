@@ -1,6 +1,8 @@
 citas:
   - listar:
   - crear:
+  - reagendar:
+  - reenviarConfirmacion:
   - cambiarEstado:
   - eliminar:
 avisos:

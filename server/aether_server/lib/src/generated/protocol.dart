@@ -11,8 +11,7 @@
 // ignore_for_file: dead_code, unnecessary_type_check
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
-import 'package:aether_server/src/generated/agenda/appointment.dart'
-    as _ig222dka;
+import 'package:aether_server/src/generated/agenda/cita_info.dart' as _i9mbxfyt;
 import 'package:aether_server/src/generated/announcements/announcement.dart'
     as _iw1uxxv4;
 import 'package:aether_server/src/generated/cambios/quote_change_request.dart'
@@ -52,6 +51,8 @@ import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
 import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _iais;
 import 'agenda/appointment.dart' as _ijfqxsd8;
+import 'agenda/cita_info.dart' as _itjjiqwa;
+import 'agenda/confirmacion_cita.dart' as _iimxu4rq;
 import 'agenda/estado_cita.dart' as _ic5d8yma;
 import 'agenda/tipo_cita.dart' as _i92wt79w;
 import 'announcements/announcement.dart' as _inas0diz;
@@ -132,6 +133,8 @@ import 'users/role.dart' as _ii2q487v;
 import 'whatsapp/estado_mensaje.dart' as _ielje5t8;
 import 'whatsapp/whatsapp_message.dart' as _ia7484zq;
 export 'agenda/appointment.dart';
+export 'agenda/cita_info.dart';
+export 'agenda/confirmacion_cita.dart';
 export 'agenda/estado_cita.dart';
 export 'agenda/tipo_cita.dart';
 export 'announcements/announcement.dart';
@@ -492,6 +495,19 @@ class Protocol extends _is.DatabaseSerializationManager {
           isNullable: false,
           dartType: 'protocol:EstadoCita',
           columnDefault: '\'pendiente\'',
+        ),
+        _isp.ColumnDefinition(
+          name: 'confirmation',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'protocol:ConfirmacionCita',
+          columnDefault: '\'sinConfirmar\'',
+        ),
+        _isp.ColumnDefinition(
+          name: 'reminderSentAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
         ),
         _isp.ColumnDefinition(
           name: 'createdAt',
@@ -3221,6 +3237,12 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _ijfqxsd8.Appointment) {
       return _ijfqxsd8.Appointment.fromJson(data) as T;
     }
+    if (t == _itjjiqwa.CitaInfo) {
+      return _itjjiqwa.CitaInfo.fromJson(data) as T;
+    }
+    if (t == _iimxu4rq.ConfirmacionCita) {
+      return _iimxu4rq.ConfirmacionCita.fromJson(data) as T;
+    }
     if (t == _ic5d8yma.EstadoCita) {
       return _ic5d8yma.EstadoCita.fromJson(data) as T;
     }
@@ -3460,6 +3482,13 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (t == _is.getType<_ijfqxsd8.Appointment?>()) {
       return (data != null ? _ijfqxsd8.Appointment.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_itjjiqwa.CitaInfo?>()) {
+      return (data != null ? _itjjiqwa.CitaInfo.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_iimxu4rq.ConfirmacionCita?>()) {
+      return (data != null ? _iimxu4rq.ConfirmacionCita.fromJson(data) : null)
+          as T;
     }
     if (t == _is.getType<_ic5d8yma.EstadoCita?>()) {
       return (data != null ? _ic5d8yma.EstadoCita.fromJson(data) : null) as T;
@@ -3893,9 +3922,9 @@ class Protocol extends _is.DatabaseSerializationManager {
               : null)
           as T;
     }
-    if (t == List<_ig222dka.Appointment>) {
+    if (t == List<_i9mbxfyt.CitaInfo>) {
       return (data as List)
-              .map((e) => deserialize<_ig222dka.Appointment>(e))
+              .map((e) => deserialize<_i9mbxfyt.CitaInfo>(e))
               .toList()
           as T;
     }
@@ -4019,6 +4048,8 @@ class Protocol extends _is.DatabaseSerializationManager {
   static String? getClassNameForType(Type type) {
     return switch (type) {
       _ijfqxsd8.Appointment => 'Appointment',
+      _itjjiqwa.CitaInfo => 'CitaInfo',
+      _iimxu4rq.ConfirmacionCita => 'ConfirmacionCita',
       _ic5d8yma.EstadoCita => 'EstadoCita',
       _i92wt79w.TipoCita => 'TipoCita',
       _inas0diz.Announcement => 'Announcement',
@@ -4114,6 +4145,10 @@ class Protocol extends _is.DatabaseSerializationManager {
     switch (data) {
       case _ijfqxsd8.Appointment():
         return 'Appointment';
+      case _itjjiqwa.CitaInfo():
+        return 'CitaInfo';
+      case _iimxu4rq.ConfirmacionCita():
+        return 'ConfirmacionCita';
       case _ic5d8yma.EstadoCita():
         return 'EstadoCita';
       case _i92wt79w.TipoCita():
@@ -4300,6 +4335,12 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (dataClassName == 'Appointment') {
       return deserialize<_ijfqxsd8.Appointment>(data['data']);
+    }
+    if (dataClassName == 'CitaInfo') {
+      return deserialize<_itjjiqwa.CitaInfo>(data['data']);
+    }
+    if (dataClassName == 'ConfirmacionCita') {
+      return deserialize<_iimxu4rq.ConfirmacionCita>(data['data']);
     }
     if (dataClassName == 'EstadoCita') {
       return deserialize<_ic5d8yma.EstadoCita>(data['data']);

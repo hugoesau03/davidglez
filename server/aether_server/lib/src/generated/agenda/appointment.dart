@@ -13,6 +13,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:aether_server/src/generated/protocol.dart' as _ioikxmwd;
 import 'package:serverpod/serverpod.dart' as _is;
+import '../agenda/confirmacion_cita.dart' as _ikhwtkt8;
 import '../agenda/estado_cita.dart' as _is10hc4s;
 import '../agenda/tipo_cita.dart' as _ikfpzdi7;
 import '../events/event.dart' as _inam5zsn;
@@ -35,10 +36,13 @@ abstract class Appointment
     int? durationMinutes,
     this.place,
     _is10hc4s.EstadoCita? status,
+    _ikhwtkt8.ConfirmacionCita? confirmation,
+    this.reminderSentAt,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) : durationMinutes = durationMinutes ?? 60,
        status = status ?? _is10hc4s.EstadoCita.pendiente,
+       confirmation = confirmation ?? _ikhwtkt8.ConfirmacionCita.sinConfirmar,
        createdAt = createdAt ?? DateTime.now(),
        updatedAt = updatedAt ?? DateTime.now();
 
@@ -55,6 +59,8 @@ abstract class Appointment
     int? durationMinutes,
     String? place,
     _is10hc4s.EstadoCita? status,
+    _ikhwtkt8.ConfirmacionCita? confirmation,
+    DateTime? reminderSentAt,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) = _AppointmentImpl;
@@ -97,6 +103,16 @@ abstract class Appointment
           : _is10hc4s.EstadoCita.fromJson(
               (jsonSerialization['status'] as String),
             ),
+      confirmation: jsonSerialization['confirmation'] == null
+          ? null
+          : _ikhwtkt8.ConfirmacionCita.fromJson(
+              (jsonSerialization['confirmation'] as String),
+            ),
+      reminderSentAt: jsonSerialization['reminderSentAt'] == null
+          ? null
+          : _is.DateTimeJsonExtension.fromJson(
+              jsonSerialization['reminderSentAt'],
+            ),
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _is.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -138,6 +154,11 @@ abstract class Appointment
 
   _is10hc4s.EstadoCita status;
 
+  /// Seguimiento del WhatsApp de confirmacion y recordatorio.
+  _ikhwtkt8.ConfirmacionCita confirmation;
+
+  DateTime? reminderSentAt;
+
   DateTime createdAt;
 
   DateTime updatedAt;
@@ -161,6 +182,8 @@ abstract class Appointment
     int? durationMinutes,
     String? place,
     _is10hc4s.EstadoCita? status,
+    _ikhwtkt8.ConfirmacionCita? confirmation,
+    DateTime? reminderSentAt,
     DateTime? createdAt,
     DateTime? updatedAt,
   });
@@ -181,6 +204,8 @@ abstract class Appointment
       'durationMinutes': durationMinutes,
       if (place != null) 'place': place,
       'status': status.toJson(),
+      'confirmation': confirmation.toJson(),
+      if (reminderSentAt != null) 'reminderSentAt': reminderSentAt?.toJson(),
       'createdAt': createdAt.toJson(),
       'updatedAt': updatedAt.toJson(),
     };
@@ -203,6 +228,8 @@ abstract class Appointment
       'durationMinutes': durationMinutes,
       if (place != null) 'place': place,
       'status': status.toJson(),
+      'confirmation': confirmation.toJson(),
+      if (reminderSentAt != null) 'reminderSentAt': reminderSentAt?.toJson(),
       'createdAt': createdAt.toJson(),
       'updatedAt': updatedAt.toJson(),
     };
@@ -258,6 +285,8 @@ class _AppointmentImpl extends Appointment {
     int? durationMinutes,
     String? place,
     _is10hc4s.EstadoCita? status,
+    _ikhwtkt8.ConfirmacionCita? confirmation,
+    DateTime? reminderSentAt,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) : super._(
@@ -273,6 +302,8 @@ class _AppointmentImpl extends Appointment {
          durationMinutes: durationMinutes,
          place: place,
          status: status,
+         confirmation: confirmation,
+         reminderSentAt: reminderSentAt,
          createdAt: createdAt,
          updatedAt: updatedAt,
        );
@@ -294,6 +325,8 @@ class _AppointmentImpl extends Appointment {
     int? durationMinutes,
     Object? place = _Undefined,
     _is10hc4s.EstadoCita? status,
+    _ikhwtkt8.ConfirmacionCita? confirmation,
+    Object? reminderSentAt = _Undefined,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -312,6 +345,10 @@ class _AppointmentImpl extends Appointment {
       durationMinutes: durationMinutes ?? this.durationMinutes,
       place: place is String? ? place : this.place,
       status: status ?? this.status,
+      confirmation: confirmation ?? this.confirmation,
+      reminderSentAt: reminderSentAt is DateTime?
+          ? reminderSentAt
+          : this.reminderSentAt,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -375,6 +412,18 @@ class AppointmentUpdateTable extends _is.UpdateTable<AppointmentTable> {
     value,
   );
 
+  _is.ColumnValue<_ikhwtkt8.ConfirmacionCita, _ikhwtkt8.ConfirmacionCita>
+  confirmation(_ikhwtkt8.ConfirmacionCita value) => _is.ColumnValue(
+    table.confirmation,
+    value,
+  );
+
+  _is.ColumnValue<DateTime, DateTime> reminderSentAt(DateTime? value) =>
+      _is.ColumnValue(
+        table.reminderSentAt,
+        value,
+      );
+
   _is.ColumnValue<DateTime, DateTime> createdAt(DateTime value) =>
       _is.ColumnValue(
         table.createdAt,
@@ -431,6 +480,16 @@ class AppointmentTable extends _is.Table<_is.UuidValue?> {
       _is.EnumSerialization.byName,
       hasDefault: true,
     );
+    confirmation = _is.ColumnEnum(
+      'confirmation',
+      this,
+      _is.EnumSerialization.byName,
+      hasDefault: true,
+    );
+    reminderSentAt = _is.ColumnDateTime(
+      'reminderSentAt',
+      this,
+    );
     createdAt = _is.ColumnDateTime(
       'createdAt',
       this,
@@ -469,6 +528,11 @@ class AppointmentTable extends _is.Table<_is.UuidValue?> {
   late final _is.ColumnString place;
 
   late final _is.ColumnEnum<_is10hc4s.EstadoCita> status;
+
+  /// Seguimiento del WhatsApp de confirmacion y recordatorio.
+  late final _is.ColumnEnum<_ikhwtkt8.ConfirmacionCita> confirmation;
+
+  late final _is.ColumnDateTime reminderSentAt;
 
   late final _is.ColumnDateTime createdAt;
 
@@ -512,6 +576,8 @@ class AppointmentTable extends _is.Table<_is.UuidValue?> {
     durationMinutes,
     place,
     status,
+    confirmation,
+    reminderSentAt,
     createdAt,
     updatedAt,
   ];

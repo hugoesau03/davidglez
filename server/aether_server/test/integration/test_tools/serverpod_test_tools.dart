@@ -15,6 +15,7 @@ import 'dart:async' as _ida;
 import 'dart:io' as _idi;
 import 'package:aether_server/src/generated/agenda/appointment.dart'
     as _ig222dka;
+import 'package:aether_server/src/generated/agenda/cita_info.dart' as _i9mbxfyt;
 import 'package:aether_server/src/generated/agenda/estado_cita.dart'
     as _in79lzaf;
 import 'package:aether_server/src/generated/agenda/tipo_cita.dart' as _i5vtzjqw;
@@ -434,6 +435,8 @@ class _InternalTestEndpoints extends TestEndpoints
 }
 
 class _FutureCalls {
+  late final citas = _CitasFutureCall();
+
   late final vencimientos = _VencimientosFutureCall();
 
   late final whatsapp = _WhatsappFutureCall();
@@ -449,7 +452,7 @@ class _CitasEndpoint {
 
   final _is.SerializationManager _serializationManager;
 
-  _ida.Future<List<_ig222dka.Appointment>> listar(
+  _ida.Future<List<_i9mbxfyt.CitaInfo>> listar(
     _ist.TestSessionBuilder sessionBuilder,
     DateTime desde,
     DateTime hasta,
@@ -476,7 +479,7 @@ class _CitasEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _ida.Future<List<_ig222dka.Appointment>>);
+                as _ida.Future<List<_i9mbxfyt.CitaInfo>>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -514,6 +517,76 @@ class _CitasEndpoint {
             'eventId': eventId,
             'responsibleUserId': responsibleUserId,
           }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_ig222dka.Appointment>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_ig222dka.Appointment> reagendar(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue appointmentId,
+    DateTime startsAt,
+    int durationMinutes,
+    String? place,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'citas',
+            method: 'reagendar',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'citas',
+          methodName: 'reagendar',
+          parameters: _ist.testObjectToJson({
+            'appointmentId': appointmentId,
+            'startsAt': startsAt,
+            'durationMinutes': durationMinutes,
+            'place': place,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_ig222dka.Appointment>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_ig222dka.Appointment> reenviarConfirmacion(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue appointmentId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'citas',
+            method: 'reenviarConfirmacion',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'citas',
+          methodName: 'reenviarConfirmacion',
+          parameters: _ist.testObjectToJson({'appointmentId': appointmentId}),
           serializationManager: _serializationManager,
         );
         var _localReturnValue =
@@ -4118,6 +4191,21 @@ class _EquipoEndpoint {
         await _localUniqueSession.close();
       }
     });
+  }
+}
+
+class _CitasFutureCall {
+  Future<void> recordatorios(_ist.TestSessionBuilder sessionBuilder) async {
+    var _localUniqueSession =
+        (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild();
+    try {
+      await _igph86m4.CitasRecordatoriosFutureCall().invoke(
+        _localUniqueSession,
+        null,
+      );
+    } finally {
+      await _localUniqueSession.close();
+    }
   }
 }
 

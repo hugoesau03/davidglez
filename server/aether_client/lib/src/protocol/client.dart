@@ -13,6 +13,7 @@
 import 'dart:async' as _ida;
 import 'package:aether_client/src/protocol/agenda/appointment.dart'
     as _iizcyipk;
+import 'package:aether_client/src/protocol/agenda/cita_info.dart' as _iey7h4bh;
 import 'package:aether_client/src/protocol/agenda/estado_cita.dart'
     as _iwlt3b86;
 import 'package:aether_client/src/protocol/agenda/tipo_cita.dart' as _iqdx59jq;
@@ -116,10 +117,10 @@ class EndpointCitas extends _isc.EndpointRef {
   @override
   String get name => 'citas';
 
-  _ida.Future<List<_iizcyipk.Appointment>> listar(
+  _ida.Future<List<_iey7h4bh.CitaInfo>> listar(
     DateTime desde,
     DateTime hasta,
-  ) => caller.callServerEndpoint<List<_iizcyipk.Appointment>>(
+  ) => caller.callServerEndpoint<List<_iey7h4bh.CitaInfo>>(
     'citas',
     'listar',
     {
@@ -148,6 +149,33 @@ class EndpointCitas extends _isc.EndpointRef {
       'eventId': eventId,
       'responsibleUserId': responsibleUserId,
     },
+  );
+
+  /// Mueve la cita a otra fecha u hora. Vuelve a avisar al cliente y reinicia
+  /// su recordatorio.
+  _ida.Future<_iizcyipk.Appointment> reagendar(
+    _isc.UuidValue appointmentId,
+    DateTime startsAt,
+    int durationMinutes,
+    String? place,
+  ) => caller.callServerEndpoint<_iizcyipk.Appointment>(
+    'citas',
+    'reagendar',
+    {
+      'appointmentId': appointmentId,
+      'startsAt': startsAt,
+      'durationMinutes': durationMinutes,
+      'place': place,
+    },
+  );
+
+  /// Vuelve a mandar el WhatsApp de confirmación.
+  _ida.Future<_iizcyipk.Appointment> reenviarConfirmacion(
+    _isc.UuidValue appointmentId,
+  ) => caller.callServerEndpoint<_iizcyipk.Appointment>(
+    'citas',
+    'reenviarConfirmacion',
+    {'appointmentId': appointmentId},
   );
 
   _ida.Future<_iizcyipk.Appointment> cambiarEstado(

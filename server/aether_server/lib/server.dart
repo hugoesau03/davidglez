@@ -54,4 +54,12 @@ void run(List<String> args) async {
       .every(const Duration(minutes: 1))
       .whatsapp
       .procesarCola();
+
+  const tareaCitas = 'recordatorios-citas';
+  await pod.futureCalls.cancel(tareaCitas);
+  await pod.futureCalls
+      .callRecurring(identifier: tareaCitas)
+      .every(const Duration(minutes: 15))
+      .citas
+      .recordatorios();
 }

@@ -341,6 +341,62 @@ class Endpoints extends _is.EndpointDispatch {
                 params['responsibleUserId'],
               ),
         ),
+        'reagendar': _is.MethodConnector(
+          name: 'reagendar',
+          params: {
+            'appointmentId': _is.ParameterDescription(
+              name: 'appointmentId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'startsAt': _is.ParameterDescription(
+              name: 'startsAt',
+              type: _is.getType<DateTime>(),
+              nullable: false,
+            ),
+            'durationMinutes': _is.ParameterDescription(
+              name: 'durationMinutes',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'place': _is.ParameterDescription(
+              name: 'place',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['citas'] as _iz10jkdg.CitasEndpoint).reagendar(
+                    session,
+                    params['appointmentId'],
+                    params['startsAt'],
+                    params['durationMinutes'],
+                    params['place'],
+                  ),
+        ),
+        'reenviarConfirmacion': _is.MethodConnector(
+          name: 'reenviarConfirmacion',
+          params: {
+            'appointmentId': _is.ParameterDescription(
+              name: 'appointmentId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['citas'] as _iz10jkdg.CitasEndpoint)
+                  .reenviarConfirmacion(
+                    session,
+                    params['appointmentId'],
+                  ),
+        ),
         'cambiarEstado': _is.MethodConnector(
           name: 'cambiarEstado',
           params: {

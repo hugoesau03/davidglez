@@ -1,0 +1,9 @@
+### Estado de la confirmacion de una cita por WhatsApp.
+enum: ConfirmacionCita
+serialized: byName
+values:
+  - sinConfirmar
+  - enviada
+  - recordatorioEnviado
+  - confirmada
+  - reagendar

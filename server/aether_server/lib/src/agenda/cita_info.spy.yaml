@@ -1,0 +1,10 @@
+### Una cita con los nombres que muestra la agenda (P17).
+class: CitaInfo
+
+fields:
+  appointment: Appointment
+  ### Cliente del evento ligado, si lo hay.
+  clientName: String?
+  responsibleName: String?
+  ### Tipo y fecha del evento ligado, p. ej. "Boda".
+  eventType: String?
