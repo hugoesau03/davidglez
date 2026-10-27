@@ -7,6 +7,7 @@ import 'package:ui/ui.dart';
 
 import '../../panel/presentation/etiquetas_evento.dart';
 import '../../../shared/compartir_pdf.dart';
+import '../../panel/presentation/seccion_programa.dart' show horaDeMinutos;
 import '../data/portal_providers.dart';
 
 /// Color "#RRGGBB" de la marca del planeador; nulo si no es válido.
@@ -200,6 +201,22 @@ class _Portal extends ConsumerWidget {
                                 : 'Vence el ${dom.formatoFechaEvento(p.dueDate)}',
                           ),
                           trailing: Text(dom.formatoMxn(p.amount)),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+              if (evento.program.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                Text('Programa del día', style: tema.textTheme.titleMedium),
+                Card(
+                  child: Column(
+                    children: [
+                      for (final p in evento.program)
+                        ListTile(
+                          leading: Text(horaDeMinutos(p.minuteOfDay)),
+                          title: Text(p.title),
+                          subtitle: p.notes == null ? null : Text(p.notes!),
                         ),
                     ],
                   ),

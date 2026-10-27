@@ -30,6 +30,7 @@ Widget _app(
     ),
     historialProvider.overrideWith((ref, id) async => const []),
     modulosProvider.overrideWith((ref, id) async => const []),
+    programaProvider.overrideWith((ref, id) async => const []),
     tareasProvider.overrideWith((ref, id) async => const []),
     yoProvider.overrideWith(
       (ref) async => AppUser(

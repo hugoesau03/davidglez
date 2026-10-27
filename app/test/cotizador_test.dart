@@ -25,6 +25,7 @@ PortalEvent _evento() => PortalEvent(
   tasks: [],
   payments: [],
   modules: [],
+  program: [],
 );
 
 FormularioCompleto _formulario() => FormularioCompleto(

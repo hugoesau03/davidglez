@@ -513,3 +513,31 @@ final guardarAjustesProvider = Provider<Future<void> Function(AjustesTenant)>(
     ref.invalidate(ajustesProvider);
   },
 );
+
+final programaProvider = FutureProvider.autoDispose
+    .family<List<ProgramItem>, UuidValue>(
+      (ref, eventoId) => client.programa.listar(eventoId),
+    );
+
+class GestionPrograma {
+  GestionPrograma(this._ref);
+
+  final Ref _ref;
+
+  Future<void> agregar(
+    UuidValue eventoId,
+    int minuto,
+    String titulo,
+    String? notas,
+  ) async {
+    await client.programa.agregar(eventoId, minuto, titulo, notas);
+    _ref.invalidate(programaProvider(eventoId));
+  }
+
+  Future<void> eliminar(UuidValue eventoId, UuidValue id) async {
+    await client.programa.eliminar(id);
+    _ref.invalidate(programaProvider(eventoId));
+  }
+}
+
+final gestionProgramaProvider = Provider<GestionPrograma>(GestionPrograma.new);

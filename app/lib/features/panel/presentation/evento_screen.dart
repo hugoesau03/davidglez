@@ -17,6 +17,7 @@ import 'seccion_invitados.dart';
 import 'seccion_modulos.dart';
 import 'seccion_pagos.dart';
 import 'seccion_pendientes.dart';
+import 'seccion_programa.dart';
 
 /// Expediente de un evento (P5 · Resumen). Las demás pestañas se agregan
 /// conforme existan sus módulos.
@@ -177,6 +178,8 @@ class _Contenido extends ConsumerWidget {
         SeccionModulos(eventoId: evento.id),
         const SizedBox(height: 16),
         SeccionInvitados(eventoId: evento.id),
+        const SizedBox(height: 16),
+        SeccionPrograma(eventoId: evento.id),
         const SizedBox(height: 16),
         SeccionPendientes(eventoId: evento.id),
         const SizedBox(height: 16),

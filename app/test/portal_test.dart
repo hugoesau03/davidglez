@@ -14,6 +14,7 @@ PortalEvent _evento({
   PortalCambio? cambio,
   List<PortalPago> pagos = const [],
   List<PortalModulo> modulos = const [],
+  List<PortalPrograma> programa = const [],
 }) => PortalEvent(
   eventId: _id,
   tenantName: 'Eventos Aurora',
@@ -28,6 +29,7 @@ PortalEvent _evento({
   pendingChange: cambio,
   payments: pagos,
   modules: modulos,
+  program: programa,
 );
 
 Quote _cotizacion() => Quote(
