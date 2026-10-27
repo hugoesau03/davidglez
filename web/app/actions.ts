@@ -1,10 +1,38 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { ErrorApi, fechaOcupada, registrar } from "@/lib/api";
+import {
+  enviarLinkDelPortal,
+  ErrorApi,
+  fechaOcupada,
+  registrar,
+} from "@/lib/api";
 import { resolverTenant } from "@/lib/tenant";
 
 export type EstadoRegistro = { error?: string };
+export type EstadoLink = { error?: string; ok?: boolean };
+
+/** W6: manda al cliente su link por WhatsApp si el número es de un cliente. */
+export async function pedirLink(
+  _anterior: EstadoLink,
+  datos: FormData,
+): Promise<EstadoLink> {
+  const telefono = texto(datos, "phone").replace(/\D/g, "");
+  if (telefono.length !== 10) {
+    return { error: "Tu WhatsApp debe tener 10 dígitos." };
+  }
+  try {
+    await enviarLinkDelPortal(await resolverTenant(), telefono);
+    return { ok: true };
+  } catch (e) {
+    return {
+      error:
+        e instanceof ErrorApi
+          ? e.message
+          : "No pudimos enviar tu link. Intenta de nuevo.",
+    };
+  }
+}
 
 const TIPOS = [
   "boda",

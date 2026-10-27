@@ -18,6 +18,21 @@ export type CategoriaPublica = {
   examples: string[];
 };
 
+export type Sitio = {
+  tenantName: string;
+  headline?: string;
+  subheadline?: string;
+  whatsapp?: string;
+  phone?: string;
+  email?: string;
+  address?: string;
+  instagram?: string;
+  facebook?: string;
+  eventsDone?: number;
+  rating?: number;
+  faq: { question: string; answer: string }[];
+};
+
 export type Registro = {
   name: string;
   phone: string;
@@ -63,7 +78,7 @@ async function llamar<T>(
     }
     throw new ErrorApi(codigo, mensaje);
   }
-  return JSON.parse(texto) as T;
+  return (texto ? JSON.parse(texto) : null) as T;
 }
 
 export const marca = (tenant: string) =>
@@ -71,6 +86,12 @@ export const marca = (tenant: string) =>
 
 export const categorias = (tenant: string) =>
   llamar<CategoriaPublica[]>("registro", "categorias", { tenant });
+
+export const sitio = (tenant: string) =>
+  llamar<Sitio>("registro", "sitio", { tenant });
+
+export const enviarLinkDelPortal = (tenant: string, phone: string) =>
+  llamar<null>("registro", "enviarLinkDelPortal", { tenant, phone }, 0);
 
 export const fechaOcupada = (tenant: string, fecha: string) =>
   llamar<boolean>("registro", "fechaOcupada", { tenant, fecha }, 0);
