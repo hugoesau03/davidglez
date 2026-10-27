@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
 
 import '../../panel/presentation/etiquetas_evento.dart';
+import '../../../shared/compartir_pdf.dart';
 import '../data/portal_providers.dart';
 
 /// Color "#RRGGBB" de la marca del planeador; nulo si no es válido.
@@ -243,6 +244,25 @@ class _Portal extends ConsumerWidget {
                         trailing: Text(
                           dom.formatoMxn(cotizacion.total),
                           style: tema.textTheme.titleMedium,
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton.icon(
+                            onPressed: () => compartirPdfCotizacion(
+                              planeador: evento.tenantName,
+                              tipoEvento: evento.eventType,
+                              fechaEvento: evento.date,
+                              detalle: evento.quote!,
+                              colorPrimario: colorDeMarca(
+                                evento.primaryColor,
+                              )?.toARGB32(),
+                            ),
+                            icon: const Icon(Icons.picture_as_pdf),
+                            label: const Text('Descargar PDF'),
+                          ),
                         ),
                       ),
                       if (cotizacion.status == EstadoCotizacion.enviada)

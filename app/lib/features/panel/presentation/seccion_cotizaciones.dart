@@ -3,6 +3,7 @@ import 'package:dominio/dominio.dart' as dom;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../shared/compartir_pdf.dart';
 import '../data/panel_providers.dart';
 
 String etiquetaEstadoCotizacion(EstadoCotizacion e) => switch (e) {
@@ -102,6 +103,18 @@ class SeccionCotizaciones extends ConsumerWidget {
                               Wrap(
                                 spacing: 8,
                                 children: [
+                                  OutlinedButton.icon(
+                                    onPressed: () => compartirPdfCotizacion(
+                                      planeador:
+                                          ref.read(marcaProvider).value?.name ??
+                                          'Cotización',
+                                      tipoEvento: d.quote.eventType,
+                                      fechaEvento: d.quote.eventDate,
+                                      detalle: d,
+                                    ),
+                                    icon: const Icon(Icons.picture_as_pdf),
+                                    label: const Text('PDF'),
+                                  ),
                                   if (d.quote.status ==
                                       EstadoCotizacion.borrador)
                                     FilledButton(
