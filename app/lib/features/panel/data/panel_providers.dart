@@ -483,3 +483,16 @@ final historialProvider = FutureProvider.autoDispose
     .family<List<MovimientoHistorial>, UuidValue>(
       (ref, eventoId) => client.historial.delEvento(eventoId),
     );
+
+final modulosProvider = FutureProvider.autoDispose
+    .family<List<EventModule>, UuidValue>(
+      (ref, eventoId) => client.modulos.listar(eventoId),
+    );
+
+final guardarModuloProvider =
+    Provider<Future<void> Function(UuidValue, ModuloPortal, bool, DateTime?)>(
+      (ref) => (eventoId, modulo, activo, cierre) async {
+        await client.modulos.guardar(eventoId, modulo, activo, cierre);
+        ref.invalidate(modulosProvider(eventoId));
+      },
+    );

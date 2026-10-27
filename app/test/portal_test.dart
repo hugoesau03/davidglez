@@ -13,6 +13,7 @@ PortalEvent _evento({
   List<PortalTarea> tareas = const [],
   PortalCambio? cambio,
   List<PortalPago> pagos = const [],
+  List<PortalModulo> modulos = const [],
 }) => PortalEvent(
   eventId: _id,
   tenantName: 'Eventos Aurora',
@@ -26,6 +27,7 @@ PortalEvent _evento({
   tasks: tareas,
   pendingChange: cambio,
   payments: pagos,
+  modules: modulos,
 );
 
 Quote _cotizacion() => Quote(
@@ -250,5 +252,35 @@ void main() {
     expect(find.text('Tu cotización está en revisión'), findsOneWidget);
     expect(find.text('120 invitados · Pollo'), findsOneWidget);
     expect(find.text(r'$58,000.00'), findsOneWidget);
+  });
+
+  testWidgets('un módulo apagado desaparece y uno cerrado queda en lectura', (
+    tester,
+  ) async {
+    final cot = _cotizacion().copyWith(status: EstadoCotizacion.enviada);
+    await tester.pumpWidget(
+      _app(
+        (_) async => _evento(
+          cotizacion: QuoteDetail(quote: cot, lines: [], costsHidden: true),
+          modulos: [
+            PortalModulo(
+              module: ModuloPortal.invitados,
+              active: false,
+              readOnly: false,
+            ),
+            PortalModulo(
+              module: ModuloPortal.cotizador,
+              active: true,
+              readOnly: true,
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Mis invitados'), findsNothing);
+    expect(find.text('Aceptar cotización'), findsNothing);
+    expect(find.text('Tu cotización'), findsOneWidget);
   });
 }

@@ -17,6 +17,14 @@ Color? colorDeMarca(String? hex) {
   return Color(0xFF000000 | int.parse(limpio, radix: 16));
 }
 
+/// ¿El módulo está encendido en el portal? Sin información, sí.
+bool moduloActivo(PortalEvent e, ModuloPortal m) =>
+    e.modules.where((x) => x.module == m).firstOrNull?.active ?? true;
+
+/// ¿El módulo cerró y el cliente solo puede mirarlo?
+bool moduloSoloLectura(PortalEvent e, ModuloPortal m) =>
+    e.modules.where((x) => x.module == m).firstOrNull?.readOnly ?? false;
+
 /// Portal del cliente: entra con el link que le comparte su planeador, sin
 /// cuenta ni contraseña (ver CLAUDE.md sección 1, regla 6).
 class PortalScreen extends ConsumerWidget {
@@ -152,7 +160,9 @@ class _Portal extends ConsumerWidget {
                   ),
                 ),
               ],
-              if (evento.quoteFormId != null) ...[
+              if (evento.quoteFormId != null &&
+                  moduloActivo(evento, ModuloPortal.cotizador) &&
+                  !moduloSoloLectura(evento, ModuloPortal.cotizador)) ...[
                 const SizedBox(height: 16),
                 FilledButton.icon(
                   onPressed: () => context.go('/mi-evento/$token/cotizar'),
@@ -164,12 +174,14 @@ class _Portal extends ConsumerWidget {
                   ),
                 ),
               ],
-              const SizedBox(height: 16),
-              OutlinedButton.icon(
-                onPressed: () => context.go('/mi-evento/$token/invitados'),
-                icon: const Icon(Icons.groups),
-                label: const Text('Mis invitados'),
-              ),
+              if (moduloActivo(evento, ModuloPortal.invitados)) ...[
+                const SizedBox(height: 16),
+                OutlinedButton.icon(
+                  onPressed: () => context.go('/mi-evento/$token/invitados'),
+                  icon: const Icon(Icons.groups),
+                  label: const Text('Mis invitados'),
+                ),
+              ],
               if (evento.payments.isNotEmpty) ...[
                 const SizedBox(height: 16),
                 Text('Mis pagos', style: tema.textTheme.titleMedium),
@@ -265,7 +277,8 @@ class _Portal extends ConsumerWidget {
                           ),
                         ),
                       ),
-                      if (cotizacion.status == EstadoCotizacion.enviada)
+                      if (cotizacion.status == EstadoCotizacion.enviada &&
+                          !moduloSoloLectura(evento, ModuloPortal.cotizador))
                         Padding(
                           padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                           child: Wrap(

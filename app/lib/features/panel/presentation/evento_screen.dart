@@ -14,6 +14,7 @@ import 'seccion_costos.dart';
 import 'seccion_cotizaciones.dart';
 import 'seccion_historial.dart';
 import 'seccion_invitados.dart';
+import 'seccion_modulos.dart';
 import 'seccion_pagos.dart';
 import 'seccion_pendientes.dart';
 
@@ -173,6 +174,8 @@ class _Contenido extends ConsumerWidget {
           SeccionCostos(eventoId: evento.id),
           const SizedBox(height: 16),
         ],
+        SeccionModulos(eventoId: evento.id),
+        const SizedBox(height: 16),
         SeccionInvitados(eventoId: evento.id),
         const SizedBox(height: 16),
         SeccionPendientes(eventoId: evento.id),
