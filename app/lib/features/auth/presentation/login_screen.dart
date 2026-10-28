@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
 
 import '../../../shared/servidor.dart';
+import 'dialogo_soy_cliente.dart';
 import 'textos_login.dart';
 
 /// Inicio de sesión del equipo del planeador. Solo entra quien fue invitado:
@@ -38,6 +39,29 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       await client.auth.updateSignedInUser(await client.dev.entrarComoDemo());
       await _confirmarInvitacion();
+    } on AetherException catch (e) {
+      setState(() => _error = e.message);
+    } catch (_) {
+      setState(
+        () => _error = 'No pudimos conectar con el servidor. Intenta de nuevo.',
+      );
+    }
+  }
+
+  /// "Soy cliente": entra con el link de su planeador.
+  Future<void> _soyCliente() async {
+    final token = await showDialog<String>(
+      context: context,
+      builder: (_) => const DialogoSoyCliente(),
+    );
+    if (token != null && mounted) context.go('/mi-evento/$token');
+  }
+
+  /// Atajo de desarrollo: abre el portal del primer evento del planeador demo.
+  Future<void> _entrarComoClienteDemo() async {
+    try {
+      final link = await client.dev.entrarComoClienteDemo();
+      if (mounted) context.go('/mi-evento/${link.token}');
     } on AetherException catch (e) {
       setState(() => _error = e.message);
     } catch (_) {
@@ -91,13 +115,34 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                   ),
+                  const SizedBox(height: 24),
+                  const Divider(),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: _soyCliente,
+                      icon: const Icon(Icons.person_outline),
+                      label: const Text('Soy cliente'),
+                    ),
+                  ),
                   if (entradaDemo) ...[
-                    const SizedBox(height: 32),
+                    const SizedBox(height: 16),
                     SizedBox(
                       width: double.infinity,
                       child: OutlinedButton(
                         onPressed: _entrarComoDemo,
                         child: const Text('Entrar como demo (solo desarrollo)'),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton(
+                        onPressed: _entrarComoClienteDemo,
+                        child: const Text(
+                          'Entrar como cliente demo (solo desarrollo)',
+                        ),
                       ),
                     ),
                   ],

@@ -933,6 +933,16 @@ class Endpoints extends _is.EndpointDispatch {
               ) async => (endpoints['dev'] as _ifx9z153.DevEndpoint)
                   .entrarComoDemo(session),
         ),
+        'entrarComoClienteDemo': _is.MethodConnector(
+          name: 'entrarComoClienteDemo',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['dev'] as _ifx9z153.DevEndpoint)
+                  .entrarComoClienteDemo(session),
+        ),
       },
     );
     connectors['eventos'] = _is.EndpointConnector(

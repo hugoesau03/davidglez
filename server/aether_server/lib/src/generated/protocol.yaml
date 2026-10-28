@@ -35,6 +35,7 @@ clientes:
   - listar:
 dev:
   - entrarComoDemo:
+  - entrarComoClienteDemo:
 eventos:
   - listar:
   - crear:

@@ -613,6 +613,16 @@ class EndpointDev extends _isc.EndpointRef {
         'entrarComoDemo',
         {},
       );
+
+  /// Link del portal del primer evento del planeador demo, para probar la
+  /// vista del cliente sin pedirle el link a nadie. Cada llamada genera uno
+  /// nuevo (el anterior deja de servir).
+  _ida.Future<_i2fgo7ie.PortalLink> entrarComoClienteDemo() =>
+      caller.callServerEndpoint<_i2fgo7ie.PortalLink>(
+        'dev',
+        'entrarComoClienteDemo',
+        {},
+      );
 }
 
 /// Eventos del planeador para el panel (ver CLAUDE.md sección 8).

@@ -14,5 +14,15 @@ void main() {
         );
       },
     );
+
+    test(
+      'when not running in development then the demo client link is refused',
+      () async {
+        await expectLater(
+          () => endpoints.dev.entrarComoClienteDemo(sessionBuilder),
+          errorDeNegocio('forbidden'),
+        );
+      },
+    );
   });
 }

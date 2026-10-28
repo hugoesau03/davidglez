@@ -2,6 +2,7 @@ import 'package:serverpod/serverpod.dart';
 import 'package:serverpod_auth_idp_server/core.dart';
 
 import '../generated/protocol.dart';
+import '../portal/portal_tokens.dart';
 
 /// Atajos solo para desarrollo local. Fuera del modo `development` todo
 /// aquí se rechaza.
@@ -66,6 +67,49 @@ class DevEndpoint extends Endpoint {
       session,
       authUserId: authUserId,
       method: 'dev',
+    );
+  }
+
+  /// Link del portal del primer evento del planeador demo, para probar la
+  /// vista del cliente sin pedirle el link a nadie. Cada llamada genera uno
+  /// nuevo (el anterior deja de servir).
+  Future<PortalLink> entrarComoClienteDemo(Session session) async {
+    if (session.serverpod.runMode != ServerpodRunMode.development) {
+      throw AetherException(
+        code: 'forbidden',
+        message: 'Solo disponible en desarrollo.',
+      );
+    }
+    final tenant = await Tenant.db.findFirstRow(
+      session,
+      where: (t) => t.subdomain.equals('demo'),
+    );
+    final evento = tenant == null
+        ? null
+        : await Event.db.findFirstRow(
+            session,
+            where: (t) => t.tenantId.equals(tenant.id!),
+            orderByList: (t) => [t.date.asc()],
+          );
+    if (evento == null) {
+      throw AetherException(
+        code: 'not_found',
+        message: 'Primero entra como demo para crear los eventos de ejemplo.',
+      );
+    }
+    final link = emitirLinkDePortal(session, evento.date);
+    await Event.db.updateRow(
+      session,
+      evento.copyWith(
+        portalTokenHash: link.hash,
+        portalTokenExpiresAt: link.expiresAt,
+        updatedAt: DateTime.now().toUtc(),
+      ),
+    );
+    return PortalLink(
+      eventId: evento.id!,
+      token: link.token,
+      expiresAt: link.expiresAt,
     );
   }
 
