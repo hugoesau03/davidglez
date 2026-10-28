@@ -35,6 +35,7 @@ PortalEvent _evento({
   payments: pagos,
   modules: modulos,
   program: programa,
+  inviteGiftLinks: const [],
   nextAppointment: cita,
   depositHint: anticipo,
   contactWhatsapp: whatsapp,

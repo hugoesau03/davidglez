@@ -14,6 +14,9 @@ Invitacion _invitacion({
   int lugares = 4,
   String? mesa,
   List<PortalPrograma> programa = const [],
+  List<String> regalos = const [],
+  String? mensaje,
+  String? vestimenta,
 }) => Invitacion(
   guestName: 'Ana López',
   tenantName: 'Eventos Aurora',
@@ -25,6 +28,9 @@ Invitacion _invitacion({
   seatsConfirmed: confirmados,
   tableLabel: mesa,
   program: programa,
+  giftLinks: regalos,
+  message: mensaje,
+  dressCode: vestimenta,
   token: 'id.firma',
 );
 
@@ -227,5 +233,35 @@ void main() {
     expect(find.text('Tu pase de entrada'), findsOneWidget);
     expect(find.text('2 personas'), findsOneWidget);
     expect(find.text('Mesa 4'), findsOneWidget);
+  });
+
+  testWidgets('muestra el mensaje, la vestimenta y la mesa de regalos', (
+    tester,
+  ) async {
+    final abiertos = <Uri>[];
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          invitacionProvider.overrideWith(
+            (ref, t) async => _invitacion(
+              mensaje: '¡Los esperamos!',
+              vestimenta: 'Formal',
+              regalos: ['https://regalos.mx/ana'],
+            ),
+          ),
+          abrirUrlProvider.overrideWithValue((u) async => abiertos.add(u)),
+        ],
+        child: MaterialApp(
+          home: InvitadoScreen(token: 'id.firma', hoy: DateTime.utc(2026, 12)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('¡Los esperamos!'), findsOneWidget);
+    expect(find.text('Vestimenta: Formal'), findsOneWidget);
+    await tester.tap(find.textContaining('Mesa de regalos'));
+    await tester.pumpAndSettle();
+    expect(abiertos.single.host, 'regalos.mx');
   });
 }

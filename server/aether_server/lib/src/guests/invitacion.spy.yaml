@@ -12,6 +12,10 @@ fields:
   rsvp: EstadoRsvp
   seatsConfirmed: int?
   tableLabel: String?
+  ### Mensaje, código de vestimenta y mesa de regalos que eligió el cliente.
+  message: String?
+  dressCode: String?
+  giftLinks: List<String>
   ### Programa del día, si el planeador lo armó.
   program: List<PortalPrograma>
   ### El token, para mostrar el QR de entrada.

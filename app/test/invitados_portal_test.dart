@@ -163,6 +163,76 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('2 invitaciones en camino por WhatsApp.'), findsOneWidget);
   });
+
+  test('leerLinksDeRegalos acepta http(s) y rechaza otros esquemas', () {
+    final ok = leerLinksDeRegalos(
+      'https://a.mx/regalos${String.fromCharCode(10)}http://b.mx',
+    );
+    expect(ok.error, isNull);
+    expect(ok.links, hasLength(2));
+    expect(leerLinksDeRegalos('javascript:alert(1)').error, isNotNull);
+    expect(leerLinksDeRegalos('sin esquema').error, isNotNull);
+    expect(
+      leerLinksDeRegalos(
+        List.filled(6, 'https://a.mx').join(String.fromCharCode(10)),
+      ).error,
+      isNotNull,
+    );
+  });
+
+  testWidgets(
+    'personalizar la invitación manda mensaje, vestimenta y regalos',
+    (tester) async {
+      tester.view.physicalSize = const Size(900, 2000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final falsa = _Falsa();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            portalInvitadosProvider.overrideWith((ref, t) async => []),
+            gestionInvitadosPortalProvider.overrideWithValue(falsa),
+          ],
+          child: const MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: InvitadosPortalContenido(token: 'tok'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Personalizar invitación'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Código de vestimenta'),
+        'Formal',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Mesa de regalos (un link por línea)'),
+        'malo',
+      );
+      await tester.pump();
+      expect(
+        tester
+            .widget<FilledButton>(find.widgetWithText(FilledButton, 'Guardar'))
+            .onPressed,
+        isNull,
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Mesa de regalos (un link por línea)'),
+        'https://regalos.mx/ana',
+      );
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, 'Guardar'));
+      await tester.pumpAndSettle();
+
+      expect(falsa.personalizada?.$2, 'Formal');
+      expect(falsa.personalizada?.$3, ['https://regalos.mx/ana']);
+    },
+  );
 }
 
 class _Falsa implements GestionInvitadosPortal {
@@ -178,6 +248,18 @@ class _Falsa implements GestionInvitadosPortal {
 
   @override
   Future<void> eliminar(String t, UuidValue i) async {}
+
+  @override
+  Future<void> personalizarInvitacion(
+    String t,
+    String? m,
+    String? v,
+    List<String> r,
+  ) async {
+    personalizada = (m, v, r);
+  }
+
+  (String?, String?, List<String>)? personalizada;
 
   @override
   Future<int> enviarInvitaciones(String t) async => 2;

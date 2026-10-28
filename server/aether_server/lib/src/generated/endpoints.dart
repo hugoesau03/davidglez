@@ -2067,6 +2067,43 @@ class Endpoints extends _is.EndpointDispatch {
                     params['guestId'],
                   ),
         ),
+        'personalizarInvitacion': _is.MethodConnector(
+          name: 'personalizarInvitacion',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'message': _is.ParameterDescription(
+              name: 'message',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'dressCode': _is.ParameterDescription(
+              name: 'dressCode',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'giftLinks': _is.ParameterDescription(
+              name: 'giftLinks',
+              type: _is.getType<List<String>>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['portal'] as _iten501y.PortalEndpoint)
+                  .personalizarInvitacion(
+                    session,
+                    params['token'],
+                    params['message'],
+                    params['dressCode'],
+                    params['giftLinks'],
+                  ),
+        ),
         'enviarInvitaciones': _is.MethodConnector(
           name: 'enviarInvitaciones',
           params: {

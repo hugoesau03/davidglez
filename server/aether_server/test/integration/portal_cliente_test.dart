@@ -204,5 +204,66 @@ void main() {
         expect(i.program.single.title, 'Ceremonia');
       },
     );
+
+    test(
+      'when the client personalizes the invitation then guests see it and bad links are rejected',
+      () async {
+        final (e, token) = await conLink('pc-personaliza');
+        final lista = await endpoints.portal.agregarInvitados(
+          sessionBuilder,
+          token,
+          [NuevoInvitado(name: 'Ana', seats: 2)],
+        );
+
+        await endpoints.portal.personalizarInvitacion(
+          sessionBuilder,
+          token,
+          ' ¡Los esperamos! ',
+          'Formal',
+          [
+            'https://mesaderegalos.com/ana-y-luis',
+          ],
+        );
+
+        final i = await endpoints.rsvp.invitacion(
+          sessionBuilder,
+          lista.single.token,
+        );
+        expect(i.message, '¡Los esperamos!');
+        expect(i.dressCode, 'Formal');
+        expect(i.giftLinks, ['https://mesaderegalos.com/ana-y-luis']);
+        final portal = await endpoints.portal.miEvento(sessionBuilder, token);
+        expect(portal.inviteDressCode, 'Formal');
+
+        for (final malo in [
+          'javascript:alert(1)',
+          'file:///etc/passwd',
+          'ftp://x.mx',
+          'sin esquema',
+        ]) {
+          await expectLater(
+            () => endpoints.portal.personalizarInvitacion(
+              sessionBuilder,
+              token,
+              null,
+              null,
+              [malo],
+            ),
+            _lanza('invalid_request'),
+          );
+        }
+        await expectLater(
+          () => endpoints.portal.personalizarInvitacion(
+            sessionBuilder,
+            token,
+            'x' * 501,
+            null,
+            const [],
+          ),
+          _lanza('invalid_request'),
+        );
+        expect(e.evento.id, isNotNull);
+      },
+    );
   });
 }

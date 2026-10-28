@@ -46,6 +46,7 @@ class PruebaClienteScreen extends ConsumerWidget {
           payments: [],
           modules: [],
           program: [],
+          inviteGiftLinks: [],
         );
         return ProviderScope(
           overrides: [

@@ -22,6 +22,12 @@ fields:
   guests: int?
   notes: String?
 
+  ### Personalización de la invitación digital (la elige el cliente).
+  inviteMessage: String?
+  inviteDressCode: String?
+  ### Links de la mesa de regalos (http o https).
+  inviteGiftLinks: List<String>?
+
   coordinatorUserId: UuidValue?
   coordinator: AppUser?, relation(field=coordinatorUserId)
 

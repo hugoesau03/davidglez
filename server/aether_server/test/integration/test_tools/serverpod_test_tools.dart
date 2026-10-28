@@ -3020,6 +3020,45 @@ class _PortalEndpoint {
     });
   }
 
+  _ida.Future<void> personalizarInvitacion(
+    _ist.TestSessionBuilder sessionBuilder,
+    String token,
+    String? message,
+    String? dressCode,
+    List<String> giftLinks,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'portal',
+            method: 'personalizarInvitacion',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'portal',
+          methodName: 'personalizarInvitacion',
+          parameters: _ist.testObjectToJson({
+            'token': token,
+            'message': message,
+            'dressCode': dressCode,
+            'giftLinks': giftLinks,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<void>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
   _ida.Future<int> enviarInvitaciones(
     _ist.TestSessionBuilder sessionBuilder,
     String token,

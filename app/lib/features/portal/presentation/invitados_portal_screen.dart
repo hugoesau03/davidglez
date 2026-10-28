@@ -92,7 +92,12 @@ class InvitadosPortalContenido extends ConsumerWidget {
     this.cupo,
     this.soloLectura = false,
     this.base,
+    this.invitacion,
   });
+
+  /// Lo que el cliente ya personalizó de la invitación (mensaje, vestimenta y
+  /// regalos); nulo si el contenedor no lo conoce.
+  final DatosInvitacion? invitacion;
 
   final String token;
 
@@ -147,6 +152,20 @@ class InvitadosPortalContenido extends ConsumerWidget {
           .actualizar(token, i.guest.id!, r.$1, r.$2, r.$3, r.$4);
       return null;
     }, 'No pudimos guardar al invitado.');
+  }
+
+  Future<void> _personalizar(BuildContext context, WidgetRef ref) async {
+    final r = await showDialog<DatosInvitacion>(
+      context: context,
+      builder: (_) => DialogoPersonalizarInvitacion(inicial: invitacion),
+    );
+    if (r == null || !context.mounted) return;
+    await _intentar(context, () async {
+      await ref
+          .read(gestionInvitadosPortalProvider)
+          .personalizarInvitacion(token, r.mensaje, r.vestimenta, r.regalos);
+      return 'Invitación actualizada';
+    }, 'No pudimos guardar la invitación.');
   }
 
   @override
@@ -207,6 +226,11 @@ class InvitadosPortalContenido extends ConsumerWidget {
                     onPressed: () => _agregar(context, ref),
                     icon: const Icon(Icons.add),
                     label: const Text('Agregar invitados'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: () => _personalizar(context, ref),
+                    icon: const Icon(Icons.palette_outlined),
+                    label: const Text('Personalizar invitación'),
                   ),
                   OutlinedButton.icon(
                     onPressed: () => _intentar(context, () async {
@@ -297,6 +321,139 @@ class InvitadosPortalContenido extends ConsumerWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// Mensaje, código de vestimenta y mesa de regalos de la invitación digital.
+class DatosInvitacion {
+  const DatosInvitacion({
+    this.mensaje,
+    this.vestimenta,
+    this.regalos = const [],
+  });
+
+  final String? mensaje;
+  final String? vestimenta;
+  final List<String> regalos;
+}
+
+/// Links válidos para la mesa de regalos: uno por línea, http o https.
+({List<String> links, String? error}) leerLinksDeRegalos(String texto) {
+  final links = <String>[];
+  for (final l in texto.split(String.fromCharCode(10))) {
+    final t = l.trim();
+    if (t.isEmpty) continue;
+    final uri = Uri.tryParse(t);
+    if (uri == null ||
+        !(uri.scheme == 'http' || uri.scheme == 'https') ||
+        uri.host.isEmpty) {
+      return (
+        links: links,
+        error: 'Los links deben empezar con http:// o https://.',
+      );
+    }
+    links.add(t);
+  }
+  if (links.length > 5) return (links: links, error: 'Agrega hasta 5 links.');
+  return (links: links, error: null);
+}
+
+class DialogoPersonalizarInvitacion extends StatefulWidget {
+  const DialogoPersonalizarInvitacion({super.key, this.inicial});
+
+  final DatosInvitacion? inicial;
+
+  @override
+  State<DialogoPersonalizarInvitacion> createState() =>
+      _DialogoPersonalizarInvitacionState();
+}
+
+class _DialogoPersonalizarInvitacionState
+    extends State<DialogoPersonalizarInvitacion> {
+  late final _mensaje = TextEditingController(text: widget.inicial?.mensaje);
+  late final _vestimenta = TextEditingController(
+    text: widget.inicial?.vestimenta,
+  );
+  late final _regalos = TextEditingController(
+    text: (widget.inicial?.regalos ?? const []).join(String.fromCharCode(10)),
+  );
+
+  @override
+  void dispose() {
+    _mensaje.dispose();
+    _vestimenta.dispose();
+    _regalos.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final regalos = leerLinksDeRegalos(_regalos.text);
+    final valido =
+        regalos.error == null &&
+        _mensaje.text.length <= 500 &&
+        _vestimenta.text.length <= 80;
+    return AlertDialog(
+      title: const Text('Personalizar invitación'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: _mensaje,
+              minLines: 2,
+              maxLines: 5,
+              maxLength: 500,
+              decoration: const InputDecoration(
+                labelText: 'Mensaje para tus invitados',
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+            TextField(
+              controller: _vestimenta,
+              maxLength: 80,
+              decoration: const InputDecoration(
+                labelText: 'Código de vestimenta',
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+            TextField(
+              controller: _regalos,
+              minLines: 2,
+              maxLines: 4,
+              decoration: InputDecoration(
+                labelText: 'Mesa de regalos (un link por línea)',
+                errorText: regalos.error,
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          onPressed: valido
+              ? () => Navigator.pop(
+                  context,
+                  DatosInvitacion(
+                    mensaje: _mensaje.text.trim().isEmpty
+                        ? null
+                        : _mensaje.text.trim(),
+                    vestimenta: _vestimenta.text.trim().isEmpty
+                        ? null
+                        : _vestimenta.text.trim(),
+                    regalos: regalos.links,
+                  ),
+                )
+              : null,
+          child: const Text('Guardar'),
+        ),
+      ],
     );
   }
 }

@@ -91,6 +91,9 @@ class PortalEndpoint extends Endpoint {
       depositHint: await _anticipoSugerido(session, evento, tenant),
       guestsQuota: await cupoDeInvitados(session, evento),
       contactWhatsapp: tenant.siteWhatsapp,
+      inviteMessage: evento.inviteMessage,
+      inviteDressCode: evento.inviteDressCode,
+      inviteGiftLinks: evento.inviteGiftLinks ?? const [],
       tasks: [
         for (final t in ordenarPendientes(
           await EventTask.db.find(
@@ -394,6 +397,47 @@ class PortalEndpoint extends Endpoint {
     return infoDeInvitados(session, evento.tenantId, evento.id!);
   }
 
+  /// Personaliza la invitación digital: mensaje, código de vestimenta y mesa
+  /// de regalos (links http o https).
+  Future<void> personalizarInvitacion(
+    Session session,
+    String token,
+    String? message,
+    String? dressCode,
+    List<String> giftLinks,
+  ) async {
+    final evento = await _eventoDelToken(session, token);
+    (await cargarModulos(session, evento)).exigirEditable(
+      ModuloPortal.invitados,
+    );
+    final error = validarInvitacion(message, dressCode, giftLinks);
+    if (error != null) {
+      throw AetherException(code: 'invalid_request', message: error);
+    }
+    String? limpio(String? v) => (v?.trim().isEmpty ?? true) ? null : v!.trim();
+    await session.db.transaction((tx) async {
+      await Event.db.updateRow(
+        session,
+        evento.copyWith(
+          inviteMessage: limpio(message),
+          inviteDressCode: limpio(dressCode),
+          inviteGiftLinks: [for (final l in giftLinks) l.trim()],
+          updatedAt: DateTime.now().toUtc(),
+        ),
+        transaction: tx,
+      );
+      await registrarAuditoria(
+        session,
+        tenantId: evento.tenantId,
+        actor: const Actor.cliente(),
+        entity: 'event',
+        entityId: evento.id!,
+        action: 'invitation_customized',
+        transaction: tx,
+      );
+    });
+  }
+
   /// Manda por WhatsApp la invitación a quienes aún no la reciben.
   Future<int> enviarInvitaciones(Session session, String token) async {
     final evento = await _eventoDelToken(session, token);
@@ -431,4 +475,31 @@ class PortalEndpoint extends Endpoint {
     }
     return evento;
   }
+}
+
+/// Mensaje de error si la personalización de la invitación no es válida; nulo
+/// si lo es. Los links deben ser http o https para que nadie pueda colar
+/// otros esquemas (`javascript:`, `file:`…) en la invitación.
+String? validarInvitacion(
+  String? message,
+  String? dressCode,
+  List<String> giftLinks,
+) {
+  if ((message?.length ?? 0) > 500) {
+    return 'El mensaje puede tener hasta 500 caracteres.';
+  }
+  if ((dressCode?.length ?? 0) > 80) {
+    return 'El código de vestimenta puede tener hasta 80 caracteres.';
+  }
+  if (giftLinks.length > 5) return 'Agrega hasta 5 links de regalos.';
+  for (final l in giftLinks) {
+    final uri = Uri.tryParse(l.trim());
+    if (uri == null ||
+        !(uri.scheme == 'http' || uri.scheme == 'https') ||
+        uri.host.isEmpty ||
+        l.length > 300) {
+      return 'Cada link de regalos debe empezar con http:// o https://.';
+    }
+  }
+  return null;
 }

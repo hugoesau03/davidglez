@@ -12,7 +12,8 @@ import '../../panel/presentation/agenda_screen.dart'
 import '../../panel/presentation/etiquetas_evento.dart';
 import '../../panel/presentation/seccion_programa.dart' show horaDeMinutos;
 import '../data/portal_providers.dart';
-import 'invitados_portal_screen.dart' show InvitadosPortalContenido;
+import 'invitados_portal_screen.dart'
+    show DatosInvitacion, InvitadosPortalContenido;
 
 /// Color "#RRGGBB" de la marca del planeador; nulo si no es válido.
 Color? colorDeMarca(String? hex) {
@@ -192,6 +193,11 @@ class _PortalState extends ConsumerState<_Portal> {
                 PestanaPortal.invitados => InvitadosPortalContenido(
                   token: widget.token,
                   cupo: e.guestsQuota,
+                  invitacion: DatosInvitacion(
+                    mensaje: e.inviteMessage,
+                    vestimenta: e.inviteDressCode,
+                    regalos: e.inviteGiftLinks,
+                  ),
                   soloLectura: moduloSoloLectura(e, ModuloPortal.invitados),
                 ),
                 PestanaPortal.avisos => _Avisos(evento: e),

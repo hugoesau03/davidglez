@@ -1214,6 +1214,24 @@ class EndpointPortal extends _isc.EndpointRef {
     },
   );
 
+  /// Personaliza la invitación digital: mensaje, código de vestimenta y mesa
+  /// de regalos (links http o https).
+  _ida.Future<void> personalizarInvitacion(
+    String token,
+    String? message,
+    String? dressCode,
+    List<String> giftLinks,
+  ) => caller.callServerEndpoint<void>(
+    'portal',
+    'personalizarInvitacion',
+    {
+      'token': token,
+      'message': message,
+      'dressCode': dressCode,
+      'giftLinks': giftLinks,
+    },
+  );
+
   /// Manda por WhatsApp la invitación a quienes aún no la reciben.
   _ida.Future<int> enviarInvitaciones(String token) =>
       caller.callServerEndpoint<int>(

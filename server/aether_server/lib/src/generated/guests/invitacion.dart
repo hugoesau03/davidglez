@@ -29,6 +29,9 @@ abstract class Invitacion
     required this.rsvp,
     this.seatsConfirmed,
     this.tableLabel,
+    this.message,
+    this.dressCode,
+    required this.giftLinks,
     required this.program,
     required this.token,
   });
@@ -44,6 +47,9 @@ abstract class Invitacion
     required _iph55yuw.EstadoRsvp rsvp,
     int? seatsConfirmed,
     String? tableLabel,
+    String? message,
+    String? dressCode,
+    required List<String> giftLinks,
     required List<_i2cdtsvh.PortalPrograma> program,
     required String token,
   }) = _InvitacionImpl;
@@ -62,6 +68,11 @@ abstract class Invitacion
       ),
       seatsConfirmed: jsonSerialization['seatsConfirmed'] as int?,
       tableLabel: jsonSerialization['tableLabel'] as String?,
+      message: jsonSerialization['message'] as String?,
+      dressCode: jsonSerialization['dressCode'] as String?,
+      giftLinks: _ioikxmwd.Protocol().deserialize<List<String>>(
+        jsonSerialization['giftLinks'],
+      ),
       program: _ioikxmwd.Protocol().deserialize<List<_i2cdtsvh.PortalPrograma>>(
         jsonSerialization['program'],
       ),
@@ -89,6 +100,13 @@ abstract class Invitacion
 
   String? tableLabel;
 
+  /// Mensaje, código de vestimenta y mesa de regalos que eligió el cliente.
+  String? message;
+
+  String? dressCode;
+
+  List<String> giftLinks;
+
   /// Programa del día, si el planeador lo armó.
   List<_i2cdtsvh.PortalPrograma> program;
 
@@ -109,6 +127,9 @@ abstract class Invitacion
     _iph55yuw.EstadoRsvp? rsvp,
     int? seatsConfirmed,
     String? tableLabel,
+    String? message,
+    String? dressCode,
+    List<String>? giftLinks,
     List<_i2cdtsvh.PortalPrograma>? program,
     String? token,
   });
@@ -126,6 +147,9 @@ abstract class Invitacion
       'rsvp': rsvp.toJson(),
       if (seatsConfirmed != null) 'seatsConfirmed': seatsConfirmed,
       if (tableLabel != null) 'tableLabel': tableLabel,
+      if (message != null) 'message': message,
+      if (dressCode != null) 'dressCode': dressCode,
+      'giftLinks': giftLinks.toJson(),
       'program': program.toJson(valueToJson: (v) => v.toJson()),
       'token': token,
     };
@@ -145,6 +169,9 @@ abstract class Invitacion
       'rsvp': rsvp.toJson(),
       if (seatsConfirmed != null) 'seatsConfirmed': seatsConfirmed,
       if (tableLabel != null) 'tableLabel': tableLabel,
+      if (message != null) 'message': message,
+      if (dressCode != null) 'dressCode': dressCode,
+      'giftLinks': giftLinks.toJson(),
       'program': program.toJson(valueToJson: (v) => v.toJsonForProtocol()),
       'token': token,
     };
@@ -170,6 +197,9 @@ class _InvitacionImpl extends Invitacion {
     required _iph55yuw.EstadoRsvp rsvp,
     int? seatsConfirmed,
     String? tableLabel,
+    String? message,
+    String? dressCode,
+    required List<String> giftLinks,
     required List<_i2cdtsvh.PortalPrograma> program,
     required String token,
   }) : super._(
@@ -183,6 +213,9 @@ class _InvitacionImpl extends Invitacion {
          rsvp: rsvp,
          seatsConfirmed: seatsConfirmed,
          tableLabel: tableLabel,
+         message: message,
+         dressCode: dressCode,
+         giftLinks: giftLinks,
          program: program,
          token: token,
        );
@@ -202,6 +235,9 @@ class _InvitacionImpl extends Invitacion {
     _iph55yuw.EstadoRsvp? rsvp,
     Object? seatsConfirmed = _Undefined,
     Object? tableLabel = _Undefined,
+    Object? message = _Undefined,
+    Object? dressCode = _Undefined,
+    List<String>? giftLinks,
     List<_i2cdtsvh.PortalPrograma>? program,
     String? token,
   }) {
@@ -218,6 +254,9 @@ class _InvitacionImpl extends Invitacion {
           ? seatsConfirmed
           : this.seatsConfirmed,
       tableLabel: tableLabel is String? ? tableLabel : this.tableLabel,
+      message: message is String? ? message : this.message,
+      dressCode: dressCode is String? ? dressCode : this.dressCode,
+      giftLinks: giftLinks ?? this.giftLinks.map((e0) => e0).toList(),
       program: program ?? this.program.map((e0) => e0.copyWith()).toList(),
       token: token ?? this.token,
     );

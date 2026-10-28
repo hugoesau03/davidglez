@@ -48,6 +48,9 @@ abstract class PortalEvent
     this.depositHint,
     this.guestsQuota,
     this.contactWhatsapp,
+    this.inviteMessage,
+    this.inviteDressCode,
+    required this.inviteGiftLinks,
   });
 
   factory PortalEvent({
@@ -72,6 +75,9 @@ abstract class PortalEvent
     int? depositHint,
     int? guestsQuota,
     String? contactWhatsapp,
+    String? inviteMessage,
+    String? inviteDressCode,
+    required List<String> inviteGiftLinks,
   }) = _PortalEventImpl;
 
   factory PortalEvent.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -128,6 +134,11 @@ abstract class PortalEvent
       depositHint: jsonSerialization['depositHint'] as int?,
       guestsQuota: jsonSerialization['guestsQuota'] as int?,
       contactWhatsapp: jsonSerialization['contactWhatsapp'] as String?,
+      inviteMessage: jsonSerialization['inviteMessage'] as String?,
+      inviteDressCode: jsonSerialization['inviteDressCode'] as String?,
+      inviteGiftLinks: _i4vlbx5d.Protocol().deserialize<List<String>>(
+        jsonSerialization['inviteGiftLinks'],
+      ),
     );
   }
 
@@ -185,6 +196,13 @@ abstract class PortalEvent
   /// WhatsApp del planeador para escribirle desde el portal.
   String? contactWhatsapp;
 
+  /// Lo que el cliente personalizó de la invitación digital.
+  String? inviteMessage;
+
+  String? inviteDressCode;
+
+  List<String> inviteGiftLinks;
+
   /// Returns a shallow copy of this [PortalEvent]
   /// with some or all fields replaced by the given arguments.
   @_isc.useResult
@@ -210,6 +228,9 @@ abstract class PortalEvent
     int? depositHint,
     int? guestsQuota,
     String? contactWhatsapp,
+    String? inviteMessage,
+    String? inviteDressCode,
+    List<String>? inviteGiftLinks,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -236,6 +257,9 @@ abstract class PortalEvent
       if (depositHint != null) 'depositHint': depositHint,
       if (guestsQuota != null) 'guestsQuota': guestsQuota,
       if (contactWhatsapp != null) 'contactWhatsapp': contactWhatsapp,
+      if (inviteMessage != null) 'inviteMessage': inviteMessage,
+      if (inviteDressCode != null) 'inviteDressCode': inviteDressCode,
+      'inviteGiftLinks': inviteGiftLinks.toJson(),
     };
   }
 
@@ -268,6 +292,9 @@ abstract class PortalEvent
       if (depositHint != null) 'depositHint': depositHint,
       if (guestsQuota != null) 'guestsQuota': guestsQuota,
       if (contactWhatsapp != null) 'contactWhatsapp': contactWhatsapp,
+      if (inviteMessage != null) 'inviteMessage': inviteMessage,
+      if (inviteDressCode != null) 'inviteDressCode': inviteDressCode,
+      'inviteGiftLinks': inviteGiftLinks.toJson(),
     };
   }
 
@@ -302,6 +329,9 @@ class _PortalEventImpl extends PortalEvent {
     int? depositHint,
     int? guestsQuota,
     String? contactWhatsapp,
+    String? inviteMessage,
+    String? inviteDressCode,
+    required List<String> inviteGiftLinks,
   }) : super._(
          eventId: eventId,
          tenantName: tenantName,
@@ -324,6 +354,9 @@ class _PortalEventImpl extends PortalEvent {
          depositHint: depositHint,
          guestsQuota: guestsQuota,
          contactWhatsapp: contactWhatsapp,
+         inviteMessage: inviteMessage,
+         inviteDressCode: inviteDressCode,
+         inviteGiftLinks: inviteGiftLinks,
        );
 
   /// Returns a shallow copy of this [PortalEvent]
@@ -352,6 +385,9 @@ class _PortalEventImpl extends PortalEvent {
     Object? depositHint = _Undefined,
     Object? guestsQuota = _Undefined,
     Object? contactWhatsapp = _Undefined,
+    Object? inviteMessage = _Undefined,
+    Object? inviteDressCode = _Undefined,
+    List<String>? inviteGiftLinks,
   }) {
     return PortalEvent(
       eventId: eventId ?? this.eventId,
@@ -387,6 +423,14 @@ class _PortalEventImpl extends PortalEvent {
       contactWhatsapp: contactWhatsapp is String?
           ? contactWhatsapp
           : this.contactWhatsapp,
+      inviteMessage: inviteMessage is String?
+          ? inviteMessage
+          : this.inviteMessage,
+      inviteDressCode: inviteDressCode is String?
+          ? inviteDressCode
+          : this.inviteDressCode,
+      inviteGiftLinks:
+          inviteGiftLinks ?? this.inviteGiftLinks.map((e0) => e0).toList(),
     );
   }
 }

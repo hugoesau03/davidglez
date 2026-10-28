@@ -750,6 +750,24 @@ class Protocol extends _is.DatabaseSerializationManager {
           dartType: 'String?',
         ),
         _isp.ColumnDefinition(
+          name: 'inviteMessage',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'inviteDressCode',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'inviteGiftLinks',
+          columnType: _isp.ColumnType.json,
+          isNullable: true,
+          dartType: 'List<String>?',
+        ),
+        _isp.ColumnDefinition(
           name: 'coordinatorUserId',
           columnType: _isp.ColumnType.uuid,
           isNullable: true,
@@ -3811,6 +3829,15 @@ class Protocol extends _is.DatabaseSerializationManager {
       return (data != null ? _ia7484zq.WhatsappMessage.fromJson(data) : null)
           as T;
     }
+    if (t == List<String>) {
+      return (data as List).map((e) => deserialize<String>(e)).toList() as T;
+    }
+    if (t == _is.getType<List<String>?>()) {
+      return (data != null
+              ? (data as List).map((e) => deserialize<String>(e)).toList()
+              : null)
+          as T;
+    }
     if (t == List<_i6bn16bk.PortalPrograma>) {
       return (data as List)
               .map((e) => deserialize<_i6bn16bk.PortalPrograma>(e))
@@ -3871,15 +3898,6 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _is.getType<List<int>?>()) {
       return (data != null
               ? (data as List).map((e) => deserialize<int>(e)).toList()
-              : null)
-          as T;
-    }
-    if (t == List<String>) {
-      return (data as List).map((e) => deserialize<String>(e)).toList() as T;
-    }
-    if (t == _is.getType<List<String>?>()) {
-      return (data != null
-              ? (data as List).map((e) => deserialize<String>(e)).toList()
               : null)
           as T;
     }
@@ -4042,6 +4060,9 @@ class Protocol extends _is.DatabaseSerializationManager {
               .toList()
           as T;
     }
+    if (t == List<String>) {
+      return (data as List).map((e) => deserialize<String>(e)).toList() as T;
+    }
     if (t == List<_icjoqf28.ProgramItem>) {
       return (data as List)
               .map((e) => deserialize<_icjoqf28.ProgramItem>(e))
@@ -4053,9 +4074,6 @@ class Protocol extends _is.DatabaseSerializationManager {
               .map((e) => deserialize<_i3hv0ip0.QuoteForm>(e))
               .toList()
           as T;
-    }
-    if (t == List<String>) {
-      return (data as List).map((e) => deserialize<String>(e)).toList() as T;
     }
     if (t == List<_iaojro8l.QuoteDetail>) {
       return (data as List)

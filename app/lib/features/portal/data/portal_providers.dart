@@ -122,6 +122,21 @@ class GestionInvitadosPortal {
     _refrescar(token);
   }
 
+  Future<void> personalizarInvitacion(
+    String token,
+    String? mensaje,
+    String? vestimenta,
+    List<String> regalos,
+  ) async {
+    await client.portal.personalizarInvitacion(
+      token,
+      mensaje,
+      vestimenta,
+      regalos,
+    );
+    _refrescar(token);
+  }
+
   Future<int> enviarInvitaciones(String token) async {
     final n = await client.portal.enviarInvitaciones(token);
     _refrescar(token);

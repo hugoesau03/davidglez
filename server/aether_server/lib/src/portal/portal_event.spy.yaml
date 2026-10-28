@@ -38,3 +38,7 @@ fields:
   guestsQuota: int?
   ### WhatsApp del planeador para escribirle desde el portal.
   contactWhatsapp: String?
+  ### Lo que el cliente personalizó de la invitación digital.
+  inviteMessage: String?
+  inviteDressCode: String?
+  inviteGiftLinks: List<String>

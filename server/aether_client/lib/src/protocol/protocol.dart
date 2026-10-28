@@ -814,6 +814,15 @@ class Protocol extends _isc.SerializationManager {
       return (data != null ? _ia7484zq.WhatsappMessage.fromJson(data) : null)
           as T;
     }
+    if (t == List<String>) {
+      return (data as List).map((e) => deserialize<String>(e)).toList() as T;
+    }
+    if (t == _isc.getType<List<String>?>()) {
+      return (data != null
+              ? (data as List).map((e) => deserialize<String>(e)).toList()
+              : null)
+          as T;
+    }
     if (t == List<_i6bn16bk.PortalPrograma>) {
       return (data as List)
               .map((e) => deserialize<_i6bn16bk.PortalPrograma>(e))
@@ -874,15 +883,6 @@ class Protocol extends _isc.SerializationManager {
     if (t == _isc.getType<List<int>?>()) {
       return (data != null
               ? (data as List).map((e) => deserialize<int>(e)).toList()
-              : null)
-          as T;
-    }
-    if (t == List<String>) {
-      return (data as List).map((e) => deserialize<String>(e)).toList() as T;
-    }
-    if (t == _isc.getType<List<String>?>()) {
-      return (data != null
-              ? (data as List).map((e) => deserialize<String>(e)).toList()
               : null)
           as T;
     }
@@ -1047,6 +1047,9 @@ class Protocol extends _isc.SerializationManager {
               .toList()
           as T;
     }
+    if (t == List<String>) {
+      return (data as List).map((e) => deserialize<String>(e)).toList() as T;
+    }
     if (t == List<_ic40fkjw.ProgramItem>) {
       return (data as List)
               .map((e) => deserialize<_ic40fkjw.ProgramItem>(e))
@@ -1058,9 +1061,6 @@ class Protocol extends _isc.SerializationManager {
               .map((e) => deserialize<_ihat2iqi.QuoteForm>(e))
               .toList()
           as T;
-    }
-    if (t == List<String>) {
-      return (data as List).map((e) => deserialize<String>(e)).toList() as T;
     }
     if (t == List<_iphg37d0.QuoteDetail>) {
       return (data as List)

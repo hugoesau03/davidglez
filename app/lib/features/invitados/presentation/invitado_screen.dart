@@ -149,9 +149,25 @@ class _InvitacionState extends ConsumerState<_Invitacion> {
                   ],
                 ),
               ),
+              if (i.message != null) ...[
+                const SizedBox(height: 12),
+                Text(i.message!, style: tema.textTheme.bodyLarge),
+              ],
+              if (i.dressCode != null) ...[
+                const SizedBox(height: 8),
+                Text('Vestimenta: ${i.dressCode}'),
+              ],
+              const SizedBox(height: 12),
               Wrap(
                 spacing: 8,
                 children: [
+                  for (final link in i.giftLinks)
+                    OutlinedButton.icon(
+                      onPressed: () =>
+                          ref.read(abrirUrlProvider)(Uri.parse(link)),
+                      icon: const Icon(Icons.card_giftcard),
+                      label: Text('Mesa de regalos (${Uri.parse(link).host})'),
+                    ),
                   if (i.place != null)
                     OutlinedButton.icon(
                       onPressed: () =>

@@ -204,6 +204,9 @@ class RsvpEndpoint extends Endpoint {
       rsvp: g.rsvp,
       seatsConfirmed: g.seatsConfirmed,
       tableLabel: g.tableLabel,
+      message: evento.inviteMessage,
+      dressCode: evento.inviteDressCode,
+      giftLinks: evento.inviteGiftLinks ?? const [],
       program: [
         for (final p in ordenarPrograma(
           await ProgramItem.db.find(

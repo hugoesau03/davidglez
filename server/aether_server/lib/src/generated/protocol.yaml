@@ -87,6 +87,7 @@ portal:
   - agregarInvitados:
   - actualizarInvitado:
   - eliminarInvitado:
+  - personalizarInvitacion:
   - enviarInvitaciones:
   - recordarPendientes:
 programa:

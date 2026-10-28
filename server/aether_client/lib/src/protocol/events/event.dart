@@ -33,6 +33,9 @@ abstract class Event
     _iyv6fwux.EstadoEvento? status,
     this.guests,
     this.notes,
+    this.inviteMessage,
+    this.inviteDressCode,
+    this.inviteGiftLinks,
     this.coordinatorUserId,
     this.coordinator,
     this.quoteFormId,
@@ -57,6 +60,9 @@ abstract class Event
     _iyv6fwux.EstadoEvento? status,
     int? guests,
     String? notes,
+    String? inviteMessage,
+    String? inviteDressCode,
+    List<String>? inviteGiftLinks,
     _isc.UuidValue? coordinatorUserId,
     _ispn7qta.AppUser? coordinator,
     _isc.UuidValue? quoteFormId,
@@ -98,6 +104,13 @@ abstract class Event
             ),
       guests: jsonSerialization['guests'] as int?,
       notes: jsonSerialization['notes'] as String?,
+      inviteMessage: jsonSerialization['inviteMessage'] as String?,
+      inviteDressCode: jsonSerialization['inviteDressCode'] as String?,
+      inviteGiftLinks: jsonSerialization['inviteGiftLinks'] == null
+          ? null
+          : _i4vlbx5d.Protocol().deserialize<List<String>>(
+              jsonSerialization['inviteGiftLinks'],
+            ),
       coordinatorUserId: jsonSerialization['coordinatorUserId'] == null
           ? null
           : _isc.UuidValueJsonExtension.fromJson(
@@ -161,6 +174,14 @@ abstract class Event
 
   String? notes;
 
+  /// Personalización de la invitación digital (la elige el cliente).
+  String? inviteMessage;
+
+  String? inviteDressCode;
+
+  /// Links de la mesa de regalos (http o https).
+  List<String>? inviteGiftLinks;
+
   _isc.UuidValue? coordinatorUserId;
 
   _ispn7qta.AppUser? coordinator;
@@ -194,6 +215,9 @@ abstract class Event
     _iyv6fwux.EstadoEvento? status,
     int? guests,
     String? notes,
+    String? inviteMessage,
+    String? inviteDressCode,
+    List<String>? inviteGiftLinks,
     _isc.UuidValue? coordinatorUserId,
     _ispn7qta.AppUser? coordinator,
     _isc.UuidValue? quoteFormId,
@@ -218,6 +242,9 @@ abstract class Event
       'status': status.toJson(),
       if (guests != null) 'guests': guests,
       if (notes != null) 'notes': notes,
+      if (inviteMessage != null) 'inviteMessage': inviteMessage,
+      if (inviteDressCode != null) 'inviteDressCode': inviteDressCode,
+      if (inviteGiftLinks != null) 'inviteGiftLinks': inviteGiftLinks?.toJson(),
       if (coordinatorUserId != null)
         'coordinatorUserId': coordinatorUserId?.toJson(),
       if (coordinator != null) 'coordinator': coordinator?.toJson(),
@@ -246,6 +273,9 @@ abstract class Event
       'status': status.toJson(),
       if (guests != null) 'guests': guests,
       if (notes != null) 'notes': notes,
+      if (inviteMessage != null) 'inviteMessage': inviteMessage,
+      if (inviteDressCode != null) 'inviteDressCode': inviteDressCode,
+      if (inviteGiftLinks != null) 'inviteGiftLinks': inviteGiftLinks?.toJson(),
       if (coordinatorUserId != null)
         'coordinatorUserId': coordinatorUserId?.toJson(),
       if (coordinator != null) 'coordinator': coordinator?.toJsonForProtocol(),
@@ -280,6 +310,9 @@ class _EventImpl extends Event {
     _iyv6fwux.EstadoEvento? status,
     int? guests,
     String? notes,
+    String? inviteMessage,
+    String? inviteDressCode,
+    List<String>? inviteGiftLinks,
     _isc.UuidValue? coordinatorUserId,
     _ispn7qta.AppUser? coordinator,
     _isc.UuidValue? quoteFormId,
@@ -300,6 +333,9 @@ class _EventImpl extends Event {
          status: status,
          guests: guests,
          notes: notes,
+         inviteMessage: inviteMessage,
+         inviteDressCode: inviteDressCode,
+         inviteGiftLinks: inviteGiftLinks,
          coordinatorUserId: coordinatorUserId,
          coordinator: coordinator,
          quoteFormId: quoteFormId,
@@ -326,6 +362,9 @@ class _EventImpl extends Event {
     _iyv6fwux.EstadoEvento? status,
     Object? guests = _Undefined,
     Object? notes = _Undefined,
+    Object? inviteMessage = _Undefined,
+    Object? inviteDressCode = _Undefined,
+    Object? inviteGiftLinks = _Undefined,
     Object? coordinatorUserId = _Undefined,
     Object? coordinator = _Undefined,
     Object? quoteFormId = _Undefined,
@@ -349,6 +388,15 @@ class _EventImpl extends Event {
       status: status ?? this.status,
       guests: guests is int? ? guests : this.guests,
       notes: notes is String? ? notes : this.notes,
+      inviteMessage: inviteMessage is String?
+          ? inviteMessage
+          : this.inviteMessage,
+      inviteDressCode: inviteDressCode is String?
+          ? inviteDressCode
+          : this.inviteDressCode,
+      inviteGiftLinks: inviteGiftLinks is List<String>?
+          ? inviteGiftLinks
+          : this.inviteGiftLinks?.map((e0) => e0).toList(),
       coordinatorUserId: coordinatorUserId is _isc.UuidValue?
           ? coordinatorUserId
           : this.coordinatorUserId,
