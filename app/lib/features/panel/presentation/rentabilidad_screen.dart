@@ -1,10 +1,10 @@
 import 'package:aether_client/aether_client.dart';
 import 'package:dominio/dominio.dart' as dom;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../shared/exportar_excel.dart';
 import '../data/panel_providers.dart';
 import 'etiquetas_evento.dart';
 
@@ -121,21 +121,19 @@ class _RentabilidadScreenState extends ConsumerState<RentabilidadScreen> {
               final filas = datoSiCargo(reporte);
               if (filas == null) return;
               final mensajes = ScaffoldMessenger.of(context);
-              await Clipboard.setData(
-                ClipboardData(
-                  text: csvDeRentabilidad(
-                    filtrarPorPeriodo(
-                      filas,
-                      _periodo,
-                      widget.hoy ?? DateTime.now(),
-                    ),
+              await compartirExcelDeCsv(
+                csv: csvDeRentabilidad(
+                  filtrarPorPeriodo(
+                    filas,
+                    _periodo,
+                    widget.hoy ?? DateTime.now(),
                   ),
                 ),
+                nombreArchivo: 'rentabilidad',
+                hoja: 'Rentabilidad',
               );
               mensajes.showSnackBar(
-                const SnackBar(
-                  content: Text('Reporte copiado: pégalo en Excel.'),
-                ),
+                const SnackBar(content: Text('Reporte exportado a Excel.')),
               );
             },
             icon: const Icon(Icons.file_download_outlined),

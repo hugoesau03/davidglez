@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../shared/exportar_excel.dart';
 import '../data/panel_providers.dart';
 import 'dialogo_link_portal.dart' show baseDelPortal;
 
@@ -81,9 +82,13 @@ class SeccionInvitados extends ConsumerWidget {
     final lista = datoSiCargo(ref.read(invitadosProvider(eventoId)));
     if (lista == null) return;
     final mensajes = ScaffoldMessenger.of(context);
-    await Clipboard.setData(ClipboardData(text: csvDeInvitados(lista)));
+    await compartirExcelDeCsv(
+      csv: csvDeInvitados(lista),
+      nombreArchivo: 'invitados',
+      hoja: 'Invitados',
+    );
     mensajes.showSnackBar(
-      const SnackBar(content: Text('Lista copiada: pégala en Excel.')),
+      const SnackBar(content: Text('Lista exportada a Excel.')),
     );
   }
 

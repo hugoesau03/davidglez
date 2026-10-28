@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../panel/presentation/dialogo_link_portal.dart' show baseDelPortal;
 import '../../panel/presentation/seccion_invitados.dart'
     show DialogoInvitados, DialogoEditarInvitado, csvDeInvitados, etiquetaRsvp;
+import '../../../shared/exportar_excel.dart';
 import '../data/portal_providers.dart';
 
 /// Teléfonos que aparecen en más de una invitación.
@@ -281,15 +282,17 @@ class InvitadosPortalContenido extends ConsumerWidget {
               TextButton.icon(
                 onPressed: () async {
                   final mensajes = ScaffoldMessenger.of(context);
-                  await Clipboard.setData(
-                    ClipboardData(text: csvDeInvitados(invitados)),
+                  await compartirExcelDeCsv(
+                    csv: csvDeInvitados(invitados),
+                    nombreArchivo: 'mis-invitados',
+                    hoja: 'Invitados',
                   );
                   mensajes.showSnackBar(
-                    const SnackBar(content: Text('Lista copiada para Excel')),
+                    const SnackBar(content: Text('Lista exportada a Excel')),
                   );
                 },
                 icon: const Icon(Icons.file_download_outlined),
-                label: const Text('Copiar lista'),
+                label: const Text('Exportar a Excel'),
               ),
           ],
         );

@@ -1,11 +1,11 @@
 import 'package:aether_client/aether_client.dart';
 import 'package:dominio/dominio.dart' show formatoFechaEvento, formatoMxn;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
 
+import '../../../shared/exportar_excel.dart';
 import '../data/panel_providers.dart';
 import 'calendario_eventos.dart';
 import 'etiquetas_evento.dart';
@@ -28,15 +28,13 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
   Future<void> _exportar(List<EventSummary> visibles) async {
     final mensajes = ScaffoldMessenger.of(context);
     final conMontos = ref.read(yoProvider).value?.role == Role.adminPlaneador;
-    await Clipboard.setData(
-      ClipboardData(text: csvDeEventos(visibles, conMontos: conMontos)),
+    await compartirExcelDeCsv(
+      csv: csvDeEventos(visibles, conMontos: conMontos),
+      nombreArchivo: 'eventos',
+      hoja: 'Eventos',
     );
     mensajes.showSnackBar(
-      SnackBar(
-        content: Text(
-          '${visibles.length} eventos copiados: pégalos en Excel o Google Sheets.',
-        ),
-      ),
+      SnackBar(content: Text('${visibles.length} eventos exportados a Excel.')),
     );
   }
 
