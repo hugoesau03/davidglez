@@ -1,3 +1,4 @@
+import 'package:aether_app/features/checkin/data/checkin_local.dart';
 import 'package:aether_app/features/checkin/data/checkin_providers.dart';
 import 'package:aether_app/features/checkin/presentation/checkin_screen.dart';
 import 'package:aether_client/aether_client.dart';
@@ -39,6 +40,7 @@ Widget _app(
   overrides: [
     listaCheckinProvider.overrideWith((ref, id) async => lista),
     registrarEntradaProvider.overrideWithValue(registrar),
+    almacenCheckinProvider.overrideWithValue(AlmacenMemoria()),
   ],
   child: MaterialApp(
     home: CheckinScreen(

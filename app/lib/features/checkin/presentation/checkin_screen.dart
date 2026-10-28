@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+import '../../panel/data/panel_providers.dart' show datoSiCargo;
 import '../data/checkin_providers.dart';
 
 /// Lugares con los que puede entrar un invitado y cuántos faltan por entrar.
@@ -75,7 +76,9 @@ class _CheckinScreenState extends ConsumerState<CheckinScreen> {
     if (_ocupado) return;
     setState(() => _ocupado = true);
     try {
-      final lista = ref.read(listaCheckinProvider(_evento)).value ?? const [];
+      final lista =
+          datoSiCargo(ref.read(listaCheckinProvider(_evento))) ??
+          const <InvitadoInfo>[];
       final info = lista.where((i) => i.token == token).firstOrNull;
       // Sin dato de la lista (QR de otro evento) deja que el servidor decida.
       final cuantas = personas ?? (info == null ? 1 : lugaresRestantes(info));
@@ -113,6 +116,27 @@ class _CheckinScreenState extends ConsumerState<CheckinScreen> {
       }
     } finally {
       if (mounted) setState(() => _ocupado = false);
+    }
+  }
+
+  Future<void> _sincronizar() async {
+    final mensajes = ScaffoldMessenger.of(context);
+    try {
+      final r = await ref.read(sincronizarCheckinProvider)(_evento);
+      mensajes.showSnackBar(
+        SnackBar(
+          content: Text(
+            r.quedan > 0
+                ? 'Sigue sin señal: quedan ${r.quedan} entradas por sincronizar.'
+                : 'Sincronizado: ${r.enviados} entradas enviadas'
+                      '${r.conflictos > 0 ? ' y ${r.conflictos} ya estaban registradas' : ''}.',
+          ),
+        ),
+      );
+    } on Object {
+      mensajes.showSnackBar(
+        const SnackBar(content: Text('No pudimos sincronizar.')),
+      );
     }
   }
 
@@ -178,6 +202,30 @@ class _CheckinScreenState extends ConsumerState<CheckinScreen> {
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
                 ),
+              ),
+            ),
+          if ((datoSiCargo(ref.watch(pendientesCheckinProvider(_evento))) ??
+                  0) >
+              0)
+            Container(
+              width: double.infinity,
+              color: tema.colorScheme.tertiaryContainer,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              child: Row(
+                children: [
+                  const Icon(Icons.cloud_off, size: 18),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      '${datoSiCargo(ref.watch(pendientesCheckinProvider(_evento)))} '
+                      'entradas guardadas sin señal',
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: _sincronizar,
+                    child: const Text('Sincronizar'),
+                  ),
+                ],
               ),
             ),
           Padding(
