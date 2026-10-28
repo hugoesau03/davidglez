@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import '../../panel/presentation/formulario_editor_screen.dart'
     show etiquetaUnidad;
 import '../data/portal_providers.dart';
+import 'detalle_cotizacion.dart';
 import '../domain/respuestas_cotizador.dart';
 
 /// C2 · Cotizador por categorías: el cliente elige y ve su precio en vivo.
@@ -220,6 +221,17 @@ class _CotizadorState extends ConsumerState<_Cotizador> {
         ),
         _BarraTotal(
           resultado: _resultado,
+          totalActual: widget.evento.quote?.quote.total,
+          alVerDetalle: _resultado == null
+              ? null
+              : () => showModalBottomSheet<void>(
+                  context: context,
+                  isScrollControlled: true,
+                  builder: (_) => DetalleCotizacion(
+                    resultado: _resultado!,
+                    totalActual: widget.evento.quote?.quote.total,
+                  ),
+                ),
           calculando: _calculando,
           error: _error,
           alReintentar: _calcular,
@@ -417,6 +429,8 @@ class _Cantidad extends StatelessWidget {
 class _BarraTotal extends StatelessWidget {
   const _BarraTotal({
     required this.resultado,
+    required this.totalActual,
+    required this.alVerDetalle,
     required this.calculando,
     required this.error,
     required this.alReintentar,
@@ -424,6 +438,8 @@ class _BarraTotal extends StatelessWidget {
   });
 
   final QuoteResult? resultado;
+  final int? totalActual;
+  final VoidCallback? alVerDetalle;
   final bool calculando;
   final String? error;
   final VoidCallback alReintentar;
@@ -458,8 +474,18 @@ class _BarraTotal extends StatelessWidget {
                           ),
                           if (r != null)
                             Text(
-                              'IVA: ${dom.formatoMxn(r.iva)}',
+                              'IVA: ${dom.formatoMxn(r.iva)}'
+                              '${diferenciaContraActual(r.total, totalActual) == null ? '' : ' · ${textoDeDiferencia(diferenciaContraActual(r.total, totalActual)!)} vs tu cotización'}',
                               style: tema.textTheme.labelSmall,
+                            ),
+                          if (alVerDetalle != null)
+                            TextButton(
+                              onPressed: alVerDetalle,
+                              style: TextButton.styleFrom(
+                                padding: EdgeInsets.zero,
+                                minimumSize: const Size(0, 32),
+                              ),
+                              child: const Text('Ver detalle'),
                             ),
                         ],
                       ),
