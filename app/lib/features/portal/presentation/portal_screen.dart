@@ -152,7 +152,17 @@ class _PortalState extends ConsumerState<_Portal> {
     final actual = pestanas.contains(_actual) ? _actual : PestanaPortal.inicio;
     final sinLeer = e.announcements.where((a) => a.unread).length;
     return Scaffold(
-      appBar: AppBar(title: Text(e.tenantName)),
+      appBar: AppBar(
+        title: Text(e.tenantName),
+        actions: [
+          IconButton(
+            tooltip: 'Salir',
+            icon: const Icon(Icons.logout),
+            // El cliente no tiene sesión: salir es dejar el link del portal.
+            onPressed: () => context.go('/login'),
+          ),
+        ],
+      ),
       bottomNavigationBar: pestanas.length < 2
           ? null
           : NavigationBar(
