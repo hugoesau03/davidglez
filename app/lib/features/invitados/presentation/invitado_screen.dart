@@ -7,14 +7,19 @@ import 'package:ui/ui.dart';
 
 import '../../panel/presentation/etiquetas_evento.dart';
 import '../../portal/presentation/portal_screen.dart' show colorDeMarca;
+import '../../panel/presentation/seccion_programa.dart' show horaDeMinutos;
+import '../../portal/data/portal_providers.dart' show abrirUrlProvider;
 import '../data/invitados_providers.dart';
 
 /// Invitación digital: el invitado ve el evento, confirma su asistencia y,
 /// si confirmó, recibe el QR de entrada. Sin cuenta ni contraseña.
 class InvitadoScreen extends ConsumerWidget {
-  const InvitadoScreen({super.key, required this.token});
+  const InvitadoScreen({super.key, required this.token, this.hoy});
 
   final String token;
+
+  /// Solo para pruebas: fecha de "hoy" para la cuenta regresiva.
+  final DateTime? hoy;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -45,14 +50,24 @@ class InvitadoScreen extends ConsumerWidget {
             acento: const PaletaMarca().acento,
           ),
         ),
-        child: _Invitacion(token: token, invitacion: i),
+        child: _Invitacion(
+          token: token,
+          invitacion: i,
+          hoy: hoy ?? DateTime.now(),
+        ),
       ),
     );
   }
 }
 
 class _Invitacion extends ConsumerStatefulWidget {
-  const _Invitacion({required this.token, required this.invitacion});
+  const _Invitacion({
+    required this.token,
+    required this.invitacion,
+    required this.hoy,
+  });
+
+  final DateTime hoy;
 
   final String token;
   final Invitacion invitacion;
@@ -105,6 +120,11 @@ class _InvitacionState extends ConsumerState<_Invitacion> {
                 'Te invitamos a ${etiquetaTipoEvento(i.eventType).toLowerCase()}',
                 style: tema.textTheme.titleMedium,
               ),
+              const SizedBox(height: 4),
+              Text(
+                dom.textoDiasParaEvento(dom.diasParaEvento(i.date, widget.hoy)),
+                style: tema.textTheme.titleSmall,
+              ),
               const SizedBox(height: 12),
               Card(
                 child: Column(
@@ -129,6 +149,48 @@ class _InvitacionState extends ConsumerState<_Invitacion> {
                   ],
                 ),
               ),
+              Wrap(
+                spacing: 8,
+                children: [
+                  if (i.place != null)
+                    OutlinedButton.icon(
+                      onPressed: () =>
+                          ref.read(abrirUrlProvider)(enlaceDeMapa(i.place!)),
+                      icon: const Icon(Icons.map_outlined),
+                      label: const Text('Cómo llegar'),
+                    ),
+                  OutlinedButton.icon(
+                    onPressed: () => ref.read(abrirUrlProvider)(
+                      enlaceDeCalendario(
+                        titulo:
+                            '${etiquetaTipoEvento(i.eventType)} · '
+                            '${i.tenantName}',
+                        fecha: i.date,
+                        lugar: i.place,
+                      ),
+                    ),
+                    icon: const Icon(Icons.event_available_outlined),
+                    label: const Text('Agregar al calendario'),
+                  ),
+                ],
+              ),
+              if (i.program.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                Text('Programa', style: tema.textTheme.titleMedium),
+                Card(
+                  child: Column(
+                    children: [
+                      for (final p in i.program)
+                        ListTile(
+                          dense: true,
+                          leading: Text(horaDeMinutos(p.minuteOfDay)),
+                          title: Text(p.title),
+                          subtitle: p.notes == null ? null : Text(p.notes!),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
               const SizedBox(height: 16),
               if (confirmado) ...[
                 Text(
@@ -137,19 +199,7 @@ class _InvitacionState extends ConsumerState<_Invitacion> {
                   style: tema.textTheme.titleMedium,
                 ),
                 const SizedBox(height: 16),
-                Center(
-                  child: Container(
-                    color: Colors.white,
-                    padding: const EdgeInsets.all(12),
-                    child: QrImageView(data: i.token, size: 220),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Muestra este código en la entrada.',
-                  textAlign: TextAlign.center,
-                  style: tema.textTheme.bodyMedium,
-                ),
+                _PaseQr(invitacion: i),
                 const SizedBox(height: 16),
               ] else if (declinado)
                 Padding(
@@ -195,6 +245,75 @@ class _InvitacionState extends ConsumerState<_Invitacion> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Link de Google Maps para buscar [lugar].
+Uri enlaceDeMapa(String lugar) =>
+    Uri.https('www.google.com', '/maps/search/', {'api': '1', 'query': lugar});
+
+/// Link para agregar el evento al calendario de Google (día completo).
+Uri enlaceDeCalendario({
+  required String titulo,
+  required DateTime fecha,
+  String? lugar,
+}) {
+  String ymd(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}'
+      '${d.month.toString().padLeft(2, '0')}'
+      '${d.day.toString().padLeft(2, '0')}';
+  final dia = DateTime.utc(fecha.year, fecha.month, fecha.day);
+  return Uri.https('calendar.google.com', '/calendar/render', {
+    'action': 'TEMPLATE',
+    'text': titulo,
+    'dates': '${ymd(dia)}/${ymd(dia.add(const Duration(days: 1)))}',
+    'location': ?lugar,
+  });
+}
+
+/// I3 · Pase de entrada: QR grande con los datos de la invitación.
+class _PaseQr extends StatelessWidget {
+  const _PaseQr({required this.invitacion});
+
+  final Invitacion invitacion;
+
+  @override
+  Widget build(BuildContext context) {
+    final i = invitacion;
+    final tema = Theme.of(context);
+    final personas = i.seatsConfirmed ?? i.seatsAssigned;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            Text('Tu pase de entrada', style: tema.textTheme.titleMedium),
+            const SizedBox(height: 12),
+            Container(
+              color: Colors.white,
+              padding: const EdgeInsets.all(12),
+              child: QrImageView(data: i.token, size: 220),
+            ),
+            const SizedBox(height: 12),
+            Text(i.guestName, style: tema.textTheme.titleSmall),
+            Text(personas == 1 ? '1 persona' : '$personas personas'),
+            if (i.tableLabel != null) Text('Mesa ${i.tableLabel}'),
+            Text(
+              '${etiquetaTipoEvento(i.eventType)} · '
+              '${dom.formatoFechaEvento(i.date)}'
+              '${i.place == null ? '' : ' · ${i.place}'}',
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Muestra este código en la entrada.',
+              textAlign: TextAlign.center,
+              style: tema.textTheme.bodyMedium,
+            ),
+          ],
         ),
       ),
     );

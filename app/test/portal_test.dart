@@ -15,6 +15,10 @@ PortalEvent _evento({
   List<PortalPago> pagos = const [],
   List<PortalModulo> modulos = const [],
   List<PortalPrograma> programa = const [],
+  PortalCita? cita,
+  int? anticipo,
+  String? whatsapp,
+  EstadoEvento estado = EstadoEvento.confirmado,
 }) => PortalEvent(
   eventId: _id,
   tenantName: 'Eventos Aurora',
@@ -22,7 +26,8 @@ PortalEvent _evento({
   eventType: 'boda',
   date: DateTime.utc(2026, 12, 12),
   place: 'Jardín Las Rosas',
-  status: EstadoEvento.confirmado,
+  status: estado,
+  quoteFormId: _id,
   quote: cotizacion,
   announcements: avisos,
   tasks: tareas,
@@ -30,9 +35,13 @@ PortalEvent _evento({
   payments: pagos,
   modules: modulos,
   program: programa,
+  nextAppointment: cita,
+  depositHint: anticipo,
+  contactWhatsapp: whatsapp,
 );
 
 Quote _cotizacion() => Quote(
+  id: _id,
   tenantId: _id,
   eventId: _id,
   formId: _id,
@@ -55,12 +64,43 @@ Quote _cotizacion() => Quote(
   tableCapacity: 10,
 );
 
-Widget _app(Future<PortalEvent> Function(String) cargar) => ProviderScope(
-  overrides: [portalEventoProvider.overrideWith((ref, token) => cargar(token))],
+QuoteDetail _detalle([EstadoCotizacion estado = EstadoCotizacion.enviada]) =>
+    QuoteDetail(
+      quote: _cotizacion().copyWith(status: estado),
+      lines: [],
+      costsHidden: true,
+    );
+
+PortalAviso _aviso({bool sinLeer = true}) => PortalAviso(
+  id: _id,
+  unread: sinLeer,
+  title: 'Prueba de menú',
+  body: 'Será el 5 de noviembre.',
+  createdAt: DateTime.utc(2026, 10, 20),
+);
+
+Widget _app(
+  Future<PortalEvent> Function(String) cargar, {
+  List<Override> extra = const [],
+}) => ProviderScope(
+  overrides: [
+    portalEventoProvider.overrideWith((ref, token) => cargar(token)),
+    ...extra,
+  ],
   child: MaterialApp(
     home: PortalScreen(token: 'abc', hoy: DateTime(2026, 10, 26)),
   ),
 );
+
+Future<void> _ir(WidgetTester tester, String pestana) async {
+  await tester.tap(
+    find.descendant(
+      of: find.byType(NavigationBar),
+      matching: find.text(pestana),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
 
 void main() {
   test('colorDeMarca lee #RRGGBB y descarta lo inválido', () {
@@ -70,108 +110,66 @@ void main() {
     expect(colorDeMarca(null), isNull);
   });
 
-  testWidgets('muestra el evento con la marca del planeador', (tester) async {
-    await tester.pumpWidget(_app((_) async => _evento()));
-    await tester.pumpAndSettle();
+  test('pestanasDelPortal respeta los módulos encendidos', () {
+    expect(pestanasDelPortal(_evento()), PestanaPortal.values);
 
-    expect(find.text('Eventos Aurora'), findsOneWidget);
-    expect(find.text('Boda'), findsOneWidget);
-    expect(find.text('En 47 días'), findsOneWidget);
-    expect(find.text('Jardín Las Rosas'), findsOneWidget);
-    expect(find.text('Confirmado'), findsOneWidget);
-    expect(find.text('Tu cotización'), findsNothing);
-  });
-
-  testWidgets('con cotización vigente muestra versión y total', (tester) async {
-    await tester.pumpWidget(
-      _app(
-        (_) async => _evento(
-          cotizacion: QuoteDetail(
-            quote: _cotizacion(),
-            lines: [],
-            costsHidden: true,
+    final sin = pestanasDelPortal(
+      _evento(
+        modulos: [
+          PortalModulo(
+            module: ModuloPortal.pagos,
+            active: false,
+            readOnly: false,
           ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('Versión 2'), findsOneWidget);
-    expect(find.text(r'$116,000.00'), findsOneWidget);
-  });
-
-  testWidgets('el cliente acepta la cotización enviada', (tester) async {
-    UuidValue? aceptada;
-    final cot = _cotizacion().copyWith(
-      id: _id,
-      status: EstadoCotizacion.enviada,
-    );
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          portalEventoProvider.overrideWith(
-            (ref, t) async => _evento(
-              cotizacion: QuoteDetail(quote: cot, lines: [], costsHidden: true),
-            ),
+          PortalModulo(
+            module: ModuloPortal.programa,
+            active: false,
+            readOnly: false,
           ),
-          responderCotizacionProvider.overrideWithValue((t, q, acepta) async {
-            if (acepta) aceptada = q;
-          }),
         ],
-        child: MaterialApp(
-          home: PortalScreen(token: 'abc', hoy: DateTime(2026, 10, 26)),
-        ),
       ),
     );
-    await tester.pumpAndSettle();
-
-    await tester.ensureVisible(find.text('Aceptar cotización'));
-    await tester.tap(find.text('Aceptar cotización'));
-    await tester.pumpAndSettle();
-
-    expect(aceptada, _id);
+    expect(sin, isNot(contains(PestanaPortal.pagos)));
+    expect(sin, isNot(contains(PestanaPortal.programa)));
+    expect(sin, contains(PestanaPortal.inicio));
   });
 
-  testWidgets('una cotización aceptada ya no ofrece responder', (tester) async {
-    final cot = _cotizacion().copyWith(status: EstadoCotizacion.aceptada);
-    await tester.pumpWidget(
-      _app(
-        (_) async => _evento(
-          cotizacion: QuoteDetail(quote: cot, lines: [], costsHidden: true),
-        ),
+  test('totalesDePagos suma total, pagado y saldo', () {
+    final t = totalesDePagos([
+      PortalPago(
+        concept: 'A',
+        amount: 500000,
+        dueDate: DateTime.utc(2026),
+        paid: true,
       ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('Aceptar cotización'), findsNothing);
-    expect(find.text('Versión 2 · Aceptada'), findsOneWidget);
+      PortalPago(
+        concept: 'B',
+        amount: 800000,
+        dueDate: DateTime.utc(2026),
+        paid: false,
+      ),
+    ]);
+    expect((t.total, t.pagado, t.saldo), (1300000, 500000, 800000));
   });
 
-  testWidgets('un link vencido muestra el mensaje del servidor', (
+  testWidgets('portada con evento, días que faltan y barra de pagado', (
     tester,
   ) async {
     await tester.pumpWidget(
       _app(
-        (_) async => throw AetherException(
-          code: 'invalid_link',
-          message: 'Este link no es válido o ya venció.',
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('Este link no es válido o ya venció.'), findsOneWidget);
-  });
-
-  testWidgets('muestra los avisos del planeador', (tester) async {
-    await tester.pumpWidget(
-      _app(
         (_) async => _evento(
-          avisos: [
-            PortalAviso(
-              title: 'Prueba de menú',
-              body: 'Será el 5 de noviembre.',
-              createdAt: DateTime.utc(2026, 10, 20),
+          pagos: [
+            PortalPago(
+              concept: 'Anticipo',
+              amount: 500000,
+              dueDate: DateTime.utc(2026, 11),
+              paid: true,
+            ),
+            PortalPago(
+              concept: 'Liquidación',
+              amount: 500000,
+              dueDate: DateTime.utc(2026, 12),
+              paid: false,
             ),
           ],
         ),
@@ -179,36 +177,162 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Avisos'), findsOneWidget);
-    expect(find.text('Prueba de menú'), findsOneWidget);
-    expect(find.text('Será el 5 de noviembre.'), findsOneWidget);
+    expect(find.text('Eventos Aurora'), findsOneWidget);
+    expect(find.text('Boda'), findsOneWidget);
+    expect(find.textContaining('Jardín Las Rosas'), findsOneWidget);
+    expect(find.text('En 47 días'), findsOneWidget);
+    expect(find.text(r'Pagado $5,000.00 de $10,000.00'), findsOneWidget);
   });
 
-  testWidgets('muestra los pendientes con su fecha límite', (tester) async {
+  testWidgets('inicio: pendientes, último aviso, resumen y WhatsApp', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Uri? abierta;
     await tester.pumpWidget(
       _app(
         (_) async => _evento(
+          cotizacion: _detalle(),
+          whatsapp: '5512345678',
           tareas: [
             PortalTarea(
               title: 'Elegir el menú',
               dueDate: DateTime.utc(2026, 11, 5),
               done: false,
             ),
-            PortalTarea(title: 'Enviar lista de invitados', done: true),
+            PortalTarea(title: 'Ya hecho', done: true),
+          ],
+          avisos: [_aviso()],
+        ),
+        extra: [abrirUrlProvider.overrideWithValue((u) async => abierta = u)],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Elegir el menú'), findsOneWidget);
+    expect(find.text('Para el 5 nov 2026'), findsOneWidget);
+    expect(find.text('Ya hecho'), findsNothing);
+    expect(find.text('Prueba de menú'), findsOneWidget);
+    expect(find.text(r'Total $116,000.00'), findsOneWidget);
+    await tester.tap(find.text('Escribir a mi planeador'));
+    await tester.pumpAndSettle();
+    expect(abierta?.host, 'wa.me');
+  });
+
+  testWidgets('la próxima cita se confirma o se pide reagendar', (
+    tester,
+  ) async {
+    bool? confirma;
+    await tester.pumpWidget(
+      _app(
+        (_) async => _evento(
+          cita: PortalCita(
+            id: _id,
+            type: TipoCita.degustacion,
+            title: 'Menú',
+            startsAt: DateTime(2026, 11, 3, 17),
+            place: 'Salón',
+            confirmation: ConfirmacionCita.enviada,
+          ),
+        ),
+        extra: [
+          responderCitaProvider.overrideWithValue((t, c, v) async {
+            confirma = v;
+          }),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tu próxima cita'), findsOneWidget);
+    await tester.tap(find.text('Reagendar'));
+    await tester.pumpAndSettle();
+    expect(confirma, isFalse);
+    await tester.tap(find.text('Confirmar cita'));
+    await tester.pumpAndSettle();
+    expect(confirma, isTrue);
+  });
+
+  testWidgets('cotización: aceptar la enviada y descargar PDF', (tester) async {
+    UuidValue? aceptada;
+    await tester.pumpWidget(
+      _app(
+        (_) async => _evento(cotizacion: _detalle()),
+        extra: [
+          responderCotizacionProvider.overrideWithValue((t, q, acepta) async {
+            if (acepta) aceptada = q;
+          }),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _ir(tester, 'Cotización');
+
+    expect(find.text('Descargar PDF'), findsOneWidget);
+    await tester.tap(find.text('Aceptar cotización'));
+    await tester.pumpAndSettle();
+    expect(aceptada, _id);
+  });
+
+  testWidgets('cotización aceptada ya no ofrece responder', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        (_) async => _evento(cotizacion: _detalle(EstadoCotizacion.aceptada)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _ir(tester, 'Cotización');
+
+    expect(find.text('Aceptar cotización'), findsNothing);
+    expect(find.text('Versión 2 · Aceptada'), findsOneWidget);
+  });
+
+  testWidgets('cotización cerrada queda en solo lectura', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        (_) async => _evento(
+          cotizacion: _detalle(),
+          modulos: [
+            PortalModulo(
+              module: ModuloPortal.cotizador,
+              active: true,
+              readOnly: true,
+            ),
           ],
         ),
       ),
     );
     await tester.pumpAndSettle();
+    await _ir(tester, 'Cotización');
 
-    expect(find.text('Pendientes'), findsOneWidget);
-    expect(find.text('Elegir el menú'), findsOneWidget);
-    expect(find.text('Para el 5 nov 2026'), findsOneWidget);
-    expect(find.byIcon(Icons.check_circle), findsOneWidget);
-    expect(find.byIcon(Icons.radio_button_unchecked), findsOneWidget);
+    expect(find.text('Aceptar cotización'), findsNothing);
+    expect(find.text('Ajustar mi cotización'), findsNothing);
+    expect(find.text('Tu cotización'), findsOneWidget);
   });
 
-  testWidgets('muestra su plan de pagos', (tester) async {
+  testWidgets('cotización: propuesta en revisión', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        (_) async => _evento(
+          cambio: PortalCambio(
+            description: '120 invitados · Pollo',
+            total: 5800000,
+            createdAt: DateTime.utc(2026, 10, 20),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _ir(tester, 'Cotización');
+
+    expect(find.text('Tu cotización está en revisión'), findsOneWidget);
+    expect(find.text('120 invitados · Pollo'), findsOneWidget);
+    expect(find.text(r'$58,000.00'), findsOneWidget);
+  });
+
+  testWidgets('pagos: total, pagado, saldo y plan', (tester) async {
     await tester.pumpWidget(
       _app(
         (_) async => _evento(
@@ -230,50 +354,80 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await _ir(tester, 'Pagos');
 
-    expect(find.text('Mis pagos'), findsOneWidget);
-    expect(find.text('Pagado'), findsOneWidget);
+    expect(find.text(r'Total $13,000.00'), findsOneWidget);
+    expect(find.text(r'Pagado $5,000.00 · Saldo $8,000.00'), findsOneWidget);
     expect(find.text('Vence el 1 dic 2026'), findsOneWidget);
-    expect(find.text(r'$8,000.00'), findsOneWidget);
   });
 
-  testWidgets('avisa que su propuesta está en revisión', (tester) async {
+  testWidgets('pagos sin plan explica y muestra el anticipo', (tester) async {
     await tester.pumpWidget(
       _app(
-        (_) async => _evento(
-          cambio: PortalCambio(
-            description: '120 invitados · Pollo',
-            total: 5800000,
-            createdAt: DateTime.utc(2026, 10, 20),
-          ),
-        ),
+        (_) async => _evento(estado: EstadoEvento.cotizado, anticipo: 3480000),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _ir(tester, 'Pagos');
+
+    expect(
+      find.text('Tu plan de pagos aparece cuando confirmes tu evento.'),
+      findsOneWidget,
+    );
+    expect(find.text(r'Tu anticipo será de $34,800.00.'), findsOneWidget);
+  });
+
+  testWidgets('avisos: insignia de sin leer y se marcan al abrir', (
+    tester,
+  ) async {
+    var marcados = 0;
+    await tester.pumpWidget(
+      _app(
+        (_) async => _evento(avisos: [_aviso()]),
+        extra: [
+          marcarAvisosLeidosProvider.overrideWithValue((t) async => marcados++),
+        ],
       ),
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Tu cotización está en revisión'), findsOneWidget);
-    expect(find.text('120 invitados · Pollo'), findsOneWidget);
-    expect(find.text(r'$58,000.00'), findsOneWidget);
+    expect(find.byType(Badge), findsOneWidget);
+    await _ir(tester, 'Avisos');
+
+    expect(find.textContaining('Será el 5 de noviembre.'), findsOneWidget);
+    expect(marcados, 1);
   });
 
-  testWidgets('un módulo apagado desaparece y uno cerrado queda en lectura', (
-    tester,
-  ) async {
-    final cot = _cotizacion().copyWith(status: EstadoCotizacion.enviada);
+  testWidgets('programa del día', (tester) async {
     await tester.pumpWidget(
       _app(
         (_) async => _evento(
-          cotizacion: QuoteDetail(quote: cot, lines: [], costsHidden: true),
+          programa: [
+            PortalPrograma(
+              minuteOfDay: 1050,
+              title: 'Ceremonia',
+              notes: 'Jardín',
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _ir(tester, 'Programa');
+
+    expect(find.text('17:30'), findsOneWidget);
+    expect(find.text('Ceremonia'), findsOneWidget);
+  });
+
+  testWidgets('un módulo apagado no tiene pestaña', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        (_) async => _evento(
           modulos: [
             PortalModulo(
               module: ModuloPortal.invitados,
               active: false,
               readOnly: false,
-            ),
-            PortalModulo(
-              module: ModuloPortal.cotizador,
-              active: true,
-              readOnly: true,
             ),
           ],
         ),
@@ -281,8 +435,28 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Mis invitados'), findsNothing);
-    expect(find.text('Aceptar cotización'), findsNothing);
-    expect(find.text('Tu cotización'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Invitados'),
+      ),
+      findsNothing,
+    );
+  });
+
+  testWidgets('un link vencido muestra el mensaje del servidor', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        (_) async => throw AetherException(
+          code: 'invalid_link',
+          message: 'Este link no es válido o ya venció.',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Este link no es válido o ya venció.'), findsOneWidget);
   });
 }

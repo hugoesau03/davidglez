@@ -62,4 +62,126 @@ void main() {
     expect(enviados?.single.name, 'Beto');
     expect(enviados?.single.seats, 3);
   });
+
+  InvitadoInfo info(
+    String nombre,
+    String? tel,
+    int lugares, {
+    EstadoRsvp rsvp = EstadoRsvp.pendiente,
+    int? conf,
+  }) => InvitadoInfo(
+    guest: Guest(
+      id: _id,
+      tenantId: _id,
+      eventId: _id,
+      name: nombre,
+      phone: tel,
+      seatsAssigned: lugares,
+      seatsConfirmed: conf,
+      rsvp: rsvp,
+    ),
+    token: 't-$nombre',
+    entered: 0,
+  );
+
+  test('resumirInvitados y telefonosRepetidos', () {
+    final lista = [
+      info('Ana', '+525511111111', 4, rsvp: EstadoRsvp.confirmado, conf: 3),
+      info('Beto', '+525511111111', 2),
+      info('Carla', null, 1, rsvp: EstadoRsvp.noAsistira),
+    ];
+    final r = resumirInvitados(lista);
+    expect(r.invitaciones, 3);
+    expect(r.lugares, 7);
+    expect(r.confirmados, 3);
+    expect(r.noAsisten, 1);
+    expect(r.sinRespuesta, 1);
+    expect(telefonosRepetidos(lista), {'+525511111111'});
+  });
+
+  testWidgets('avisa si se pasa del cupo y marca teléfonos repetidos', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          portalInvitadosProvider.overrideWith(
+            (ref, t) async => [
+              info('Ana', '+525511111111', 4),
+              info('Beto', '+525511111111', 4),
+            ],
+          ),
+        ],
+        child: const MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: InvitadosPortalContenido(token: 'tok', cupo: 6),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('2 invitaciones · 8 de 6 lugares'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Te pasaste por 2 lugares'), findsOneWidget);
+    expect(find.text('Hay teléfonos repetidos en tu lista.'), findsOneWidget);
+  });
+
+  testWidgets('enviar confirmaciones y recordar avisan cuántas salen', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(900, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          portalInvitadosProvider.overrideWith(
+            (ref, t) async => [info('Ana', '+525511111111', 2)],
+          ),
+          gestionInvitadosPortalProvider.overrideWithValue(_Falsa()),
+        ],
+        child: const MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: InvitadosPortalContenido(token: 'tok'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Enviar confirmaciones'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 invitaciones en camino por WhatsApp.'), findsOneWidget);
+  });
+}
+
+class _Falsa implements GestionInvitadosPortal {
+  @override
+  Future<void> actualizar(
+    String t,
+    UuidValue i,
+    String n,
+    String? p,
+    int l,
+    String? m,
+  ) async {}
+
+  @override
+  Future<void> eliminar(String t, UuidValue i) async {}
+
+  @override
+  Future<int> enviarInvitaciones(String t) async => 2;
+
+  @override
+  Future<int> recordarPendientes(String t) async => 1;
 }

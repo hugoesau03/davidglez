@@ -1,5 +1,7 @@
 import 'package:aether_app/features/invitados/data/invitados_providers.dart';
 import 'package:aether_app/features/invitados/presentation/invitado_screen.dart';
+import 'package:aether_app/features/portal/data/portal_providers.dart'
+    show abrirUrlProvider;
 import 'package:aether_client/aether_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +12,8 @@ Invitacion _invitacion({
   EstadoRsvp rsvp = EstadoRsvp.pendiente,
   int? confirmados,
   int lugares = 4,
+  String? mesa,
+  List<PortalPrograma> programa = const [],
 }) => Invitacion(
   guestName: 'Ana López',
   tenantName: 'Eventos Aurora',
@@ -19,6 +23,8 @@ Invitacion _invitacion({
   seatsAssigned: lugares,
   rsvp: rsvp,
   seatsConfirmed: confirmados,
+  tableLabel: mesa,
+  program: programa,
   token: 'id.firma',
 );
 
@@ -30,7 +36,9 @@ Widget _app(
     invitacionProvider.overrideWith((ref, t) async => i),
     if (responder != null) responderRsvpProvider.overrideWithValue(responder),
   ],
-  child: const MaterialApp(home: InvitadoScreen(token: 'id.firma')),
+  child: MaterialApp(
+    home: InvitadoScreen(token: 'id.firma', hoy: DateTime.utc(2026, 12)),
+  ),
 );
 
 void main() {
@@ -94,5 +102,130 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Esta invitación no es válida.'), findsOneWidget);
+  });
+
+  test('enlaceDeMapa y enlaceDeCalendario arman los links', () {
+    expect(
+      enlaceDeMapa('Jardín Las Rosas').queryParameters['query'],
+      'Jardín Las Rosas',
+    );
+    final c = enlaceDeCalendario(
+      titulo: 'Boda',
+      fecha: DateTime.utc(2026, 12, 12),
+      lugar: 'Jardín',
+    );
+    expect(c.queryParameters['dates'], '20261212/20261213');
+    expect(c.queryParameters['location'], 'Jardín');
+    expect(
+      enlaceDeCalendario(
+        titulo: 'x',
+        fecha: DateTime.utc(2026, 1, 5),
+      ).queryParameters.containsKey('location'),
+      isFalse,
+    );
+  });
+
+  testWidgets('cuenta regresiva, programa y accesos a mapa y calendario', (
+    tester,
+  ) async {
+    final abiertos = <Uri>[];
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          invitacionProvider.overrideWith(
+            (ref, t) async => _invitacion(
+              programa: [PortalPrograma(minuteOfDay: 1050, title: 'Ceremonia')],
+            ),
+          ),
+          abrirUrlProvider.overrideWithValue((u) async => abiertos.add(u)),
+        ],
+        child: MaterialApp(
+          home: InvitadoScreen(token: 'id.firma', hoy: DateTime.utc(2026, 12)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ceremonia'), findsOneWidget);
+    expect(find.textContaining('días'), findsWidgets);
+    await tester.tap(find.text('Cómo llegar'));
+    await tester.tap(find.text('Agregar al calendario'));
+    await tester.pumpAndSettle();
+    expect(abiertos.map((u) => u.host), [
+      'www.google.com',
+      'calendar.google.com',
+    ]);
+  });
+
+  testWidgets('el pase muestra nombre, personas, mesa y lugar', (tester) async {
+    await tester.pumpWidget(
+      _app(_invitacion(rsvp: EstadoRsvp.confirmado, confirmados: 2, mesa: '4')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tu pase de entrada'), findsOneWidget);
+    expect(find.text('2 personas'), findsOneWidget);
+    expect(find.text('Mesa 4'), findsOneWidget);
+  });
+
+  test('enlaceDeMapa y enlaceDeCalendario arman los links', () {
+    expect(
+      enlaceDeMapa('Jardín Las Rosas').queryParameters['query'],
+      'Jardín Las Rosas',
+    );
+    final c = enlaceDeCalendario(
+      titulo: 'Boda',
+      fecha: DateTime.utc(2026, 12, 12),
+      lugar: 'Jardín',
+    );
+    expect(c.queryParameters['dates'], '20261212/20261213');
+    expect(c.queryParameters['location'], 'Jardín');
+    expect(
+      enlaceDeCalendario(
+        titulo: 'x',
+        fecha: DateTime.utc(2026, 1, 5),
+      ).queryParameters.containsKey('location'),
+      isFalse,
+    );
+  });
+
+  testWidgets('programa y accesos a mapa y calendario', (tester) async {
+    final abiertos = <Uri>[];
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          invitacionProvider.overrideWith(
+            (ref, t) async => _invitacion(
+              programa: [PortalPrograma(minuteOfDay: 1050, title: 'Ceremonia')],
+            ),
+          ),
+          abrirUrlProvider.overrideWithValue((u) async => abiertos.add(u)),
+        ],
+        child: MaterialApp(
+          home: InvitadoScreen(token: 'id.firma', hoy: DateTime.utc(2026, 12)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ceremonia'), findsOneWidget);
+    await tester.tap(find.text('Cómo llegar'));
+    await tester.tap(find.text('Agregar al calendario'));
+    await tester.pumpAndSettle();
+    expect(abiertos.map((u) => u.host), [
+      'www.google.com',
+      'calendar.google.com',
+    ]);
+  });
+
+  testWidgets('el pase muestra nombre, personas, mesa y lugar', (tester) async {
+    await tester.pumpWidget(
+      _app(_invitacion(rsvp: EstadoRsvp.confirmado, confirmados: 2, mesa: '4')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tu pase de entrada'), findsOneWidget);
+    expect(find.text('2 personas'), findsOneWidget);
+    expect(find.text('Mesa 4'), findsOneWidget);
   });
 }

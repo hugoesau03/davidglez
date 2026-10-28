@@ -94,7 +94,7 @@ class SeccionInvitados extends ConsumerWidget {
   ) async {
     final r = await showDialog<(String, String?, int, String?)>(
       context: context,
-      builder: (_) => _DialogoEditarInvitado(invitado: i.guest),
+      builder: (_) => DialogoEditarInvitado(invitado: i.guest),
     );
     if (r == null || !context.mounted) return;
     await _intentar(
@@ -358,16 +358,16 @@ String csvDeInvitados(List<InvitadoInfo> invitados) {
   ].join(String.fromCharCode(10));
 }
 
-class _DialogoEditarInvitado extends StatefulWidget {
-  const _DialogoEditarInvitado({required this.invitado});
+class DialogoEditarInvitado extends StatefulWidget {
+  const DialogoEditarInvitado({super.key, required this.invitado});
 
   final Guest invitado;
 
   @override
-  State<_DialogoEditarInvitado> createState() => _DialogoEditarInvitadoState();
+  State<DialogoEditarInvitado> createState() => _DialogoEditarInvitadoState();
 }
 
-class _DialogoEditarInvitadoState extends State<_DialogoEditarInvitado> {
+class _DialogoEditarInvitadoState extends State<DialogoEditarInvitado> {
   late final _nombre = TextEditingController(text: widget.invitado.name);
   late final _telefono = TextEditingController(
     text: widget.invitado.phone ?? '',

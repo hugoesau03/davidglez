@@ -1,5 +1,6 @@
 import 'package:aether_client/aether_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../shared/servidor.dart';
 
@@ -60,3 +61,80 @@ final agregarInvitadosPortalProvider =
         ref.invalidate(portalInvitadosProvider(token));
       },
     );
+
+/// Abre un link fuera de la app (WhatsApp, mapas, calendario). Los tests lo
+/// reemplazan por uno falso.
+final abrirUrlProvider = Provider<Future<void> Function(Uri)>(
+  (ref) => (uri) async {
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  },
+);
+
+/// El cliente abrió sus avisos: quedan leídos.
+final marcarAvisosLeidosProvider = Provider<Future<void> Function(String)>(
+  (ref) => (token) async {
+    await client.portal.marcarAvisosLeidos(token);
+    ref.invalidate(portalEventoProvider(token));
+  },
+);
+
+/// Confirma (`true`) o pide reagendar (`false`) la próxima cita.
+final responderCitaProvider =
+    Provider<Future<void> Function(String, UuidValue, bool)>(
+      (ref) => (token, citaId, confirma) async {
+        await client.portal.responderCita(token, citaId, confirma);
+        ref.invalidate(portalEventoProvider(token));
+      },
+    );
+
+/// Operaciones de la lista de invitados del cliente (C4).
+class GestionInvitadosPortal {
+  GestionInvitadosPortal(this._ref);
+
+  final Ref _ref;
+
+  void _refrescar(String token) {
+    _ref.invalidate(portalInvitadosProvider(token));
+    _ref.invalidate(portalEventoProvider(token));
+  }
+
+  Future<void> actualizar(
+    String token,
+    UuidValue id,
+    String nombre,
+    String? telefono,
+    int lugares,
+    String? mesa,
+  ) async {
+    await client.portal.actualizarInvitado(
+      token,
+      id,
+      nombre,
+      telefono,
+      lugares,
+      mesa,
+    );
+    _refrescar(token);
+  }
+
+  Future<void> eliminar(String token, UuidValue id) async {
+    await client.portal.eliminarInvitado(token, id);
+    _refrescar(token);
+  }
+
+  Future<int> enviarInvitaciones(String token) async {
+    final n = await client.portal.enviarInvitaciones(token);
+    _refrescar(token);
+    return n;
+  }
+
+  Future<int> recordarPendientes(String token) async {
+    final n = await client.portal.recordarPendientes(token);
+    _refrescar(token);
+    return n;
+  }
+}
+
+final gestionInvitadosPortalProvider = Provider<GestionInvitadosPortal>(
+  GestionInvitadosPortal.new,
+);
