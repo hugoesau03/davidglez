@@ -6,3 +6,6 @@ fields:
   amount: int
   dueDate: DateTime
   paid: bool
+  ### Cuándo y cómo se pagó; para el recibo.
+  paidAt: DateTime?
+  method: String?

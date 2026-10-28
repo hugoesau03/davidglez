@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
 
 import '../../../shared/compartir_pdf.dart';
+import '../../../shared/pdf_recibo.dart';
 import '../../panel/presentation/agenda_screen.dart'
     show etiquetaConfirmacion, etiquetaTipoCita, horaTexto;
 import '../../panel/presentation/etiquetas_evento.dart';
@@ -606,7 +607,32 @@ class _Pagos extends StatelessWidget {
                         ? 'Pagado'
                         : 'Vence el ${dom.formatoFechaEvento(p.dueDate)}',
                   ),
-                  trailing: Text(dom.formatoMxn(p.amount)),
+                  trailing: p.paid
+                      ? Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(dom.formatoMxn(p.amount)),
+                            IconButton(
+                              tooltip: 'Descargar recibo',
+                              onPressed: () => compartirPdfRecibo(
+                                planeador: evento.tenantName,
+                                concepto: p.concept,
+                                monto: p.amount,
+                                fechaPago: p.paidAt?.toLocal() ?? p.dueDate,
+                                tipoEvento: etiquetaTipoEvento(
+                                  evento.eventType,
+                                ),
+                                fechaEvento: evento.date,
+                                metodo: p.method,
+                                colorPrimario: colorDeMarca(
+                                  evento.primaryColor,
+                                )?.toARGB32(),
+                              ),
+                              icon: const Icon(Icons.receipt_long_outlined),
+                            ),
+                          ],
+                        )
+                      : Text(dom.formatoMxn(p.amount)),
                 ),
             ],
           ),

@@ -79,6 +79,9 @@ void main() {
           link.token,
         );
         expect(portal.payments.map((p) => p.paid), [true, false]);
+        expect(portal.payments.first.method, 'transferencia');
+        expect(portal.payments.first.paidAt, isNotNull);
+        expect(portal.payments.last.paidAt, isNull);
         final auditoria = await AuditLog.db.find(
           session,
           where: (t) => t.entity.equals('event_payment'),

@@ -110,6 +110,8 @@ class PortalEndpoint extends Endpoint {
             amount: p.amount,
             dueDate: p.dueDate,
             paid: p.status == EstadoPago.pagado,
+            paidAt: p.paidAt,
+            method: p.method,
           ),
       ],
     );

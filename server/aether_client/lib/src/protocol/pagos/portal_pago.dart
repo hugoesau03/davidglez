@@ -20,6 +20,8 @@ abstract class PortalPago
     required this.amount,
     required this.dueDate,
     required this.paid,
+    this.paidAt,
+    this.method,
   });
 
   factory PortalPago({
@@ -27,6 +29,8 @@ abstract class PortalPago
     required int amount,
     required DateTime dueDate,
     required bool paid,
+    DateTime? paidAt,
+    String? method,
   }) = _PortalPagoImpl;
 
   factory PortalPago.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -37,6 +41,10 @@ abstract class PortalPago
         jsonSerialization['dueDate'],
       ),
       paid: _isc.BoolJsonExtension.fromJson(jsonSerialization['paid']),
+      paidAt: jsonSerialization['paidAt'] == null
+          ? null
+          : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['paidAt']),
+      method: jsonSerialization['method'] as String?,
     );
   }
 
@@ -48,6 +56,11 @@ abstract class PortalPago
 
   bool paid;
 
+  /// Cuándo y cómo se pagó; para el recibo.
+  DateTime? paidAt;
+
+  String? method;
+
   /// Returns a shallow copy of this [PortalPago]
   /// with some or all fields replaced by the given arguments.
   @_isc.useResult
@@ -56,6 +69,8 @@ abstract class PortalPago
     int? amount,
     DateTime? dueDate,
     bool? paid,
+    DateTime? paidAt,
+    String? method,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -65,6 +80,8 @@ abstract class PortalPago
       'amount': amount,
       'dueDate': dueDate.toJson(),
       'paid': paid,
+      if (paidAt != null) 'paidAt': paidAt?.toJson(),
+      if (method != null) 'method': method,
     };
   }
 
@@ -76,6 +93,8 @@ abstract class PortalPago
       'amount': amount,
       'dueDate': dueDate.toJson(),
       'paid': paid,
+      if (paidAt != null) 'paidAt': paidAt?.toJson(),
+      if (method != null) 'method': method,
     };
   }
 
@@ -85,17 +104,23 @@ abstract class PortalPago
   }
 }
 
+class _Undefined {}
+
 class _PortalPagoImpl extends PortalPago {
   _PortalPagoImpl({
     required String concept,
     required int amount,
     required DateTime dueDate,
     required bool paid,
+    DateTime? paidAt,
+    String? method,
   }) : super._(
          concept: concept,
          amount: amount,
          dueDate: dueDate,
          paid: paid,
+         paidAt: paidAt,
+         method: method,
        );
 
   /// Returns a shallow copy of this [PortalPago]
@@ -107,12 +132,16 @@ class _PortalPagoImpl extends PortalPago {
     int? amount,
     DateTime? dueDate,
     bool? paid,
+    Object? paidAt = _Undefined,
+    Object? method = _Undefined,
   }) {
     return PortalPago(
       concept: concept ?? this.concept,
       amount: amount ?? this.amount,
       dueDate: dueDate ?? this.dueDate,
       paid: paid ?? this.paid,
+      paidAt: paidAt is DateTime? ? paidAt : this.paidAt,
+      method: method is String? ? method : this.method,
     );
   }
 }

@@ -3,7 +3,9 @@ import 'package:dominio/dominio.dart' as dom;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../shared/pdf_recibo.dart';
 import '../data/panel_providers.dart';
+import 'etiquetas_evento.dart';
 
 const _metodos = ['efectivo', 'transferencia', 'tarjeta', 'cheque'];
 
@@ -26,6 +28,21 @@ class SeccionPagos extends ConsumerWidget {
     } on Object {
       mensajes.showSnackBar(SnackBar(content: Text(falla)));
     }
+  }
+
+  Future<void> _recibo(WidgetRef ref, EventPayment p) {
+    final evento = datoSiCargo(ref.read(eventoDetalleProvider(eventoId)));
+    return compartirPdfRecibo(
+      planeador: datoSiCargo(ref.read(marcaProvider))?.name ?? 'Recibo',
+      concepto: p.concept,
+      monto: p.amount,
+      fechaPago: p.paidAt?.toLocal() ?? p.dueDate,
+      tipoEvento: etiquetaTipoEvento(evento?.type ?? ''),
+      fechaEvento: evento?.date ?? p.dueDate,
+      metodo: p.method,
+      cliente: evento?.clientName,
+      folio: p.id?.uuid.substring(0, 8).toUpperCase(),
+    );
   }
 
   Future<void> _agregar(BuildContext context, WidgetRef ref) async {
@@ -196,7 +213,11 @@ class SeccionPagos extends ConsumerWidget {
                               : 'Vence el ${dom.formatoFechaEvento(p.dueDate)}',
                         ),
                         trailing: p.status == EstadoPago.pagado
-                            ? null
+                            ? IconButton(
+                                tooltip: 'Descargar recibo',
+                                onPressed: () => _recibo(ref, p),
+                                icon: const Icon(Icons.receipt_long_outlined),
+                              )
                             : Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
