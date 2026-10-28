@@ -58,11 +58,28 @@ CampoCotizacion _campoDj() => const CampoCotizacion(
 
 FormularioCotizacion _formulario() => FormularioCotizacion(
   id: 'form_boda',
-  invitados: const CampoInvitados(etiqueta: 'Invitados', minimo: 10, maximo: 500, paso: 1),
+  invitados: const CampoInvitados(
+    etiqueta: 'Invitados',
+    minimo: 10,
+    maximo: 500,
+    paso: 1,
+  ),
   categorias: [
-    CategoriaCotizacion(id: 'banquete', nombre: 'Banquete', campos: [_campoMenu()]),
-    CategoriaCotizacion(id: 'mobiliario', nombre: 'Mobiliario', campos: [_campoMesa()]),
-    CategoriaCotizacion(id: 'musica', nombre: 'Música y foto', campos: [_campoDj()]),
+    CategoriaCotizacion(
+      id: 'banquete',
+      nombre: 'Banquete',
+      campos: [_campoMenu()],
+    ),
+    CategoriaCotizacion(
+      id: 'mobiliario',
+      nombre: 'Mobiliario',
+      campos: [_campoMesa()],
+    ),
+    CategoriaCotizacion(
+      id: 'musica',
+      nombre: 'Música y foto',
+      campos: [_campoDj()],
+    ),
   ],
 );
 
@@ -78,6 +95,7 @@ void main() {
     DateTime? fecha,
     List<PricingRule> reglas = const [],
     bool ivaIncluido = false,
+    List<Ajuste> ajustesManuales = const [],
   }) {
     return cotizar(
       formulario: formulario,
@@ -90,6 +108,7 @@ void main() {
       tipoEvento: 'boda',
       reglas: reglas,
       ivaIncluido: ivaIncluido,
+      ajustesManuales: ajustesManuales,
     );
   }
 
@@ -97,7 +116,10 @@ void main() {
     final resultado = cotizarBoda(
       invitados: 100,
       categorias: {'banquete'},
-      porCampo: {'menu': 'menu_pollo', 'horas_dj': {'hora_extra_dj': 2}},
+      porCampo: {
+        'menu': 'menu_pollo',
+        'horas_dj': {'hora_extra_dj': 2},
+      },
     );
 
     expect(resultado.lineas, hasLength(1));
@@ -134,7 +156,9 @@ void main() {
     final resultado = cotizarBoda(
       invitados: 80,
       categorias: {'musica'},
-      porCampo: {'horas_dj': {'hora_extra_dj': 3}},
+      porCampo: {
+        'horas_dj': {'hora_extra_dj': 3},
+      },
     );
 
     final linea = resultado.lineas.single;
@@ -154,7 +178,11 @@ void main() {
   });
 
   test('sin mesa elegida usa capacidad por defecto de 10', () {
-    final resultado = cotizarBoda(invitados: 95, categorias: {'banquete'}, porCampo: {});
+    final resultado = cotizarBoda(
+      invitados: 95,
+      categorias: {'banquete'},
+      porCampo: {},
+    );
 
     expect(resultado.capacidadMesa, 10);
     expect(resultado.mesas, 10); // ceil(95 / 10)
@@ -300,8 +328,12 @@ void main() {
       },
     );
 
-    final grupoBanquete = resultado.grupos.firstWhere((g) => g.categoriaId == 'banquete');
-    final grupoMusica = resultado.grupos.firstWhere((g) => g.categoriaId == 'musica');
+    final grupoBanquete = resultado.grupos.firstWhere(
+      (g) => g.categoriaId == 'banquete',
+    );
+    final grupoMusica = resultado.grupos.firstWhere(
+      (g) => g.categoriaId == 'musica',
+    );
 
     expect(grupoBanquete.subtotal, 35000 * 60);
     expect(grupoMusica.subtotal, 120000 * 2);
@@ -322,5 +354,82 @@ void main() {
 
     expect(a.total, b.total);
     expect(a.subtotal, b.subtotal);
+  });
+
+  group('ajustes manuales', () {
+    final base = {'menu': 'menu_pollo'};
+
+    test('una línea libre suma antes del IVA y aparece como ajuste', () {
+      final r = cotizarBoda(
+        invitados: 100,
+        categorias: {'banquete'},
+        porCampo: base,
+        ajustesManuales: const [Ajuste(nombre: 'Transporte', importe: 200000)],
+      );
+
+      expect(r.subtotal, 3500000);
+      expect(r.ajustes.single.nombre, 'Transporte');
+      expect(r.base, 3700000);
+      expect(r.iva, (3700000 * 0.16).round());
+      expect(r.total, r.base + r.iva);
+    });
+
+    test('un descuento resta y nunca deja el total debajo de cero', () {
+      final r = cotizarBoda(
+        invitados: 100,
+        categorias: {'banquete'},
+        porCampo: base,
+        ajustesManuales: const [
+          Ajuste(nombre: 'Cortesía', importe: -500000),
+          Ajuste(nombre: 'Descuento enorme', importe: -999999999),
+        ],
+      );
+
+      expect(r.ajustes.first.importe, -500000);
+      expect(r.ajustes.last.importe, -3000000);
+      expect(r.base, 0);
+      expect(r.total, 0);
+    });
+
+    test('van después de las reglas de precio y con IVA incluido', () {
+      final r = cotizarBoda(
+        invitados: 100,
+        categorias: {'banquete'},
+        porCampo: base,
+        fecha: sabado,
+        ivaIncluido: true,
+        reglas: const [
+          PricingRule(
+            id: 'sabado',
+            nombre: 'Recargo sábado',
+            tipo: TipoPricingRule.recargoPorcentaje,
+            orden: 1,
+            valorPorcentaje: 0.10,
+            diasSemana: {DateTime.saturday},
+          ),
+        ],
+        ajustesManuales: const [Ajuste(nombre: 'Extra', importe: 100000)],
+      );
+
+      expect(r.ajustes.map((a) => a.nombre), ['Recargo sábado', 'Extra']);
+      expect(r.total, 3500000 + 350000 + 100000);
+      expect(r.base + r.iva, r.total);
+    });
+
+    test('sin ajustes todo queda igual', () {
+      final a = cotizarBoda(
+        invitados: 100,
+        categorias: {'banquete'},
+        porCampo: base,
+      );
+      final b = cotizarBoda(
+        invitados: 100,
+        categorias: {'banquete'},
+        porCampo: base,
+        ajustesManuales: const [],
+      );
+      expect(b.total, a.total);
+      expect(b.ajustes, isEmpty);
+    });
   });
 }

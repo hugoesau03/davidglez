@@ -1,4 +1,9 @@
-enum TipoPricingRule { recargoPorcentaje, descuentoPorcentaje, descuentoFijo, minimoCompra }
+enum TipoPricingRule {
+  recargoPorcentaje,
+  descuentoPorcentaje,
+  descuentoFijo,
+  minimoCompra,
+}
 
 /// Regla de precio de un tenant (`pricing_rules`, ver CLAUDE.md sección 6).
 ///
@@ -50,7 +55,8 @@ class PricingRule {
         !diasSemana!.contains(fechaEvento.weekday)) {
       return false;
     }
-    if (vigenciaInicio != null && fechaEvento.isBefore(vigenciaInicio!)) return false;
+    if (vigenciaInicio != null && fechaEvento.isBefore(vigenciaInicio!))
+      return false;
     if (vigenciaFin != null && fechaEvento.isAfter(vigenciaFin!)) return false;
     return true;
   }

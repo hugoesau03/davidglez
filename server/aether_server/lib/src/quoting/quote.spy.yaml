@@ -31,6 +31,8 @@ fields:
 
   ### Resultado del último cálculo; congelado desde que se acepta.
   adjustments: List<QuoteResultAdjustment>
+  ### Ajustes manuales del planeador; se reaplican cada vez que se recalcula.
+  manualAdjustments: List<QuoteResultAdjustment>?
   ### Centavos.
   subtotal: int
   ### Centavos.

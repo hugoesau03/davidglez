@@ -23,3 +23,7 @@ fields:
 
   ### Nulo = usa el valor configurado en el tenant.
   ivaIncluido: bool?
+
+  ### Líneas libres y descuentos que agrega el planeador a mano. El portal del
+  ### cliente nunca los acepta: se descartan en el servidor.
+  manualAdjustments: List<QuoteResultAdjustment>?

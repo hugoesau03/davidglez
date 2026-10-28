@@ -12,6 +12,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:aether_client/src/protocol/protocol.dart' as _i4vlbx5d;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+import '../quoting/quote_result_adjustment.dart' as _ip3pisd9;
 
 /// Respuestas del cliente a un formulario de cotización. El tenant sale de
 /// la sesión (equipo) o del link del portal (cliente), nunca del request.
@@ -31,6 +32,7 @@ abstract class QuoteCalculationRequest
     required this.multipleAnswers,
     required this.quantityAnswers,
     this.ivaIncluido,
+    this.manualAdjustments,
   });
 
   factory QuoteCalculationRequest({
@@ -43,6 +45,7 @@ abstract class QuoteCalculationRequest
     required Map<String, List<_isc.UuidValue>> multipleAnswers,
     required Map<String, Map<String, int>> quantityAnswers,
     bool? ivaIncluido,
+    List<_ip3pisd9.QuoteResultAdjustment>? manualAdjustments,
   }) = _QuoteCalculationRequestImpl;
 
   factory QuoteCalculationRequest.fromJson(
@@ -74,6 +77,12 @@ abstract class QuoteCalculationRequest
       ivaIncluido: jsonSerialization['ivaIncluido'] == null
           ? null
           : _isc.BoolJsonExtension.fromJson(jsonSerialization['ivaIncluido']),
+      manualAdjustments: jsonSerialization['manualAdjustments'] == null
+          ? null
+          : _i4vlbx5d.Protocol()
+                .deserialize<List<_ip3pisd9.QuoteResultAdjustment>>(
+                  jsonSerialization['manualAdjustments'],
+                ),
     );
   }
 
@@ -100,6 +109,10 @@ abstract class QuoteCalculationRequest
   /// Nulo = usa el valor configurado en el tenant.
   bool? ivaIncluido;
 
+  /// Líneas libres y descuentos que agrega el planeador a mano. El portal del
+  /// cliente nunca los acepta: se descartan en el servidor.
+  List<_ip3pisd9.QuoteResultAdjustment>? manualAdjustments;
+
   /// Returns a shallow copy of this [QuoteCalculationRequest]
   /// with some or all fields replaced by the given arguments.
   @_isc.useResult
@@ -113,6 +126,7 @@ abstract class QuoteCalculationRequest
     Map<String, List<_isc.UuidValue>>? multipleAnswers,
     Map<String, Map<String, int>>? quantityAnswers,
     bool? ivaIncluido,
+    List<_ip3pisd9.QuoteResultAdjustment>? manualAdjustments,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -131,6 +145,10 @@ abstract class QuoteCalculationRequest
       ),
       'quantityAnswers': quantityAnswers.toJson(valueToJson: (v) => v.toJson()),
       if (ivaIncluido != null) 'ivaIncluido': ivaIncluido,
+      if (manualAdjustments != null)
+        'manualAdjustments': manualAdjustments?.toJson(
+          valueToJson: (v) => v.toJson(),
+        ),
     };
   }
 
@@ -151,6 +169,10 @@ abstract class QuoteCalculationRequest
       ),
       'quantityAnswers': quantityAnswers.toJson(valueToJson: (v) => v.toJson()),
       if (ivaIncluido != null) 'ivaIncluido': ivaIncluido,
+      if (manualAdjustments != null)
+        'manualAdjustments': manualAdjustments?.toJson(
+          valueToJson: (v) => v.toJsonForProtocol(),
+        ),
     };
   }
 
@@ -173,6 +195,7 @@ class _QuoteCalculationRequestImpl extends QuoteCalculationRequest {
     required Map<String, List<_isc.UuidValue>> multipleAnswers,
     required Map<String, Map<String, int>> quantityAnswers,
     bool? ivaIncluido,
+    List<_ip3pisd9.QuoteResultAdjustment>? manualAdjustments,
   }) : super._(
          formId: formId,
          eventDate: eventDate,
@@ -183,6 +206,7 @@ class _QuoteCalculationRequestImpl extends QuoteCalculationRequest {
          multipleAnswers: multipleAnswers,
          quantityAnswers: quantityAnswers,
          ivaIncluido: ivaIncluido,
+         manualAdjustments: manualAdjustments,
        );
 
   /// Returns a shallow copy of this [QuoteCalculationRequest]
@@ -199,6 +223,7 @@ class _QuoteCalculationRequestImpl extends QuoteCalculationRequest {
     Map<String, List<_isc.UuidValue>>? multipleAnswers,
     Map<String, Map<String, int>>? quantityAnswers,
     Object? ivaIncluido = _Undefined,
+    Object? manualAdjustments = _Undefined,
   }) {
     return QuoteCalculationRequest(
       formId: formId ?? this.formId,
@@ -250,6 +275,10 @@ class _QuoteCalculationRequestImpl extends QuoteCalculationRequest {
             ),
           ),
       ivaIncluido: ivaIncluido is bool? ? ivaIncluido : this.ivaIncluido,
+      manualAdjustments:
+          manualAdjustments is List<_ip3pisd9.QuoteResultAdjustment>?
+          ? manualAdjustments
+          : this.manualAdjustments?.map((e0) => e0.copyWith()).toList(),
     );
   }
 }

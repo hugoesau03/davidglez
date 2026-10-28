@@ -111,5 +111,110 @@ void main() {
         );
       },
     );
+
+    test(
+      'when the planner adds manual adjustments then a new draft version recalculates with them',
+      () async {
+        final session = sessionBuilder.build();
+        final e = await Escenario.sembrar(session, 'ajustes-manuales');
+        final admin = como(sessionBuilder, e.admin);
+        final v1 = await endpoints.quote.crear(
+          admin,
+          e.evento.id!,
+          e.solicitud(invitados: 100),
+        );
+        await endpoints.quote.enviar(admin, v1.quote.id!);
+
+        final v2 = await endpoints.quote.crearVersionConAjustes(
+          admin,
+          e.evento.id!,
+          [
+            QuoteResultAdjustment(name: ' Transporte ', amount: 200000),
+            QuoteResultAdjustment(name: 'Cortesía', amount: -100000),
+          ],
+        );
+
+        expect(v2.quote.version, 2);
+        expect(v2.quote.status, EstadoCotizacion.borrador);
+        expect(v2.quote.adjustments.map((a) => a.name), [
+          'Transporte',
+          'Cortesía',
+        ]);
+        expect(v2.quote.base, v1.quote.base + 100000);
+        expect(v2.lines.length, v1.lines.length);
+
+        final enviada = await endpoints.quote.enviar(admin, v2.quote.id!);
+        expect(enviada.quote.total, v2.quote.total);
+        expect(enviada.quote.manualAdjustments, hasLength(2));
+      },
+    );
+
+    test(
+      'when manual adjustments are invalid or the role is wrong then it is rejected',
+      () async {
+        final e = await Escenario.sembrar(
+          sessionBuilder.build(),
+          'ajustes-mal',
+        );
+        final admin = como(sessionBuilder, e.admin);
+
+        await expectLater(
+          () => endpoints.quote.crearVersionConAjustes(admin, e.evento.id!, []),
+          throwsA(isA<AetherException>()),
+        );
+        final v1 = await endpoints.quote.crear(
+          admin,
+          e.evento.id!,
+          e.solicitud(),
+        );
+        expect(v1.quote.version, 1);
+        await expectLater(
+          () => endpoints.quote.crearVersionConAjustes(admin, e.evento.id!, [
+            QuoteResultAdjustment(name: ' ', amount: 100),
+          ]),
+          throwsA(isA<AetherException>()),
+        );
+        await expectLater(
+          () => endpoints.quote.crearVersionConAjustes(admin, e.evento.id!, [
+            QuoteResultAdjustment(name: 'Cero', amount: 0),
+          ]),
+          throwsA(isA<AetherException>()),
+        );
+      },
+    );
+
+    test(
+      'when the client sends manual adjustments through the portal then they are ignored',
+      () async {
+        final e = await Escenario.sembrar(
+          sessionBuilder.build(),
+          'ajustes-cliente',
+        );
+        final link = await endpoints.equipo.generarLinkPortal(
+          como(sessionBuilder, e.admin),
+          e.evento.id!,
+        );
+        final sin = await endpoints.portal.calcular(
+          sessionBuilder,
+          link.token,
+          e.solicitud(invitados: 100),
+        );
+
+        final con = await endpoints.portal.calcular(
+          sessionBuilder,
+          link.token,
+          e
+              .solicitud(invitados: 100)
+              .copyWith(
+                manualAdjustments: [
+                  QuoteResultAdjustment(name: 'Regalo', amount: -3000000),
+                ],
+              ),
+        );
+
+        expect(con.total, sin.total);
+        expect(con.adjustments, isEmpty);
+      },
+    );
   });
 }

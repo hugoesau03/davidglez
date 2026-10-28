@@ -3,7 +3,12 @@ import 'package:cotizador/cotizador.dart';
 void main() {
   final formulario = FormularioCotizacion(
     id: 'form_boda',
-    invitados: const CampoInvitados(etiqueta: 'Invitados', minimo: 10, maximo: 500, paso: 1),
+    invitados: const CampoInvitados(
+      etiqueta: 'Invitados',
+      minimo: 10,
+      maximo: 500,
+      paso: 1,
+    ),
     categorias: [
       CategoriaCotizacion(
         id: 'banquete',

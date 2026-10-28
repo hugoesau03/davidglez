@@ -273,6 +273,19 @@ class GestionCotizaciones {
     _refrescar(eventoId);
   }
 
+  /// Nueva versión en borrador con cargos o descuentos manuales (centavos,
+  /// negativos para descuentos).
+  Future<void> crearVersionConAjustes(
+    UuidValue eventoId,
+    List<({String nombre, int importe})> ajustes,
+  ) async {
+    await client.quote.crearVersionConAjustes(eventoId, [
+      for (final a in ajustes)
+        QuoteResultAdjustment(name: a.nombre, amount: a.importe),
+    ]);
+    _refrescar(eventoId);
+  }
+
   /// Avisa al cliente por WhatsApp que su cotización está lista.
   Future<void> enviarPorWhatsApp(UuidValue quoteId) =>
       client.quote.enviarPorWhatsApp(quoteId);

@@ -46,6 +46,14 @@ class _Falsa implements GestionCotizaciones {
   @override
   Future<void> enviarPorWhatsApp(UuidValue q) async => accion = 'whatsapp';
 
+  List<({String nombre, int importe})>? ajustes;
+
+  @override
+  Future<void> crearVersionConAjustes(
+    UuidValue e,
+    List<({String nombre, int importe})> a,
+  ) async => ajustes = a;
+
   @override
   Future<void> resolver(UuidValue e, UuidValue q, bool acepta) async =>
       accion = acepta ? 'aceptar' : 'rechazar';
@@ -102,4 +110,54 @@ void main() {
 
     expect(falsa.accion, 'aceptar');
   });
+
+  testWidgets(
+    'crear una versión con ajustes manda descuento y cargo con signo',
+    (tester) async {
+      final falsa = _Falsa();
+      await tester.pumpWidget(
+        _app([_detalle(1, EstadoCotizacion.enviada)], falsa),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Nueva versión con ajustes'));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, 'Crear borrador'),
+            )
+            .onPressed,
+        isNull,
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Motivo o concepto'),
+        'Cortesía de la casa',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Monto (MXN)'),
+        '1500',
+      );
+      await tester.pump();
+      await tester.tap(find.text('Agregar otro'));
+      await tester.pump();
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Motivo o concepto').last,
+        'Transporte',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Monto (MXN)').last,
+        '800',
+      );
+      await tester.tap(find.text('Cargo').last);
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, 'Crear borrador'));
+      await tester.pumpAndSettle();
+
+      expect(falsa.ajustes, [
+        (nombre: 'Cortesía de la casa', importe: -150000),
+        (nombre: 'Transporte', importe: 80000),
+      ]);
+    },
+  );
 }

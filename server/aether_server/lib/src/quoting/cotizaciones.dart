@@ -30,15 +30,23 @@ class Cotizaciones {
   /// guardado, para que nadie esquive reglas de precio cambiándolos.
   QuoteCalculationRequest paraEvento(
     Event evento,
-    QuoteCalculationRequest request,
-  ) {
+    QuoteCalculationRequest request, {
+    bool permitirAjustesManuales = false,
+  }) {
     if (evento.quoteFormId != null && evento.quoteFormId != request.formId) {
       throw AetherException(
         code: 'invalid_request',
         message: 'El evento usa otro formulario de cotización.',
       );
     }
-    return request.copyWith(eventDate: evento.date, eventType: evento.type);
+    // Los ajustes manuales solo los pone el planeador, nunca el cliente.
+    return request.copyWith(
+      eventDate: evento.date,
+      eventType: evento.type,
+      manualAdjustments: permitirAjustesManuales
+          ? request.manualAdjustments
+          : null,
+    );
   }
 
   /// Guarda una nueva versión en `borrador` para el evento.
@@ -50,7 +58,13 @@ class Cotizaciones {
     required bool veCostos,
   }) async {
     final tenantId = evento.tenantId;
-    final solicitud = paraEvento(evento, request);
+    // `crear` solo lo llama el equipo (o la aprobación de un cambio, que ya
+    // viene sin ajustes del cliente): ahí sí se aceptan ajustes manuales.
+    final solicitud = paraEvento(
+      evento,
+      request,
+      permitirAjustesManuales: true,
+    );
     final (cotizacion, ivaIncluido) = await _cotizar(
       session,
       tenantId,
@@ -82,6 +96,7 @@ class Cotizaciones {
             multipleAnswers: solicitud.multipleAnswers,
             quantityAnswers: solicitud.quantityAnswers,
             ivaIncluido: ivaIncluido,
+            manualAdjustments: solicitud.manualAdjustments,
             adjustments: const [],
             subtotal: 0,
             base: 0,
@@ -371,6 +386,11 @@ class Cotizaciones {
       tipoEvento: request.eventType,
       reglas: reglasDb.map(_aReglaCotizador).toList(),
       ivaIncluido: ivaIncluido,
+      ajustesManuales: [
+        for (final a
+            in request.manualAdjustments ?? const <QuoteResultAdjustment>[])
+          cot.Ajuste(nombre: a.name, importe: a.amount),
+      ],
     );
     return (cotizacion, ivaIncluido);
   }
@@ -444,6 +464,7 @@ class Cotizaciones {
     multipleAnswers: quote.multipleAnswers,
     quantityAnswers: quote.quantityAnswers,
     ivaIncluido: quote.ivaIncluido,
+    manualAdjustments: quote.manualAdjustments,
   );
 
   Quote _conTotales(Quote quote, cot.Cotizacion c) => quote.copyWith(

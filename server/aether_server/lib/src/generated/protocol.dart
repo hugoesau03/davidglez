@@ -40,6 +40,8 @@ import 'package:aether_server/src/generated/quoting/quote_detail.dart'
     as _iaojro8l;
 import 'package:aether_server/src/generated/quoting/quote_form.dart'
     as _i3hv0ip0;
+import 'package:aether_server/src/generated/quoting/quote_result_adjustment.dart'
+    as _ik7fwjnb;
 import 'package:aether_server/src/generated/registro/categoria_publica.dart'
     as _ir6x94oc;
 import 'package:aether_server/src/generated/rentabilidad/rentabilidad_categoria.dart'
@@ -2105,6 +2107,12 @@ class Protocol extends _is.DatabaseSerializationManager {
           dartType: 'List<protocol:QuoteResultAdjustment>',
         ),
         _isp.ColumnDefinition(
+          name: 'manualAdjustments',
+          columnType: _isp.ColumnType.json,
+          isNullable: true,
+          dartType: 'List<protocol:QuoteResultAdjustment>?',
+        ),
+        _isp.ColumnDefinition(
           name: 'subtotal',
           columnType: _isp.ColumnType.bigint,
           isNullable: false,
@@ -3916,6 +3924,14 @@ class Protocol extends _is.DatabaseSerializationManager {
               .toList()
           as T;
     }
+    if (t == _is.getType<List<_iw6fjhvf.QuoteResultAdjustment>?>()) {
+      return (data != null
+              ? (data as List)
+                    .map((e) => deserialize<_iw6fjhvf.QuoteResultAdjustment>(e))
+                    .toList()
+              : null)
+          as T;
+    }
     if (t == List<_izgkc3y5.QuoteLine>) {
       return (data as List)
               .map((e) => deserialize<_izgkc3y5.QuoteLine>(e))
@@ -4044,6 +4060,12 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == List<_iaojro8l.QuoteDetail>) {
       return (data as List)
               .map((e) => deserialize<_iaojro8l.QuoteDetail>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_ik7fwjnb.QuoteResultAdjustment>) {
+      return (data as List)
+              .map((e) => deserialize<_ik7fwjnb.QuoteResultAdjustment>(e))
               .toList()
           as T;
     }

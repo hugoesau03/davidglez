@@ -20,6 +20,7 @@ Cotizacion cotizar({
   required String tipoEvento,
   required List<PricingRule> reglas,
   required bool ivaIncluido,
+  List<Ajuste> ajustesManuales = const [],
 }) {
   final capacidadMesa = _capacidadMesaElegida(formulario, respuestas);
   final mesas = (respuestas.invitados / capacidadMesa).ceil();
@@ -58,22 +59,44 @@ Cotizacion cotizar({
   final ajustes = <Ajuste>[];
   var acumulado = subtotal;
   final reglasAplicables =
-      reglas.where((r) => r.aplicaA(fechaEvento: fechaEvento, tipoEvento: tipoEvento)).toList()
+      reglas
+          .where(
+            (r) => r.aplicaA(fechaEvento: fechaEvento, tipoEvento: tipoEvento),
+          )
+          .toList()
         ..sort((a, b) => a.orden.compareTo(b.orden));
 
   for (final regla in reglasAplicables) {
     final importeAjuste = switch (regla.tipo) {
-      TipoPricingRule.recargoPorcentaje => _redondear(acumulado * (regla.valorPorcentaje ?? 0)),
-      TipoPricingRule.descuentoPorcentaje =>
-        -_redondear(acumulado * (regla.valorPorcentaje ?? 0)),
-      TipoPricingRule.descuentoFijo => -math.min(regla.valorFijo ?? 0, acumulado),
+      TipoPricingRule.recargoPorcentaje => _redondear(
+        acumulado * (regla.valorPorcentaje ?? 0),
+      ),
+      TipoPricingRule.descuentoPorcentaje => -_redondear(
+        acumulado * (regla.valorPorcentaje ?? 0),
+      ),
+      TipoPricingRule.descuentoFijo => -math.min(
+        regla.valorFijo ?? 0,
+        acumulado,
+      ),
       TipoPricingRule.minimoCompra =>
-        acumulado < (regla.valorFijo ?? 0) ? (regla.valorFijo ?? 0) - acumulado : 0,
+        acumulado < (regla.valorFijo ?? 0)
+            ? (regla.valorFijo ?? 0) - acumulado
+            : 0,
     };
 
     if (importeAjuste == 0) continue;
     acumulado += importeAjuste;
     ajustes.add(Ajuste(nombre: regla.nombre, importe: importeAjuste));
+  }
+
+  // Ajustes que el planeador agrega a mano (líneas libres, descuentos con
+  // motivo). Van después de las reglas y antes del IVA; un descuento nunca
+  // deja el acumulado debajo de cero.
+  for (final manual in ajustesManuales) {
+    final importe = math.max(manual.importe, -acumulado);
+    if (importe == 0) continue;
+    acumulado += importe;
+    ajustes.add(Ajuste(nombre: manual.nombre, importe: importe));
   }
 
   final int base;
@@ -103,7 +126,10 @@ Cotizacion cotizar({
   );
 }
 
-int _capacidadMesaElegida(FormularioCotizacion formulario, RespuestasCotizacion respuestas) {
+int _capacidadMesaElegida(
+  FormularioCotizacion formulario,
+  RespuestasCotizacion respuestas,
+) {
   for (final categoria in formulario.categorias) {
     for (final campo in categoria.campos) {
       if (campo.rol != RolCampo.mesa || campo.tipo != TipoCampo.unica) continue;
@@ -130,7 +156,8 @@ List<LineaCotizacion> _lineasDeCampo({
     TipoCampo.multiple => {
       for (final id in respuestas.respuestaMultiple(campo.id)) id: null,
     },
-    TipoCampo.cantidad => respuestas.respuestaCantidad(campo.id).map((id, c) => MapEntry(id, c)),
+    TipoCampo.cantidad =>
+      respuestas.respuestaCantidad(campo.id).map((id, c) => MapEntry(id, c)),
   };
 
   final lineas = <LineaCotizacion>[];
@@ -168,6 +195,7 @@ List<LineaCotizacion> _lineasDeCampo({
   return lineas;
 }
 
-int _sumaImportes(List<LineaCotizacion> lineas) => lineas.fold<int>(0, (acc, l) => acc + l.importe);
+int _sumaImportes(List<LineaCotizacion> lineas) =>
+    lineas.fold<int>(0, (acc, l) => acc + l.importe);
 
 int _redondear(num valor) => valor.round();

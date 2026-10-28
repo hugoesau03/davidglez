@@ -59,6 +59,71 @@ class QuoteEndpoint extends Endpoint {
     return detalles;
   }
 
+  /// Nueva versión en borrador a partir de la última cotización del evento,
+  /// con líneas libres o descuentos del planeador (el motor los suma antes del
+  /// IVA). Los ajustes reemplazan a los de la versión anterior. Se envía con
+  /// `enviar`, como cualquier borrador.
+  Future<QuoteDetail> crearVersionConAjustes(
+    Session session,
+    UuidValue eventId,
+    List<QuoteResultAdjustment> ajustes,
+  ) async {
+    final ctx = await requerirEquipo(session);
+    final evento = await eventoOperable(session, ctx, eventId);
+    if (ajustes.length > 10) {
+      throw AetherException(
+        code: 'invalid_request',
+        message: 'Agrega hasta 10 ajustes por versión.',
+      );
+    }
+    for (final a in ajustes) {
+      if (a.name.trim().isEmpty) {
+        throw AetherException(
+          code: 'invalid_request',
+          message: 'Cada ajuste necesita un motivo o nombre.',
+        );
+      }
+      if (a.amount == 0 || a.amount.abs() > 1000000000) {
+        throw AetherException(
+          code: 'invalid_request',
+          message: 'El monto del ajuste no es válido.',
+        );
+      }
+    }
+    final ultima = await Quote.db.findFirstRow(
+      session,
+      where: (t) => t.eventId.equals(eventId) & t.tenantId.equals(ctx.tenantId),
+      orderByList: (t) => [t.version.desc()],
+    );
+    if (ultima == null) {
+      throw AetherException(
+        code: 'invalid_request',
+        message: 'El evento aún no tiene cotización sobre la que ajustar.',
+      );
+    }
+    return _cotizaciones.crear(
+      session,
+      evento,
+      QuoteCalculationRequest(
+        formId: ultima.formId,
+        eventDate: evento.date,
+        eventType: evento.type,
+        guests: ultima.guests,
+        selectedCategoryIds: ultima.selectedCategoryIds,
+        singleAnswers: ultima.singleAnswers,
+        multipleAnswers: ultima.multipleAnswers,
+        quantityAnswers: ultima.quantityAnswers,
+        ivaIncluido: ultima.ivaIncluido,
+        manualAdjustments: [
+          for (final a in ajustes)
+            QuoteResultAdjustment(name: a.name.trim(), amount: a.amount),
+        ],
+      ),
+      actor: Actor.equipo(ctx.userId),
+      veCostos: ctx.veCostos,
+    );
+  }
+
   /// Guarda una nueva versión en borrador para el evento.
   Future<QuoteDetail> crear(
     Session session,

@@ -84,6 +84,8 @@ import 'package:aether_client/src/protocol/quoting/quote_option.dart'
     as _ixkppfl2;
 import 'package:aether_client/src/protocol/quoting/quote_result.dart'
     as _i50v1oq7;
+import 'package:aether_client/src/protocol/quoting/quote_result_adjustment.dart'
+    as _i9n0droq;
 import 'package:aether_client/src/protocol/registro/categoria_publica.dart'
     as _i3j7p347;
 import 'package:aether_client/src/protocol/registro/registro_info.dart'
@@ -1372,6 +1374,22 @@ class EndpointQuote extends _isc.EndpointRef {
         'delEvento',
         {'eventId': eventId},
       );
+
+  /// Nueva versión en borrador a partir de la última cotización del evento,
+  /// con líneas libres o descuentos del planeador (el motor los suma antes del
+  /// IVA). Los ajustes reemplazan a los de la versión anterior. Se envía con
+  /// `enviar`, como cualquier borrador.
+  _ida.Future<_iphg37d0.QuoteDetail> crearVersionConAjustes(
+    _isc.UuidValue eventId,
+    List<_i9n0droq.QuoteResultAdjustment> ajustes,
+  ) => caller.callServerEndpoint<_iphg37d0.QuoteDetail>(
+    'quote',
+    'crearVersionConAjustes',
+    {
+      'eventId': eventId,
+      'ajustes': ajustes,
+    },
+  );
 
   /// Guarda una nueva versión en borrador para el evento.
   _ida.Future<_iphg37d0.QuoteDetail> crear(

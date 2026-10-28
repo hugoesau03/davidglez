@@ -40,6 +40,8 @@ import 'package:aether_client/src/protocol/quoting/quote_detail.dart'
     as _iphg37d0;
 import 'package:aether_client/src/protocol/quoting/quote_form.dart'
     as _ihat2iqi;
+import 'package:aether_client/src/protocol/quoting/quote_result_adjustment.dart'
+    as _i9n0droq;
 import 'package:aether_client/src/protocol/registro/categoria_publica.dart'
     as _i3j7p347;
 import 'package:aether_client/src/protocol/rentabilidad/rentabilidad_categoria.dart'
@@ -927,6 +929,14 @@ class Protocol extends _isc.SerializationManager {
               .toList()
           as T;
     }
+    if (t == _isc.getType<List<_iw6fjhvf.QuoteResultAdjustment>?>()) {
+      return (data != null
+              ? (data as List)
+                    .map((e) => deserialize<_iw6fjhvf.QuoteResultAdjustment>(e))
+                    .toList()
+              : null)
+          as T;
+    }
     if (t == List<_izgkc3y5.QuoteLine>) {
       return (data as List)
               .map((e) => deserialize<_izgkc3y5.QuoteLine>(e))
@@ -1055,6 +1065,12 @@ class Protocol extends _isc.SerializationManager {
     if (t == List<_iphg37d0.QuoteDetail>) {
       return (data as List)
               .map((e) => deserialize<_iphg37d0.QuoteDetail>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i9n0droq.QuoteResultAdjustment>) {
+      return (data as List)
+              .map((e) => deserialize<_i9n0droq.QuoteResultAdjustment>(e))
               .toList()
           as T;
     }

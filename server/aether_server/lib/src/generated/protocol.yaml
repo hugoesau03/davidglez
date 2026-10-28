@@ -105,6 +105,7 @@ formularios:
 quote:
   - calcular:
   - delEvento:
+  - crearVersionConAjustes:
   - crear:
   - enviar:
   - enviarPorWhatsApp:

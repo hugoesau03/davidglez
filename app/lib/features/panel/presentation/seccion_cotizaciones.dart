@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../shared/compartir_pdf.dart';
 import '../data/panel_providers.dart';
 import 'comparar_cotizaciones.dart';
+import 'dialogo_ajustes.dart';
 
 String etiquetaEstadoCotizacion(EstadoCotizacion e) => switch (e) {
   EstadoCotizacion.borrador => 'Borrador',
@@ -50,6 +51,25 @@ class SeccionCotizaciones extends ConsumerWidget {
           children: [
             ListTile(
               title: Text('Cotización', style: tema.textTheme.titleMedium),
+              leading: (datoSiCargo(cotizaciones)?.isNotEmpty ?? false)
+                  ? IconButton(
+                      tooltip: 'Nueva versión con ajustes',
+                      onPressed: () async {
+                        final ajustes = await showDialog<List<AjusteManual>>(
+                          context: context,
+                          builder: (_) => const DialogoAjustes(),
+                        );
+                        if (ajustes == null || !context.mounted) return;
+                        await _intentar(
+                          context,
+                          () =>
+                              gestion.crearVersionConAjustes(eventoId, ajustes),
+                          'No pudimos crear la versión.',
+                        );
+                      },
+                      icon: const Icon(Icons.edit_note),
+                    )
+                  : null,
               trailing: (datoSiCargo(cotizaciones)?.length ?? 0) >= 2
                   ? TextButton.icon(
                       onPressed: () => showDialog<void>(

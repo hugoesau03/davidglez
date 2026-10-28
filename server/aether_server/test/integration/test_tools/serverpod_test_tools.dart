@@ -88,6 +88,8 @@ import 'package:aether_server/src/generated/quoting/quote_option.dart'
     as _izx40fma;
 import 'package:aether_server/src/generated/quoting/quote_result.dart'
     as _iw0n38jq;
+import 'package:aether_server/src/generated/quoting/quote_result_adjustment.dart'
+    as _ik7fwjnb;
 import 'package:aether_server/src/generated/registro/categoria_publica.dart'
     as _ir6x94oc;
 import 'package:aether_server/src/generated/registro/registro_info.dart'
@@ -3520,6 +3522,41 @@ class _QuoteEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<List<_iaojro8l.QuoteDetail>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_iaojro8l.QuoteDetail> crearVersionConAjustes(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue eventId,
+    List<_ik7fwjnb.QuoteResultAdjustment> ajustes,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'quote',
+            method: 'crearVersionConAjustes',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'quote',
+          methodName: 'crearVersionConAjustes',
+          parameters: _ist.testObjectToJson({
+            'eventId': eventId,
+            'ajustes': ajustes,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_iaojro8l.QuoteDetail>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

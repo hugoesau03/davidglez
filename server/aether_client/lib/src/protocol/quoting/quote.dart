@@ -42,6 +42,7 @@ abstract class Quote
     required this.quantityAnswers,
     required this.ivaIncluido,
     required this.adjustments,
+    this.manualAdjustments,
     required this.subtotal,
     required this.base,
     required this.iva,
@@ -76,6 +77,7 @@ abstract class Quote
     required Map<String, Map<String, int>> quantityAnswers,
     required bool ivaIncluido,
     required List<_ip3pisd9.QuoteResultAdjustment> adjustments,
+    List<_ip3pisd9.QuoteResultAdjustment>? manualAdjustments,
     required int subtotal,
     required int base,
     required int iva,
@@ -150,6 +152,12 @@ abstract class Quote
           .deserialize<List<_ip3pisd9.QuoteResultAdjustment>>(
             jsonSerialization['adjustments'],
           ),
+      manualAdjustments: jsonSerialization['manualAdjustments'] == null
+          ? null
+          : _i4vlbx5d.Protocol()
+                .deserialize<List<_ip3pisd9.QuoteResultAdjustment>>(
+                  jsonSerialization['manualAdjustments'],
+                ),
       subtotal: jsonSerialization['subtotal'] as int,
       base: jsonSerialization['base'] as int,
       iva: jsonSerialization['iva'] as int,
@@ -215,6 +223,9 @@ abstract class Quote
   /// Resultado del último cálculo; congelado desde que se acepta.
   List<_ip3pisd9.QuoteResultAdjustment> adjustments;
 
+  /// Ajustes manuales del planeador; se reaplican cada vez que se recalcula.
+  List<_ip3pisd9.QuoteResultAdjustment>? manualAdjustments;
+
   /// Centavos.
   int subtotal;
 
@@ -264,6 +275,7 @@ abstract class Quote
     Map<String, Map<String, int>>? quantityAnswers,
     bool? ivaIncluido,
     List<_ip3pisd9.QuoteResultAdjustment>? adjustments,
+    List<_ip3pisd9.QuoteResultAdjustment>? manualAdjustments,
     int? subtotal,
     int? base,
     int? iva,
@@ -302,6 +314,10 @@ abstract class Quote
       'quantityAnswers': quantityAnswers.toJson(valueToJson: (v) => v.toJson()),
       'ivaIncluido': ivaIncluido,
       'adjustments': adjustments.toJson(valueToJson: (v) => v.toJson()),
+      if (manualAdjustments != null)
+        'manualAdjustments': manualAdjustments?.toJson(
+          valueToJson: (v) => v.toJson(),
+        ),
       'subtotal': subtotal,
       'base': base,
       'iva': iva,
@@ -344,6 +360,10 @@ abstract class Quote
       'adjustments': adjustments.toJson(
         valueToJson: (v) => v.toJsonForProtocol(),
       ),
+      if (manualAdjustments != null)
+        'manualAdjustments': manualAdjustments?.toJson(
+          valueToJson: (v) => v.toJsonForProtocol(),
+        ),
       'subtotal': subtotal,
       'base': base,
       'iva': iva,
@@ -386,6 +406,7 @@ class _QuoteImpl extends Quote {
     required Map<String, Map<String, int>> quantityAnswers,
     required bool ivaIncluido,
     required List<_ip3pisd9.QuoteResultAdjustment> adjustments,
+    List<_ip3pisd9.QuoteResultAdjustment>? manualAdjustments,
     required int subtotal,
     required int base,
     required int iva,
@@ -416,6 +437,7 @@ class _QuoteImpl extends Quote {
          quantityAnswers: quantityAnswers,
          ivaIncluido: ivaIncluido,
          adjustments: adjustments,
+         manualAdjustments: manualAdjustments,
          subtotal: subtotal,
          base: base,
          iva: iva,
@@ -452,6 +474,7 @@ class _QuoteImpl extends Quote {
     Map<String, Map<String, int>>? quantityAnswers,
     bool? ivaIncluido,
     List<_ip3pisd9.QuoteResultAdjustment>? adjustments,
+    Object? manualAdjustments = _Undefined,
     int? subtotal,
     int? base,
     int? iva,
@@ -524,6 +547,10 @@ class _QuoteImpl extends Quote {
       ivaIncluido: ivaIncluido ?? this.ivaIncluido,
       adjustments:
           adjustments ?? this.adjustments.map((e0) => e0.copyWith()).toList(),
+      manualAdjustments:
+          manualAdjustments is List<_ip3pisd9.QuoteResultAdjustment>?
+          ? manualAdjustments
+          : this.manualAdjustments?.map((e0) => e0.copyWith()).toList(),
       subtotal: subtotal ?? this.subtotal,
       base: base ?? this.base,
       iva: iva ?? this.iva,

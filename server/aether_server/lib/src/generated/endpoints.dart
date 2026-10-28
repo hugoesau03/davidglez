@@ -36,6 +36,8 @@ import 'package:aether_server/src/generated/quoting/quote_form.dart'
     as _i3hv0ip0;
 import 'package:aether_server/src/generated/quoting/quote_option.dart'
     as _izx40fma;
+import 'package:aether_server/src/generated/quoting/quote_result_adjustment.dart'
+    as _ik7fwjnb;
 import 'package:aether_server/src/generated/registro/registro_prospecto.dart'
     as _igi34755;
 import 'package:aether_server/src/generated/tenants/ajustes_tenant.dart'
@@ -2389,6 +2391,31 @@ class Endpoints extends _is.EndpointDispatch {
                   (endpoints['quote'] as _iekrs4o0.QuoteEndpoint).delEvento(
                     session,
                     params['eventId'],
+                  ),
+        ),
+        'crearVersionConAjustes': _is.MethodConnector(
+          name: 'crearVersionConAjustes',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'ajustes': _is.ParameterDescription(
+              name: 'ajustes',
+              type: _is.getType<List<_ik7fwjnb.QuoteResultAdjustment>>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['quote'] as _iekrs4o0.QuoteEndpoint)
+                  .crearVersionConAjustes(
+                    session,
+                    params['eventId'],
+                    params['ajustes'],
                   ),
         ),
         'crear': _is.MethodConnector(
