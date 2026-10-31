@@ -3,6 +3,7 @@ import 'package:dominio/dominio.dart'
     show fechaParaServidor, formatoFechaEvento;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ui/ui.dart';
 
 import '../data/panel_providers.dart';
 
@@ -104,14 +105,27 @@ class SeccionPendientes extends ConsumerWidget {
                                   ),
                             secondary: IconButton(
                               tooltip: 'Eliminar pendiente',
-                              onPressed: () => _intentar(
-                                context,
-                                () => ref.read(eliminarTareaProvider)(
-                                  eventoId,
-                                  t.id!,
-                                ),
-                                'No pudimos eliminar el pendiente.',
-                              ),
+                              onPressed: () async {
+                                if (!await confirmarAccion(
+                                      context,
+                                      titulo: '¿Eliminar "${t.title}"?',
+                                      mensaje:
+                                          'El cliente ya no lo verá en su portal.',
+                                      confirmar: 'Eliminar',
+                                      destructiva: true,
+                                    ) ||
+                                    !context.mounted) {
+                                  return;
+                                }
+                                await _intentar(
+                                  context,
+                                  () => ref.read(eliminarTareaProvider)(
+                                    eventoId,
+                                    t.id!,
+                                  ),
+                                  'No pudimos eliminar el pendiente.',
+                                );
+                              },
                               icon: const Icon(Icons.delete_outline),
                             ),
                           ),

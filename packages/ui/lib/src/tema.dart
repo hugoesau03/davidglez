@@ -42,6 +42,27 @@ const _radioCampo = 22.0;
 /// ¿El color es tan oscuro que no se leería sobre el fondo oscuro?
 bool _muyOscuro(Color c) => c.computeLuminance() < 0.05;
 
+/// Contraste WCAG entre dos colores (1 a 21).
+double contraste(Color a, Color b) {
+  final la = a.computeLuminance();
+  final lb = b.computeLuminance();
+  final (claro, oscuro) = la > lb ? (la, lb) : (lb, la);
+  return (claro + 0.05) / (oscuro + 0.05);
+}
+
+/// [c] oscurecido o aclarado lo mínimo para tener [minimo] de contraste
+/// sobre [fondo] (WCAG AA: 4.5 para texto, 3 para íconos y bordes).
+Color legibleSobre(Color c, Color fondo, {double minimo = 4.5}) {
+  if (contraste(c, fondo) >= minimo) return c;
+  final hsl = HSLColor.fromColor(c);
+  final oscurecer = fondo.computeLuminance() > 0.5;
+  for (var l = hsl.lightness; l >= 0 && l <= 1; l += oscurecer ? -0.02 : 0.02) {
+    final candidato = hsl.withLightness(l.clamp(0, 1)).toColor();
+    if (contraste(candidato, fondo) >= minimo) return candidato;
+  }
+  return oscurecer ? Colors.black : Colors.white;
+}
+
 /// Texto legible sobre [c].
 Color _sobre(Color c) =>
     c.computeLuminance() > 0.3 ? const Color(0xFF111111) : Colors.white;
@@ -61,6 +82,9 @@ ThemeData temaAether({
       : paleta.primario;
   final acento = paleta.acento;
   final bordeAcento = acento.withValues(alpha: oscuro ? 0.5 : 0.7);
+  // El acento como texto o ícono sobre las tarjetas debe pasar WCAG AA; los
+  // bordes y el menú negro usan el acento tal cual.
+  final acentoTexto = legibleSobre(acento, c.tarjeta);
 
   final esquema = ColorScheme(
     brightness: brillo,
@@ -68,8 +92,8 @@ ThemeData temaAether({
     onPrimary: _sobre(primario),
     primaryContainer: acento.withValues(alpha: 0.18),
     onPrimaryContainer: c.texto,
-    secondary: acento,
-    onSecondary: _sobre(acento),
+    secondary: acentoTexto,
+    onSecondary: _sobre(acentoTexto),
     secondaryContainer: acento.withValues(alpha: 0.22),
     onSecondaryContainer: c.texto,
     tertiary: acento,
@@ -89,9 +113,12 @@ ThemeData temaAether({
   );
 
   final base = ThemeData(colorScheme: esquema, useMaterial3: true);
+  // Con tamaños: los estilos derivados aquí (barra superior, botones) no
+  // pasan por la localización del tema y sin esto quedan en 14 px.
+  final conTamanos = Typography.englishLike2021.merge(base.textTheme);
   final textos = familiaFuente == null
-      ? base.textTheme
-      : GoogleFonts.getTextTheme(familiaFuente, base.textTheme);
+      ? conTamanos
+      : GoogleFonts.getTextTheme(familiaFuente, conTamanos);
   const pildora = StadiumBorder();
   const alturaBoton = Size(64, 48);
   final botonPrincipal = ButtonStyle(
@@ -122,6 +149,9 @@ ThemeData temaAether({
 
   return base.copyWith(
     scaffoldBackgroundColor: c.fondo,
+    // Áreas táctiles de al menos 48 px también en web y escritorio.
+    materialTapTargetSize: MaterialTapTargetSize.padded,
+    visualDensity: VisualDensity.standard,
     textTheme: textos.copyWith(
       headlineLarge: textos.headlineLarge?.copyWith(
         fontWeight: FontWeight.w800,
@@ -162,6 +192,16 @@ ThemeData temaAether({
     dialogTheme: DialogThemeData(
       backgroundColor: c.tarjeta,
       surfaceTintColor: Colors.transparent,
+      // En celular, 16 px a los lados (como el resto de las pantallas) para
+      // que los campos no se corten; el título cabe en una o dos líneas.
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      titleTextStyle: textos.titleLarge?.copyWith(
+        color: c.texto,
+        fontWeight: FontWeight.w800,
+        letterSpacing: -0.3,
+      ),
+      contentTextStyle: textos.bodyMedium?.copyWith(color: c.texto),
+      actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(_radioTarjeta),
         side: BorderSide(color: bordeAcento),
@@ -182,7 +222,7 @@ ThemeData temaAether({
       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       hintStyle: TextStyle(color: c.textoSuave),
       labelStyle: TextStyle(color: c.textoSuave),
-      floatingLabelStyle: TextStyle(color: oscuro ? acento : c.texto),
+      floatingLabelStyle: TextStyle(color: oscuro ? acentoTexto : c.texto),
       prefixIconColor: c.textoSuave,
       border: bordeCampo(c.borde),
       enabledBorder: bordeCampo(c.borde),
@@ -205,7 +245,7 @@ ThemeData temaAether({
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: oscuro ? acento : primario,
+        foregroundColor: oscuro ? acentoTexto : primario,
         shape: pildora,
         textStyle: textos.labelLarge?.copyWith(fontWeight: FontWeight.w700),
       ),
@@ -235,7 +275,7 @@ ThemeData temaAether({
     ),
     progressIndicatorTheme: ProgressIndicatorThemeData(color: acento),
     tabBarTheme: TabBarThemeData(
-      indicatorColor: acento,
+      indicatorColor: acentoTexto,
       labelColor: c.texto,
       unselectedLabelColor: c.textoSuave,
       dividerColor: c.borde,

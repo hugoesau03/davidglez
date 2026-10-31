@@ -64,50 +64,52 @@ class _DialogoAjustesState extends State<DialogoAjustes> {
                 'antes del IVA. Queda como borrador hasta que la envíes.',
               ),
               for (var i = 0; i < _filas.length; i++) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: _filas[i].nombre,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(
+                    labelText: 'Motivo o concepto',
+                    hintText: 'Ej. Descuento por pago de contado',
+                    suffixIcon: _filas.length == 1
+                        ? null
+                        : IconButton(
+                            tooltip: 'Quitar ajuste',
+                            onPressed: () =>
+                                setState(() => _filas.removeAt(i).dispose()),
+                            icon: const Icon(Icons.close),
+                          ),
+                  ),
+                  onChanged: (_) => setState(() {}),
+                ),
+                const SizedBox(height: 8),
                 Row(
                   children: [
                     Expanded(
-                      flex: 3,
-                      child: TextField(
-                        controller: _filas[i].nombre,
-                        decoration: const InputDecoration(
-                          labelText: 'Motivo o concepto',
-                        ),
-                        onChanged: (_) => setState(() {}),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      flex: 2,
                       child: TextField(
                         controller: _filas[i].monto,
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
                         decoration: const InputDecoration(
-                          labelText: 'Monto (MXN)',
+                          labelText: 'Monto',
+                          prefixText: r'$ ',
                         ),
                         onChanged: (_) => setState(() {}),
                       ),
                     ),
-                    IconButton(
-                      tooltip: 'Quitar ajuste',
-                      onPressed: _filas.length == 1
-                          ? null
-                          : () => setState(() => _filas.removeAt(i).dispose()),
-                      icon: const Icon(Icons.close),
+                    const SizedBox(width: 8),
+                    SegmentedButton<bool>(
+                      showSelectedIcon: false,
+                      segments: const [
+                        ButtonSegment(value: true, label: Text('Descuento')),
+                        ButtonSegment(value: false, label: Text('Cargo')),
+                      ],
+                      selected: {_filas[i].descuento},
+                      onSelectionChanged: (v) =>
+                          setState(() => _filas[i].descuento = v.first),
                     ),
                   ],
-                ),
-                SegmentedButton<bool>(
-                  segments: const [
-                    ButtonSegment(value: true, label: Text('Descuento')),
-                    ButtonSegment(value: false, label: Text('Cargo')),
-                  ],
-                  selected: {_filas[i].descuento},
-                  onSelectionChanged: (v) =>
-                      setState(() => _filas[i].descuento = v.first),
                 ),
               ],
               const SizedBox(height: 8),

@@ -3,6 +3,7 @@ import 'package:dominio/dominio.dart' as dom;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ui/ui.dart';
 
 import '../../panel/data/panel_providers.dart';
 import '../../panel/presentation/etiquetas_evento.dart';
@@ -38,9 +39,9 @@ class ElegirEventoScreen extends ConsumerWidget {
       body: eventos.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, _) => Center(
-          child: TextButton(
-            onPressed: () => ref.invalidate(eventosProvider),
-            child: const Text('No pudimos cargar los eventos. Reintentar'),
+          child: EstadoError(
+            mensaje: 'No pudimos cargar los eventos.',
+            alReintentar: () => ref.invalidate(eventosProvider),
           ),
         ),
         data: (todos) {

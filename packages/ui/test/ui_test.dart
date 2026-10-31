@@ -7,7 +7,6 @@ void main() {
     final tema = temaAether(brillo: Brightness.light, familiaFuente: null);
 
     expect(tema.colorScheme.primary, const Color(0xFF0E0E0E));
-    expect(tema.colorScheme.secondary, const Color(0xFFC9A13B));
     expect(tema.scaffoldBackgroundColor, const Color(0xFFF3F3F3));
     expect(tema.colorScheme.onPrimary, Colors.white);
   });
@@ -50,5 +49,34 @@ void main() {
     );
     expect(find.byType(IsotipoAether), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  test('el dorado como texto sobre blanco se oscurece hasta pasar AA', () {
+    final tema = temaAether(brillo: Brightness.light, familiaFuente: null);
+
+    expect(
+      contraste(tema.colorScheme.secondary, const Color(0xFFFDFDFD)),
+      greaterThanOrEqualTo(4.5),
+    );
+    // Un color que ya pasa se queda igual.
+    expect(legibleSobre(Colors.black, Colors.white), Colors.black);
+  });
+
+  test('textos secundarios y principales pasan AA en ambos temas', () {
+    for (final b in Brightness.values) {
+      final t = temaAether(brillo: b, familiaFuente: null);
+      final cs = t.colorScheme;
+      expect(contraste(cs.onSurface, cs.surface), greaterThanOrEqualTo(4.5));
+      expect(
+        contraste(cs.onSurfaceVariant, cs.surface),
+        greaterThanOrEqualTo(4.5),
+      );
+      expect(contraste(cs.onPrimary, cs.primary), greaterThanOrEqualTo(4.5));
+    }
+  });
+
+  test('la barra superior trae tamaño de título (no 14 px)', () {
+    final t = temaAether(brillo: Brightness.light, familiaFuente: null);
+    expect(t.appBarTheme.titleTextStyle?.fontSize, 22);
   });
 }

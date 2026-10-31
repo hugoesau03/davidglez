@@ -4,4 +4,5 @@ library;
 export 'src/destello.dart';
 export 'src/esqueleto.dart';
 export 'src/marca.dart';
+export 'src/secciones.dart';
 export 'src/tema.dart';

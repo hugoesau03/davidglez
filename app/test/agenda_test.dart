@@ -148,6 +148,9 @@ void main() {
     await elegir('Cancelar cita');
     expect(falsa.estado, EstadoCita.cancelada);
     await elegir('Eliminar');
+    expect(falsa.eliminada, isFalse);
+    await tester.tap(find.widgetWithText(FilledButton, 'Eliminar'));
+    await tester.pumpAndSettle();
     expect(falsa.eliminada, isTrue);
   });
 

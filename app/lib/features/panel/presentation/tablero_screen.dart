@@ -355,18 +355,10 @@ class _ErrorTablero extends StatelessWidget {
   final VoidCallback onReintentar;
 
   @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        const SizedBox(height: 24),
-        const Text(
-          'No pudimos cargar tu resumen. Revisa tu conexión e intenta de nuevo.',
-        ),
-        const SizedBox(height: 8),
-        TextButton(onPressed: onReintentar, child: const Text('Reintentar')),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => EstadoError(
+    mensaje: 'No pudimos cargar tu resumen.',
+    alReintentar: onReintentar,
+  );
 }
 
 /// Kanban del tablero con los eventos del planeador; nada si aún no cargan.

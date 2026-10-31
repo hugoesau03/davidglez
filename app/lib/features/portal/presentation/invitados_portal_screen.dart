@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ui/ui.dart';
 
 import '../../panel/presentation/dialogo_link_portal.dart' show baseDelPortal;
 import '../../panel/presentation/seccion_invitados.dart'
@@ -176,9 +177,9 @@ class InvitadosPortalContenido extends ConsumerWidget {
     return lista.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (_, _) => Center(
-        child: TextButton(
-          onPressed: () => ref.invalidate(portalInvitadosProvider(token)),
-          child: const Text('No pudimos cargar tus invitados. Reintentar'),
+        child: EstadoError(
+          mensaje: 'No pudimos cargar tus invitados.',
+          alReintentar: () => ref.invalidate(portalInvitadosProvider(token)),
         ),
       ),
       data: (invitados) {
@@ -292,10 +293,24 @@ class InvitadosPortalContenido extends ConsumerWidget {
                       if (!soloLectura)
                         IconButton(
                           tooltip: 'Quitar invitado',
-                          onPressed: () => _intentar(context, () async {
-                            await gestion.eliminar(token, i.guest.id!);
-                            return null;
-                          }, 'No pudimos quitar al invitado.'),
+                          onPressed: () async {
+                            if (!await confirmarAccion(
+                                  context,
+                                  titulo: '¿Quitar a ${i.guest.name}?',
+                                  mensaje:
+                                      'Se quitará de tu lista y su invitación '
+                                      'dejará de servir.',
+                                  confirmar: 'Quitar',
+                                  destructiva: true,
+                                ) ||
+                                !context.mounted) {
+                              return;
+                            }
+                            await _intentar(context, () async {
+                              await gestion.eliminar(token, i.guest.id!);
+                              return null;
+                            }, 'No pudimos quitar al invitado.');
+                          },
                           icon: const Icon(Icons.delete_outline),
                         ),
                     ],

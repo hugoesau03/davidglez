@@ -3,6 +3,7 @@ import 'package:dominio/dominio.dart' as dom;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ui/ui.dart';
 
 import '../data/panel_providers.dart';
 
@@ -183,15 +184,11 @@ class FormularioEditorScreen extends ConsumerWidget {
           constraints: const BoxConstraints(maxWidth: 800),
           child: formulario.when(
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (_, _) => Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text('No pudimos cargar el formulario.'),
-                TextButton(
-                  onPressed: () => ref.invalidate(formularioProvider(formId)),
-                  child: const Text('Reintentar'),
-                ),
-              ],
+            error: (_, _) => Center(
+              child: EstadoError(
+                mensaje: 'No pudimos cargar el formulario.',
+                alReintentar: () => ref.invalidate(formularioProvider(formId)),
+              ),
             ),
             data: (f) => ListView(
               padding: const EdgeInsets.all(16),
@@ -216,12 +213,27 @@ class FormularioEditorScreen extends ConsumerWidget {
                     alAgregarCampo: () => _campo(context, ref, c),
                     alEditarCampo: (campo) =>
                         _campo(context, ref, c, campo.field),
-                    alEliminarCampo: (campo) => _intentar(
-                      context,
-                      () => ref
-                          .read(editorFormularioProvider)
-                          .eliminarCampo(campo.field.id!),
-                    ),
+                    alEliminarCampo: (campo) async {
+                      if (!await confirmarAccion(
+                            context,
+                            titulo:
+                                '¿Eliminar el campo "${campo.field.label}"?',
+                            mensaje:
+                                'Se quitará con sus opciones. Las cotizaciones ya enviadas no '
+                                'cambian.',
+                            confirmar: 'Eliminar',
+                            destructiva: true,
+                          ) ||
+                          !context.mounted) {
+                        return;
+                      }
+                      await _intentar(
+                        context,
+                        () => ref
+                            .read(editorFormularioProvider)
+                            .eliminarCampo(campo.field.id!),
+                      );
+                    },
                     alAgregarOpcion: (campo) => _opcion(context, ref, campo),
                     alEditarOpcion: (campo, o) =>
                         _opcion(context, ref, campo, o),

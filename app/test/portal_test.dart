@@ -113,6 +113,8 @@ void main() {
 
   test('pestanasDelPortal respeta los módulos encendidos', () {
     expect(pestanasDelPortal(_evento()), PestanaPortal.values);
+    // Cinco como máximo, para que quepan a 390 px.
+    expect(PestanaPortal.values.length, lessThanOrEqualTo(5));
 
     final sin = pestanasDelPortal(
       _evento(
@@ -131,7 +133,6 @@ void main() {
       ),
     );
     expect(sin, isNot(contains(PestanaPortal.pagos)));
-    expect(sin, isNot(contains(PestanaPortal.programa)));
     expect(sin, contains(PestanaPortal.inicio));
   });
 
@@ -251,7 +252,7 @@ void main() {
     await tester.tap(find.text('Reagendar'));
     await tester.pumpAndSettle();
     expect(confirma, isFalse);
-    await tester.tap(find.text('Confirmar cita'));
+    await tester.tap(find.text('Confirmar'));
     await tester.pumpAndSettle();
     expect(confirma, isTrue);
   });
@@ -274,6 +275,12 @@ void main() {
     expect(find.text('Descargar PDF'), findsOneWidget);
     await tester.tap(find.text('Aceptar cotización'));
     await tester.pumpAndSettle();
+    // Pide confirmar antes de aceptar, mostrando el total.
+    expect(find.text('¿Aceptar tu cotización?'), findsOneWidget);
+    expect(find.textContaining(r'$116,000.00'), findsWidgets);
+    expect(aceptada, isNull);
+    await tester.tap(find.widgetWithText(FilledButton, 'Aceptar'));
+    await tester.pumpAndSettle();
     expect(aceptada, _id);
   });
 
@@ -287,7 +294,8 @@ void main() {
     await _ir(tester, 'Cotización');
 
     expect(find.text('Aceptar cotización'), findsNothing);
-    expect(find.text('Versión 2 · Aceptada'), findsOneWidget);
+    expect(find.text('Tu cotización · versión 2'), findsOneWidget);
+    expect(find.text('Aceptada'), findsOneWidget);
   });
 
   testWidgets('cotización cerrada queda en solo lectura', (tester) async {
@@ -310,7 +318,7 @@ void main() {
 
     expect(find.text('Aceptar cotización'), findsNothing);
     expect(find.text('Ajustar mi cotización'), findsNothing);
-    expect(find.text('Tu cotización'), findsOneWidget);
+    expect(find.text('Tu cotización · versión 2'), findsOneWidget);
   });
 
   testWidgets('cotización: propuesta en revisión', (tester) async {
@@ -328,7 +336,9 @@ void main() {
     await tester.pumpAndSettle();
     await _ir(tester, 'Cotización');
 
-    expect(find.text('Tu cotización está en revisión'), findsOneWidget);
+    expect(find.text('Tu cambio está en revisión'), findsOneWidget);
+    // Con un cambio en revisión no se muestra el estado vacío.
+    expect(find.text('Aún no tienes cotización'), findsNothing);
     expect(find.text('120 invitados · Pollo'), findsOneWidget);
     expect(find.text(r'$58,000.00'), findsOneWidget);
   });
@@ -357,9 +367,14 @@ void main() {
     await tester.pumpAndSettle();
     await _ir(tester, 'Pagos');
 
-    expect(find.text(r'Total $13,000.00'), findsOneWidget);
-    expect(find.text(r'Pagado $5,000.00 · Saldo $8,000.00'), findsOneWidget);
-    expect(find.text('Vence el 1 dic 2026'), findsOneWidget);
+    expect(find.text('Te falta pagar'), findsOneWidget);
+    expect(find.text(r'$8,000.00'), findsWidgets);
+    expect(find.text(r'Pagado $5,000.00 de $13,000.00'), findsOneWidget);
+    expect(find.text('Próximo pago'), findsOneWidget);
+    expect(find.text(r'Liquidación · $8,000.00'), findsOneWidget);
+    expect(find.text('Vence el 1 dic 2026'), findsWidgets);
+    // La portada solo va en Inicio.
+    expect(find.text('En 47 días'), findsNothing);
   });
 
   testWidgets('pagos sin plan explica y muestra el anticipo', (tester) async {
@@ -399,7 +414,10 @@ void main() {
     expect(marcados, 1);
   });
 
-  testWidgets('programa del día', (tester) async {
+  testWidgets('el programa del día va dentro de Inicio', (tester) async {
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       _app(
         (_) async => _evento(
@@ -414,7 +432,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await _ir(tester, 'Programa');
+
+    expect(find.text('Programa del día'), findsOneWidget);
 
     expect(find.text('17:30'), findsOneWidget);
     expect(find.text('Ceremonia'), findsOneWidget);
@@ -459,5 +478,55 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Este link no es válido o ya venció.'), findsOneWidget);
+  });
+
+  testWidgets('rechazar pide confirmación y cancelar no envía nada', (
+    tester,
+  ) async {
+    var llamadas = 0;
+    await tester.pumpWidget(
+      _app(
+        (_) async => _evento(cotizacion: _detalle()),
+        extra: [
+          responderCotizacionProvider.overrideWithValue(
+            (t, q, acepta) async => llamadas++,
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _ir(tester, 'Cotización');
+
+    await tester.tap(find.text('Rechazar'));
+    await tester.pumpAndSettle();
+    expect(find.text('¿Rechazar la cotización?'), findsOneWidget);
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+    expect(llamadas, 0);
+  });
+
+  testWidgets('salir del portal avisa que se necesita el link', (tester) async {
+    await tester.pumpWidget(_app((_) async => _evento()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Salir'));
+    await tester.pumpAndSettle();
+    expect(find.text('¿Salir de tu portal?'), findsOneWidget);
+    expect(find.textContaining('Eventos Aurora'), findsWidgets);
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+    expect(find.text('¿Salir de tu portal?'), findsNothing);
+  });
+
+  testWidgets('sin avisos muestra un estado vacío que explica', (tester) async {
+    await tester.pumpWidget(_app((_) async => _evento()));
+    await tester.pumpAndSettle();
+    await _ir(tester, 'Avisos');
+
+    expect(find.text('Aún no tienes avisos.'), findsOneWidget);
+    expect(
+      find.text('Aquí verás lo que tu planeador te comparta.'),
+      findsOneWidget,
+    );
   });
 }

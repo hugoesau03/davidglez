@@ -1,6 +1,7 @@
 import 'package:aether_client/aether_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ui/ui.dart';
 
 import '../../../shared/servidor.dart';
 import '../../portal/data/portal_providers.dart';
@@ -27,9 +28,9 @@ class PruebaClienteScreen extends ConsumerWidget {
       error: (_, _) => Scaffold(
         appBar: AppBar(title: const Text('Probar como cliente')),
         body: Center(
-          child: TextButton(
-            onPressed: () => ref.invalidate(formularioProvider(formId)),
-            child: const Text('No pudimos cargar el formulario. Reintentar'),
+          child: EstadoError(
+            mensaje: 'No pudimos cargar el formulario.',
+            alReintentar: () => ref.invalidate(formularioProvider(formId)),
           ),
         ),
       ),

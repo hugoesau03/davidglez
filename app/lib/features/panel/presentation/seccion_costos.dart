@@ -2,6 +2,7 @@ import 'package:aether_client/aether_client.dart';
 import 'package:dominio/dominio.dart' as dom;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ui/ui.dart';
 
 import '../data/panel_providers.dart';
 import 'rentabilidad_screen.dart' show porcentajeTexto;
@@ -106,11 +107,24 @@ class SeccionCostos extends ConsumerWidget {
                       ),
                       trailing: IconButton(
                         tooltip: 'Eliminar costo',
-                        onPressed: () => _intentar(
-                          context,
-                          () => gestion.eliminar(eventoId, c.id!),
-                          'No pudimos eliminar el costo.',
-                        ),
+                        onPressed: () async {
+                          if (!await confirmarAccion(
+                                context,
+                                titulo: '¿Eliminar "${c.concept}"?',
+                                mensaje:
+                                    'Se quitará de los costos y de la rentabilidad del evento.',
+                                confirmar: 'Eliminar',
+                                destructiva: true,
+                              ) ||
+                              !context.mounted) {
+                            return;
+                          }
+                          await _intentar(
+                            context,
+                            () => gestion.eliminar(eventoId, c.id!),
+                            'No pudimos eliminar el costo.',
+                          );
+                        },
                         icon: const Icon(Icons.delete_outline),
                       ),
                     ),

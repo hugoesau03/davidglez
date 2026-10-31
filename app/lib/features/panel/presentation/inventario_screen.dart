@@ -2,6 +2,7 @@ import 'package:aether_client/aether_client.dart';
 import 'package:dominio/dominio.dart' as dom;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ui/ui.dart';
 
 import '../data/panel_providers.dart';
 
@@ -146,9 +147,9 @@ class _InventarioScreenState extends ConsumerState<InventarioScreen> {
       body: lista.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, _) => Center(
-          child: TextButton(
-            onPressed: () => ref.invalidate(inventarioProvider(_fecha)),
-            child: const Text('No pudimos cargar el inventario. Reintentar'),
+          child: EstadoError(
+            mensaje: 'No pudimos cargar el inventario.',
+            alReintentar: () => ref.invalidate(inventarioProvider(_fecha)),
           ),
         ),
         data: (articulos) => articulos.isEmpty

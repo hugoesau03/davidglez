@@ -46,16 +46,12 @@ class EventoScreen extends ConsumerWidget {
               padding: EdgeInsets.all(16),
               child: Esqueleto(alto: 160, radio: 16),
             ),
-            error: (_, _) => Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text('No pudimos cargar el evento.'),
-                TextButton(
-                  onPressed: () =>
-                      ref.invalidate(eventoDetalleProvider(eventoId)),
-                  child: const Text('Reintentar'),
-                ),
-              ],
+            error: (_, _) => Center(
+              child: EstadoError(
+                mensaje: 'No pudimos cargar el evento.',
+                alReintentar: () =>
+                    ref.invalidate(eventoDetalleProvider(eventoId)),
+              ),
             ),
             data: (e) => _Contenido(evento: e, hoy: hoy ?? DateTime.now()),
           ),

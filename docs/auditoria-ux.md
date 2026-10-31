@@ -1,0 +1,63 @@
+# Auditoría UX/UI · registro de cambios
+
+Registro vivo de la auditoría de diseño: qué se cambió, por qué y qué mejora
+produce. Prioridad: primero lo que más afecta a quien usa la app, luego lo
+cosmético. Cada ronda se verifica con pruebas de widgets y capturas a 390 px.
+
+## Sistema de diseño (`packages/ui`)
+
+| Cambio | Por qué | Mejora |
+| --- | --- | --- |
+| `legibleSobre()` y `contraste()`: el acento dorado como texto o ícono se oscurece hasta 4.5:1 sobre las tarjetas | El dorado #C9A13B sobre blanco da 2.4:1 y no pasa WCAG AA | Links, íconos y etiquetas doradas se leen; funciona igual con los colores de cualquier planeador |
+| Texto sobre botones según luminancia (umbral 0.3) | El blanco sobre dorado (modo oscuro) daba ~2.3:1 | Botones legibles en ambos temas |
+| Tamaños de letra en los estilos del tema (`Typography.englishLike2021`) | La barra superior y los títulos derivados salían en 14 px | El nombre del planeador y los títulos tienen su jerarquía |
+| `materialTapTargetSize.padded` y densidad estándar | En web/escritorio Flutter compacta los controles por debajo de 44 px | Áreas táctiles de 48 px en todas las plataformas |
+| Modales: 16 px a los lados, título `titleLarge`, acciones con aire | Con 40 px los campos se cortaban ("Motivo …", "M…") y el título partía en dos líneas | Los ~60 modales de la app ganan ancho útil en celular |
+| Nuevos componentes: `TituloSeccion`, `EstadoVacio`, `EstadoError`, `confirmarAccion()` | Cada pantalla resolvía títulos, vacíos, errores y confirmaciones a su manera | Un solo patrón, espaciado de 8 pt, títulos anunciados como encabezado para lectores de pantalla |
+
+## Errores, vacíos y confirmaciones (toda la app)
+
+- **Borrados sin confirmar → confirmación destructiva (rojo).** Pagos, invitados
+  (panel y portal), citas, costos, pendientes, avisos, momentos del programa,
+  campos del formulario y quitar acceso a un usuario se ejecutaban con un toque
+  y sin deshacer. Ahora preguntan qué se borra y qué consecuencia tiene
+  (Nielsen 5: prevención de errores).
+- **Errores de carga.** 18 pantallas mostraban un solo texto-botón
+  "No pudimos cargar … Reintentar". Ahora `EstadoError`: qué pasó, cómo
+  resolverlo y un botón real. En check-in explica que la primera descarga
+  necesita señal (Nielsen 9).
+- **Vacíos que guían.** Eventos y Clientes: dicen qué falta y qué hacer
+  (registrar un evento, compartir el link, buscar por teléfono o correo).
+  Se eliminaron dos widgets duplicados (`_Mensaje`, `_Aviso`).
+
+## Portal del cliente (C1–C5)
+
+| Cambio | Por qué | Mejora |
+| --- | --- | --- |
+| Máximo 5 pestañas; el programa del día pasa a Inicio | Con 6, a 390 px se cortaba "Cotizació/n" y "Programa" | Barra legible; el programa queda junto a lo demás del evento |
+| La portada solo en Inicio; en las demás pestañas su título | La portada ocupaba ~170 px repetidos en cada pestaña | El contenido de cada pestaña se ve sin desplazar; el cliente sabe dónde está |
+| Cotización: una sola acción principal (Aceptar), desglose subtotal/IVA/total, Ajustar como secundaria, Rechazar en rojo | Había dos botones negros compitiendo y no se veía de dónde salía el total | Jerarquía clara; el cliente entiende lo que acepta |
+| Aceptar y rechazar piden confirmación con el total | Son compromisos que no se deshacen desde el portal | Evita aceptar o rechazar por error |
+| Pagos: "Te falta pagar" en grande, barra y próximo pago con fecha | El dato que el cliente busca estaba en letra pequeña | Lo importante primero |
+| Cita: estado dicho para el cliente ("¿Puedes asistir?") en vez de "WhatsApp: enviada" | Era jerga interna del panel | Lenguaje del usuario (Nielsen 2) |
+| "Nuevo" con texto en avisos, no solo color o ícono | Depender del color no es accesible | Se entiende sin ver colores |
+| Salir del portal pide confirmación y explica que se necesita el link | El cliente no tiene contraseña: si sale sin el link, pierde el acceso | Evita que se quede fuera |
+| Total del resumen lleva a Cotización; "Ver todos" en el último aviso | Atajos a lo que el cliente quiere ver después | Un paso menos |
+| Mensajes de error con la causa probable ("Revisa tu conexión…") | "No pudimos enviar tu respuesta." no decía qué hacer | Recuperación más fácil |
+
+## Panel
+
+- Pestaña "Más" eliminada; en celular, Inicio trae accesos a las demás
+  secciones (pedido del planeador).
+- Tablero: colores fijos sustituidos por los del tema.
+
+## Pendiente de revisar
+
+- Registro de prospectos (`/registro/:tenant`), cotizador del cliente,
+  invitación digital y check-in a 390 px.
+- Expediente del evento (pantalla más densa del panel).
+- Formularios largos en modales (cita, opción del formulario): evaluar
+  pantalla completa en celular.
+- Modo oscuro de cada pantalla (el tema ya pasa AA; falta verlo pantalla por
+  pantalla).
+- Código: cada sección del expediente define su propio `_intentar`; unificar.

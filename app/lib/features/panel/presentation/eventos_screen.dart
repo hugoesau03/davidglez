@@ -103,11 +103,10 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
                   ),
               ],
             ),
-            error: (_, _) => _Mensaje(
-              texto: 'No pudimos cargar los eventos.',
-              accion: TextButton(
-                onPressed: () => ref.invalidate(eventosProvider),
-                child: const Text('Reintentar'),
+            error: (_, _) => Center(
+              child: EstadoError(
+                mensaje: 'No pudimos cargar los eventos.',
+                alReintentar: () => ref.invalidate(eventosProvider),
               ),
             ),
             data: (lista) {
@@ -191,10 +190,27 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
                             ),
                           )
                         : visibles.isEmpty
-                        ? _Mensaje(
-                            texto: lista.isEmpty
-                                ? 'Aún no hay eventos.'
-                                : 'Ningún evento coincide con el filtro.',
+                        ? ListView(
+                            padding: const EdgeInsets.all(16),
+                            children: [
+                              lista.isEmpty
+                                  ? const EstadoVacio(
+                                      icono: Icons.event_outlined,
+                                      titulo: 'Aún no hay eventos.',
+                                      mensaje:
+                                          'Registra uno con "Nuevo evento" o '
+                                          'comparte tu link de registro con '
+                                          'tus prospectos.',
+                                    )
+                                  : const EstadoVacio(
+                                      icono: Icons.filter_alt_off_outlined,
+                                      titulo:
+                                          'Ningún evento coincide con el filtro.',
+                                      mensaje:
+                                          'Prueba con otra búsqueda o quita '
+                                          'los filtros.',
+                                    ),
+                            ],
                           )
                         : RefreshIndicator(
                             onRefresh: () =>
@@ -320,23 +336,6 @@ class _TarjetaEvento extends StatelessWidget {
             style: tema.textTheme.labelMedium?.copyWith(color: colorEstado),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _Mensaje extends StatelessWidget {
-  const _Mensaje({required this.texto, this.accion});
-
-  final String texto;
-  final Widget? accion;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [Text(texto), ?accion],
       ),
     );
   }

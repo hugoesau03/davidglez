@@ -2,6 +2,7 @@ import 'package:aether_client/aether_client.dart';
 import 'package:dominio/dominio.dart' as dom;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ui/ui.dart';
 
 import '../data/panel_providers.dart';
 import 'calendario_eventos.dart' show celdasDelMes, mesesDelAnio;
@@ -178,17 +179,32 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
         ),
         trailing: PopupMenuButton<Object>(
           tooltip: 'Acciones de la cita',
-          onSelected: (v) => _intentar(() async {
-            if (v is EstadoCita) {
-              await gestion.cambiarEstado(c.id!, v);
-            } else if (v == 'mover') {
-              await _mover(c);
-            } else if (v == 'reenviar') {
-              await gestion.reenviarConfirmacion(c.id!);
-            } else {
-              await gestion.eliminar(c.id!);
+          onSelected: (v) async {
+            if (v == 'eliminar') {
+              if (!await confirmarAccion(
+                    context,
+                    titulo: '¿Eliminar esta cita?',
+                    mensaje:
+                        'Se quitará de la agenda. Si ya avisaste al cliente, avísale que se canceló.',
+                    confirmar: 'Eliminar',
+                    destructiva: true,
+                  ) ||
+                  !context.mounted) {
+                return;
+              }
             }
-          }, 'No pudimos actualizar la cita.'),
+            await _intentar(() async {
+              if (v is EstadoCita) {
+                await gestion.cambiarEstado(c.id!, v);
+              } else if (v == 'mover') {
+                await _mover(c);
+              } else if (v == 'reenviar') {
+                await gestion.reenviarConfirmacion(c.id!);
+              } else {
+                await gestion.eliminar(c.id!);
+              }
+            }, 'No pudimos actualizar la cita.');
+          },
           itemBuilder: (_) => [
             const PopupMenuItem(value: 'mover', child: Text('Mover')),
             if (info.clientName != null)
@@ -263,9 +279,9 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
             child: citas.when(
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (_, _) => Center(
-                child: TextButton(
-                  onPressed: () => ref.invalidate(citasProvider(rango)),
-                  child: const Text('No pudimos cargar la agenda. Reintentar'),
+                child: EstadoError(
+                  mensaje: 'No pudimos cargar la agenda.',
+                  alReintentar: () => ref.invalidate(citasProvider(rango)),
                 ),
               ),
               data: (lista) => _vista == VistaAgenda.calendario

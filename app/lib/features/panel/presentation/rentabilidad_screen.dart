@@ -3,6 +3,7 @@ import 'package:dominio/dominio.dart' as dom;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ui/ui.dart';
 
 import '../../../shared/exportar_excel.dart';
 import '../data/panel_providers.dart';
@@ -143,9 +144,9 @@ class _RentabilidadScreenState extends ConsumerState<RentabilidadScreen> {
       body: reporte.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, _) => Center(
-          child: TextButton(
-            onPressed: () => ref.invalidate(rentabilidadProvider),
-            child: const Text('No pudimos cargar el reporte. Reintentar'),
+          child: EstadoError(
+            mensaje: 'No pudimos cargar el reporte.',
+            alReintentar: () => ref.invalidate(rentabilidadProvider),
           ),
         ),
         data: (todas) {

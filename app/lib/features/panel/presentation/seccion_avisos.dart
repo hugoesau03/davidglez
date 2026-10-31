@@ -1,6 +1,7 @@
 import 'package:aether_client/aether_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ui/ui.dart';
 
 import '../data/panel_providers.dart';
 
@@ -34,6 +35,16 @@ class SeccionAvisos extends ConsumerWidget {
     WidgetRef ref,
     Announcement aviso,
   ) async {
+    if (!await confirmarAccion(
+          context,
+          titulo: '¿Eliminar "${aviso.title}"?',
+          mensaje: 'El cliente ya no lo verá en su portal.',
+          confirmar: 'Eliminar',
+          destructiva: true,
+        ) ||
+        !context.mounted) {
+      return;
+    }
     final mensajes = ScaffoldMessenger.of(context);
     try {
       await ref.read(eliminarAvisoProvider)(eventoId, aviso.id!);

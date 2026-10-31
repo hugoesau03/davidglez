@@ -91,6 +91,15 @@ void main() {
 
     await tester.tap(find.byTooltip('Eliminar aviso'));
     await tester.pumpAndSettle();
+    // Cancelar no borra nada.
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+    expect(borrado, isNull);
+
+    await tester.tap(find.byTooltip('Eliminar aviso'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Eliminar'));
+    await tester.pumpAndSettle();
 
     expect(borrado, _avisoId);
   });

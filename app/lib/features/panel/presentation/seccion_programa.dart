@@ -1,6 +1,7 @@
 import 'package:aether_client/aether_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ui/ui.dart';
 
 import '../data/panel_providers.dart';
 
@@ -88,13 +89,27 @@ class SeccionPrograma extends ConsumerWidget {
                             subtitle: p.notes == null ? null : Text(p.notes!),
                             trailing: IconButton(
                               tooltip: 'Eliminar momento',
-                              onPressed: () => _intentar(
-                                context,
-                                () => ref
-                                    .read(gestionProgramaProvider)
-                                    .eliminar(eventoId, p.id!),
-                                'No pudimos eliminar el momento.',
-                              ),
+                              onPressed: () async {
+                                if (!await confirmarAccion(
+                                      context,
+                                      titulo:
+                                          '¿Eliminar "${p.title}" del programa?',
+                                      mensaje:
+                                          'Se quitará del programa del día que ve el cliente.',
+                                      confirmar: 'Eliminar',
+                                      destructiva: true,
+                                    ) ||
+                                    !context.mounted) {
+                                  return;
+                                }
+                                await _intentar(
+                                  context,
+                                  () => ref
+                                      .read(gestionProgramaProvider)
+                                      .eliminar(eventoId, p.id!),
+                                  'No pudimos eliminar el momento.',
+                                );
+                              },
                               icon: const Icon(Icons.delete_outline),
                             ),
                           ),

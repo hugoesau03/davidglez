@@ -137,6 +137,8 @@ void main() {
 
     await tester.tap(find.byTooltip('Eliminar invitado'));
     await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Eliminar'));
+    await tester.pumpAndSettle();
 
     expect(falsa.eliminado, isTrue);
   });

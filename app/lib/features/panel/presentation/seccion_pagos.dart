@@ -2,6 +2,7 @@ import 'package:aether_client/aether_client.dart';
 import 'package:dominio/dominio.dart' as dom;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ui/ui.dart';
 
 import '../../../shared/pdf_recibo.dart';
 import '../data/panel_providers.dart';
@@ -251,13 +252,27 @@ class SeccionPagos extends ConsumerWidget {
                                   ),
                                   IconButton(
                                     tooltip: 'Eliminar pago',
-                                    onPressed: () => _intentar(
-                                      context,
-                                      () => ref
-                                          .read(gestionPagosProvider)
-                                          .eliminar(eventoId, p.id!),
-                                      'No pudimos eliminar el pago.',
-                                    ),
+                                    onPressed: () async {
+                                      if (!await confirmarAccion(
+                                            context,
+                                            titulo:
+                                                '¿Eliminar el pago "${p.concept}"?',
+                                            mensaje:
+                                                'Se quitará del plan de pagos que ve el cliente.',
+                                            confirmar: 'Eliminar',
+                                            destructiva: true,
+                                          ) ||
+                                          !context.mounted) {
+                                        return;
+                                      }
+                                      await _intentar(
+                                        context,
+                                        () => ref
+                                            .read(gestionPagosProvider)
+                                            .eliminar(eventoId, p.id!),
+                                        'No pudimos eliminar el pago.',
+                                      );
+                                    },
                                     icon: const Icon(Icons.delete_outline),
                                   ),
                                 ],

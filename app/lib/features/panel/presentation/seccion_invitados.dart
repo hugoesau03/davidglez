@@ -3,6 +3,7 @@ import 'package:dominio/dominio.dart' as dom;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ui/ui.dart';
 
 import '../../../shared/exportar_excel.dart';
 import '../data/panel_providers.dart';
@@ -237,13 +238,26 @@ class SeccionInvitados extends ConsumerWidget {
                             ),
                             IconButton(
                               tooltip: 'Eliminar invitado',
-                              onPressed: () => _intentar(
-                                context,
-                                () => ref
-                                    .read(gestionInvitadosProvider)
-                                    .eliminar(eventoId, i.guest.id!),
-                                'No pudimos eliminar al invitado.',
-                              ),
+                              onPressed: () async {
+                                if (!await confirmarAccion(
+                                      context,
+                                      titulo: '¿Eliminar a ${i.guest.name}?',
+                                      mensaje:
+                                          'Se quitará de la lista y su QR de entrada dejará de servir.',
+                                      confirmar: 'Eliminar',
+                                      destructiva: true,
+                                    ) ||
+                                    !context.mounted) {
+                                  return;
+                                }
+                                await _intentar(
+                                  context,
+                                  () => ref
+                                      .read(gestionInvitadosProvider)
+                                      .eliminar(eventoId, i.guest.id!),
+                                  'No pudimos eliminar al invitado.',
+                                );
+                              },
                               icon: const Icon(Icons.delete_outline),
                             ),
                           ],

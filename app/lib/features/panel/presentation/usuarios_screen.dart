@@ -1,6 +1,7 @@
 import 'package:aether_client/aether_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ui/ui.dart';
 
 import '../data/panel_providers.dart';
 
@@ -59,9 +60,9 @@ class UsuariosScreen extends ConsumerWidget {
       body: equipo.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, _) => Center(
-          child: TextButton(
-            onPressed: () => ref.invalidate(equipoProvider),
-            child: const Text('No pudimos cargar el equipo. Reintentar'),
+          child: EstadoError(
+            mensaje: 'No pudimos cargar el equipo.',
+            alReintentar: () => ref.invalidate(equipoProvider),
           ),
         ),
         data: (lista) => ListView(
@@ -80,19 +81,35 @@ class UsuariosScreen extends ConsumerWidget {
                       ? const Text('Tú')
                       : PopupMenuButton<String>(
                           tooltip: 'Acciones de ${u.name}',
-                          onSelected: (v) => _intentar(context, () async {
-                            switch (v) {
-                              case 'rol':
-                                await gestion.cambiarRol(
-                                  u.id!,
-                                  u.role == Role.adminPlaneador
-                                      ? Role.coordinador
-                                      : Role.adminPlaneador,
-                                );
-                              case 'activo':
-                                await gestion.activar(u.id!, !u.active);
+                          onSelected: (v) async {
+                            if (v == 'activo' &&
+                                u.active &&
+                                (!await confirmarAccion(
+                                      context,
+                                      titulo: '¿Quitar el acceso a ${u.name}?',
+                                      mensaje:
+                                          'Ya no podrá entrar al panel. Puedes '
+                                          'devolvérselo cuando quieras.',
+                                      confirmar: 'Quitar acceso',
+                                      destructiva: true,
+                                    ) ||
+                                    !context.mounted)) {
+                              return;
                             }
-                          }),
+                            await _intentar(context, () async {
+                              switch (v) {
+                                case 'rol':
+                                  await gestion.cambiarRol(
+                                    u.id!,
+                                    u.role == Role.adminPlaneador
+                                        ? Role.coordinador
+                                        : Role.adminPlaneador,
+                                  );
+                                case 'activo':
+                                  await gestion.activar(u.id!, !u.active);
+                              }
+                            });
+                          },
                           itemBuilder: (_) => [
                             PopupMenuItem(
                               value: 'rol',

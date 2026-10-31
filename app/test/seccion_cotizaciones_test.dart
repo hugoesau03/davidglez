@@ -135,7 +135,7 @@ void main() {
         'Cortesía de la casa',
       );
       await tester.enterText(
-        find.widgetWithText(TextField, 'Monto (MXN)'),
+        find.widgetWithText(TextField, 'Monto'),
         '1500',
       );
       await tester.pump();
@@ -146,7 +146,7 @@ void main() {
         'Transporte',
       );
       await tester.enterText(
-        find.widgetWithText(TextField, 'Monto (MXN)').last,
+        find.widgetWithText(TextField, 'Monto').last,
         '800',
       );
       await tester.tap(find.text('Cargo').last);

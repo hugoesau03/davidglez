@@ -2,6 +2,7 @@ import 'package:aether_client/aether_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:ui/ui.dart';
 
 import '../../panel/data/panel_providers.dart' show datoSiCargo;
 import '../data/checkin_providers.dart';
@@ -242,10 +243,13 @@ class _CheckinScreenState extends ConsumerState<CheckinScreen> {
             child: lista.when(
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (_, _) => Center(
-                child: TextButton(
-                  onPressed: () =>
+                child: EstadoError(
+                  mensaje: 'No pudimos cargar la lista.',
+                  ayuda:
+                      'Necesitas señal la primera vez para descargarla. '
+                      'Después funciona sin internet.',
+                  alReintentar: () =>
                       ref.invalidate(listaCheckinProvider(_evento)),
-                  child: const Text('No pudimos cargar la lista. Reintentar'),
                 ),
               ),
               data: (invitados) {

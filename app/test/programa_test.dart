@@ -72,6 +72,8 @@ void main() {
 
     await tester.tap(find.byTooltip('Eliminar momento'));
     await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Eliminar'));
+    await tester.pumpAndSettle();
     expect(falsa.eliminado, isTrue);
 
     await tester.tap(find.text('Agregar'));

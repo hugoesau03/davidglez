@@ -8,7 +8,7 @@ import 'package:ui/ui.dart';
 import '../../../shared/compartir_pdf.dart';
 import '../../../shared/pdf_recibo.dart';
 import '../../panel/presentation/agenda_screen.dart'
-    show etiquetaConfirmacion, etiquetaTipoCita, horaTexto;
+    show etiquetaTipoCita, horaTexto;
 import '../../panel/presentation/etiquetas_evento.dart';
 import '../../panel/presentation/seccion_programa.dart' show horaDeMinutos;
 import '../data/portal_providers.dart';
@@ -31,10 +31,11 @@ bool moduloActivo(PortalEvent e, ModuloPortal m) =>
 bool moduloSoloLectura(PortalEvent e, ModuloPortal m) =>
     e.modules.where((x) => x.module == m).firstOrNull?.readOnly ?? false;
 
-enum PestanaPortal { inicio, cotizacion, pagos, invitados, avisos, programa }
+enum PestanaPortal { inicio, cotizacion, pagos, invitados, avisos }
 
 /// Pestañas que ve el cliente: Inicio siempre y solo los módulos que el
-/// planeador dejó encendidos (CLAUDE.md sección 7).
+/// planeador dejó encendidos (CLAUDE.md sección 7). Máximo cinco para que
+/// quepan a 390 px; el programa del día vive dentro de Inicio.
 List<PestanaPortal> pestanasDelPortal(PortalEvent e) => [
   PestanaPortal.inicio,
   if (moduloActivo(e, ModuloPortal.cotizador) &&
@@ -43,7 +44,6 @@ List<PestanaPortal> pestanasDelPortal(PortalEvent e) => [
   if (moduloActivo(e, ModuloPortal.pagos)) PestanaPortal.pagos,
   if (moduloActivo(e, ModuloPortal.invitados)) PestanaPortal.invitados,
   if (moduloActivo(e, ModuloPortal.avisos)) PestanaPortal.avisos,
-  if (moduloActivo(e, ModuloPortal.programa)) PestanaPortal.programa,
 ];
 
 String etiquetaPestana(PestanaPortal p) => switch (p) {
@@ -52,7 +52,6 @@ String etiquetaPestana(PestanaPortal p) => switch (p) {
   PestanaPortal.pagos => 'Pagos',
   PestanaPortal.invitados => 'Invitados',
   PestanaPortal.avisos => 'Avisos',
-  PestanaPortal.programa => 'Programa',
 };
 
 IconData iconoPestana(PestanaPortal p) => switch (p) {
@@ -61,7 +60,14 @@ IconData iconoPestana(PestanaPortal p) => switch (p) {
   PestanaPortal.pagos => Icons.payments_outlined,
   PestanaPortal.invitados => Icons.groups_outlined,
   PestanaPortal.avisos => Icons.notifications_outlined,
-  PestanaPortal.programa => Icons.schedule_outlined,
+};
+
+/// Estado de la cita dicho para el cliente (el panel habla de WhatsApp).
+String estadoCitaCliente(ConfirmacionCita c) => switch (c) {
+  ConfirmacionCita.confirmada => 'Ya confirmaste esta cita.',
+  ConfirmacionCita.reagendar =>
+    'Pediste reagendar. Tu planeador te propondrá otra fecha.',
+  _ => '¿Puedes asistir? Confírmanos con un toque.',
 };
 
 /// Totales del plan de pagos del cliente (centavos).
@@ -158,8 +164,19 @@ class _PortalState extends ConsumerState<_Portal> {
           IconButton(
             tooltip: 'Salir',
             icon: const Icon(Icons.logout),
-            // El cliente no tiene sesión: salir es dejar el link del portal.
-            onPressed: () => context.go('/login'),
+            // El cliente no tiene sesión: salir es dejar el link del portal,
+            // así que se avisa que para volver necesita ese link.
+            onPressed: () async {
+              final salir = await confirmarAccion(
+                context,
+                titulo: '¿Salir de tu portal?',
+                mensaje:
+                    'Para volver a entrar necesitarás el link que te '
+                    'compartió ${e.tenantName}.',
+                confirmar: 'Salir',
+              );
+              if (salir && context.mounted) context.go('/login');
+            },
           ),
         ],
       ),
@@ -187,8 +204,12 @@ class _PortalState extends ConsumerState<_Portal> {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              _Portada(evento: e, hoy: widget.hoy),
-              const SizedBox(height: 16),
+              // La portada solo en Inicio; en las demás pestañas, su título
+              // para que el cliente sepa dónde está sin repetir la portada.
+              if (actual == PestanaPortal.inicio)
+                _Portada(evento: e, hoy: widget.hoy)
+              else
+                TituloSeccion(etiquetaPestana(actual), primero: true),
               switch (actual) {
                 PestanaPortal.inicio => _Inicio(
                   token: widget.token,
@@ -211,7 +232,6 @@ class _PortalState extends ConsumerState<_Portal> {
                   soloLectura: moduloSoloLectura(e, ModuloPortal.invitados),
                 ),
                 PestanaPortal.avisos => _Avisos(evento: e),
-                PestanaPortal.programa => _Programa(evento: e),
               },
             ],
           ),
@@ -235,7 +255,7 @@ class _Portada extends StatelessWidget {
     return Card(
       color: tema.colorScheme.primaryContainer,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -248,20 +268,14 @@ class _Portada extends StatelessWidget {
               '${dom.formatoFechaEvento(evento.date)}'
               '${evento.place == null ? '' : ' · ${evento.place}'}',
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 12),
             Text(
               dom.textoDiasParaEvento(dom.diasParaEvento(evento.date, hoy)),
-              style: tema.textTheme.titleMedium,
+              style: tema.textTheme.titleLarge,
             ),
             if (pagos.total > 0) ...[
-              const SizedBox(height: 12),
-              LinearProgressIndicator(value: pagos.pagado / pagos.total),
-              const SizedBox(height: 4),
-              Text(
-                'Pagado ${dom.formatoMxn(pagos.pagado)} de '
-                '${dom.formatoMxn(pagos.total)}',
-                style: tema.textTheme.bodySmall,
-              ),
+              const SizedBox(height: 16),
+              _BarraPagado(pagado: pagos.pagado, total: pagos.total),
             ],
           ],
         ),
@@ -270,7 +284,34 @@ class _Portada extends StatelessWidget {
   }
 }
 
-/// C1 · Inicio: lo que necesita atención y el resumen del evento.
+/// Barra de avance de pagos con su texto; el lector de pantalla lee el texto.
+class _BarraPagado extends StatelessWidget {
+  const _BarraPagado({required this.pagado, required this.total});
+
+  final int pagado;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      ExcludeSemantics(
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: LinearProgressIndicator(
+            value: total == 0 ? 0 : pagado / total,
+            minHeight: 8,
+          ),
+        ),
+      ),
+      const SizedBox(height: 8),
+      Text('Pagado ${dom.formatoMxn(pagado)} de ${dom.formatoMxn(total)}'),
+    ],
+  );
+}
+
+/// C1 · Inicio: primero lo que necesita al cliente (cita, pendientes, avisos)
+/// y después el resumen, el programa y el contacto.
 class _Inicio extends ConsumerWidget {
   const _Inicio({
     required this.token,
@@ -303,9 +344,7 @@ class _Inicio extends ConsumerWidget {
     } on AetherException catch (e) {
       mensajes.showSnackBar(SnackBar(content: Text(e.message)));
     } on Object {
-      mensajes.showSnackBar(
-        const SnackBar(content: Text('No pudimos enviar tu respuesta.')),
-      );
+      mensajes.showSnackBar(const SnackBar(content: Text(_sinConexion)));
     }
   }
 
@@ -317,66 +356,108 @@ class _Inicio extends ConsumerWidget {
       for (final t in evento.tasks)
         if (!t.done) t,
     ];
+    final hechos = evento.tasks.length - pendientes.length;
     final aviso = evento.announcements.firstOrNull;
     final cotizacion = evento.quote;
     final categorias = {
       for (final l in cotizacion?.lines ?? const <QuoteLine>[]) l.categoryName,
     };
     final whatsapp = evento.contactWhatsapp;
+    final pestanas = pestanasDelPortal(evento);
+    final verPrograma =
+        moduloActivo(evento, ModuloPortal.programa) &&
+        evento.program.isNotEmpty;
+    final puedeConfirmar =
+        cita != null && cita.confirmation != ConfirmacionCita.confirmada;
+    final puedeReagendar =
+        cita != null && cita.confirmation != ConfirmacionCita.reagendar;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (cita != null)
+        if (cita != null) ...[
+          const TituloSeccion('Tu próxima cita'),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text('Tu próxima cita', style: tema.textTheme.titleMedium),
+                  Text(
+                    '${etiquetaTipoCita(cita.type)} · ${cita.title}',
+                    style: tema.textTheme.titleMedium,
+                  ),
                   const SizedBox(height: 4),
                   Text(
-                    '${etiquetaTipoCita(cita.type)} · ${cita.title}\n'
                     '${dom.formatoFechaEvento(dom.fechaParaServidor(cita.startsAt.toLocal()))}'
                     ' a las ${horaTexto(cita.startsAt.toLocal())}'
                     '${cita.place == null ? '' : ' · ${cita.place}'}',
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    etiquetaConfirmacion(cita.confirmation),
-                    style: tema.textTheme.bodySmall,
-                  ),
                   const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
+                  Row(
                     children: [
-                      if (cita.confirmation != ConfirmacionCita.confirmada)
-                        FilledButton(
-                          onPressed: () =>
-                              _responderCita(context, ref, cita, true),
-                          child: const Text('Confirmar cita'),
+                      Icon(
+                        cita.confirmation == ConfirmacionCita.confirmada
+                            ? Icons.check_circle
+                            : Icons.info_outline,
+                        size: 18,
+                        color: tema.colorScheme.secondary,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          estadoCitaCliente(cita.confirmation),
+                          style: tema.textTheme.bodyMedium?.copyWith(
+                            color: tema.colorScheme.onSurfaceVariant,
+                          ),
                         ),
-                      if (cita.confirmation != ConfirmacionCita.reagendar)
-                        OutlinedButton(
-                          onPressed: () =>
-                              _responderCita(context, ref, cita, false),
-                          child: const Text('Reagendar'),
-                        ),
+                      ),
                     ],
                   ),
+                  if (puedeConfirmar || puedeReagendar) ...[
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        if (puedeConfirmar)
+                          Expanded(
+                            child: FilledButton(
+                              onPressed: () =>
+                                  _responderCita(context, ref, cita, true),
+                              child: const Text('Confirmar'),
+                            ),
+                          ),
+                        if (puedeConfirmar && puedeReagendar)
+                          const SizedBox(width: 8),
+                        if (puedeReagendar)
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: () =>
+                                  _responderCita(context, ref, cita, false),
+                              child: const Text('Reagendar'),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),
           ),
+        ],
         if (pendientes.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          Text('Pendientes', style: tema.textTheme.titleMedium),
+          TituloSeccion(
+            hechos == 0
+                ? 'Pendientes'
+                : 'Pendientes · $hechos de ${evento.tasks.length} listos',
+          ),
           Card(
             child: Column(
               children: [
                 for (final t in pendientes)
                   ListTile(
-                    leading: const Icon(Icons.radio_button_unchecked),
+                    leading: Icon(
+                      Icons.pending_actions_outlined,
+                      color: tema.colorScheme.secondary,
+                    ),
                     title: Text(t.title),
                     subtitle: t.dueDate == null
                         ? null
@@ -387,27 +468,36 @@ class _Inicio extends ConsumerWidget {
           ),
         ],
         if (aviso != null) ...[
-          const SizedBox(height: 16),
-          Text('Último aviso', style: tema.textTheme.titleMedium),
+          TituloSeccion(
+            'Último aviso',
+            accion: pestanas.contains(PestanaPortal.avisos)
+                ? TextButton(
+                    onPressed: () => alIr(PestanaPortal.avisos),
+                    child: const Text('Ver todos'),
+                  )
+                : null,
+          ),
           Card(
             child: ListTile(
-              onTap: pestanasDelPortal(evento).contains(PestanaPortal.avisos)
-                  ? () => alIr(PestanaPortal.avisos)
-                  : null,
               title: Text(aviso.title),
-              subtitle: Text(aviso.body, maxLines: 2),
+              subtitle: Text(
+                aviso.body,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              trailing: aviso.unread ? const _Nuevo() : null,
             ),
           ),
         ],
-        const SizedBox(height: 16),
-        Text('Resumen de tu evento', style: tema.textTheme.titleMedium),
+        const TituloSeccion('Resumen de tu evento'),
         Card(
           child: Column(
             children: [
               if (categorias.isNotEmpty)
                 ListTile(
                   leading: const Icon(Icons.category_outlined),
-                  title: Text(categorias.join(' · ')),
+                  title: const Text('Lo que incluye'),
+                  subtitle: Text(categorias.join(' · ')),
                 ),
               if (cotizacion != null)
                 ListTile(
@@ -416,16 +506,27 @@ class _Inicio extends ConsumerWidget {
                     'Total ${dom.formatoMxn(cotizacion.quote.total)}',
                   ),
                   subtitle: Text('${cotizacion.quote.guests} invitados'),
+                  trailing: pestanas.contains(PestanaPortal.cotizacion)
+                      ? const Icon(Icons.chevron_right)
+                      : null,
+                  onTap: pestanas.contains(PestanaPortal.cotizacion)
+                      ? () => alIr(PestanaPortal.cotizacion)
+                      : null,
                 ),
               ListTile(
                 leading: const Icon(Icons.flag_outlined),
-                title: Text(etiquetaEstadoEvento(evento.status)),
+                title: const Text('Estado'),
+                subtitle: Text(etiquetaEstadoEvento(evento.status)),
               ),
             ],
           ),
         ),
+        if (verPrograma) ...[
+          const TituloSeccion('Programa del día'),
+          _Programa(evento: evento),
+        ],
         if (whatsapp != null && whatsapp.isNotEmpty) ...[
-          const SizedBox(height: 16),
+          const SizedBox(height: 24),
           OutlinedButton.icon(
             onPressed: () => ref.read(abrirUrlProvider)(
               dom.enlaceWhatsapp(
@@ -442,7 +543,58 @@ class _Inicio extends ConsumerWidget {
   }
 }
 
+const _sinConexion =
+    'No pudimos enviar tu respuesta. Revisa tu conexión e intenta de nuevo.';
+
+/// Etiqueta "Nuevo" (con texto, no solo color).
+class _Nuevo extends StatelessWidget {
+  const _Nuevo();
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: tema.colorScheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        'Nuevo',
+        style: tema.textTheme.labelMedium?.copyWith(
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+}
+
+/// Fila de un desglose: etiqueta a la izquierda y monto a la derecha.
+class _FilaMonto extends StatelessWidget {
+  const _FilaMonto(this.etiqueta, this.monto, {this.fuerte = false});
+
+  final String etiqueta;
+  final int monto;
+  final bool fuerte;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final estilo = fuerte ? t.titleMedium : t.bodyMedium;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          Expanded(child: Text(etiqueta, style: estilo)),
+          Text(dom.formatoMxn(monto), style: estilo),
+        ],
+      ),
+    );
+  }
+}
+
 /// C2 · lo del cotizador: propuesta en revisión, cotización vigente y accesos.
+/// Si hay una cotización por responder, aceptar es la acción principal.
 class _Cotizacion extends ConsumerWidget {
   const _Cotizacion({required this.token, required this.evento});
 
@@ -452,27 +604,42 @@ class _Cotizacion extends ConsumerWidget {
   Future<void> _responder(
     BuildContext context,
     WidgetRef ref,
-    UuidValue quoteId,
+    Quote cotizacion,
     bool acepta,
   ) async {
+    final seguro = await confirmarAccion(
+      context,
+      titulo: acepta ? '¿Aceptar tu cotización?' : '¿Rechazar la cotización?',
+      mensaje: acepta
+          ? 'Aceptas la versión ${cotizacion.version} por '
+                '${dom.formatoMxn(cotizacion.total)}. Tu planeador recibirá '
+                'el aviso para seguir con tu evento.'
+          : 'Tu planeador recibirá el aviso. Si solo quieres cambiar algo, '
+                'mejor usa "Ajustar mi cotización".',
+      confirmar: acepta ? 'Aceptar' : 'Rechazar',
+      destructiva: !acepta,
+    );
+    if (!seguro || !context.mounted) return;
     final mensajes = ScaffoldMessenger.of(context);
     try {
-      await ref.read(responderCotizacionProvider)(token, quoteId, acepta);
+      await ref.read(responderCotizacionProvider)(
+        token,
+        cotizacion.id!,
+        acepta,
+      );
       mensajes.showSnackBar(
         SnackBar(
           content: Text(
             acepta
                 ? '¡Gracias! Aceptaste tu cotización.'
-                : 'Cotización rechazada.',
+                : 'Cotización rechazada. Avisamos a tu planeador.',
           ),
         ),
       );
     } on AetherException catch (e) {
       mensajes.showSnackBar(SnackBar(content: Text(e.message)));
     } on Object {
-      mensajes.showSnackBar(
-        const SnackBar(content: Text('No pudimos enviar tu respuesta.')),
-      );
+      mensajes.showSnackBar(const SnackBar(content: Text(_sinConexion)));
     }
   }
 
@@ -480,14 +647,29 @@ class _Cotizacion extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tema = Theme.of(context);
     final cotizacion = evento.quote?.quote;
+    final puedeEditar =
+        evento.quoteFormId != null &&
+        !moduloSoloLectura(evento, ModuloPortal.cotizador);
+    final porResponder =
+        cotizacion != null &&
+        cotizacion.status == EstadoCotizacion.enviada &&
+        !moduloSoloLectura(evento, ModuloPortal.cotizador);
+    final ajustar = cotizacion == null
+        ? 'Armar mi cotización'
+        : 'Ajustar mi cotización';
+    void irAlCotizador() => context.go('/mi-evento/$token/cotizar');
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (evento.pendingChange != null)
+        if (evento.pendingChange != null) ...[
           Card(
             child: ListTile(
-              leading: const Icon(Icons.hourglass_top),
-              title: const Text('Tu cotización está en revisión'),
+              leading: Icon(
+                Icons.hourglass_top,
+                color: tema.colorScheme.secondary,
+              ),
+              title: const Text('Tu cambio está en revisión'),
               subtitle: Text(evento.pendingChange!.description),
               trailing: Text(
                 dom.formatoMxn(evento.pendingChange!.total),
@@ -495,86 +677,125 @@ class _Cotizacion extends ConsumerWidget {
               ),
             ),
           ),
-        if (evento.quoteFormId != null &&
-            !moduloSoloLectura(evento, ModuloPortal.cotizador)) ...[
-          const SizedBox(height: 8),
-          FilledButton.icon(
-            onPressed: () => context.go('/mi-evento/$token/cotizar'),
-            icon: const Icon(Icons.request_quote),
-            label: Text(
-              cotizacion == null
-                  ? 'Armar mi cotización'
-                  : 'Ajustar mi cotización',
-            ),
-          ),
+          const SizedBox(height: 16),
         ],
-        if (cotizacion != null) ...[
-          const SizedBox(height: 8),
+        if (cotizacion == null && evento.pendingChange == null)
+          EstadoVacio(
+            icono: Icons.request_quote_outlined,
+            titulo: 'Aún no tienes cotización',
+            mensaje: puedeEditar
+                ? 'Elige lo que quieres para tu evento y ve el precio al '
+                      'momento.'
+                : 'Tu planeador te la enviará muy pronto.',
+            accion: puedeEditar
+                ? FilledButton.icon(
+                    onPressed: irAlCotizador,
+                    icon: const Icon(Icons.request_quote),
+                    label: Text(ajustar),
+                  )
+                : null,
+          )
+        else if (cotizacion != null)
           Card(
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.request_quote),
-                  title: const Text('Tu cotización'),
-                  subtitle: Text(
-                    cotizacion.status == EstadoCotizacion.aceptada
-                        ? 'Versión ${cotizacion.version} · Aceptada'
-                        : 'Versión ${cotizacion.version}',
-                  ),
-                  trailing: Text(
-                    dom.formatoMxn(cotizacion.total),
-                    style: tema.textTheme.titleMedium,
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton.icon(
-                      onPressed: () => compartirPdfCotizacion(
-                        planeador: evento.tenantName,
-                        tipoEvento: evento.eventType,
-                        fechaEvento: evento.date,
-                        detalle: evento.quote!,
-                        colorPrimario: colorDeMarca(
-                          evento.primaryColor,
-                        )?.toARGB32(),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Tu cotización · versión ${cotizacion.version}',
+                          style: tema.textTheme.titleMedium,
+                        ),
                       ),
-                      icon: const Icon(Icons.picture_as_pdf),
-                      label: const Text('Descargar PDF'),
+                      Text(
+                        etiquetaCotizacionCliente(cotizacion.status),
+                        style: tema.textTheme.labelLarge?.copyWith(
+                          color: tema.colorScheme.secondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  Text(
+                    '${cotizacion.guests} invitados',
+                    style: tema.textTheme.bodyMedium?.copyWith(
+                      color: tema.colorScheme.onSurfaceVariant,
                     ),
                   ),
-                ),
-                if (cotizacion.status == EstadoCotizacion.enviada &&
-                    !moduloSoloLectura(evento, ModuloPortal.cotizador))
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                    child: Wrap(
-                      spacing: 8,
-                      children: [
-                        FilledButton(
-                          onPressed: () =>
-                              _responder(context, ref, cotizacion.id!, true),
-                          child: const Text('Aceptar cotización'),
-                        ),
-                        OutlinedButton(
-                          onPressed: () =>
-                              _responder(context, ref, cotizacion.id!, false),
-                          child: const Text('Rechazar'),
-                        ),
-                      ],
+                  const Divider(height: 24),
+                  if (cotizacion.iva > 0) ...[
+                    _FilaMonto('Subtotal', cotizacion.base),
+                    _FilaMonto('IVA', cotizacion.iva),
+                  ],
+                  _FilaMonto('Total', cotizacion.total, fuerte: true),
+                  const SizedBox(height: 16),
+                  if (porResponder) ...[
+                    FilledButton(
+                      onPressed: () =>
+                          _responder(context, ref, cotizacion, true),
+                      child: const Text('Aceptar cotización'),
                     ),
+                    const SizedBox(height: 8),
+                  ],
+                  if (puedeEditar) ...[
+                    OutlinedButton.icon(
+                      onPressed: irAlCotizador,
+                      icon: const Icon(Icons.tune),
+                      label: Text(ajustar),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextButton.icon(
+                          onPressed: () => compartirPdfCotizacion(
+                            planeador: evento.tenantName,
+                            tipoEvento: evento.eventType,
+                            fechaEvento: evento.date,
+                            detalle: evento.quote!,
+                            colorPrimario: colorDeMarca(
+                              evento.primaryColor,
+                            )?.toARGB32(),
+                          ),
+                          icon: const Icon(Icons.picture_as_pdf_outlined),
+                          label: const Text('Descargar PDF'),
+                        ),
+                      ),
+                      if (porResponder)
+                        Expanded(
+                          child: TextButton(
+                            style: TextButton.styleFrom(
+                              foregroundColor: tema.colorScheme.error,
+                            ),
+                            onPressed: () =>
+                                _responder(context, ref, cotizacion, false),
+                            child: const Text('Rechazar'),
+                          ),
+                        ),
+                    ],
                   ),
-              ],
+                ],
+              ),
             ),
           ),
-        ],
       ],
     );
   }
 }
 
-/// C3 · Pagos: total, pagado, saldo y el plan.
+/// Estado de la cotización dicho para el cliente.
+String etiquetaCotizacionCliente(EstadoCotizacion e) => switch (e) {
+  EstadoCotizacion.aceptada => 'Aceptada',
+  EstadoCotizacion.enviada => 'Por responder',
+  EstadoCotizacion.rechazada => 'Rechazada',
+  EstadoCotizacion.vencida => 'Vencida',
+  EstadoCotizacion.borrador => 'En preparación',
+};
+
+/// C3 · Pagos: cuánto falta, el próximo pago y el plan completo.
 class _Pagos extends StatelessWidget {
   const _Pagos({required this.evento});
 
@@ -586,69 +807,93 @@ class _Pagos extends StatelessWidget {
     final t = totalesDePagos(evento.payments);
     if (evento.payments.isEmpty) {
       final anticipo = evento.depositHint;
-      return Card(
-        child: ListTile(
-          leading: const Icon(Icons.payments_outlined),
-          title: const Text(
-            'Tu plan de pagos aparece cuando confirmes tu evento.',
-          ),
-          subtitle: anticipo == null
-              ? null
-              : Text('Tu anticipo será de ${dom.formatoMxn(anticipo)}.'),
-        ),
+      return EstadoVacio(
+        icono: Icons.payments_outlined,
+        titulo: 'Tu plan de pagos aparece cuando confirmes tu evento.',
+        mensaje: anticipo == null
+            ? null
+            : 'Tu anticipo será de ${dom.formatoMxn(anticipo)}.',
       );
     }
+    final proximo = evento.payments.where((p) => !p.paid).firstOrNull;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Card(
-          child: ListTile(
-            title: Text('Total ${dom.formatoMxn(t.total)}'),
-            subtitle: Text(
-              'Pagado ${dom.formatoMxn(t.pagado)} · Saldo ${dom.formatoMxn(t.saldo)}',
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  t.saldo == 0 ? '¡Todo pagado!' : 'Te falta pagar',
+                  style: tema.textTheme.bodyMedium?.copyWith(
+                    color: tema.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                if (t.saldo > 0)
+                  Text(
+                    dom.formatoMxn(t.saldo),
+                    style: tema.textTheme.headlineMedium,
+                  ),
+                const SizedBox(height: 12),
+                _BarraPagado(pagado: t.pagado, total: t.total),
+                if (proximo != null) ...[
+                  const Divider(height: 32),
+                  Text('Próximo pago', style: tema.textTheme.labelLarge),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${proximo.concept} · ${dom.formatoMxn(proximo.amount)}',
+                    style: tema.textTheme.titleMedium,
+                  ),
+                  Text('Vence el ${dom.formatoFechaEvento(proximo.dueDate)}'),
+                ],
+              ],
             ),
           ),
         ),
-        const SizedBox(height: 8),
-        Text('Mis pagos', style: tema.textTheme.titleMedium),
+        const TituloSeccion('Mis pagos'),
         Card(
           child: Column(
             children: [
               for (final p in evento.payments)
                 ListTile(
-                  leading: Icon(p.paid ? Icons.check_circle : Icons.schedule),
+                  leading: Icon(
+                    p.paid ? Icons.check_circle : Icons.schedule,
+                    color: p.paid ? tema.colorScheme.secondary : null,
+                  ),
                   title: Text(p.concept),
                   subtitle: Text(
                     p.paid
                         ? 'Pagado'
                         : 'Vence el ${dom.formatoFechaEvento(p.dueDate)}',
                   ),
-                  trailing: p.paid
-                      ? Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(dom.formatoMxn(p.amount)),
-                            IconButton(
-                              tooltip: 'Descargar recibo',
-                              onPressed: () => compartirPdfRecibo(
-                                planeador: evento.tenantName,
-                                concepto: p.concept,
-                                monto: p.amount,
-                                fechaPago: p.paidAt?.toLocal() ?? p.dueDate,
-                                tipoEvento: etiquetaTipoEvento(
-                                  evento.eventType,
-                                ),
-                                fechaEvento: evento.date,
-                                metodo: p.method,
-                                colorPrimario: colorDeMarca(
-                                  evento.primaryColor,
-                                )?.toARGB32(),
-                              ),
-                              icon: const Icon(Icons.receipt_long_outlined),
-                            ),
-                          ],
-                        )
-                      : Text(dom.formatoMxn(p.amount)),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        dom.formatoMxn(p.amount),
+                        style: tema.textTheme.titleSmall,
+                      ),
+                      if (p.paid)
+                        IconButton(
+                          tooltip: 'Descargar recibo',
+                          onPressed: () => compartirPdfRecibo(
+                            planeador: evento.tenantName,
+                            concepto: p.concept,
+                            monto: p.amount,
+                            fechaPago: p.paidAt?.toLocal() ?? p.dueDate,
+                            tipoEvento: etiquetaTipoEvento(evento.eventType),
+                            fechaEvento: evento.date,
+                            metodo: p.method,
+                            colorPrimario: colorDeMarca(
+                              evento.primaryColor,
+                            )?.toARGB32(),
+                          ),
+                          icon: const Icon(Icons.receipt_long_outlined),
+                        ),
+                    ],
+                  ),
                 ),
             ],
           ),
@@ -658,7 +903,7 @@ class _Pagos extends StatelessWidget {
   }
 }
 
-/// C5 · Avisos, del más nuevo al más viejo; los no leídos resaltados.
+/// C5 · Avisos, del más nuevo al más viejo; los no leídos marcados "Nuevo".
 class _Avisos extends StatelessWidget {
   const _Avisos({required this.evento});
 
@@ -668,28 +913,53 @@ class _Avisos extends StatelessWidget {
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     if (evento.announcements.isEmpty) {
-      return const Card(child: ListTile(title: Text('Aún no tienes avisos.')));
+      return const EstadoVacio(
+        icono: Icons.notifications_none,
+        titulo: 'Aún no tienes avisos.',
+        mensaje: 'Aquí verás lo que tu planeador te comparta.',
+      );
     }
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final a in evento.announcements)
+        for (final a in evento.announcements) ...[
           Card(
-            color: a.unread ? tema.colorScheme.secondaryContainer : null,
-            child: ListTile(
-              title: Text(a.title),
-              subtitle: Text(
-                '${a.body}\n${dom.formatoFechaEvento(dom.fechaParaServidor(a.createdAt.toLocal()))}',
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(a.title, style: tema.textTheme.titleMedium),
+                      ),
+                      if (a.unread) const _Nuevo(),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    dom.formatoFechaEvento(
+                      dom.fechaParaServidor(a.createdAt.toLocal()),
+                    ),
+                    style: tema.textTheme.bodySmall?.copyWith(
+                      color: tema.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(a.body),
+                ],
               ),
-              isThreeLine: true,
-              trailing: a.unread ? const Icon(Icons.fiber_new) : null,
             ),
           ),
+          const SizedBox(height: 12),
+        ],
       ],
     );
   }
 }
 
-/// C7 · Programa del día, solo para consultar.
+/// C7 · Programa del día, solo para consultar (dentro de Inicio).
 class _Programa extends StatelessWidget {
   const _Programa({required this.evento});
 
@@ -697,19 +967,21 @@ class _Programa extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (evento.program.isEmpty) {
-      return const Card(
-        child: ListTile(
-          title: Text('Tu planeador aún no arma el programa del día.'),
-        ),
-      );
-    }
+    final tema = Theme.of(context);
     return Card(
       child: Column(
         children: [
           for (final p in evento.program)
             ListTile(
-              leading: Text(horaDeMinutos(p.minuteOfDay)),
+              leading: SizedBox(
+                width: 56,
+                child: Text(
+                  horaDeMinutos(p.minuteOfDay),
+                  style: tema.textTheme.titleSmall?.copyWith(
+                    color: tema.colorScheme.secondary,
+                  ),
+                ),
+              ),
               title: Text(p.title),
               subtitle: p.notes == null ? null : Text(p.notes!),
             ),

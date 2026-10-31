@@ -68,21 +68,33 @@ class _ClientesScreenState extends ConsumerState<ClientesScreen> {
                         ),
                     ],
                   ),
-                  error: (_, _) => _Aviso(
-                    texto:
-                        'No pudimos cargar tus clientes. Revisa tu conexión e intenta de nuevo.',
-                    accion: TextButton(
-                      onPressed: () =>
-                          ref.invalidate(clientesProvider(_busqueda)),
-                      child: const Text('Reintentar'),
-                    ),
+                  error: (_, _) => EstadoError(
+                    mensaje: 'No pudimos cargar tus clientes.',
+                    alReintentar: () =>
+                        ref.invalidate(clientesProvider(_busqueda)),
                   ),
                   data: (lista) {
                     if (lista.isEmpty) {
-                      return _Aviso(
-                        texto: _busqueda.isEmpty
-                            ? 'Aún no tienes clientes. Aparecerán aquí cuando registres un evento o llegue un prospecto.'
-                            : 'Ningún cliente coincide con "$_busqueda".',
+                      return ListView(
+                        padding: const EdgeInsets.all(16),
+                        children: [
+                          _busqueda.isEmpty
+                              ? const EstadoVacio(
+                                  icono: Icons.people_outline,
+                                  titulo: 'Aún no tienes clientes.',
+                                  mensaje:
+                                      'Aparecerán aquí cuando registres un '
+                                      'evento o llegue un prospecto.',
+                                )
+                              : EstadoVacio(
+                                  icono: Icons.search_off,
+                                  titulo:
+                                      'Ningún cliente coincide con "$_busqueda".',
+                                  mensaje:
+                                      'Revisa cómo lo escribiste o busca por '
+                                      'teléfono o correo.',
+                                ),
+                        ],
                       );
                     }
                     return RefreshIndicator(
@@ -172,32 +184,3 @@ const _origenes = {
 };
 
 String _etiquetaOrigen(String origen) => _origenes[origen] ?? origen;
-
-class _Aviso extends StatelessWidget {
-  const _Aviso({required this.texto, this.accion});
-
-  final String texto;
-  final Widget? accion;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              texto,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-            ?accion,
-          ],
-        ),
-      ),
-    );
-  }
-}
