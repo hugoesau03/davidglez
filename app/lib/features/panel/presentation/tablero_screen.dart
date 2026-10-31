@@ -2,6 +2,7 @@ import 'package:aether_client/aether_client.dart';
 import 'package:dominio/dominio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
 import 'package:ui/ui.dart';
 
@@ -10,6 +11,7 @@ import '../data/panel_providers.dart';
 import 'kanban_eventos.dart';
 import 'agenda_screen.dart' show etiquetaTipoCita, horaTexto;
 import 'etiquetas_evento.dart';
+import 'secciones.dart';
 
 /// Tablero del planeador: saludo, indicadores y próximos eventos.
 class TableroScreen extends ConsumerWidget {
@@ -48,6 +50,16 @@ class TableroScreen extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: 20),
+                    // En celular no hay menú lateral: las secciones que no
+                    // caben en la barra inferior se abren desde aquí.
+                    if (MediaQuery.sizeOf(context).width < 840) ...[
+                      AccesosPanel(
+                        secciones: seccionesPara(
+                          yo?.role,
+                        ).skip(seccionesEnBarra).toList(),
+                      ),
+                      const SizedBox(height: 20),
+                    ],
                     resumen.when(
                       loading: () => const _CargandoTablero(),
                       error: (_, _) => _ErrorTablero(
@@ -431,6 +443,62 @@ class CitasProximas extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Cuadrícula de accesos a las secciones del panel (en celular).
+class AccesosPanel extends StatelessWidget {
+  const AccesosPanel({super.key, required this.secciones});
+
+  final List<SeccionPanel> secciones;
+
+  @override
+  Widget build(BuildContext context) {
+    if (secciones.isEmpty) return const SizedBox.shrink();
+    final tema = Theme.of(context);
+    return LayoutBuilder(
+      builder: (context, medidas) {
+        const separacion = 10.0;
+        final columnas = medidas.maxWidth >= 560 ? 4 : 3;
+        final ancho =
+            (medidas.maxWidth - separacion * (columnas - 1)) / columnas;
+        return Wrap(
+          spacing: separacion,
+          runSpacing: separacion,
+          children: [
+            for (final s in secciones)
+              SizedBox(
+                width: ancho,
+                child: Card(
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => context.go(s.ruta),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 16,
+                        horizontal: 6,
+                      ),
+                      child: Column(
+                        children: [
+                          Icon(s.icono, color: tema.colorScheme.secondary),
+                          const SizedBox(height: 8),
+                          Text(
+                            s.etiqueta,
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: tema.textTheme.labelLarge,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }

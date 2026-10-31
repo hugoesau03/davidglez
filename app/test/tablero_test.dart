@@ -136,4 +136,43 @@ void main() {
     expect(find.text('Citas de hoy y mañana'), findsOneWidget);
     expect(find.text('Visita · Ana López'), findsOneWidget);
   });
+
+  testWidgets('en celular, Inicio trae los accesos a las demás secciones', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_app(_resumen()));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AccesosPanel), findsOneWidget);
+    for (final s in ['Agenda', 'Check-in', 'Inventario', 'Configuración']) {
+      expect(
+        find.descendant(of: find.byType(AccesosPanel), matching: find.text(s)),
+        findsOneWidget,
+      );
+    }
+    // Las de la barra inferior no se repiten.
+    expect(
+      find.descendant(
+        of: find.byType(AccesosPanel),
+        matching: find.text('Eventos'),
+      ),
+      findsNothing,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('en escritorio no hay accesos (están en el menú lateral)', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_app(_resumen()));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AccesosPanel), findsNothing);
+  });
 }

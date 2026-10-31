@@ -112,23 +112,17 @@ class _Celular extends StatelessWidget {
   Widget build(BuildContext context) {
     final enBarra = secciones.take(seccionesEnBarra).toList();
     final activo = _indiceActivo(secciones, ruta);
-    final indice = ruta == '/panel/mas' || activo >= seccionesEnBarra
-        ? seccionesEnBarra
-        : activo;
+    // Las demás secciones se abren desde los accesos de Inicio.
+    final indice = activo < enBarra.length ? activo : 0;
 
     return Scaffold(
       body: child,
       bottomNavigationBar: NavigationBar(
         selectedIndex: indice,
-        onDestinationSelected: (i) =>
-            context.go(i < enBarra.length ? enBarra[i].ruta : '/panel/mas'),
+        onDestinationSelected: (i) => context.go(enBarra[i].ruta),
         destinations: [
           for (final s in enBarra)
             NavigationDestination(icon: Icon(s.icono), label: s.etiqueta),
-          const NavigationDestination(
-            icon: Icon(Icons.grid_view_outlined),
-            label: 'Más',
-          ),
         ],
       ),
     );

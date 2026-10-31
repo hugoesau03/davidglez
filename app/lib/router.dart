@@ -15,7 +15,6 @@ import 'features/panel/presentation/eventos_screen.dart';
 import 'features/panel/presentation/formulario_editor_screen.dart';
 import 'features/panel/presentation/formularios_screen.dart';
 import 'features/panel/presentation/inventario_screen.dart';
-import 'features/panel/presentation/mas_screen.dart';
 import 'features/panel/presentation/nuevo_evento_screen.dart';
 import 'features/panel/presentation/reglas_screen.dart';
 import 'features/panel/presentation/prueba_cliente_screen.dart';
@@ -113,10 +112,6 @@ GoRouter crearRouter({
           GoRoute(
             path: '/panel/clientes',
             builder: (context, state) => const ClientesScreen(),
-          ),
-          GoRoute(
-            path: '/panel/mas',
-            builder: (context, state) => const MasScreen(),
           ),
           GoRoute(
             path: '/panel/configuracion',

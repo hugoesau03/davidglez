@@ -56,8 +56,9 @@ const seccionesPanel = [
   ),
 ];
 
-/// En celular la barra inferior muestra estas y "Más" agrupa el resto.
-const seccionesEnBarra = 3;
+/// En celular la barra inferior muestra estas; el resto se abre desde los
+/// accesos de Inicio.
+const seccionesEnBarra = 4;
 
 List<SeccionPanel> seccionesPara(Role? rol) => [
   for (final s in seccionesPanel)
