@@ -256,22 +256,44 @@ class _Invitados extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final paso = form.guestsStep < 1 ? 1 : form.guestsStep;
+    final tema = Theme.of(context);
     return Card(
-      child: ListTile(
-        title: Text(form.guestsLabel),
-        subtitle: Text('$valor'),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+        child: Row(
           children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(form.guestsLabel, style: tema.textTheme.titleMedium),
+                  Text(
+                    'De ${form.guestsMin} a ${form.guestsMax}',
+                    style: tema.textTheme.bodySmall?.copyWith(
+                      color: tema.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
             IconButton(
-              tooltip: 'Menos',
+              tooltip: 'Menos invitados',
               onPressed: valor - paso < form.guestsMin
                   ? null
                   : () => alCambiar(valor - paso),
               icon: const Icon(Icons.remove_circle_outline),
             ),
+            SizedBox(
+              width: 52,
+              child: Text(
+                '$valor',
+                textAlign: TextAlign.center,
+                style: tema.textTheme.headlineSmall,
+                semanticsLabel: '$valor invitados',
+              ),
+            ),
             IconButton(
-              tooltip: 'Más',
+              tooltip: 'Más invitados',
               onPressed: valor + paso > form.guestsMax
                   ? null
                   : () => alCambiar(valor + paso),
@@ -360,6 +382,7 @@ class _Campo extends StatelessWidget {
                         value: o.id!,
                         title: Text(o.name),
                         subtitle: Text(_precio(o)),
+                        secondary: _Foto.o(o.photoUrl),
                       ),
                   ],
                 ),
@@ -373,9 +396,11 @@ class _Campo extends StatelessWidget {
                         alCambiar(respuestas.alternarMultiple(id, o.id!)),
                     title: Text(o.name),
                     subtitle: Text(_precio(o)),
+                    secondary: _Foto.o(o.photoUrl),
                   )
                 else
                   ListTile(
+                    leading: _Foto.o(o.photoUrl),
                     title: Text(o.name),
                     subtitle: Text(_precio(o)),
                     trailing: _Cantidad(
@@ -387,6 +412,32 @@ class _Campo extends StatelessWidget {
                   ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Miniatura de la opción.
+class _Foto extends StatelessWidget {
+  const _Foto(this.url);
+
+  /// La miniatura, o nulo si la opción no tiene foto (sin hueco).
+  static Widget? o(String? url) =>
+      url == null || url.isEmpty ? null : _Foto(url);
+
+  final String url;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: Image.network(
+        url,
+        width: 56,
+        height: 56,
+        fit: BoxFit.cover,
+        excludeFromSemantics: true,
+        errorBuilder: (_, _, _) => const SizedBox.square(dimension: 56),
       ),
     );
   }
@@ -413,7 +464,14 @@ class _Cantidad extends StatelessWidget {
           onPressed: valor == 0 ? null : () => alCambiar(valor - 1),
           icon: const Icon(Icons.remove_circle_outline),
         ),
-        Text('$valor'),
+        SizedBox(
+          width: 28,
+          child: Text(
+            '$valor',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
         IconButton(
           tooltip: 'Agregar uno',
           onPressed: maximo != null && valor >= maximo!
@@ -449,9 +507,21 @@ class _BarraTotal extends StatelessWidget {
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     final r = resultado;
-    return Material(
-      elevation: 8,
-      color: tema.colorScheme.surfaceContainer,
+    final diferencia = r == null
+        ? null
+        : diferenciaContraActual(r.total, totalActual);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: tema.colorScheme.surfaceContainer,
+        border: Border(top: BorderSide(color: tema.colorScheme.outline)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 12,
+            offset: const Offset(0, -4),
+          ),
+        ],
+      ),
       child: SafeArea(
         top: false,
         child: Padding(
@@ -472,18 +542,25 @@ class _BarraTotal extends StatelessWidget {
                             r == null ? '—' : dom.formatoMxn(r.total),
                             style: tema.textTheme.headlineSmall,
                           ),
-                          if (r != null)
+                          if (r != null && r.iva > 0)
                             Text(
-                              'IVA: ${dom.formatoMxn(r.iva)}'
-                              '${diferenciaContraActual(r.total, totalActual) == null ? '' : ' · ${textoDeDiferencia(diferenciaContraActual(r.total, totalActual)!)} vs tu cotización'}',
-                              style: tema.textTheme.labelSmall,
+                              'Incluye IVA ${dom.formatoMxn(r.iva)}',
+                              style: tema.textTheme.bodySmall,
+                            ),
+                          if (diferencia != null)
+                            Text(
+                              '${textoDeDiferencia(diferencia)} vs tu cotización',
+                              style: tema.textTheme.bodySmall?.copyWith(
+                                color: tema.colorScheme.secondary,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           if (alVerDetalle != null)
                             TextButton(
                               onPressed: alVerDetalle,
                               style: TextButton.styleFrom(
                                 padding: EdgeInsets.zero,
-                                minimumSize: const Size(0, 32),
+                                minimumSize: const Size(0, 44),
                               ),
                               child: const Text('Ver detalle'),
                             ),
@@ -497,9 +574,10 @@ class _BarraTotal extends StatelessWidget {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 ),
               if (error != null)
-                TextButton(
+                OutlinedButton.icon(
                   onPressed: alReintentar,
-                  child: const Text('Reintentar'),
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Reintentar'),
                 )
               else
                 Padding(

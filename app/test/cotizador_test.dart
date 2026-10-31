@@ -194,7 +194,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Más'));
+    await tester.tap(find.byTooltip('Más invitados'));
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
 

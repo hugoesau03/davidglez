@@ -56,6 +56,16 @@ cosmético. Cada ronda se verifica con pruebas de widgets y capturas a 390 px.
 | Validación al escribir después del primer intento, "Enviando…" con indicador | No había forma de saber si estaba enviando | Feedback inmediato |
 | Error de envío con causa y aviso de que los datos se conservan; error de carga con Reintentar | "No pudimos enviar tu registro." no decía qué hacer | Recuperación sin miedo a perder lo escrito |
 
+## Cotizador del cliente (C2)
+
+| Cambio | Por qué | Mejora |
+| --- | --- | --- |
+| Invitados en grande entre los botones, con el rango permitido | Es lo que más mueve el precio y era el texto más chico de la tarjeta | Se ve y se ajusta de un vistazo |
+| Foto de cada opción cuando la tiene (sin hueco cuando no) | La especificación pide opciones con foto y no se mostraban | El cliente elige viendo |
+| Cantidad legible en los campos de cantidad | Salía en letra diminuta | Legibilidad |
+| Barra del total: borde fino, IVA solo si aplica, diferencia contra la cotización en su propia línea | Sombra pesada y "IVA: $0.00" sin sentido | Menos ruido, lo importante resalta |
+| "Ver detalle" con área de 44 px; Reintentar como botón | El botón medía 32 px de alto | Cumple el área táctil mínima |
+
 ## Panel
 
 - Pestaña "Más" eliminada; en celular, Inicio trae accesos a las demás
@@ -71,7 +81,7 @@ cosmético. Cada ronda se verifica con pruebas de widgets y capturas a 390 px.
 
 ## Pendiente de revisar
 
-- Cotizador del cliente, invitación digital y check-in a 390 px.
+- Invitación digital y check-in a 390 px.
 - Expediente del evento (pantalla más densa del panel).
 - Formularios largos en modales (cita, opción del formulario): evaluar
   pantalla completa en celular.
