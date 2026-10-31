@@ -139,7 +139,7 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
       child: Scaffold(
         backgroundColor: ColoresLogin.fondo,
-        body: FondoLogin(
+        body: FondoAether(
           child: SafeArea(
             child: Center(
               child: SingleChildScrollView(
@@ -167,7 +167,7 @@ class _LoginScreenState extends State<LoginScreen> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Center(child: LogoAether(tamano: 52)),
+          const Center(child: IsotipoAether(tamano: 52)),
           const SizedBox(height: 22),
           const Text(
             'Panel del planeador',

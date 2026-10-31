@@ -12,7 +12,7 @@ Future<Uint8List> generarPdfCotizacion({
   required String tipoEvento,
   required DateTime fechaEvento,
   required QuoteDetail detalle,
-  PdfColor color = const PdfColor.fromInt(0xFF6D28D9),
+  PdfColor color = const PdfColor.fromInt(0xFFA9781F),
 }) {
   final q = detalle.quote;
   final porCategoria = <String, List<QuoteLine>>{};

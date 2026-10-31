@@ -1,6 +1,7 @@
 import 'package:aether_app/features/auth/presentation/login_diseno.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui/ui.dart';
 
 void main() {
   test('los errores del login se muestran en español', () {
@@ -42,7 +43,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: FondoLogin(
+          body: FondoAether(
             child: Center(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(16),
@@ -51,7 +52,7 @@ void main() {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Center(child: LogoAether()),
+                      const Center(child: IsotipoAether()),
                       const Text('Panel del planeador'),
                       CampoLogin(
                         controller: correo,
@@ -97,9 +98,7 @@ void main() {
     expect(iniciar, 1);
   });
 
-  testWidgets('el botón principal muestra carga y no responde', (
-    tester,
-  ) async {
+  testWidgets('el botón principal muestra carga y no responde', (tester) async {
     var veces = 0;
     await tester.pumpWidget(
       MaterialApp(

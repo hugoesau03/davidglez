@@ -3,20 +3,33 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ui/ui.dart';
 
 void main() {
-  test('el tema oscuro usa la paleta de la especificación', () {
-    final tema = temaAether(brillo: Brightness.dark, familiaFuente: null);
-
-    expect(tema.colorScheme.brightness, Brightness.dark);
-    expect(tema.colorScheme.primary, const Color(0xFF5F4EF4));
-    expect(tema.scaffoldBackgroundColor, const Color(0xFF08121E));
-    expect(tema.inputDecorationTheme.fillColor, const Color(0xFF172336));
-  });
-
-  test('el tema claro conserva el morado y usa fondo claro', () {
+  test('el tema claro es negro y dorado sobre fondo claro', () {
     final tema = temaAether(brillo: Brightness.light, familiaFuente: null);
 
-    expect(tema.colorScheme.primary, const Color(0xFF5F4EF4));
-    expect(tema.scaffoldBackgroundColor, const Color(0xFFF9FAFC));
+    expect(tema.colorScheme.primary, const Color(0xFF0E0E0E));
+    expect(tema.colorScheme.secondary, const Color(0xFFC9A13B));
+    expect(tema.scaffoldBackgroundColor, const Color(0xFFF3F3F3));
+    expect(tema.colorScheme.onPrimary, Colors.white);
+  });
+
+  test('en oscuro el primario negro se cambia por el dorado', () {
+    final tema = temaAether(brillo: Brightness.dark, familiaFuente: null);
+
+    expect(tema.colorScheme.primary, const Color(0xFFC9A13B));
+    expect(tema.scaffoldBackgroundColor, const Color(0xFF0B0B0B));
+    // Sobre dorado, el texto es oscuro para que se lea.
+    expect(tema.colorScheme.onPrimary, const Color(0xFF111111));
+  });
+
+  test('tarjetas con borde del acento y botones en píldora', () {
+    final tema = temaAether(brillo: Brightness.light, familiaFuente: null);
+    final forma = tema.cardTheme.shape! as RoundedRectangleBorder;
+
+    expect(forma.side.color.toARGB32() & 0xFFFFFF, 0xC9A13B);
+    expect(
+      tema.filledButtonTheme.style!.shape!.resolve({}),
+      isA<StadiumBorder>(),
+    );
   });
 
   test('la marca de un planeador cambia el color principal', () {
@@ -27,5 +40,15 @@ void main() {
     );
 
     expect(tema.colorScheme.primary, const Color(0xFFD81B60));
+  });
+
+  testWidgets('el logo y el fondo de la marca se dibujan', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: FondoAether(child: Center(child: IsotipoAether())),
+      ),
+    );
+    expect(find.byType(IsotipoAether), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

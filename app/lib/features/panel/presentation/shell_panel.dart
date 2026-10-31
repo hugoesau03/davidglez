@@ -61,7 +61,7 @@ class _Escritorio extends StatelessWidget {
             minExtendedWidth: 220,
             leading: const Padding(
               padding: EdgeInsets.fromLTRB(8, 16, 8, 24),
-              child: LogoAether(conNombre: true, colorTexto: Color(0xFF0D1827)),
+              child: LogoAether(conNombre: true, colorTexto: Colors.white),
             ),
             trailing: Expanded(
               child: Align(
@@ -69,6 +69,10 @@ class _Escritorio extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: TextButton.icon(
+                    // El menú es negro: el texto va en el color de acento.
+                    style: TextButton.styleFrom(
+                      foregroundColor: Theme.of(context).colorScheme.secondary,
+                    ),
                     onPressed: () => client.auth.signOutDevice(),
                     icon: const Icon(Icons.logout),
                     label: const Text('Cerrar sesión'),

@@ -21,7 +21,7 @@ Future<void> compartirPdfCotizacion({
     fechaEvento: fechaEvento,
     detalle: detalle,
     color: colorPrimario == null
-        ? const PdfColor.fromInt(0xFF6D28D9)
+        ? const PdfColor.fromInt(0xFFA9781F)
         : PdfColor.fromInt(colorPrimario),
   );
   await Printing.sharePdf(

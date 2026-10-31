@@ -17,7 +17,7 @@ Future<Uint8List> generarPdfRecibo({
   String? metodo,
   String? cliente,
   String? folio,
-  PdfColor color = const PdfColor.fromInt(0xFF6D28D9),
+  PdfColor color = const PdfColor.fromInt(0xFFA9781F),
 }) {
   pw.Widget fila(String etiqueta, String valor) => pw.Padding(
     padding: const pw.EdgeInsets.symmetric(vertical: 3),
@@ -100,7 +100,7 @@ Future<void> compartirPdfRecibo({
     cliente: cliente,
     folio: folio,
     color: colorPrimario == null
-        ? const PdfColor.fromInt(0xFF6D28D9)
+        ? const PdfColor.fromInt(0xFFA9781F)
         : PdfColor.fromInt(colorPrimario),
   );
   await Printing.sharePdf(

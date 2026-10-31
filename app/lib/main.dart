@@ -25,7 +25,7 @@ class AetherApp extends StatelessWidget {
   const AetherApp({
     super.key,
     required this.router,
-    this.familiaFuente = 'Inter',
+    this.familiaFuente = 'Plus Jakarta Sans',
   });
 
   final GoRouter router;
@@ -42,7 +42,7 @@ class AetherApp extends StatelessWidget {
         brillo: Brightness.dark,
         familiaFuente: familiaFuente,
       ),
-      themeMode: ThemeMode.dark,
+      themeMode: ThemeMode.light,
       debugShowCheckedModeBanner: false,
       routerConfig: router,
     );

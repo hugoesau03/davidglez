@@ -13,17 +13,18 @@ class LogoAether extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!conNombre) return const Destello();
+    if (!conNombre) return const IsotipoAether(tamano: 26);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Destello(),
+        const IsotipoAether(tamano: 26),
         const SizedBox(width: 10),
         Text(
           'Aether Eventos',
-          style: Theme.of(
-            context,
-          ).textTheme.titleMedium?.copyWith(color: colorTexto),
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            color: colorTexto,
+            fontWeight: FontWeight.w800,
+          ),
         ),
       ],
     );

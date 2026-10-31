@@ -80,7 +80,8 @@ class _Encabezado extends StatelessWidget {
     return Row(
       children: [
         // En escritorio el logo ya está en el menú lateral.
-        if (MediaQuery.sizeOf(context).width < 840) const Destello(),
+        if (MediaQuery.sizeOf(context).width < 840)
+          const IsotipoAether(tamano: 26),
         const Spacer(),
         const IconButton(
           onPressed: null,
@@ -203,24 +204,23 @@ class _Indicador extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    final oscuro = tema.brightness == Brightness.dark;
-    final fondo = oscuro
-        ? const Color(0xFFF9FAFC)
-        : tema.colorScheme.surfaceContainer;
-    const texto = Color(0xFF0D1827);
-    const textoSuave = Color(0xFF5D6878);
+    final fondo = tema.colorScheme.surfaceContainer;
+    final texto = tema.colorScheme.onSurface;
+    final textoSuave = tema.colorScheme.onSurfaceVariant;
 
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: fondo,
-        borderRadius: BorderRadius.circular(14),
-        border: oscuro ? null : Border.all(color: tema.colorScheme.outline),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: tema.colorScheme.secondary.withValues(alpha: 0.6),
+        ),
       ),
       child: Row(
         children: [
           if (icono != null) ...[
-            Icon(icono, color: const Color(0xFF2E9E6B)),
+            Icon(icono, color: tema.colorScheme.secondary),
             const SizedBox(width: 10),
           ],
           Expanded(
@@ -257,18 +257,17 @@ class _ProximosEventos extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    final oscuro = tema.brightness == Brightness.dark;
-    final fondo = oscuro
-        ? const Color(0xFFF9FAFC)
-        : tema.colorScheme.surfaceContainer;
-    const texto = Color(0xFF0D1827);
-    const textoSuave = Color(0xFF5D6878);
+    final fondo = tema.colorScheme.surfaceContainer;
+    final texto = tema.colorScheme.onSurface;
+    final textoSuave = tema.colorScheme.onSurfaceVariant;
 
     return Container(
       decoration: BoxDecoration(
         color: fondo,
         borderRadius: BorderRadius.circular(16),
-        border: oscuro ? null : Border.all(color: tema.colorScheme.outline),
+        border: Border.all(
+          color: tema.colorScheme.secondary.withValues(alpha: 0.6),
+        ),
       ),
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(
@@ -289,7 +288,6 @@ class _ProximosEventos extends StatelessWidget {
               padding: EdgeInsets.all(16),
               child: Text(
                 'Aún no tienes eventos próximos. Aparecerán aquí cuando registres uno o llegue un prospecto.',
-                style: TextStyle(color: textoSuave),
               ),
             ),
           for (final e in eventos)
@@ -303,17 +301,14 @@ class _ProximosEventos extends StatelessWidget {
               ),
               title: Text(
                 '${etiquetaTipoEvento(e.type)} · ${e.clientName}',
-                style: const TextStyle(
-                  color: texto,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: TextStyle(color: texto, fontWeight: FontWeight.w600),
               ),
               subtitle: Text(
                 [
                   formatoFechaEvento(e.date),
                   if (e.guests != null) '${e.guests} invitados',
                 ].join(' · '),
-                style: const TextStyle(color: textoSuave),
+                style: TextStyle(color: textoSuave),
               ),
             ),
         ],
