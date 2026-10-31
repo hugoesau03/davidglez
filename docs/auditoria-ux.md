@@ -45,16 +45,33 @@ cosmético. Cada ronda se verifica con pruebas de widgets y capturas a 390 px.
 | Total del resumen lleva a Cotización; "Ver todos" en el último aviso | Atajos a lo que el cliente quiere ver después | Un paso menos |
 | Mensajes de error con la causa probable ("Revisa tu conexión…") | "No pudimos enviar tu respuesta." no decía qué hacer | Recuperación más fácil |
 
+## Registro de prospectos (A4)
+
+| Cambio | Por qué | Mejora |
+| --- | --- | --- |
+| De 8 campos visibles a 5, agrupados en "Tus datos" y "Tu evento"; invitados, lugar y comentarios plegados | Es la puerta de entrada desde anuncios y WhatsApp: cada campo de más baja la conversión | El botón queda en la primera pantalla del celular |
+| Autocompletado (nombre, teléfono, correo) y "siguiente" en el teclado | Se escribía todo a mano | Menos escritura |
+| Fecha con etiqueta dentro del campo y anunciada como botón | Se veía como una caja vacía con la etiqueta flotando | Se entiende que hay que tocarla |
+| Invitados solo acepta números | Se podían escribir letras | Dato válido desde el inicio |
+| Validación al escribir después del primer intento, "Enviando…" con indicador | No había forma de saber si estaba enviando | Feedback inmediato |
+| Error de envío con causa y aviso de que los datos se conservan; error de carga con Reintentar | "No pudimos enviar tu registro." no decía qué hacer | Recuperación sin miedo a perder lo escrito |
+
 ## Panel
 
 - Pestaña "Más" eliminada; en celular, Inicio trae accesos a las demás
   secciones (pedido del planeador).
 - Tablero: colores fijos sustituidos por los del tema.
 
+## Decisiones pendientes del planeador
+
+- **Aviso de privacidad en el registro (LFPDPPP).** El formulario pide nombre,
+  WhatsApp y correo sin mostrar aviso. Opciones: (a) texto "Al enviar aceptas
+  el aviso de privacidad de {planeador}" con link configurable en Ajustes;
+  (b) casilla obligatoria; (c) un aviso único de Aether para todos.
+
 ## Pendiente de revisar
 
-- Registro de prospectos (`/registro/:tenant`), cotizador del cliente,
-  invitación digital y check-in a 390 px.
+- Cotizador del cliente, invitación digital y check-in a 390 px.
 - Expediente del evento (pantalla más densa del panel).
 - Formularios largos en modales (cita, opción del formulario): evaluar
   pantalla completa en celular.

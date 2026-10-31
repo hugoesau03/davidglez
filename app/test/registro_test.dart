@@ -136,4 +136,23 @@ void main() {
 
     expect(find.textContaining('Esa fecha ya tiene un evento'), findsOneWidget);
   });
+
+  testWidgets('lo opcional va plegado e invitados solo acepta números', (
+    tester,
+  ) async {
+    _pantallaAlta(tester);
+    await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Invitados aproximados (opcional)'), findsNothing);
+    await tester.tap(find.text('Agregar invitados, lugar o comentarios'));
+    await tester.pumpAndSettle();
+
+    final campo = find.widgetWithText(
+      TextFormField,
+      'Invitados aproximados (opcional)',
+    );
+    await tester.enterText(campo, '12a0');
+    expect(find.text('120'), findsOneWidget);
+  });
 }

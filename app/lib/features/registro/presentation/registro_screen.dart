@@ -1,6 +1,7 @@
 import 'package:aether_client/aether_client.dart';
 import 'package:dominio/dominio.dart' as dom;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
@@ -23,15 +24,16 @@ class RegistroScreen extends ConsumerWidget {
           const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (e, _) => Scaffold(
         body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text(
-              e is AetherException
-                  ? e.message
-                  : 'No pudimos abrir el registro. Intenta de nuevo.',
-              textAlign: TextAlign.center,
-            ),
-          ),
+          child: e is AetherException
+              ? Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(e.message, textAlign: TextAlign.center),
+                )
+              : EstadoError(
+                  mensaje: 'No pudimos abrir el registro.',
+                  alReintentar: () =>
+                      ref.invalidate(registroInfoProvider(tenant)),
+                ),
         ),
       ),
       data: (marca) => Theme(
@@ -76,6 +78,12 @@ class _FormularioState extends ConsumerState<_Formulario> {
   bool _fechaOcupada = false;
   bool _enviando = false;
 
+  /// Lo opcional va plegado para que el formulario se vea corto.
+  bool _masDetalles = false;
+
+  /// Después del primer intento, los errores se corrigen al escribir.
+  bool _intentado = false;
+
   @override
   void dispose() {
     for (final c in [
@@ -116,6 +124,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
   }
 
   Future<void> _enviar() async {
+    setState(() => _intentado = true);
     if (!_formKey.currentState!.validate()) return;
     final mensajes = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
@@ -143,7 +152,12 @@ class _FormularioState extends ConsumerState<_Formulario> {
       if (mounted) setState(() => _enviando = false);
     } on Object {
       mensajes.showSnackBar(
-        const SnackBar(content: Text('No pudimos enviar tu registro.')),
+        const SnackBar(
+          content: Text(
+            'No pudimos enviar tu registro. Revisa tu conexión e intenta de '
+            'nuevo; tus datos siguen aquí.',
+          ),
+        ),
       );
       if (mounted) setState(() => _enviando = false);
     }
@@ -155,6 +169,9 @@ class _FormularioState extends ConsumerState<_Formulario> {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
+    final fechaTexto = _fecha == null
+        ? null
+        : dom.formatoFechaEvento(dom.fechaParaServidor(_fecha!));
     return Scaffold(
       appBar: AppBar(title: Text(widget.marca.tenantName)),
       body: Center(
@@ -162,112 +179,182 @@ class _FormularioState extends ConsumerState<_Formulario> {
           constraints: const BoxConstraints(maxWidth: 560),
           child: Form(
             key: _formKey,
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                Text('Cotiza tu evento', style: tema.textTheme.headlineSmall),
-                const SizedBox(height: 4),
-                const Text('Cuéntanos de tu evento y arma tu cotización.'),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _nombre,
-                  textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(labelText: 'Tu nombre'),
-                  validator: _obligatorio,
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _telefono,
-                  keyboardType: TextInputType.phone,
-                  decoration: const InputDecoration(labelText: 'WhatsApp'),
-                  validator: (v) => dom.normalizarTelefono(v) == null
-                      ? 'Escribe tu WhatsApp con 10 dígitos'
-                      : null,
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _correo,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(
-                    labelText: 'Correo (opcional)',
+            autovalidateMode: _intentado
+                ? AutovalidateMode.onUserInteraction
+                : AutovalidateMode.disabled,
+            child: AutofillGroup(
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  Text('Cotiza tu evento', style: tema.textTheme.headlineSmall),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Toma un minuto. Al enviar, armas tu cotización y ves el '
+                    'precio al momento.',
+                    style: tema.textTheme.bodyMedium?.copyWith(
+                      color: tema.colorScheme.onSurfaceVariant,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                DropdownButtonFormField<String>(
-                  initialValue: _tipo,
-                  decoration: const InputDecoration(
-                    labelText: 'Tipo de evento',
+                  const TituloSeccion('Tus datos'),
+                  TextFormField(
+                    controller: _nombre,
+                    textCapitalization: TextCapitalization.words,
+                    textInputAction: TextInputAction.next,
+                    autofillHints: const [AutofillHints.name],
+                    decoration: const InputDecoration(labelText: 'Tu nombre'),
+                    validator: _obligatorio,
                   ),
-                  items: [
-                    for (final t in tiposDeEvento)
-                      DropdownMenuItem(
-                        value: t,
-                        child: Text(etiquetaTipoEvento(t)),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _telefono,
+                    keyboardType: TextInputType.phone,
+                    textInputAction: TextInputAction.next,
+                    autofillHints: const [AutofillHints.telephoneNumber],
+                    decoration: const InputDecoration(
+                      labelText: 'WhatsApp',
+                      hintText: '55 1234 5678',
+                      helperText: 'Por aquí te mandamos tu cotización.',
+                    ),
+                    validator: (v) => dom.normalizarTelefono(v) == null
+                        ? 'Escribe tu WhatsApp con 10 dígitos'
+                        : null,
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _correo,
+                    keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.next,
+                    autofillHints: const [AutofillHints.email],
+                    decoration: const InputDecoration(
+                      labelText: 'Correo (opcional)',
+                    ),
+                  ),
+                  const TituloSeccion('Tu evento'),
+                  DropdownButtonFormField<String>(
+                    initialValue: _tipo,
+                    decoration: const InputDecoration(
+                      labelText: 'Tipo de evento',
+                    ),
+                    items: [
+                      for (final t in tiposDeEvento)
+                        DropdownMenuItem(
+                          value: t,
+                          child: Text(etiquetaTipoEvento(t)),
+                        ),
+                    ],
+                    onChanged: (v) => setState(() => _tipo = v),
+                    validator: (v) => v == null ? 'Elige un tipo' : null,
+                  ),
+                  const SizedBox(height: 16),
+                  FormField<DateTime>(
+                    validator: (_) => _fecha == null ? 'Elige la fecha' : null,
+                    builder: (campo) => Semantics(
+                      button: true,
+                      label: fechaTexto == null
+                          ? 'Fecha tentativa, sin elegir'
+                          : 'Fecha tentativa, $fechaTexto',
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(22),
+                        onTap: () async {
+                          await _elegirFecha();
+                          campo.didChange(_fecha);
+                        },
+                        child: InputDecorator(
+                          isEmpty: _fecha == null,
+                          decoration: InputDecoration(
+                            labelText: 'Fecha tentativa',
+                            errorText: campo.errorText,
+                            suffixIcon: const Icon(Icons.calendar_today),
+                          ),
+                          child: Text(fechaTexto ?? ''),
+                        ),
                       ),
+                    ),
+                  ),
+                  if (_fechaOcupada)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            Icons.info_outline,
+                            size: 18,
+                            color: tema.colorScheme.secondary,
+                          ),
+                          const SizedBox(width: 8),
+                          const Expanded(
+                            child: Text(
+                              'Esa fecha ya tiene un evento. Puedes enviar tu '
+                              'registro de todos modos o elegir otra fecha.',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  const SizedBox(height: 8),
+                  if (!_masDetalles)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: () => setState(() => _masDetalles = true),
+                        icon: const Icon(Icons.add),
+                        label: const Text(
+                          'Agregar invitados, lugar o comentarios',
+                        ),
+                      ),
+                    )
+                  else ...[
+                    const SizedBox(height: 8),
+                    TextFormField(
+                      controller: _invitados,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      textInputAction: TextInputAction.next,
+                      decoration: const InputDecoration(
+                        labelText: 'Invitados aproximados (opcional)',
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _lugar,
+                      textInputAction: TextInputAction.next,
+                      decoration: const InputDecoration(
+                        labelText: 'Lugar, si ya lo tienes (opcional)',
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _comentarios,
+                      minLines: 2,
+                      maxLines: 4,
+                      textCapitalization: TextCapitalization.sentences,
+                      decoration: const InputDecoration(
+                        labelText: 'Comentarios (opcional)',
+                      ),
+                    ),
                   ],
-                  onChanged: (v) => setState(() => _tipo = v),
-                  validator: (v) => v == null ? 'Elige un tipo' : null,
-                ),
-                const SizedBox(height: 16),
-                FormField<DateTime>(
-                  validator: (_) => _fecha == null ? 'Elige la fecha' : null,
-                  builder: (campo) => InkWell(
-                    onTap: _elegirFecha,
-                    child: InputDecorator(
-                      decoration: InputDecoration(
-                        labelText: 'Fecha tentativa',
-                        errorText: campo.errorText,
-                        suffixIcon: const Icon(Icons.calendar_today),
-                      ),
-                      child: Text(
-                        _fecha == null
-                            ? ''
-                            : dom.formatoFechaEvento(
-                                dom.fechaParaServidor(_fecha!),
+                  const SizedBox(height: 24),
+                  FilledButton(
+                    onPressed: _enviando ? null : _enviar,
+                    child: _enviando
+                        ? const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              SizedBox.square(
+                                dimension: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
                               ),
-                      ),
-                    ),
+                              SizedBox(width: 12),
+                              Text('Enviando…'),
+                            ],
+                          )
+                        : const Text('Enviar y cotizar mi evento'),
                   ),
-                ),
-                if (_fechaOcupada)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Text(
-                      'Esa fecha ya tiene un evento. Puedes enviar tu '
-                      'registro de todos modos o elegir otra fecha.',
-                      style: TextStyle(color: tema.colorScheme.tertiary),
-                    ),
-                  ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _invitados,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Invitados aproximados (opcional)',
-                  ),
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _lugar,
-                  decoration: const InputDecoration(
-                    labelText: 'Lugar, si ya lo tienes (opcional)',
-                  ),
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _comentarios,
-                  minLines: 2,
-                  maxLines: 4,
-                  decoration: const InputDecoration(
-                    labelText: 'Comentarios (opcional)',
-                  ),
-                ),
-                const SizedBox(height: 24),
-                FilledButton(
-                  onPressed: _enviando ? null : _enviar,
-                  child: const Text('Enviar y cotizar mi evento'),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
