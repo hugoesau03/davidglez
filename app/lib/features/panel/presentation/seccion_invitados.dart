@@ -139,39 +139,36 @@ class SeccionInvitados extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final invitados = ref.watch(invitadosProvider(eventoId));
-    final tema = Theme.of(context);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ListTile(
-              title: Text('Invitados', style: tema.textTheme.titleMedium),
-              trailing: Wrap(
-                children: [
-                  TextButton.icon(
-                    onPressed: () => _recordar(context, ref),
-                    icon: const Icon(Icons.notifications_none),
-                    label: const Text('Recordar'),
-                  ),
-                  IconButton(
-                    tooltip: 'Exportar invitados',
-                    onPressed: () => _exportar(context, ref),
-                    icon: const Icon(Icons.file_download_outlined),
-                  ),
-                  TextButton.icon(
-                    onPressed: () => _enviar(context, ref),
-                    icon: const Icon(Icons.send),
-                    label: const Text('Enviar invitaciones'),
-                  ),
-                  TextButton.icon(
-                    onPressed: () => _agregar(context, ref),
-                    icon: const Icon(Icons.add),
-                    label: const Text('Agregar'),
-                  ),
-                ],
+            EncabezadoTarjeta(
+              'Invitados',
+              accion: TextButton.icon(
+                onPressed: () => _agregar(context, ref),
+                icon: const Icon(Icons.add),
+                label: const Text('Agregar'),
               ),
+              secundarias: [
+                TextButton.icon(
+                  onPressed: () => _enviar(context, ref),
+                  icon: const Icon(Icons.send),
+                  label: const Text('Enviar invitaciones'),
+                ),
+                TextButton.icon(
+                  onPressed: () => _recordar(context, ref),
+                  icon: const Icon(Icons.notifications_none),
+                  label: const Text('Recordar'),
+                ),
+                TextButton.icon(
+                  onPressed: () => _exportar(context, ref),
+                  icon: const Icon(Icons.file_download_outlined),
+                  label: const Text('Exportar'),
+                ),
+              ],
             ),
             invitados.when(
               loading: () => const Padding(

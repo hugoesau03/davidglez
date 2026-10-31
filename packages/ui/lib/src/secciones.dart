@@ -174,3 +174,45 @@ class EstadoError extends StatelessWidget {
     );
   }
 }
+
+/// Encabezado de una tarjeta con acciones: el título y la acción principal
+/// en una línea, y las secundarias debajo, acomodándose al ancho. Así el
+/// título nunca se aplasta en celular.
+class EncabezadoTarjeta extends StatelessWidget {
+  const EncabezadoTarjeta(
+    this.titulo, {
+    super.key,
+    this.accion,
+    this.secundarias = const [],
+  });
+
+  final String titulo;
+  final Widget? accion;
+  final List<Widget> secundarias;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 8, 8, 4),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  titulo,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+            ),
+            ?accion,
+          ],
+        ),
+        if (secundarias.isNotEmpty)
+          Wrap(spacing: 4, runSpacing: 4, children: secundarias),
+      ],
+    ),
+  );
+}

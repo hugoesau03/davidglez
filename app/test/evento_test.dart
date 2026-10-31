@@ -111,6 +111,11 @@ void main() {
 
     await tester.tap(find.text('Mover a Cotizado'));
     await tester.pumpAndSettle();
+    // Pide confirmar antes de cambiar la etapa.
+    expect(find.text('¿Mover a Cotizado?'), findsOneWidget);
+    expect(pedido, isNull);
+    await tester.tap(find.widgetWithText(FilledButton, 'Mover'));
+    await tester.pumpAndSettle();
 
     expect(pedido, EstadoEvento.cotizado);
   });
@@ -150,5 +155,29 @@ void main() {
 
     expect(find.textContaining('Mover a'), findsNothing);
     expect(find.text('Marcar como Perdido'), findsNothing);
+  });
+
+  testWidgets('confirmar avisa que se aparta el inventario', (tester) async {
+    await tester.pumpWidget(_app(evento(EstadoEvento.cotizado)));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Mover a Confirmado'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('inventario'), findsOneWidget);
+  });
+
+  testWidgets('los accesos rápidos llevan a cada sección', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_app(evento(EstadoEvento.confirmado)));
+    await tester.pumpAndSettle();
+
+    final chip = find.widgetWithText(ActionChip, 'Historial');
+    await tester.ensureVisible(chip);
+    await tester.pumpAndSettle();
+    await tester.tap(chip);
+    await tester.pumpAndSettle();
+    expect(find.text('Aún no hay movimientos.').hitTestable(), findsOneWidget);
   });
 }

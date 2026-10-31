@@ -120,7 +120,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip('Nueva versión con ajustes'));
+      await tester.tap(find.text('Ajustar'));
       await tester.pumpAndSettle();
       expect(
         tester

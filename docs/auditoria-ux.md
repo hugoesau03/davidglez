@@ -66,6 +66,18 @@ cosmético. Cada ronda se verifica con pruebas de widgets y capturas a 390 px.
 | Barra del total: borde fino, IVA solo si aplica, diferencia contra la cotización en su propia línea | Sombra pesada y "IVA: $0.00" sin sentido | Menos ruido, lo importante resalta |
 | "Ver detalle" con área de 44 px; Reintentar como botón | El botón medía 32 px de alto | Cumple el área táctil mínima |
 
+## Expediente del evento (P6)
+
+| Cambio | Por qué | Mejora |
+| --- | --- | --- |
+| Nuevo `EncabezadoTarjeta`: título y acción principal arriba, secundarias debajo | En Invitados el título se aplastaba letra por letra ("In/v/i/ta/d/o/s") por 4 botones en la misma fila | Legible a 390 px; escala si una sección suma acciones |
+| Cotización: "Ajustar" con texto en lugar de un ícono suelto antes del título | El ícono sin etiqueta no decía qué hacía | Acción descubrible |
+| "Mover a {etapa}" pide confirmación; al confirmar avisa que se aparta el inventario | Un toque cambiaba la etapa y reservaba inventario sin aviso | Previene cambios accidentales con efectos |
+| "Marcar como Perdido" en rojo, con ejemplo y aviso de que se puede reabrir | Acción destructiva con estilo de acción normal | Señal visual correcta y menos miedo a usarla |
+| Datos en dos columnas; "Sin definir" en gris | 7 filas de etiqueta + valor ocupaban media pantalla | La mitad de alto; lo que falta se distingue |
+| Accesos rápidos (chips) a cada sección | 12 tarjetas, ~2,000 px de desplazamiento | Se llega a Invitados o Pagos en un toque |
+| Alineado arriba | Con poco contenido quedaba centrado con un hueco arriba | Consistente con el resto de pantallas |
+
 ## Panel
 
 - Pestaña "Más" eliminada; en celular, Inicio trae accesos a las demás
@@ -82,7 +94,6 @@ cosmético. Cada ronda se verifica con pruebas de widgets y capturas a 390 px.
 ## Pendiente de revisar
 
 - Invitación digital y check-in a 390 px.
-- Expediente del evento (pantalla más densa del panel).
 - Formularios largos en modales (cita, opción del formulario): evaluar
   pantalla completa en celular.
 - Modo oscuro de cada pantalla (el tema ya pasa AA; falta verlo pantalla por

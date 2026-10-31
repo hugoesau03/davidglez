@@ -2,6 +2,7 @@ import 'package:aether_client/aether_client.dart';
 import 'package:dominio/dominio.dart' as dom;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ui/ui.dart';
 
 import '../../../shared/compartir_pdf.dart';
 import '../data/panel_providers.dart';
@@ -42,18 +43,16 @@ class SeccionCotizaciones extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final cotizaciones = ref.watch(cotizacionesProvider(eventoId));
     final gestion = ref.read(gestionCotizacionesProvider);
-    final tema = Theme.of(context);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ListTile(
-              title: Text('Cotización', style: tema.textTheme.titleMedium),
-              leading: (datoSiCargo(cotizaciones)?.isNotEmpty ?? false)
-                  ? IconButton(
-                      tooltip: 'Nueva versión con ajustes',
+            EncabezadoTarjeta(
+              'Cotización',
+              accion: (datoSiCargo(cotizaciones)?.isNotEmpty ?? false)
+                  ? TextButton.icon(
                       onPressed: () async {
                         final ajustes = await showDialog<List<AjusteManual>>(
                           context: context,
@@ -68,20 +67,22 @@ class SeccionCotizaciones extends ConsumerWidget {
                         );
                       },
                       icon: const Icon(Icons.edit_note),
+                      label: const Text('Ajustar'),
                     )
                   : null,
-              trailing: (datoSiCargo(cotizaciones)?.length ?? 0) >= 2
-                  ? TextButton.icon(
-                      onPressed: () => showDialog<void>(
-                        context: context,
-                        builder: (_) => DialogoComparar(
-                          versiones: datoSiCargo(cotizaciones)!,
-                        ),
+              secundarias: [
+                if ((datoSiCargo(cotizaciones)?.length ?? 0) >= 2)
+                  TextButton.icon(
+                    onPressed: () => showDialog<void>(
+                      context: context,
+                      builder: (_) => DialogoComparar(
+                        versiones: datoSiCargo(cotizaciones)!,
                       ),
-                      icon: const Icon(Icons.compare_arrows),
-                      label: const Text('Comparar'),
-                    )
-                  : null,
+                    ),
+                    icon: const Icon(Icons.compare_arrows),
+                    label: const Text('Comparar versiones'),
+                  ),
+              ],
             ),
             cotizaciones.when(
               loading: () => const Padding(
