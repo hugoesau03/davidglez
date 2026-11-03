@@ -63,9 +63,7 @@ export function Marco({
       <footer className="border-t border-acento/40 bg-negro text-zinc-300">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-2">
           <div>
-            <p className="font-titulo text-4xl text-white">
-              {datos.tenantName}
-            </p>
+            <p className="font-titulo text-xl text-white">{datos.tenantName}</p>
             {contenido.address ? (
               <p className="mt-2 text-sm">{contenido.address}</p>
             ) : null}

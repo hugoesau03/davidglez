@@ -81,7 +81,7 @@ function Titulo({
         {antes}
       </p>
       <h2
-        className={`mt-1 font-titulo text-5xl leading-tight sm:text-6xl ${oscuro ? "text-white" : ""}`}
+        className={`mt-2 wrap-break-word font-titulo text-2xl leading-snug sm:text-4xl ${oscuro ? "text-white" : ""}`}
       >
         {texto}
       </h2>
@@ -211,7 +211,7 @@ export default async function Inicio({
               {contenido.eventTypes.map(nombreTipoEvento).join(" · ")}
             </p>
           ) : null}
-          <h1 className="mt-4 font-titulo text-6xl leading-[1.05] [animation-delay:150ms] motion-safe:animate-entrar sm:text-8xl">
+          <h1 className="mt-4 wrap-break-word font-titulo text-4xl leading-[1.2] [animation-delay:150ms] motion-safe:animate-entrar sm:text-5xl lg:text-6xl">
             {contenido.headline ?? "El evento que imaginas, con precio claro"}
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-zinc-200 [animation-delay:300ms] motion-safe:animate-entrar sm:text-xl">
@@ -276,7 +276,7 @@ export default async function Inicio({
                 <span className="mx-auto flex size-14 items-center justify-center rounded-full border border-acento text-xl font-extrabold text-acento-texto">
                   {i + 1}
                 </span>
-                <h3 className="mt-4 font-titulo text-4xl">{p.titulo}</h3>
+                <h3 className="mt-4 font-titulo text-xl">{p.titulo}</h3>
                 <p className="mx-auto mt-2 max-w-xs leading-relaxed text-zinc-600">
                   {p.texto}
                 </p>
@@ -310,7 +310,7 @@ export default async function Inicio({
                       className="aspect-[4/3]"
                     />
                     <div className="flex flex-1 flex-col p-6">
-                      <h3 className="font-titulo text-4xl">{c.name}</h3>
+                      <h3 className="font-titulo text-xl">{c.name}</h3>
                       <p className="mt-1 flex-1 text-sm leading-relaxed text-zinc-600">
                         {c.examples.join(" · ")}
                       </p>
@@ -379,7 +379,7 @@ export default async function Inicio({
         </div>
         <div className="absolute inset-0 bg-black/55" />
         <Aparece className="relative mx-auto max-w-3xl px-4 py-24 text-center sm:py-32">
-          <p className="font-titulo text-5xl leading-tight sm:text-7xl">
+          <p className="font-titulo text-2xl leading-snug sm:text-4xl">
             Cada detalle de tu evento, a tu manera
           </p>
           <a
@@ -466,7 +466,7 @@ export default async function Inicio({
         <Aparece
           className={`${tarjeta} relative mx-auto max-w-2xl p-6 shadow-2xl sm:p-10`}
         >
-          <h2 className="text-center font-titulo text-5xl sm:text-6xl">
+          <h2 className="text-center font-titulo text-2xl sm:text-4xl">
             Cotiza tu evento
           </h2>
           <p className="mb-8 mt-2 text-center text-zinc-600">

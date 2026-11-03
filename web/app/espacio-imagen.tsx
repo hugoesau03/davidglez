@@ -57,7 +57,7 @@ export function EspacioImagen({
             {icono ?? <IconoDestello className="size-9" />}
           </span>
           {etiqueta ? (
-            <span className="px-3 font-titulo text-3xl text-white">
+            <span className="px-3 font-titulo text-lg text-white sm:text-xl">
               {etiqueta}
             </span>
           ) : null}

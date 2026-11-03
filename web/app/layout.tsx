@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Rochester } from "next/font/google";
+import { Petit_Formal_Script, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
 const fuente = Plus_Jakarta_Sans({
@@ -7,7 +7,7 @@ const fuente = Plus_Jakarta_Sans({
   subsets: ["latin"],
 });
 
-const cursiva = Rochester({
+const cursiva = Petit_Formal_Script({
   variable: "--font-cursiva",
   weight: "400",
   subsets: ["latin"],

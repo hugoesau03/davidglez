@@ -59,7 +59,7 @@ export default async function Servicio({ params }: Props) {
           >
             <IconoAtras className="size-4" /> Todos los servicios
           </Link>
-          <h1 className="mt-3 font-titulo text-6xl sm:text-8xl motion-safe:animate-entrar">
+          <h1 className="mt-3 wrap-break-word font-titulo text-4xl leading-[1.2] sm:text-5xl motion-safe:animate-entrar">
             {categoria.name}
           </h1>
           <p className="mt-3 text-lg text-zinc-300">

@@ -29,7 +29,7 @@ export function Encabezado({
         <Link
           href="/"
           onClick={cerrar}
-          className="flex min-h-12 min-w-0 items-center font-titulo text-3xl text-white"
+          className="flex min-h-12 min-w-0 items-center font-titulo text-lg text-white sm:text-xl"
         >
           {logoUrl ? (
             <Image
