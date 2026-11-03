@@ -119,6 +119,7 @@ registro:
   - marca:
   - categorias:
   - fechaOcupada:
+  - fechasOcupadas:
   - sitio:
   - enviarLinkDelPortal:
   - registrar:

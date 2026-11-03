@@ -13,6 +13,8 @@
 import 'package:aether_client/src/protocol/protocol.dart' as _i4vlbx5d;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import '../tenants/faq_item.dart' as _i8o8iiln;
+import '../tenants/foto_galeria.dart' as _i6jj8ol8;
+import '../tenants/resena_sitio.dart' as _iglsl1lg;
 
 /// Un planeador de eventos (tenant). Ver CLAUDE.md secciones 1 y 11.
 abstract class Tenant
@@ -42,12 +44,18 @@ abstract class Tenant
     this.siteEventsDone,
     this.siteRating,
     this.siteFaq,
+    this.siteAbout,
+    this.siteHeroImageUrl,
+    this.siteReviews,
+    this.siteGallery,
+    int? siteMaxEventsPerDay,
     this.privacyNoticeUrl,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) : plan = plan ?? 'fundador',
        ivaIncluido = ivaIncluido ?? false,
        quoteValidityDays = quoteValidityDays ?? 15,
+       siteMaxEventsPerDay = siteMaxEventsPerDay ?? 1,
        createdAt = createdAt ?? DateTime.now(),
        updatedAt = updatedAt ?? DateTime.now();
 
@@ -76,6 +84,11 @@ abstract class Tenant
     int? siteEventsDone,
     double? siteRating,
     List<_i8o8iiln.FaqItem>? siteFaq,
+    String? siteAbout,
+    String? siteHeroImageUrl,
+    List<_iglsl1lg.ResenaSitio>? siteReviews,
+    List<_i6jj8ol8.FotoGaleria>? siteGallery,
+    int? siteMaxEventsPerDay,
     String? privacyNoticeUrl,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -127,6 +140,19 @@ abstract class Tenant
           : _i4vlbx5d.Protocol().deserialize<List<_i8o8iiln.FaqItem>>(
               jsonSerialization['siteFaq'],
             ),
+      siteAbout: jsonSerialization['siteAbout'] as String?,
+      siteHeroImageUrl: jsonSerialization['siteHeroImageUrl'] as String?,
+      siteReviews: jsonSerialization['siteReviews'] == null
+          ? null
+          : _i4vlbx5d.Protocol().deserialize<List<_iglsl1lg.ResenaSitio>>(
+              jsonSerialization['siteReviews'],
+            ),
+      siteGallery: jsonSerialization['siteGallery'] == null
+          ? null
+          : _i4vlbx5d.Protocol().deserialize<List<_i6jj8ol8.FotoGaleria>>(
+              jsonSerialization['siteGallery'],
+            ),
+      siteMaxEventsPerDay: jsonSerialization['siteMaxEventsPerDay'] as int?,
       privacyNoticeUrl: jsonSerialization['privacyNoticeUrl'] as String?,
       createdAt: jsonSerialization['createdAt'] == null
           ? null
@@ -199,6 +225,18 @@ abstract class Tenant
 
   List<_i8o8iiln.FaqItem>? siteFaq;
 
+  /// Pagina web: texto de presentacion, portada, resenas y galeria.
+  String? siteAbout;
+
+  String? siteHeroImageUrl;
+
+  List<_iglsl1lg.ResenaSitio>? siteReviews;
+
+  List<_i6jj8ol8.FotoGaleria>? siteGallery;
+
+  /// Eventos que acepta por dia antes de marcar la fecha como ocupada.
+  int siteMaxEventsPerDay;
+
   /// Link al aviso de privacidad del planeador (LFPDPPP).
   String? privacyNoticeUrl;
 
@@ -234,6 +272,11 @@ abstract class Tenant
     int? siteEventsDone,
     double? siteRating,
     List<_i8o8iiln.FaqItem>? siteFaq,
+    String? siteAbout,
+    String? siteHeroImageUrl,
+    List<_iglsl1lg.ResenaSitio>? siteReviews,
+    List<_i6jj8ol8.FotoGaleria>? siteGallery,
+    int? siteMaxEventsPerDay,
     String? privacyNoticeUrl,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -268,6 +311,13 @@ abstract class Tenant
       if (siteRating != null) 'siteRating': siteRating,
       if (siteFaq != null)
         'siteFaq': siteFaq?.toJson(valueToJson: (v) => v.toJson()),
+      if (siteAbout != null) 'siteAbout': siteAbout,
+      if (siteHeroImageUrl != null) 'siteHeroImageUrl': siteHeroImageUrl,
+      if (siteReviews != null)
+        'siteReviews': siteReviews?.toJson(valueToJson: (v) => v.toJson()),
+      if (siteGallery != null)
+        'siteGallery': siteGallery?.toJson(valueToJson: (v) => v.toJson()),
+      'siteMaxEventsPerDay': siteMaxEventsPerDay,
       if (privacyNoticeUrl != null) 'privacyNoticeUrl': privacyNoticeUrl,
       'createdAt': createdAt.toJson(),
       'updatedAt': updatedAt.toJson(),
@@ -304,6 +354,17 @@ abstract class Tenant
       if (siteRating != null) 'siteRating': siteRating,
       if (siteFaq != null)
         'siteFaq': siteFaq?.toJson(valueToJson: (v) => v.toJsonForProtocol()),
+      if (siteAbout != null) 'siteAbout': siteAbout,
+      if (siteHeroImageUrl != null) 'siteHeroImageUrl': siteHeroImageUrl,
+      if (siteReviews != null)
+        'siteReviews': siteReviews?.toJson(
+          valueToJson: (v) => v.toJsonForProtocol(),
+        ),
+      if (siteGallery != null)
+        'siteGallery': siteGallery?.toJson(
+          valueToJson: (v) => v.toJsonForProtocol(),
+        ),
+      'siteMaxEventsPerDay': siteMaxEventsPerDay,
       if (privacyNoticeUrl != null) 'privacyNoticeUrl': privacyNoticeUrl,
       'createdAt': createdAt.toJson(),
       'updatedAt': updatedAt.toJson(),
@@ -344,6 +405,11 @@ class _TenantImpl extends Tenant {
     int? siteEventsDone,
     double? siteRating,
     List<_i8o8iiln.FaqItem>? siteFaq,
+    String? siteAbout,
+    String? siteHeroImageUrl,
+    List<_iglsl1lg.ResenaSitio>? siteReviews,
+    List<_i6jj8ol8.FotoGaleria>? siteGallery,
+    int? siteMaxEventsPerDay,
     String? privacyNoticeUrl,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -372,6 +438,11 @@ class _TenantImpl extends Tenant {
          siteEventsDone: siteEventsDone,
          siteRating: siteRating,
          siteFaq: siteFaq,
+         siteAbout: siteAbout,
+         siteHeroImageUrl: siteHeroImageUrl,
+         siteReviews: siteReviews,
+         siteGallery: siteGallery,
+         siteMaxEventsPerDay: siteMaxEventsPerDay,
          privacyNoticeUrl: privacyNoticeUrl,
          createdAt: createdAt,
          updatedAt: updatedAt,
@@ -406,6 +477,11 @@ class _TenantImpl extends Tenant {
     Object? siteEventsDone = _Undefined,
     Object? siteRating = _Undefined,
     Object? siteFaq = _Undefined,
+    Object? siteAbout = _Undefined,
+    Object? siteHeroImageUrl = _Undefined,
+    Object? siteReviews = _Undefined,
+    Object? siteGallery = _Undefined,
+    int? siteMaxEventsPerDay,
     Object? privacyNoticeUrl = _Undefined,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -451,6 +527,17 @@ class _TenantImpl extends Tenant {
       siteFaq: siteFaq is List<_i8o8iiln.FaqItem>?
           ? siteFaq
           : this.siteFaq?.map((e0) => e0.copyWith()).toList(),
+      siteAbout: siteAbout is String? ? siteAbout : this.siteAbout,
+      siteHeroImageUrl: siteHeroImageUrl is String?
+          ? siteHeroImageUrl
+          : this.siteHeroImageUrl,
+      siteReviews: siteReviews is List<_iglsl1lg.ResenaSitio>?
+          ? siteReviews
+          : this.siteReviews?.map((e0) => e0.copyWith()).toList(),
+      siteGallery: siteGallery is List<_i6jj8ol8.FotoGaleria>?
+          ? siteGallery
+          : this.siteGallery?.map((e0) => e0.copyWith()).toList(),
+      siteMaxEventsPerDay: siteMaxEventsPerDay ?? this.siteMaxEventsPerDay,
       privacyNoticeUrl: privacyNoticeUrl is String?
           ? privacyNoticeUrl
           : this.privacyNoticeUrl,

@@ -1,0 +1,8 @@
+### Foto de un evento realizado en la pagina web del planeador (W5).
+class: FotoGaleria
+
+fields:
+  url: String
+  ### Tipo de evento para filtrar la galeria (p. ej. "Boda").
+  eventLabel: String?
+  caption: String?

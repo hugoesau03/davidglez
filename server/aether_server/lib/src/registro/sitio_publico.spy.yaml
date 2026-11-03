@@ -14,3 +14,9 @@ fields:
   eventsDone: int?
   rating: double?
   faq: List<FaqItem>
+  about: String?
+  heroImageUrl: String?
+  reviews: List<ResenaSitio>
+  gallery: List<FotoGaleria>
+  ### Tipos de evento que organiza, segun sus formularios.
+  eventTypes: List<String>

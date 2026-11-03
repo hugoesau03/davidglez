@@ -1,0 +1,9 @@
+### Opcion de cotizacion tal como la ve un visitante (W2). Nunca lleva costo.
+class: OpcionPublica
+
+fields:
+  name: String
+  photoUrl: String?
+  ### Precio de referencia antes de IVA, en centavos.
+  price: int
+  unit: UnidadCobro

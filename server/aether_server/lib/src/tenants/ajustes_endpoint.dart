@@ -26,6 +26,11 @@ AjustesTenant ajustesDe(Tenant t) => AjustesTenant(
   siteRating: t.siteRating,
   siteFaq: t.siteFaq ?? const [],
   privacyNoticeUrl: t.privacyNoticeUrl,
+  siteAbout: t.siteAbout,
+  siteHeroImageUrl: t.siteHeroImageUrl,
+  siteReviews: t.siteReviews ?? const [],
+  siteGallery: t.siteGallery ?? const [],
+  siteMaxEventsPerDay: t.siteMaxEventsPerDay,
 );
 
 /// Mensaje de error si los ajustes no son válidos; nulo si lo son.
@@ -54,6 +59,22 @@ String? validarAjustes(AjustesTenant a) {
   final aviso = a.privacyNoticeUrl?.trim() ?? '';
   if (aviso.isNotEmpty && !_esLinkWeb(aviso)) {
     return 'El aviso de privacidad debe ser un link que empiece con https://.';
+  }
+  final portada = a.siteHeroImageUrl?.trim() ?? '';
+  if (portada.isNotEmpty && !_esLinkWeb(portada)) {
+    return 'La foto de portada debe ser un link que empiece con https://.';
+  }
+  final galeria = a.siteGallery ?? const <FotoGaleria>[];
+  if (galeria.length > 60) return 'La galería admite hasta 60 fotos.';
+  if (galeria.any((f) => !_esLinkWeb(f.url.trim()))) {
+    return 'Cada foto de la galería debe ser un link que empiece con https://.';
+  }
+  final resenas = a.siteReviews ?? const <ResenaSitio>[];
+  if (resenas.any((r) => r.author.trim().isEmpty || r.text.trim().isEmpty)) {
+    return 'Cada reseña necesita nombre y comentario.';
+  }
+  if (a.siteMaxEventsPerDay < 1 || a.siteMaxEventsPerDay > 50) {
+    return 'Los eventos por día deben ser de 1 a 50.';
   }
   return null;
 }
@@ -115,6 +136,25 @@ class AjustesEndpoint extends Endpoint {
               FaqItem(question: f.question.trim(), answer: f.answer.trim()),
           ],
           privacyNoticeUrl: _limpio(a.privacyNoticeUrl),
+          siteAbout: _limpio(a.siteAbout),
+          siteHeroImageUrl: _limpio(a.siteHeroImageUrl),
+          siteReviews: [
+            for (final r in a.siteReviews ?? const <ResenaSitio>[])
+              ResenaSitio(
+                author: r.author.trim(),
+                text: r.text.trim(),
+                eventLabel: _limpio(r.eventLabel),
+              ),
+          ],
+          siteGallery: [
+            for (final f in a.siteGallery ?? const <FotoGaleria>[])
+              FotoGaleria(
+                url: f.url.trim(),
+                eventLabel: _limpio(f.eventLabel),
+                caption: _limpio(f.caption),
+              ),
+          ],
+          siteMaxEventsPerDay: a.siteMaxEventsPerDay,
           updatedAt: DateTime.now().toUtc(),
         ),
         transaction: tx,

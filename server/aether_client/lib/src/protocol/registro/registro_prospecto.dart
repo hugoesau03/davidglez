@@ -10,6 +10,7 @@
 // ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:aether_client/src/protocol/protocol.dart' as _i4vlbx5d;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 
 /// Lo que escribe un prospecto en el link de registro (A4 / W4).
@@ -24,6 +25,8 @@ abstract class RegistroProspecto
     this.guests,
     this.place,
     this.comments,
+    this.categories,
+    this.source,
   });
 
   factory RegistroProspecto({
@@ -35,6 +38,8 @@ abstract class RegistroProspecto
     int? guests,
     String? place,
     String? comments,
+    List<String>? categories,
+    String? source,
   }) = _RegistroProspectoImpl;
 
   factory RegistroProspecto.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -47,6 +52,12 @@ abstract class RegistroProspecto
       guests: jsonSerialization['guests'] as int?,
       place: jsonSerialization['place'] as String?,
       comments: jsonSerialization['comments'] as String?,
+      categories: jsonSerialization['categories'] == null
+          ? null
+          : _i4vlbx5d.Protocol().deserialize<List<String>>(
+              jsonSerialization['categories'],
+            ),
+      source: jsonSerialization['source'] as String?,
     );
   }
 
@@ -67,6 +78,12 @@ abstract class RegistroProspecto
 
   String? comments;
 
+  /// Categorias que quiere cotizar (nombres).
+  List<String>? categories;
+
+  /// Canal que lo trajo (utm_source).
+  String? source;
+
   /// Returns a shallow copy of this [RegistroProspecto]
   /// with some or all fields replaced by the given arguments.
   @_isc.useResult
@@ -79,6 +96,8 @@ abstract class RegistroProspecto
     int? guests,
     String? place,
     String? comments,
+    List<String>? categories,
+    String? source,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -92,6 +111,8 @@ abstract class RegistroProspecto
       if (guests != null) 'guests': guests,
       if (place != null) 'place': place,
       if (comments != null) 'comments': comments,
+      if (categories != null) 'categories': categories?.toJson(),
+      if (source != null) 'source': source,
     };
   }
 
@@ -107,6 +128,8 @@ abstract class RegistroProspecto
       if (guests != null) 'guests': guests,
       if (place != null) 'place': place,
       if (comments != null) 'comments': comments,
+      if (categories != null) 'categories': categories?.toJson(),
+      if (source != null) 'source': source,
     };
   }
 
@@ -128,6 +151,8 @@ class _RegistroProspectoImpl extends RegistroProspecto {
     int? guests,
     String? place,
     String? comments,
+    List<String>? categories,
+    String? source,
   }) : super._(
          name: name,
          phone: phone,
@@ -137,6 +162,8 @@ class _RegistroProspectoImpl extends RegistroProspecto {
          guests: guests,
          place: place,
          comments: comments,
+         categories: categories,
+         source: source,
        );
 
   /// Returns a shallow copy of this [RegistroProspecto]
@@ -152,6 +179,8 @@ class _RegistroProspectoImpl extends RegistroProspecto {
     Object? guests = _Undefined,
     Object? place = _Undefined,
     Object? comments = _Undefined,
+    Object? categories = _Undefined,
+    Object? source = _Undefined,
   }) {
     return RegistroProspecto(
       name: name ?? this.name,
@@ -162,6 +191,10 @@ class _RegistroProspectoImpl extends RegistroProspecto {
       guests: guests is int? ? guests : this.guests,
       place: place is String? ? place : this.place,
       comments: comments is String? ? comments : this.comments,
+      categories: categories is List<String>?
+          ? categories
+          : this.categories?.map((e0) => e0).toList(),
+      source: source is String? ? source : this.source,
     );
   }
 }

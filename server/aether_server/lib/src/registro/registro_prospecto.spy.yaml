@@ -11,3 +11,7 @@ fields:
   guests: int?
   place: String?
   comments: String?
+  ### Categorias que quiere cotizar (nombres).
+  categories: List<String>?
+  ### Canal que lo trajo (utm_source).
+  source: String?

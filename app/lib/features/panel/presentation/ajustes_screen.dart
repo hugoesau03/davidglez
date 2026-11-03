@@ -31,6 +31,43 @@ List<String> lineas(String texto) => [
   return (faq: faq, error: null);
 }
 
+/// Reseñas escritas como `Nombre | Comentario | Tipo de evento` (el tipo es
+/// opcional).
+({List<ResenaSitio> resenas, String? error}) leerResenas(String texto) {
+  final resenas = <ResenaSitio>[];
+  for (final l in lineas(texto)) {
+    final p = l.split('|').map((x) => x.trim()).toList();
+    if (p.length < 2 || p[0].isEmpty || p[1].isEmpty) {
+      return (
+        resenas: resenas,
+        error: 'Usa el formato: Nombre | Comentario ("$l").',
+      );
+    }
+    resenas.add(
+      ResenaSitio(
+        author: p[0],
+        text: p[1],
+        eventLabel: p.length > 2 && p[2].isNotEmpty ? p[2] : null,
+      ),
+    );
+  }
+  return (resenas: resenas, error: null);
+}
+
+/// Galería escrita como `Link de la foto | Tipo de evento | Descripción` (lo
+/// último es opcional).
+List<FotoGaleria> leerGaleria(String texto) => [
+  for (final l in lineas(texto))
+    () {
+      final p = l.split('|').map((x) => x.trim()).toList();
+      return FotoGaleria(
+        url: p[0],
+        eventLabel: p.length > 1 && p[1].isNotEmpty ? p[1] : null,
+        caption: p.length > 2 && p[2].isNotEmpty ? p[2] : null,
+      );
+    }(),
+];
+
 /// Precios y pagos (P24), plantillas (P23) y contenido de la página web (P21).
 class AjustesScreen extends ConsumerWidget {
   const AjustesScreen({super.key});
@@ -100,6 +137,33 @@ class _FormularioAjustesState extends ConsumerState<FormularioAjustes> {
   late final _calificacion = TextEditingController(
     text: widget.ajustes.siteRating?.toString() ?? '',
   );
+  late final _sobre = TextEditingController(text: widget.ajustes.siteAbout);
+  late final _portada = TextEditingController(
+    text: widget.ajustes.siteHeroImageUrl,
+  );
+  late final _resenas = TextEditingController(
+    text: (widget.ajustes.siteReviews ?? const <ResenaSitio>[])
+        .map(
+          (r) =>
+              '${r.author} | ${r.text}'
+              '${r.eventLabel == null ? '' : ' | ${r.eventLabel}'}',
+        )
+        .join('\n'),
+  );
+  late final _galeria = TextEditingController(
+    text: (widget.ajustes.siteGallery ?? const <FotoGaleria>[])
+        .map(
+          (f) => [
+            f.url,
+            if (f.eventLabel != null || f.caption != null) f.eventLabel ?? '',
+            ?f.caption,
+          ].join(' | '),
+        )
+        .join('\n'),
+  );
+  late final _porDia = TextEditingController(
+    text: '${widget.ajustes.siteMaxEventsPerDay}',
+  );
   late final _aviso = TextEditingController(
     text: widget.ajustes.privacyNoticeUrl,
   );
@@ -130,6 +194,11 @@ class _FormularioAjustesState extends ConsumerState<FormularioAjustes> {
       _calificacion,
       _faq,
       _aviso,
+      _sobre,
+      _portada,
+      _resenas,
+      _galeria,
+      _porDia,
     ]) {
       c.dispose();
     }
@@ -146,6 +215,8 @@ class _FormularioAjustesState extends ConsumerState<FormularioAjustes> {
         if (p.isNotEmpty) int.tryParse(p) ?? -1,
     ];
     final faq = leerFaq(_faq.text);
+    final resenas = leerResenas(_resenas.text);
+    final porDia = int.tryParse(_porDia.text.trim());
     final vigencia = int.tryParse(_vigencia.text.trim());
     final calificacion = _calificacion.text.trim().isEmpty
         ? null
@@ -159,6 +230,8 @@ class _FormularioAjustesState extends ConsumerState<FormularioAjustes> {
       error = 'El plan de pagos base debe sumar 100 % (ej. 30 / 35 / 35).';
     }
     error ??= faq.error;
+    error ??= resenas.error;
+    if (porDia == null) error = 'Los eventos por día deben ser un número.';
     if (_calificacion.text.trim().isNotEmpty && calificacion == null) {
       error = 'La calificación no es un número.';
     }
@@ -190,6 +263,11 @@ class _FormularioAjustesState extends ConsumerState<FormularioAjustes> {
           siteRating: calificacion,
           siteFaq: faq.faq,
           privacyNoticeUrl: _texto(_aviso),
+          siteAbout: _texto(_sobre),
+          siteHeroImageUrl: _texto(_portada),
+          siteReviews: resenas.resenas,
+          siteGallery: leerGaleria(_galeria.text),
+          siteMaxEventsPerDay: porDia!,
         ),
       );
       mensajes.showSnackBar(const SnackBar(content: Text('Ajustes guardados')));
@@ -256,6 +334,12 @@ class _FormularioAjustesState extends ConsumerState<FormularioAjustes> {
             _titulo2('Página web'),
             _campo(_titulo, 'Frase principal'),
             _campo(_subtitulo, 'Subtítulo', lineas: 2),
+            _campo(_sobre, 'Sobre nosotros', lineas: 3),
+            _campo(
+              _portada,
+              'Link de la foto de portada (https://…)',
+              teclado: TextInputType.url,
+            ),
             _campo(_whatsapp, 'WhatsApp', teclado: TextInputType.phone),
             _campo(_telefono, 'Teléfono', teclado: TextInputType.phone),
             _campo(_correo, 'Correo', teclado: TextInputType.emailAddress),
@@ -276,6 +360,21 @@ class _FormularioAjustesState extends ConsumerState<FormularioAjustes> {
               _faq,
               'Preguntas frecuentes (Pregunta | Respuesta, una por línea)',
               lineas: 4,
+            ),
+            _campo(
+              _resenas,
+              'Reseñas (Nombre | Comentario | Tipo de evento, una por línea)',
+              lineas: 4,
+            ),
+            _campo(
+              _galeria,
+              'Galería (Link de la foto | Tipo de evento | Descripción, una por línea)',
+              lineas: 4,
+            ),
+            _campo(
+              _porDia,
+              'Eventos que aceptas por día',
+              teclado: TextInputType.number,
             ),
             _titulo2('Privacidad'),
             _campo(

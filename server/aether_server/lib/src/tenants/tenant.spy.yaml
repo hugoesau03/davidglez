@@ -44,6 +44,13 @@ fields:
   siteEventsDone: int?
   siteRating: double?
   siteFaq: List<FaqItem>?
+  ### Pagina web: texto de presentacion, portada, resenas y galeria.
+  siteAbout: String?
+  siteHeroImageUrl: String?
+  siteReviews: List<ResenaSitio>?
+  siteGallery: List<FotoGaleria>?
+  ### Eventos que acepta por dia antes de marcar la fecha como ocupada.
+  siteMaxEventsPerDay: int, default=1
   ### Link al aviso de privacidad del planeador (LFPDPPP).
   privacyNoticeUrl: String?
 

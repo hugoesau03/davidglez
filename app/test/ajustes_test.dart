@@ -93,4 +93,21 @@ void main() {
     expect(llamadas, 0);
     expect(find.textContaining('debe sumar 100'), findsOneWidget);
   });
+
+  test('leerResenas exige nombre y comentario', () {
+    final bien = leerResenas('Ana | Excelente | Boda\nLuis | Muy bien');
+    expect(bien.error, isNull);
+    expect(bien.resenas.first.eventLabel, 'Boda');
+    expect(bien.resenas.last.eventLabel, isNull);
+    expect(leerResenas('Solo nombre').error, isNotNull);
+  });
+
+  test('leerGaleria acepta tipo y descripción opcionales', () {
+    final fotos = leerGaleria(
+      'https://a.mx/1.jpg | Boda | Jardín\nhttps://a.mx/2.jpg',
+    );
+    expect(fotos.first.eventLabel, 'Boda');
+    expect(fotos.first.caption, 'Jardín');
+    expect(fotos.last.eventLabel, isNull);
+  });
 }

@@ -123,6 +123,7 @@ import 'quoting/tipo_campo.dart' as _i16okwy3;
 import 'quoting/tipo_pricing_rule.dart' as _ibknuez2;
 import 'quoting/unidad_cobro.dart' as _irft92tb;
 import 'registro/categoria_publica.dart' as _iiyflkww;
+import 'registro/opcion_publica.dart' as _iqbj11m2;
 import 'registro/registro_info.dart' as _ixbsb5ow;
 import 'registro/registro_prospecto.dart' as _itzvd3du;
 import 'registro/sitio_publico.dart' as _iyrb2u8u;
@@ -136,6 +137,8 @@ import 'tasks/event_task.dart' as _imswjo5r;
 import 'tasks/portal_tarea.dart' as _iqyf0d7h;
 import 'tenants/ajustes_tenant.dart' as _ixa2j5f1;
 import 'tenants/faq_item.dart' as _ip9d2j10;
+import 'tenants/foto_galeria.dart' as _iz8on7vb;
+import 'tenants/resena_sitio.dart' as _iyr3mkbb;
 import 'tenants/tenant.dart' as _ioi3f3z7;
 import 'users/app_user.dart' as _iczy18ft;
 import 'users/role.dart' as _ii2q487v;
@@ -208,6 +211,7 @@ export 'quoting/tipo_campo.dart';
 export 'quoting/tipo_pricing_rule.dart';
 export 'quoting/unidad_cobro.dart';
 export 'registro/categoria_publica.dart';
+export 'registro/opcion_publica.dart';
 export 'registro/registro_info.dart';
 export 'registro/registro_prospecto.dart';
 export 'registro/sitio_publico.dart';
@@ -221,6 +225,8 @@ export 'tasks/event_task.dart';
 export 'tasks/portal_tarea.dart';
 export 'tenants/ajustes_tenant.dart';
 export 'tenants/faq_item.dart';
+export 'tenants/foto_galeria.dart';
+export 'tenants/resena_sitio.dart';
 export 'tenants/tenant.dart';
 export 'users/app_user.dart';
 export 'users/role.dart';
@@ -904,6 +910,12 @@ class Protocol extends _is.DatabaseSerializationManager {
         ),
         _isp.ColumnDefinition(
           name: 'origin',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'utmSource',
           columnType: _isp.ColumnType.text,
           isNullable: true,
           dartType: 'String?',
@@ -3068,6 +3080,37 @@ class Protocol extends _is.DatabaseSerializationManager {
           dartType: 'List<protocol:FaqItem>?',
         ),
         _isp.ColumnDefinition(
+          name: 'siteAbout',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'siteHeroImageUrl',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'siteReviews',
+          columnType: _isp.ColumnType.json,
+          isNullable: true,
+          dartType: 'List<protocol:ResenaSitio>?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'siteGallery',
+          columnType: _isp.ColumnType.json,
+          isNullable: true,
+          dartType: 'List<protocol:FotoGaleria>?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'siteMaxEventsPerDay',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '1',
+        ),
+        _isp.ColumnDefinition(
           name: 'privacyNoticeUrl',
           columnType: _isp.ColumnType.text,
           isNullable: true,
@@ -3483,6 +3526,9 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _iiyflkww.CategoriaPublica) {
       return _iiyflkww.CategoriaPublica.fromJson(data) as T;
     }
+    if (t == _iqbj11m2.OpcionPublica) {
+      return _iqbj11m2.OpcionPublica.fromJson(data) as T;
+    }
     if (t == _ixbsb5ow.RegistroInfo) {
       return _ixbsb5ow.RegistroInfo.fromJson(data) as T;
     }
@@ -3521,6 +3567,12 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (t == _ip9d2j10.FaqItem) {
       return _ip9d2j10.FaqItem.fromJson(data) as T;
+    }
+    if (t == _iz8on7vb.FotoGaleria) {
+      return _iz8on7vb.FotoGaleria.fromJson(data) as T;
+    }
+    if (t == _iyr3mkbb.ResenaSitio) {
+      return _iyr3mkbb.ResenaSitio.fromJson(data) as T;
     }
     if (t == _ioi3f3z7.Tenant) {
       return _ioi3f3z7.Tenant.fromJson(data) as T;
@@ -3771,6 +3823,10 @@ class Protocol extends _is.DatabaseSerializationManager {
       return (data != null ? _iiyflkww.CategoriaPublica.fromJson(data) : null)
           as T;
     }
+    if (t == _is.getType<_iqbj11m2.OpcionPublica?>()) {
+      return (data != null ? _iqbj11m2.OpcionPublica.fromJson(data) : null)
+          as T;
+    }
     if (t == _is.getType<_ixbsb5ow.RegistroInfo?>()) {
       return (data != null ? _ixbsb5ow.RegistroInfo.fromJson(data) : null) as T;
     }
@@ -3817,6 +3873,12 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (t == _is.getType<_ip9d2j10.FaqItem?>()) {
       return (data != null ? _ip9d2j10.FaqItem.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_iz8on7vb.FotoGaleria?>()) {
+      return (data != null ? _iz8on7vb.FotoGaleria.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_iyr3mkbb.ResenaSitio?>()) {
+      return (data != null ? _iyr3mkbb.ResenaSitio.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_ioi3f3z7.Tenant?>()) {
       return (data != null ? _ioi3f3z7.Tenant.fromJson(data) : null) as T;
@@ -3974,9 +4036,27 @@ class Protocol extends _is.DatabaseSerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_iqbj11m2.OpcionPublica>) {
+      return (data as List)
+              .map((e) => deserialize<_iqbj11m2.OpcionPublica>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_ip9d2j10.FaqItem>) {
       return (data as List)
               .map((e) => deserialize<_ip9d2j10.FaqItem>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_iyr3mkbb.ResenaSitio>) {
+      return (data as List)
+              .map((e) => deserialize<_iyr3mkbb.ResenaSitio>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_iz8on7vb.FotoGaleria>) {
+      return (data as List)
+              .map((e) => deserialize<_iz8on7vb.FotoGaleria>(e))
               .toList()
           as T;
     }
@@ -3990,6 +4070,22 @@ class Protocol extends _is.DatabaseSerializationManager {
       return (data as List)
               .map((e) => deserialize<_indk6jky.ProximoEvento>(e))
               .toList()
+          as T;
+    }
+    if (t == _is.getType<List<_iyr3mkbb.ResenaSitio>?>()) {
+      return (data != null
+              ? (data as List)
+                    .map((e) => deserialize<_iyr3mkbb.ResenaSitio>(e))
+                    .toList()
+              : null)
+          as T;
+    }
+    if (t == _is.getType<List<_iz8on7vb.FotoGaleria>?>()) {
+      return (data != null
+              ? (data as List)
+                    .map((e) => deserialize<_iz8on7vb.FotoGaleria>(e))
+                    .toList()
+              : null)
           as T;
     }
     if (t == _is.getType<List<_ip9d2j10.FaqItem>?>()) {
@@ -4105,6 +4201,9 @@ class Protocol extends _is.DatabaseSerializationManager {
               .toList()
           as T;
     }
+    if (t == List<DateTime>) {
+      return (data as List).map((e) => deserialize<DateTime>(e)).toList() as T;
+    }
     if (t == List<_i8aq2b9j.RentabilidadEvento>) {
       return (data as List)
               .map((e) => deserialize<_i8aq2b9j.RentabilidadEvento>(e))
@@ -4210,6 +4309,7 @@ class Protocol extends _is.DatabaseSerializationManager {
       _ibknuez2.TipoPricingRule => 'TipoPricingRule',
       _irft92tb.UnidadCobro => 'UnidadCobro',
       _iiyflkww.CategoriaPublica => 'CategoriaPublica',
+      _iqbj11m2.OpcionPublica => 'OpcionPublica',
       _ixbsb5ow.RegistroInfo => 'RegistroInfo',
       _itzvd3du.RegistroProspecto => 'RegistroProspecto',
       _iyrb2u8u.SitioPublico => 'SitioPublico',
@@ -4223,6 +4323,8 @@ class Protocol extends _is.DatabaseSerializationManager {
       _iqyf0d7h.PortalTarea => 'PortalTarea',
       _ixa2j5f1.AjustesTenant => 'AjustesTenant',
       _ip9d2j10.FaqItem => 'FaqItem',
+      _iz8on7vb.FotoGaleria => 'FotoGaleria',
+      _iyr3mkbb.ResenaSitio => 'ResenaSitio',
       _ioi3f3z7.Tenant => 'Tenant',
       _iczy18ft.AppUser => 'AppUser',
       _ii2q487v.Role => 'Role',
@@ -4376,6 +4478,8 @@ class Protocol extends _is.DatabaseSerializationManager {
         return 'UnidadCobro';
       case _iiyflkww.CategoriaPublica():
         return 'CategoriaPublica';
+      case _iqbj11m2.OpcionPublica():
+        return 'OpcionPublica';
       case _ixbsb5ow.RegistroInfo():
         return 'RegistroInfo';
       case _itzvd3du.RegistroProspecto():
@@ -4402,6 +4506,10 @@ class Protocol extends _is.DatabaseSerializationManager {
         return 'AjustesTenant';
       case _ip9d2j10.FaqItem():
         return 'FaqItem';
+      case _iz8on7vb.FotoGaleria():
+        return 'FotoGaleria';
+      case _iyr3mkbb.ResenaSitio():
+        return 'ResenaSitio';
       case _ioi3f3z7.Tenant():
         return 'Tenant';
       case _iczy18ft.AppUser():
@@ -4639,6 +4747,9 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (dataClassName == 'CategoriaPublica') {
       return deserialize<_iiyflkww.CategoriaPublica>(data['data']);
     }
+    if (dataClassName == 'OpcionPublica') {
+      return deserialize<_iqbj11m2.OpcionPublica>(data['data']);
+    }
     if (dataClassName == 'RegistroInfo') {
       return deserialize<_ixbsb5ow.RegistroInfo>(data['data']);
     }
@@ -4677,6 +4788,12 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (dataClassName == 'FaqItem') {
       return deserialize<_ip9d2j10.FaqItem>(data['data']);
+    }
+    if (dataClassName == 'FotoGaleria') {
+      return deserialize<_iz8on7vb.FotoGaleria>(data['data']);
+    }
+    if (dataClassName == 'ResenaSitio') {
+      return deserialize<_iyr3mkbb.ResenaSitio>(data['data']);
     }
     if (dataClassName == 'Tenant') {
       return deserialize<_ioi3f3z7.Tenant>(data['data']);

@@ -1,0 +1,8 @@
+### Reseña de un cliente en la pagina web del planeador (W1).
+class: ResenaSitio
+
+fields:
+  author: String
+  text: String
+  ### Tipo de evento, como texto libre (p. ej. "Boda").
+  eventLabel: String?

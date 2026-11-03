@@ -2658,6 +2658,37 @@ class Endpoints extends _is.EndpointDispatch {
                     params['fecha'],
                   ),
         ),
+        'fechasOcupadas': _is.MethodConnector(
+          name: 'fechasOcupadas',
+          params: {
+            'tenant': _is.ParameterDescription(
+              name: 'tenant',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'desde': _is.ParameterDescription(
+              name: 'desde',
+              type: _is.getType<DateTime>(),
+              nullable: false,
+            ),
+            'hasta': _is.ParameterDescription(
+              name: 'hasta',
+              type: _is.getType<DateTime>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['registro'] as _it88tjyb.RegistroEndpoint)
+                  .fechasOcupadas(
+                    session,
+                    params['tenant'],
+                    params['desde'],
+                    params['hasta'],
+                  ),
+        ),
         'sitio': _is.MethodConnector(
           name: 'sitio',
           params: {

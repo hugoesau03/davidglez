@@ -60,6 +60,7 @@ class DevEndpoint extends Endpoint {
         );
       }
       await _sembrarEventosDemo(session, tenant.id!, tx);
+      await _sembrarSitioDemo(session, tenant, tx);
       return admin.authUserId!;
     });
 
@@ -111,6 +112,128 @@ class DevEndpoint extends Endpoint {
       token: link.token,
       expiresAt: link.expiresAt,
     );
+  }
+
+  /// Contenido de ejemplo de la página web del planeador demo. Solo corre en
+  /// desarrollo y no pisa lo que ya se haya editado.
+  Future<void> _sembrarSitioDemo(
+    Session session,
+    Tenant tenant,
+    Transaction tx,
+  ) async {
+    if (tenant.siteHeadline == null) {
+      await Tenant.db.updateRow(
+        session,
+        tenant.copyWith(
+          siteHeadline: 'Eventos inolvidables, con cada precio a la vista',
+          siteSubheadline:
+              'Bodas, XV años y eventos empresariales. Arma tu cotización '
+              'por categorías y recibe tu propuesta el mismo día.',
+          siteAbout:
+              'Somos un equipo dedicado a planear eventos sin sorpresas: te '
+              'acompañamos desde la primera cotización hasta el último brindis.',
+          siteWhatsapp: '5512345678',
+          sitePhone: '55 1234 5678',
+          siteEmail: 'hola@planeadordemo.mx',
+          siteAddress: 'Av. Reforma 123, Ciudad de México',
+          siteInstagram: '@planeadordemo',
+          siteFacebook: 'planeadordemo',
+          siteEventsDone: 320,
+          siteRating: 4.9,
+          siteFaq: [
+            FaqItem(
+              question: '¿Cuánto es el anticipo?',
+              answer: 'El 30 % del total para apartar tu fecha.',
+            ),
+            FaqItem(
+              question: '¿Qué formas de pago aceptan?',
+              answer: 'Efectivo, transferencia y tarjeta.',
+            ),
+            FaqItem(
+              question: '¿Puedo cotizar solo una categoría?',
+              answer:
+                  'Sí. Puedes cotizar el evento completo o solo mobiliario.',
+            ),
+          ],
+          siteReviews: [
+            ResenaSitio(
+              author: 'Cliente de ejemplo',
+              text: 'Reseña de muestra: así se ve un comentario en la página.',
+              eventLabel: 'Boda',
+            ),
+            ResenaSitio(
+              author: 'Otro cliente de ejemplo',
+              text: 'Texto de demostración; se edita en Ajustes del panel.',
+              eventLabel: 'XV años',
+            ),
+          ],
+        ),
+        transaction: tx,
+      );
+    }
+    final formularios = await QuoteForm.db.count(
+      session,
+      where: (f) => f.tenantId.equals(tenant.id!),
+      transaction: tx,
+    );
+    if (formularios > 0) return;
+    final formulario = await QuoteForm.db.insertRow(
+      session,
+      QuoteForm(
+        tenantId: tenant.id!,
+        name: 'Eventos sociales',
+        eventTypes: ['boda', 'xv_anos', 'bautizo', 'empresarial'],
+      ),
+      transaction: tx,
+    );
+    final categorias = {
+      'Banquete': [
+        ('Menú de tres tiempos', 45000, UnidadCobro.invitado),
+        ('Taquiza', 28000, UnidadCobro.invitado),
+      ],
+      'Mobiliario': [
+        ('Mesa redonda', 15000, UnidadCobro.mesa),
+        ('Sala lounge', 250000, UnidadCobro.pieza),
+      ],
+      'Música y foto': [
+        ('DJ', 150000, UnidadCobro.hora),
+        ('Fotografía', 800000, UnidadCobro.fijo),
+      ],
+    };
+    for (final MapEntry(key: nombre, value: opciones) in categorias.entries) {
+      final categoria = await QuoteCategory.db.insertRow(
+        session,
+        QuoteCategory(
+          tenantId: tenant.id!,
+          formId: formulario.id!,
+          name: nombre,
+        ),
+        transaction: tx,
+      );
+      final campo = await QuoteField.db.insertRow(
+        session,
+        QuoteField(
+          tenantId: tenant.id!,
+          categoryId: categoria.id!,
+          label: nombre,
+          type: TipoCampo.multiple,
+        ),
+        transaction: tx,
+      );
+      for (final (opcion, precio, unidad) in opciones) {
+        await QuoteOption.db.insertRow(
+          session,
+          QuoteOption(
+            tenantId: tenant.id!,
+            fieldId: campo.id!,
+            name: opcion,
+            price: precio,
+            unit: unidad,
+          ),
+          transaction: tx,
+        );
+      }
+    }
   }
 
   Future<void> _sembrarEventosDemo(

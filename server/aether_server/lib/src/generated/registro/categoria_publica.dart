@@ -12,6 +12,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:aether_server/src/generated/protocol.dart' as _ioikxmwd;
 import 'package:serverpod/serverpod.dart' as _is;
+import '../registro/opcion_publica.dart' as _izqowhe4;
 
 /// Una categoría de cotización tal como la ve un visitante de la página web (W2).
 abstract class CategoriaPublica
@@ -22,6 +23,7 @@ abstract class CategoriaPublica
     required this.optionCount,
     this.fromPrice,
     required this.examples,
+    required this.options,
   });
 
   factory CategoriaPublica({
@@ -30,6 +32,7 @@ abstract class CategoriaPublica
     required int optionCount,
     int? fromPrice,
     required List<String> examples,
+    required List<_izqowhe4.OpcionPublica> options,
   }) = _CategoriaPublicaImpl;
 
   factory CategoriaPublica.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -40,6 +43,9 @@ abstract class CategoriaPublica
       fromPrice: jsonSerialization['fromPrice'] as int?,
       examples: _ioikxmwd.Protocol().deserialize<List<String>>(
         jsonSerialization['examples'],
+      ),
+      options: _ioikxmwd.Protocol().deserialize<List<_izqowhe4.OpcionPublica>>(
+        jsonSerialization['options'],
       ),
     );
   }
@@ -57,6 +63,8 @@ abstract class CategoriaPublica
   /// Hasta tres nombres de opciones como ejemplo.
   List<String> examples;
 
+  List<_izqowhe4.OpcionPublica> options;
+
   /// Returns a shallow copy of this [CategoriaPublica]
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
@@ -66,6 +74,7 @@ abstract class CategoriaPublica
     int? optionCount,
     int? fromPrice,
     List<String>? examples,
+    List<_izqowhe4.OpcionPublica>? options,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -76,6 +85,7 @@ abstract class CategoriaPublica
       'optionCount': optionCount,
       if (fromPrice != null) 'fromPrice': fromPrice,
       'examples': examples.toJson(),
+      'options': options.toJson(valueToJson: (v) => v.toJson()),
     };
   }
 
@@ -88,6 +98,7 @@ abstract class CategoriaPublica
       'optionCount': optionCount,
       if (fromPrice != null) 'fromPrice': fromPrice,
       'examples': examples.toJson(),
+      'options': options.toJson(valueToJson: (v) => v.toJsonForProtocol()),
     };
   }
 
@@ -106,12 +117,14 @@ class _CategoriaPublicaImpl extends CategoriaPublica {
     required int optionCount,
     int? fromPrice,
     required List<String> examples,
+    required List<_izqowhe4.OpcionPublica> options,
   }) : super._(
          name: name,
          imageUrl: imageUrl,
          optionCount: optionCount,
          fromPrice: fromPrice,
          examples: examples,
+         options: options,
        );
 
   /// Returns a shallow copy of this [CategoriaPublica]
@@ -124,6 +137,7 @@ class _CategoriaPublicaImpl extends CategoriaPublica {
     int? optionCount,
     Object? fromPrice = _Undefined,
     List<String>? examples,
+    List<_izqowhe4.OpcionPublica>? options,
   }) {
     return CategoriaPublica(
       name: name ?? this.name,
@@ -131,6 +145,7 @@ class _CategoriaPublicaImpl extends CategoriaPublica {
       optionCount: optionCount ?? this.optionCount,
       fromPrice: fromPrice is int? ? fromPrice : this.fromPrice,
       examples: examples ?? this.examples.map((e0) => e0).toList(),
+      options: options ?? this.options.map((e0) => e0.copyWith()).toList(),
     );
   }
 }

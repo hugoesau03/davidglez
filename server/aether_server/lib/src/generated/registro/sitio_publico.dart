@@ -13,6 +13,8 @@
 import 'package:aether_server/src/generated/protocol.dart' as _ioikxmwd;
 import 'package:serverpod/serverpod.dart' as _is;
 import '../tenants/faq_item.dart' as _i8o8iiln;
+import '../tenants/foto_galeria.dart' as _i6jj8ol8;
+import '../tenants/resena_sitio.dart' as _iglsl1lg;
 
 /// Contenido publico de la pagina web del planeador (W1, W5, P21).
 abstract class SitioPublico
@@ -30,6 +32,11 @@ abstract class SitioPublico
     this.eventsDone,
     this.rating,
     required this.faq,
+    this.about,
+    this.heroImageUrl,
+    required this.reviews,
+    required this.gallery,
+    required this.eventTypes,
   });
 
   factory SitioPublico({
@@ -45,6 +52,11 @@ abstract class SitioPublico
     int? eventsDone,
     double? rating,
     required List<_i8o8iiln.FaqItem> faq,
+    String? about,
+    String? heroImageUrl,
+    required List<_iglsl1lg.ResenaSitio> reviews,
+    required List<_i6jj8ol8.FotoGaleria> gallery,
+    required List<String> eventTypes,
   }) = _SitioPublicoImpl;
 
   factory SitioPublico.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -62,6 +74,17 @@ abstract class SitioPublico
       rating: (jsonSerialization['rating'] as num?)?.toDouble(),
       faq: _ioikxmwd.Protocol().deserialize<List<_i8o8iiln.FaqItem>>(
         jsonSerialization['faq'],
+      ),
+      about: jsonSerialization['about'] as String?,
+      heroImageUrl: jsonSerialization['heroImageUrl'] as String?,
+      reviews: _ioikxmwd.Protocol().deserialize<List<_iglsl1lg.ResenaSitio>>(
+        jsonSerialization['reviews'],
+      ),
+      gallery: _ioikxmwd.Protocol().deserialize<List<_i6jj8ol8.FotoGaleria>>(
+        jsonSerialization['gallery'],
+      ),
+      eventTypes: _ioikxmwd.Protocol().deserialize<List<String>>(
+        jsonSerialization['eventTypes'],
       ),
     );
   }
@@ -90,6 +113,17 @@ abstract class SitioPublico
 
   List<_i8o8iiln.FaqItem> faq;
 
+  String? about;
+
+  String? heroImageUrl;
+
+  List<_iglsl1lg.ResenaSitio> reviews;
+
+  List<_i6jj8ol8.FotoGaleria> gallery;
+
+  /// Tipos de evento que organiza, segun sus formularios.
+  List<String> eventTypes;
+
   /// Returns a shallow copy of this [SitioPublico]
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
@@ -106,6 +140,11 @@ abstract class SitioPublico
     int? eventsDone,
     double? rating,
     List<_i8o8iiln.FaqItem>? faq,
+    String? about,
+    String? heroImageUrl,
+    List<_iglsl1lg.ResenaSitio>? reviews,
+    List<_i6jj8ol8.FotoGaleria>? gallery,
+    List<String>? eventTypes,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -123,6 +162,11 @@ abstract class SitioPublico
       if (eventsDone != null) 'eventsDone': eventsDone,
       if (rating != null) 'rating': rating,
       'faq': faq.toJson(valueToJson: (v) => v.toJson()),
+      if (about != null) 'about': about,
+      if (heroImageUrl != null) 'heroImageUrl': heroImageUrl,
+      'reviews': reviews.toJson(valueToJson: (v) => v.toJson()),
+      'gallery': gallery.toJson(valueToJson: (v) => v.toJson()),
+      'eventTypes': eventTypes.toJson(),
     };
   }
 
@@ -142,6 +186,11 @@ abstract class SitioPublico
       if (eventsDone != null) 'eventsDone': eventsDone,
       if (rating != null) 'rating': rating,
       'faq': faq.toJson(valueToJson: (v) => v.toJsonForProtocol()),
+      if (about != null) 'about': about,
+      if (heroImageUrl != null) 'heroImageUrl': heroImageUrl,
+      'reviews': reviews.toJson(valueToJson: (v) => v.toJsonForProtocol()),
+      'gallery': gallery.toJson(valueToJson: (v) => v.toJsonForProtocol()),
+      'eventTypes': eventTypes.toJson(),
     };
   }
 
@@ -167,6 +216,11 @@ class _SitioPublicoImpl extends SitioPublico {
     int? eventsDone,
     double? rating,
     required List<_i8o8iiln.FaqItem> faq,
+    String? about,
+    String? heroImageUrl,
+    required List<_iglsl1lg.ResenaSitio> reviews,
+    required List<_i6jj8ol8.FotoGaleria> gallery,
+    required List<String> eventTypes,
   }) : super._(
          tenantName: tenantName,
          headline: headline,
@@ -180,6 +234,11 @@ class _SitioPublicoImpl extends SitioPublico {
          eventsDone: eventsDone,
          rating: rating,
          faq: faq,
+         about: about,
+         heroImageUrl: heroImageUrl,
+         reviews: reviews,
+         gallery: gallery,
+         eventTypes: eventTypes,
        );
 
   /// Returns a shallow copy of this [SitioPublico]
@@ -199,6 +258,11 @@ class _SitioPublicoImpl extends SitioPublico {
     Object? eventsDone = _Undefined,
     Object? rating = _Undefined,
     List<_i8o8iiln.FaqItem>? faq,
+    Object? about = _Undefined,
+    Object? heroImageUrl = _Undefined,
+    List<_iglsl1lg.ResenaSitio>? reviews,
+    List<_i6jj8ol8.FotoGaleria>? gallery,
+    List<String>? eventTypes,
   }) {
     return SitioPublico(
       tenantName: tenantName ?? this.tenantName,
@@ -213,6 +277,11 @@ class _SitioPublicoImpl extends SitioPublico {
       eventsDone: eventsDone is int? ? eventsDone : this.eventsDone,
       rating: rating is double? ? rating : this.rating,
       faq: faq ?? this.faq.map((e0) => e0.copyWith()).toList(),
+      about: about is String? ? about : this.about,
+      heroImageUrl: heroImageUrl is String? ? heroImageUrl : this.heroImageUrl,
+      reviews: reviews ?? this.reviews.map((e0) => e0.copyWith()).toList(),
+      gallery: gallery ?? this.gallery.map((e0) => e0.copyWith()).toList(),
+      eventTypes: eventTypes ?? this.eventTypes.map((e0) => e0).toList(),
     );
   }
 }

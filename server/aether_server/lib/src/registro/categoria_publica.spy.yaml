@@ -10,3 +10,4 @@ fields:
   fromPrice: int?
   ### Hasta tres nombres de opciones como ejemplo.
   examples: List<String>
+  options: List<OpcionPublica>

@@ -3942,6 +3942,43 @@ class _RegistroEndpoint {
     });
   }
 
+  _ida.Future<List<DateTime>> fechasOcupadas(
+    _ist.TestSessionBuilder sessionBuilder,
+    String tenant,
+    DateTime desde,
+    DateTime hasta,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'registro',
+            method: 'fechasOcupadas',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'registro',
+          methodName: 'fechasOcupadas',
+          parameters: _ist.testObjectToJson({
+            'tenant': tenant,
+            'desde': desde,
+            'hasta': hasta,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<DateTime>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
   _ida.Future<_ij4z4ekt.SitioPublico> sitio(
     _ist.TestSessionBuilder sessionBuilder,
     String tenant,

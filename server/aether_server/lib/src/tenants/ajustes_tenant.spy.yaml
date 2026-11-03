@@ -20,5 +20,10 @@ fields:
   siteEventsDone: int?
   siteRating: double?
   siteFaq: List<FaqItem>
+  siteAbout: String?
+  siteHeroImageUrl: String?
+  siteReviews: List<ResenaSitio>?
+  siteGallery: List<FotoGaleria>?
+  siteMaxEventsPerDay: int, default=1
   ### Link al aviso de privacidad; solo http o https.
   privacyNoticeUrl: String?

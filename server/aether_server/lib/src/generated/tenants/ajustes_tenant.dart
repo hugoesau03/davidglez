@@ -13,6 +13,8 @@
 import 'package:aether_server/src/generated/protocol.dart' as _ioikxmwd;
 import 'package:serverpod/serverpod.dart' as _is;
 import '../tenants/faq_item.dart' as _i8o8iiln;
+import '../tenants/foto_galeria.dart' as _i6jj8ol8;
+import '../tenants/resena_sitio.dart' as _iglsl1lg;
 
 /// Ajustes del planeador: precios, pagos, plantillas y pagina web (P21, P23, P24).
 abstract class AjustesTenant
@@ -34,8 +36,13 @@ abstract class AjustesTenant
     this.siteEventsDone,
     this.siteRating,
     required this.siteFaq,
+    this.siteAbout,
+    this.siteHeroImageUrl,
+    this.siteReviews,
+    this.siteGallery,
+    int? siteMaxEventsPerDay,
     this.privacyNoticeUrl,
-  });
+  }) : siteMaxEventsPerDay = siteMaxEventsPerDay ?? 1;
 
   factory AjustesTenant({
     required bool ivaIncluido,
@@ -54,6 +61,11 @@ abstract class AjustesTenant
     int? siteEventsDone,
     double? siteRating,
     required List<_i8o8iiln.FaqItem> siteFaq,
+    String? siteAbout,
+    String? siteHeroImageUrl,
+    List<_iglsl1lg.ResenaSitio>? siteReviews,
+    List<_i6jj8ol8.FotoGaleria>? siteGallery,
+    int? siteMaxEventsPerDay,
     String? privacyNoticeUrl,
   }) = _AjustesTenantImpl;
 
@@ -85,6 +97,19 @@ abstract class AjustesTenant
       siteFaq: _ioikxmwd.Protocol().deserialize<List<_i8o8iiln.FaqItem>>(
         jsonSerialization['siteFaq'],
       ),
+      siteAbout: jsonSerialization['siteAbout'] as String?,
+      siteHeroImageUrl: jsonSerialization['siteHeroImageUrl'] as String?,
+      siteReviews: jsonSerialization['siteReviews'] == null
+          ? null
+          : _ioikxmwd.Protocol().deserialize<List<_iglsl1lg.ResenaSitio>>(
+              jsonSerialization['siteReviews'],
+            ),
+      siteGallery: jsonSerialization['siteGallery'] == null
+          ? null
+          : _ioikxmwd.Protocol().deserialize<List<_i6jj8ol8.FotoGaleria>>(
+              jsonSerialization['siteGallery'],
+            ),
+      siteMaxEventsPerDay: jsonSerialization['siteMaxEventsPerDay'] as int?,
       privacyNoticeUrl: jsonSerialization['privacyNoticeUrl'] as String?,
     );
   }
@@ -122,6 +147,16 @@ abstract class AjustesTenant
 
   List<_i8o8iiln.FaqItem> siteFaq;
 
+  String? siteAbout;
+
+  String? siteHeroImageUrl;
+
+  List<_iglsl1lg.ResenaSitio>? siteReviews;
+
+  List<_i6jj8ol8.FotoGaleria>? siteGallery;
+
+  int siteMaxEventsPerDay;
+
   /// Link al aviso de privacidad; solo http o https.
   String? privacyNoticeUrl;
 
@@ -145,6 +180,11 @@ abstract class AjustesTenant
     int? siteEventsDone,
     double? siteRating,
     List<_i8o8iiln.FaqItem>? siteFaq,
+    String? siteAbout,
+    String? siteHeroImageUrl,
+    List<_iglsl1lg.ResenaSitio>? siteReviews,
+    List<_i6jj8ol8.FotoGaleria>? siteGallery,
+    int? siteMaxEventsPerDay,
     String? privacyNoticeUrl,
   });
   @override
@@ -167,6 +207,13 @@ abstract class AjustesTenant
       if (siteEventsDone != null) 'siteEventsDone': siteEventsDone,
       if (siteRating != null) 'siteRating': siteRating,
       'siteFaq': siteFaq.toJson(valueToJson: (v) => v.toJson()),
+      if (siteAbout != null) 'siteAbout': siteAbout,
+      if (siteHeroImageUrl != null) 'siteHeroImageUrl': siteHeroImageUrl,
+      if (siteReviews != null)
+        'siteReviews': siteReviews?.toJson(valueToJson: (v) => v.toJson()),
+      if (siteGallery != null)
+        'siteGallery': siteGallery?.toJson(valueToJson: (v) => v.toJson()),
+      'siteMaxEventsPerDay': siteMaxEventsPerDay,
       if (privacyNoticeUrl != null) 'privacyNoticeUrl': privacyNoticeUrl,
     };
   }
@@ -191,6 +238,17 @@ abstract class AjustesTenant
       if (siteEventsDone != null) 'siteEventsDone': siteEventsDone,
       if (siteRating != null) 'siteRating': siteRating,
       'siteFaq': siteFaq.toJson(valueToJson: (v) => v.toJsonForProtocol()),
+      if (siteAbout != null) 'siteAbout': siteAbout,
+      if (siteHeroImageUrl != null) 'siteHeroImageUrl': siteHeroImageUrl,
+      if (siteReviews != null)
+        'siteReviews': siteReviews?.toJson(
+          valueToJson: (v) => v.toJsonForProtocol(),
+        ),
+      if (siteGallery != null)
+        'siteGallery': siteGallery?.toJson(
+          valueToJson: (v) => v.toJsonForProtocol(),
+        ),
+      'siteMaxEventsPerDay': siteMaxEventsPerDay,
       if (privacyNoticeUrl != null) 'privacyNoticeUrl': privacyNoticeUrl,
     };
   }
@@ -221,6 +279,11 @@ class _AjustesTenantImpl extends AjustesTenant {
     int? siteEventsDone,
     double? siteRating,
     required List<_i8o8iiln.FaqItem> siteFaq,
+    String? siteAbout,
+    String? siteHeroImageUrl,
+    List<_iglsl1lg.ResenaSitio>? siteReviews,
+    List<_i6jj8ol8.FotoGaleria>? siteGallery,
+    int? siteMaxEventsPerDay,
     String? privacyNoticeUrl,
   }) : super._(
          ivaIncluido: ivaIncluido,
@@ -239,6 +302,11 @@ class _AjustesTenantImpl extends AjustesTenant {
          siteEventsDone: siteEventsDone,
          siteRating: siteRating,
          siteFaq: siteFaq,
+         siteAbout: siteAbout,
+         siteHeroImageUrl: siteHeroImageUrl,
+         siteReviews: siteReviews,
+         siteGallery: siteGallery,
+         siteMaxEventsPerDay: siteMaxEventsPerDay,
          privacyNoticeUrl: privacyNoticeUrl,
        );
 
@@ -263,6 +331,11 @@ class _AjustesTenantImpl extends AjustesTenant {
     Object? siteEventsDone = _Undefined,
     Object? siteRating = _Undefined,
     List<_i8o8iiln.FaqItem>? siteFaq,
+    Object? siteAbout = _Undefined,
+    Object? siteHeroImageUrl = _Undefined,
+    Object? siteReviews = _Undefined,
+    Object? siteGallery = _Undefined,
+    int? siteMaxEventsPerDay,
     Object? privacyNoticeUrl = _Undefined,
   }) {
     return AjustesTenant(
@@ -292,6 +365,17 @@ class _AjustesTenantImpl extends AjustesTenant {
           : this.siteEventsDone,
       siteRating: siteRating is double? ? siteRating : this.siteRating,
       siteFaq: siteFaq ?? this.siteFaq.map((e0) => e0.copyWith()).toList(),
+      siteAbout: siteAbout is String? ? siteAbout : this.siteAbout,
+      siteHeroImageUrl: siteHeroImageUrl is String?
+          ? siteHeroImageUrl
+          : this.siteHeroImageUrl,
+      siteReviews: siteReviews is List<_iglsl1lg.ResenaSitio>?
+          ? siteReviews
+          : this.siteReviews?.map((e0) => e0.copyWith()).toList(),
+      siteGallery: siteGallery is List<_i6jj8ol8.FotoGaleria>?
+          ? siteGallery
+          : this.siteGallery?.map((e0) => e0.copyWith()).toList(),
+      siteMaxEventsPerDay: siteMaxEventsPerDay ?? this.siteMaxEventsPerDay,
       privacyNoticeUrl: privacyNoticeUrl is String?
           ? privacyNoticeUrl
           : this.privacyNoticeUrl,

@@ -28,6 +28,7 @@ abstract class EventClient
     this.phone,
     this.email,
     this.origin,
+    this.utmSource,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) : createdAt = createdAt ?? DateTime.now(),
@@ -41,6 +42,7 @@ abstract class EventClient
     String? phone,
     String? email,
     String? origin,
+    String? utmSource,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) = _EventClientImpl;
@@ -62,6 +64,7 @@ abstract class EventClient
       phone: jsonSerialization['phone'] as String?,
       email: jsonSerialization['email'] as String?,
       origin: jsonSerialization['origin'] as String?,
+      utmSource: jsonSerialization['utmSource'] as String?,
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _is.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -91,6 +94,9 @@ abstract class EventClient
   /// De dónde llegó: "pagina_web", "link_registro", "manual"...
   String? origin;
 
+  /// Canal de la campaña que lo trajo (utm_source).
+  String? utmSource;
+
   DateTime createdAt;
 
   DateTime updatedAt;
@@ -109,6 +115,7 @@ abstract class EventClient
     String? phone,
     String? email,
     String? origin,
+    String? utmSource,
     DateTime? createdAt,
     DateTime? updatedAt,
   });
@@ -123,6 +130,7 @@ abstract class EventClient
       if (phone != null) 'phone': phone,
       if (email != null) 'email': email,
       if (origin != null) 'origin': origin,
+      if (utmSource != null) 'utmSource': utmSource,
       'createdAt': createdAt.toJson(),
       'updatedAt': updatedAt.toJson(),
     };
@@ -139,6 +147,7 @@ abstract class EventClient
       if (phone != null) 'phone': phone,
       if (email != null) 'email': email,
       if (origin != null) 'origin': origin,
+      if (utmSource != null) 'utmSource': utmSource,
       'createdAt': createdAt.toJson(),
       'updatedAt': updatedAt.toJson(),
     };
@@ -183,6 +192,7 @@ class _EventClientImpl extends EventClient {
     String? phone,
     String? email,
     String? origin,
+    String? utmSource,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) : super._(
@@ -193,6 +203,7 @@ class _EventClientImpl extends EventClient {
          phone: phone,
          email: email,
          origin: origin,
+         utmSource: utmSource,
          createdAt: createdAt,
          updatedAt: updatedAt,
        );
@@ -209,6 +220,7 @@ class _EventClientImpl extends EventClient {
     Object? phone = _Undefined,
     Object? email = _Undefined,
     Object? origin = _Undefined,
+    Object? utmSource = _Undefined,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -220,6 +232,7 @@ class _EventClientImpl extends EventClient {
       phone: phone is String? ? phone : this.phone,
       email: email is String? ? email : this.email,
       origin: origin is String? ? origin : this.origin,
+      utmSource: utmSource is String? ? utmSource : this.utmSource,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -252,6 +265,11 @@ class EventClientUpdateTable extends _is.UpdateTable<EventClientTable> {
 
   _is.ColumnValue<String, String> origin(String? value) => _is.ColumnValue(
     table.origin,
+    value,
+  );
+
+  _is.ColumnValue<String, String> utmSource(String? value) => _is.ColumnValue(
+    table.utmSource,
     value,
   );
 
@@ -291,6 +309,10 @@ class EventClientTable extends _is.Table<_is.UuidValue?> {
       'origin',
       this,
     );
+    utmSource = _is.ColumnString(
+      'utmSource',
+      this,
+    );
     createdAt = _is.ColumnDateTime(
       'createdAt',
       this,
@@ -318,6 +340,9 @@ class EventClientTable extends _is.Table<_is.UuidValue?> {
   /// De dónde llegó: "pagina_web", "link_registro", "manual"...
   late final _is.ColumnString origin;
 
+  /// Canal de la campaña que lo trajo (utm_source).
+  late final _is.ColumnString utmSource;
+
   late final _is.ColumnDateTime createdAt;
 
   late final _is.ColumnDateTime updatedAt;
@@ -343,6 +368,7 @@ class EventClientTable extends _is.Table<_is.UuidValue?> {
     phone,
     email,
     origin,
+    utmSource,
     createdAt,
     updatedAt,
   ];

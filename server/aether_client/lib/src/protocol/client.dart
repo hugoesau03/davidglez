@@ -1509,7 +1509,7 @@ class EndpointRegistro extends _isc.EndpointRef {
         {'tenant': tenant},
       );
 
-  /// ¿Ya hay un evento confirmado ese día? Solo informa; el planeador decide.
+  /// ¿Ese día ya llegó al límite de eventos del planeador? Solo informa.
   _ida.Future<bool> fechaOcupada(
     String tenant,
     DateTime fecha,
@@ -1519,6 +1519,22 @@ class EndpointRegistro extends _isc.EndpointRef {
     {
       'tenant': tenant,
       'fecha': fecha,
+    },
+  );
+
+  /// Días ocupados de un rango para el calendario público (W3). Solo fechas:
+  /// nunca nombres ni datos de los eventos.
+  _ida.Future<List<DateTime>> fechasOcupadas(
+    String tenant,
+    DateTime desde,
+    DateTime hasta,
+  ) => caller.callServerEndpoint<List<DateTime>>(
+    'registro',
+    'fechasOcupadas',
+    {
+      'tenant': tenant,
+      'desde': desde,
+      'hasta': hasta,
     },
   );
 
