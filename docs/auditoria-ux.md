@@ -103,12 +103,12 @@ Errores que las pruebas de widgets y las capturas no mostraban:
   secciones (pedido del planeador).
 - Tablero: colores fijos sustituidos por los del tema.
 
-## Decisiones pendientes del planeador
+## Aviso de privacidad (LFPDPPP)
 
-- **Aviso de privacidad en el registro (LFPDPPP).** El formulario pide nombre,
-  WhatsApp y correo sin mostrar aviso. Opciones: (a) texto "Al enviar aceptas
-  el aviso de privacidad de {planeador}" con link configurable en Ajustes;
-  (b) casilla obligatoria; (c) un aviso único de Aether para todos.
+Decisión: una línea antes de enviar el registro, con link configurable por
+planeador en Ajustes → Privacidad (solo http o https). Aplica al registro de la
+app y al de la página web. Sin link configurado no se promete un aviso: solo se
+dice con quién se comparten los datos. El texto legal lo aporta cada planeador.
 
 ## Pendiente de revisar
 

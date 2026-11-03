@@ -20,6 +20,7 @@ abstract class RegistroInfo
     this.logoUrl,
     this.primaryColor,
     this.secondaryColor,
+    this.privacyNoticeUrl,
   });
 
   factory RegistroInfo({
@@ -27,6 +28,7 @@ abstract class RegistroInfo
     String? logoUrl,
     String? primaryColor,
     String? secondaryColor,
+    String? privacyNoticeUrl,
   }) = _RegistroInfoImpl;
 
   factory RegistroInfo.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -35,6 +37,7 @@ abstract class RegistroInfo
       logoUrl: jsonSerialization['logoUrl'] as String?,
       primaryColor: jsonSerialization['primaryColor'] as String?,
       secondaryColor: jsonSerialization['secondaryColor'] as String?,
+      privacyNoticeUrl: jsonSerialization['privacyNoticeUrl'] as String?,
     );
   }
 
@@ -46,6 +49,8 @@ abstract class RegistroInfo
 
   String? secondaryColor;
 
+  String? privacyNoticeUrl;
+
   /// Returns a shallow copy of this [RegistroInfo]
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
@@ -54,6 +59,7 @@ abstract class RegistroInfo
     String? logoUrl,
     String? primaryColor,
     String? secondaryColor,
+    String? privacyNoticeUrl,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -63,6 +69,7 @@ abstract class RegistroInfo
       if (logoUrl != null) 'logoUrl': logoUrl,
       if (primaryColor != null) 'primaryColor': primaryColor,
       if (secondaryColor != null) 'secondaryColor': secondaryColor,
+      if (privacyNoticeUrl != null) 'privacyNoticeUrl': privacyNoticeUrl,
     };
   }
 
@@ -74,6 +81,7 @@ abstract class RegistroInfo
       if (logoUrl != null) 'logoUrl': logoUrl,
       if (primaryColor != null) 'primaryColor': primaryColor,
       if (secondaryColor != null) 'secondaryColor': secondaryColor,
+      if (privacyNoticeUrl != null) 'privacyNoticeUrl': privacyNoticeUrl,
     };
   }
 
@@ -91,11 +99,13 @@ class _RegistroInfoImpl extends RegistroInfo {
     String? logoUrl,
     String? primaryColor,
     String? secondaryColor,
+    String? privacyNoticeUrl,
   }) : super._(
          tenantName: tenantName,
          logoUrl: logoUrl,
          primaryColor: primaryColor,
          secondaryColor: secondaryColor,
+         privacyNoticeUrl: privacyNoticeUrl,
        );
 
   /// Returns a shallow copy of this [RegistroInfo]
@@ -107,6 +117,7 @@ class _RegistroInfoImpl extends RegistroInfo {
     Object? logoUrl = _Undefined,
     Object? primaryColor = _Undefined,
     Object? secondaryColor = _Undefined,
+    Object? privacyNoticeUrl = _Undefined,
   }) {
     return RegistroInfo(
       tenantName: tenantName ?? this.tenantName,
@@ -115,6 +126,9 @@ class _RegistroInfoImpl extends RegistroInfo {
       secondaryColor: secondaryColor is String?
           ? secondaryColor
           : this.secondaryColor,
+      privacyNoticeUrl: privacyNoticeUrl is String?
+          ? privacyNoticeUrl
+          : this.privacyNoticeUrl,
     );
   }
 }

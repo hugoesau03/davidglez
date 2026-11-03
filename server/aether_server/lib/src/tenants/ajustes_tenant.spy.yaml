@@ -20,3 +20,5 @@ fields:
   siteEventsDone: int?
   siteRating: double?
   siteFaq: List<FaqItem>
+  ### Link al aviso de privacidad; solo http o https.
+  privacyNoticeUrl: String?

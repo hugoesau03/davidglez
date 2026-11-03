@@ -44,6 +44,8 @@ fields:
   siteEventsDone: int?
   siteRating: double?
   siteFaq: List<FaqItem>?
+  ### Link al aviso de privacidad del planeador (LFPDPPP).
+  privacyNoticeUrl: String?
 
   createdAt: DateTime, default=now
   updatedAt: DateTime, default=now

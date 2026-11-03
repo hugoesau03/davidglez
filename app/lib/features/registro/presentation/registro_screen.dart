@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
 
 import '../../panel/presentation/etiquetas_evento.dart';
+import '../../portal/data/portal_providers.dart' show abrirUrlProvider;
 import '../../portal/presentation/portal_screen.dart' show colorDeMarca;
 import '../data/registro_providers.dart';
 
@@ -334,7 +335,9 @@ class _FormularioState extends ConsumerState<_Formulario> {
                       ),
                     ),
                   ],
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 16),
+                  _AvisoPrivacidad(marca: widget.marca),
+                  const SizedBox(height: 16),
                   FilledButton(
                     onPressed: _enviando ? null : _enviar,
                     child: _enviando
@@ -359,6 +362,44 @@ class _FormularioState extends ConsumerState<_Formulario> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Aviso antes de enviar (LFPDPPP). Sin link configurado se dice solo lo que
+/// es cierto: con quién se comparten los datos.
+class _AvisoPrivacidad extends ConsumerWidget {
+  const _AvisoPrivacidad({required this.marca});
+
+  final RegistroInfo marca;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tema = Theme.of(context);
+    final estilo = tema.textTheme.bodySmall?.copyWith(
+      color: tema.colorScheme.onSurfaceVariant,
+    );
+    final link = marca.privacyNoticeUrl;
+    if (link == null || link.isEmpty) {
+      return Text(
+        'Al enviar, compartes tus datos con ${marca.tenantName} para cotizar '
+        'tu evento.',
+        style: estilo,
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Al enviar aceptas el aviso de privacidad de ${marca.tenantName}.',
+          style: estilo,
+        ),
+        TextButton(
+          onPressed: () => ref.read(abrirUrlProvider)(Uri.parse(link)),
+          style: TextButton.styleFrom(padding: EdgeInsets.zero),
+          child: const Text('Leer el aviso de privacidad'),
+        ),
+      ],
     );
   }
 }

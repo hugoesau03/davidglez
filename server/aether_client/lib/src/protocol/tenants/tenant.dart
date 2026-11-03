@@ -42,6 +42,7 @@ abstract class Tenant
     this.siteEventsDone,
     this.siteRating,
     this.siteFaq,
+    this.privacyNoticeUrl,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) : plan = plan ?? 'fundador',
@@ -75,6 +76,7 @@ abstract class Tenant
     int? siteEventsDone,
     double? siteRating,
     List<_i8o8iiln.FaqItem>? siteFaq,
+    String? privacyNoticeUrl,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) = _TenantImpl;
@@ -125,6 +127,7 @@ abstract class Tenant
           : _i4vlbx5d.Protocol().deserialize<List<_i8o8iiln.FaqItem>>(
               jsonSerialization['siteFaq'],
             ),
+      privacyNoticeUrl: jsonSerialization['privacyNoticeUrl'] as String?,
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -196,6 +199,9 @@ abstract class Tenant
 
   List<_i8o8iiln.FaqItem>? siteFaq;
 
+  /// Link al aviso de privacidad del planeador (LFPDPPP).
+  String? privacyNoticeUrl;
+
   DateTime createdAt;
 
   DateTime updatedAt;
@@ -228,6 +234,7 @@ abstract class Tenant
     int? siteEventsDone,
     double? siteRating,
     List<_i8o8iiln.FaqItem>? siteFaq,
+    String? privacyNoticeUrl,
     DateTime? createdAt,
     DateTime? updatedAt,
   });
@@ -261,6 +268,7 @@ abstract class Tenant
       if (siteRating != null) 'siteRating': siteRating,
       if (siteFaq != null)
         'siteFaq': siteFaq?.toJson(valueToJson: (v) => v.toJson()),
+      if (privacyNoticeUrl != null) 'privacyNoticeUrl': privacyNoticeUrl,
       'createdAt': createdAt.toJson(),
       'updatedAt': updatedAt.toJson(),
     };
@@ -296,6 +304,7 @@ abstract class Tenant
       if (siteRating != null) 'siteRating': siteRating,
       if (siteFaq != null)
         'siteFaq': siteFaq?.toJson(valueToJson: (v) => v.toJsonForProtocol()),
+      if (privacyNoticeUrl != null) 'privacyNoticeUrl': privacyNoticeUrl,
       'createdAt': createdAt.toJson(),
       'updatedAt': updatedAt.toJson(),
     };
@@ -335,6 +344,7 @@ class _TenantImpl extends Tenant {
     int? siteEventsDone,
     double? siteRating,
     List<_i8o8iiln.FaqItem>? siteFaq,
+    String? privacyNoticeUrl,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) : super._(
@@ -362,6 +372,7 @@ class _TenantImpl extends Tenant {
          siteEventsDone: siteEventsDone,
          siteRating: siteRating,
          siteFaq: siteFaq,
+         privacyNoticeUrl: privacyNoticeUrl,
          createdAt: createdAt,
          updatedAt: updatedAt,
        );
@@ -395,6 +406,7 @@ class _TenantImpl extends Tenant {
     Object? siteEventsDone = _Undefined,
     Object? siteRating = _Undefined,
     Object? siteFaq = _Undefined,
+    Object? privacyNoticeUrl = _Undefined,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -439,6 +451,9 @@ class _TenantImpl extends Tenant {
       siteFaq: siteFaq is List<_i8o8iiln.FaqItem>?
           ? siteFaq
           : this.siteFaq?.map((e0) => e0.copyWith()).toList(),
+      privacyNoticeUrl: privacyNoticeUrl is String?
+          ? privacyNoticeUrl
+          : this.privacyNoticeUrl,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );

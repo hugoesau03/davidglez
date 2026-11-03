@@ -27,6 +27,7 @@ class RegistroEndpoint extends Endpoint {
       logoUrl: t.logoUrl,
       primaryColor: t.primaryColor,
       secondaryColor: t.secondaryColor,
+      privacyNoticeUrl: t.privacyNoticeUrl,
     );
   }
 

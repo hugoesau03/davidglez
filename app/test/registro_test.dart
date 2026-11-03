@@ -1,3 +1,5 @@
+import 'package:aether_app/features/portal/data/portal_providers.dart'
+    show abrirUrlProvider;
 import 'package:aether_app/features/registro/data/registro_providers.dart';
 import 'package:aether_app/features/registro/presentation/registro_screen.dart';
 import 'package:aether_client/aether_client.dart';
@@ -11,12 +13,18 @@ final _id = UuidValue.fromString('01a1662e-18a6-7d46-ab6f-34358e4a0337');
 Widget _app({
   Future<PortalLink> Function(String, RegistroProspecto)? registrar,
   bool ocupada = false,
+  String? aviso,
+  Future<void> Function(Uri)? abrir,
 }) => ProviderScope(
   overrides: [
     registroInfoProvider.overrideWith(
-      (ref, tenant) async =>
-          RegistroInfo(tenantName: 'Eventos Aurora', primaryColor: '#C2185B'),
+      (ref, tenant) async => RegistroInfo(
+        tenantName: 'Eventos Aurora',
+        primaryColor: '#C2185B',
+        privacyNoticeUrl: aviso,
+      ),
     ),
+    if (abrir != null) abrirUrlProvider.overrideWithValue(abrir),
     fechaOcupadaProvider.overrideWithValue((_, _) async => ocupada),
     if (registrar != null)
       registrarProspectoProvider.overrideWithValue(registrar),
@@ -154,5 +162,39 @@ void main() {
     );
     await tester.enterText(campo, '12a0');
     expect(find.text('120'), findsOneWidget);
+  });
+
+  testWidgets('con link, el aviso de privacidad se puede abrir', (
+    tester,
+  ) async {
+    _pantallaAlta(tester);
+    Uri? abierto;
+    await tester.pumpWidget(
+      _app(
+        aviso: 'https://aurora.mx/privacidad',
+        abrir: (u) async => abierto = u,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Al enviar aceptas el aviso de privacidad de Eventos Aurora.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Leer el aviso de privacidad'));
+    await tester.pump();
+    expect(abierto, Uri.parse('https://aurora.mx/privacidad'));
+  });
+
+  testWidgets('sin link no promete un aviso que no existe', (tester) async {
+    _pantallaAlta(tester);
+    await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Leer el aviso de privacidad'), findsNothing);
+    expect(
+      find.textContaining('compartes tus datos con Eventos Aurora'),
+      findsOneWidget,
+    );
   });
 }

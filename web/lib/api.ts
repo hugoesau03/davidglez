@@ -8,6 +8,7 @@ export type Marca = {
   logoUrl?: string;
   primaryColor?: string;
   secondaryColor?: string;
+  privacyNoticeUrl?: string;
 };
 
 export type CategoriaPublica = {

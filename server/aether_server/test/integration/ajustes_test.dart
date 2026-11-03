@@ -16,6 +16,7 @@ AjustesTenant _ajustes({
   List<String> metodos = const ['efectivo', 'transferencia'],
   List<String> checklist = const [],
   List<FaqItem> faq = const [],
+  String? aviso,
 }) => AjustesTenant(
   ivaIncluido: false,
   quoteValidityDays: vigencia,
@@ -23,9 +24,25 @@ AjustesTenant _ajustes({
   paymentPlanTemplate: plan,
   baseChecklist: checklist,
   siteFaq: faq,
+  privacyNoticeUrl: aviso,
 );
 
 void main() {
+  test('el aviso de privacidad solo acepta links http o https', () {
+    expect(validarAjustes(_ajustes(aviso: 'https://a.mx/aviso')), isNull);
+    expect(validarAjustes(_ajustes(aviso: 'http://a.mx/aviso')), isNull);
+    expect(validarAjustes(_ajustes(aviso: '  ')), isNull);
+    expect(validarAjustes(_ajustes()), isNull);
+    for (final malo in [
+      'javascript:alert(1)',
+      'data:text/html,x',
+      'a.mx/aviso',
+      'https://',
+    ]) {
+      expect(validarAjustes(_ajustes(aviso: malo)), isNotNull, reason: malo);
+    }
+  });
+
   test(
     'repartirPlanDePagos suma exacto y reparte fechas hasta 15 días antes',
     () {
@@ -92,6 +109,36 @@ void main() {
       expect(guardado.baseChecklist, ['Elegir menú']);
       expect(guardado.siteFaq.single.question, '¿Anticipo?');
     });
+
+    test(
+      'when the privacy link is saved then only that tenant registration shows it',
+      () async {
+        final e = await Escenario.sembrar(
+          sessionBuilder.build(),
+          'aviso-uno',
+        );
+        final otro = await Escenario.sembrar(
+          sessionBuilder.build(),
+          'aviso-dos',
+        );
+
+        await endpoints.ajustes.guardar(
+          como(sessionBuilder, e.admin),
+          _ajustes(aviso: ' https://uno.mx/aviso '),
+        );
+
+        final info = await endpoints.registro.marca(
+          sessionBuilder,
+          e.tenant.subdomain,
+        );
+        final ajeno = await endpoints.registro.marca(
+          sessionBuilder,
+          otro.tenant.subdomain,
+        );
+        expect(info.privacyNoticeUrl, 'https://uno.mx/aviso');
+        expect(ajeno.privacyNoticeUrl, isNull);
+      },
+    );
 
     test(
       'when settings are invalid or the role is not admin then it is blocked',

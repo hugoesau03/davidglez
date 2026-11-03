@@ -6,3 +6,4 @@ fields:
   logoUrl: String?
   primaryColor: String?
   secondaryColor: String?
+  privacyNoticeUrl: String?

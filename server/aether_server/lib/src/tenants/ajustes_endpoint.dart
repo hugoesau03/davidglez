@@ -25,6 +25,7 @@ AjustesTenant ajustesDe(Tenant t) => AjustesTenant(
   siteEventsDone: t.siteEventsDone,
   siteRating: t.siteRating,
   siteFaq: t.siteFaq ?? const [],
+  privacyNoticeUrl: t.privacyNoticeUrl,
 );
 
 /// Mensaje de error si los ajustes no son válidos; nulo si lo son.
@@ -50,7 +51,19 @@ String? validarAjustes(AjustesTenant a) {
   )) {
     return 'Cada pregunta frecuente necesita pregunta y respuesta.';
   }
+  final aviso = a.privacyNoticeUrl?.trim() ?? '';
+  if (aviso.isNotEmpty && !_esLinkWeb(aviso)) {
+    return 'El aviso de privacidad debe ser un link que empiece con https://.';
+  }
   return null;
+}
+
+/// Solo http o https: el link se abre a los prospectos.
+bool _esLinkWeb(String texto) {
+  final uri = Uri.tryParse(texto);
+  return uri != null &&
+      (uri.scheme == 'http' || uri.scheme == 'https') &&
+      uri.host.isNotEmpty;
 }
 
 String? _limpio(String? v) => (v?.trim().isEmpty ?? true) ? null : v!.trim();
@@ -101,6 +114,7 @@ class AjustesEndpoint extends Endpoint {
             for (final f in a.siteFaq)
               FaqItem(question: f.question.trim(), answer: f.answer.trim()),
           ],
+          privacyNoticeUrl: _limpio(a.privacyNoticeUrl),
           updatedAt: DateTime.now().toUtc(),
         ),
         transaction: tx,
@@ -115,10 +129,12 @@ class AjustesEndpoint extends Endpoint {
         before: {
           'ivaIncluido': actual.ivaIncluido,
           'quoteValidityDays': actual.quoteValidityDays,
+          'privacyNoticeUrl': actual.privacyNoticeUrl,
         },
         after: {
           'ivaIncluido': a.ivaIncluido,
           'quoteValidityDays': a.quoteValidityDays,
+          'privacyNoticeUrl': _limpio(a.privacyNoticeUrl),
         },
         transaction: tx,
       );

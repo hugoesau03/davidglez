@@ -145,7 +145,10 @@ export default async function Inicio() {
           <p className="mb-6 mt-1 text-zinc-600">
             Déjanos tus datos y entra directo a armar tu cotización.
           </p>
-          <FormularioRegistro />
+          <FormularioRegistro
+            planeador={datos.tenantName}
+            avisoUrl={datos.privacyNoticeUrl}
+          />
         </section>
 
         {contenido.faq.length > 0 ? (
@@ -202,8 +205,12 @@ export default async function Inicio() {
                   </a>
                 </li>
               ) : null}
-              {contenido.instagram ? <li>Instagram: {contenido.instagram}</li> : null}
-              {contenido.facebook ? <li>Facebook: {contenido.facebook}</li> : null}
+              {contenido.instagram ? (
+                <li>Instagram: {contenido.instagram}</li>
+              ) : null}
+              {contenido.facebook ? (
+                <li>Facebook: {contenido.facebook}</li>
+              ) : null}
             </ul>
           </div>
         </section>

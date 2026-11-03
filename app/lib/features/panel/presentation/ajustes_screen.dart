@@ -100,6 +100,9 @@ class _FormularioAjustesState extends ConsumerState<FormularioAjustes> {
   late final _calificacion = TextEditingController(
     text: widget.ajustes.siteRating?.toString() ?? '',
   );
+  late final _aviso = TextEditingController(
+    text: widget.ajustes.privacyNoticeUrl,
+  );
   late final _faq = TextEditingController(
     text: widget.ajustes.siteFaq
         .map((f) => '${f.question} | ${f.answer}')
@@ -126,6 +129,7 @@ class _FormularioAjustesState extends ConsumerState<FormularioAjustes> {
       _eventos,
       _calificacion,
       _faq,
+      _aviso,
     ]) {
       c.dispose();
     }
@@ -185,6 +189,7 @@ class _FormularioAjustesState extends ConsumerState<FormularioAjustes> {
           siteEventsDone: eventos,
           siteRating: calificacion,
           siteFaq: faq.faq,
+          privacyNoticeUrl: _texto(_aviso),
         ),
       );
       mensajes.showSnackBar(const SnackBar(content: Text('Ajustes guardados')));
@@ -271,6 +276,12 @@ class _FormularioAjustesState extends ConsumerState<FormularioAjustes> {
               _faq,
               'Preguntas frecuentes (Pregunta | Respuesta, una por línea)',
               lineas: 4,
+            ),
+            _titulo2('Privacidad'),
+            _campo(
+              _aviso,
+              'Link a tu aviso de privacidad (https://…)',
+              teclado: TextInputType.url,
             ),
             const SizedBox(height: 8),
             FilledButton(

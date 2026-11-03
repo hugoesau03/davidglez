@@ -15,7 +15,13 @@ const TIPOS = [
 const campo =
   "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-zinc-900 focus:outline-2 focus:outline-[var(--marca)]";
 
-export function FormularioRegistro() {
+export function FormularioRegistro({
+  planeador,
+  avisoUrl,
+}: {
+  planeador: string;
+  avisoUrl?: string;
+}) {
   const [estado, accion, enviando] = useActionState<EstadoRegistro, FormData>(
     enviarRegistro,
     {},
@@ -41,7 +47,12 @@ export function FormularioRegistro() {
       </label>
       <label className="grid gap-1 text-sm font-medium">
         Correo (opcional)
-        <input name="email" type="email" autoComplete="email" className={campo} />
+        <input
+          name="email"
+          type="email"
+          autoComplete="email"
+          className={campo}
+        />
       </label>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="grid gap-1 text-sm font-medium">
@@ -76,6 +87,24 @@ export function FormularioRegistro() {
         Comentarios
         <textarea name="comments" rows={3} className={campo} />
       </label>
+      {avisoUrl ? (
+        <p className="text-sm text-zinc-600">
+          Al enviar aceptas el{" "}
+          <a
+            href={avisoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold underline"
+          >
+            aviso de privacidad
+          </a>{" "}
+          de {planeador}.
+        </p>
+      ) : (
+        <p className="text-sm text-zinc-600">
+          Al enviar, compartes tus datos con {planeador} para cotizar tu evento.
+        </p>
+      )}
       {estado.error ? (
         <p role="alert" className="text-sm font-medium text-red-700">
           {estado.error}

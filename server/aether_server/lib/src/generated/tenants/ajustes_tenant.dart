@@ -34,6 +34,7 @@ abstract class AjustesTenant
     this.siteEventsDone,
     this.siteRating,
     required this.siteFaq,
+    this.privacyNoticeUrl,
   });
 
   factory AjustesTenant({
@@ -53,6 +54,7 @@ abstract class AjustesTenant
     int? siteEventsDone,
     double? siteRating,
     required List<_i8o8iiln.FaqItem> siteFaq,
+    String? privacyNoticeUrl,
   }) = _AjustesTenantImpl;
 
   factory AjustesTenant.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -83,6 +85,7 @@ abstract class AjustesTenant
       siteFaq: _ioikxmwd.Protocol().deserialize<List<_i8o8iiln.FaqItem>>(
         jsonSerialization['siteFaq'],
       ),
+      privacyNoticeUrl: jsonSerialization['privacyNoticeUrl'] as String?,
     );
   }
 
@@ -119,6 +122,9 @@ abstract class AjustesTenant
 
   List<_i8o8iiln.FaqItem> siteFaq;
 
+  /// Link al aviso de privacidad; solo http o https.
+  String? privacyNoticeUrl;
+
   /// Returns a shallow copy of this [AjustesTenant]
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
@@ -139,6 +145,7 @@ abstract class AjustesTenant
     int? siteEventsDone,
     double? siteRating,
     List<_i8o8iiln.FaqItem>? siteFaq,
+    String? privacyNoticeUrl,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -160,6 +167,7 @@ abstract class AjustesTenant
       if (siteEventsDone != null) 'siteEventsDone': siteEventsDone,
       if (siteRating != null) 'siteRating': siteRating,
       'siteFaq': siteFaq.toJson(valueToJson: (v) => v.toJson()),
+      if (privacyNoticeUrl != null) 'privacyNoticeUrl': privacyNoticeUrl,
     };
   }
 
@@ -183,6 +191,7 @@ abstract class AjustesTenant
       if (siteEventsDone != null) 'siteEventsDone': siteEventsDone,
       if (siteRating != null) 'siteRating': siteRating,
       'siteFaq': siteFaq.toJson(valueToJson: (v) => v.toJsonForProtocol()),
+      if (privacyNoticeUrl != null) 'privacyNoticeUrl': privacyNoticeUrl,
     };
   }
 
@@ -212,6 +221,7 @@ class _AjustesTenantImpl extends AjustesTenant {
     int? siteEventsDone,
     double? siteRating,
     required List<_i8o8iiln.FaqItem> siteFaq,
+    String? privacyNoticeUrl,
   }) : super._(
          ivaIncluido: ivaIncluido,
          quoteValidityDays: quoteValidityDays,
@@ -229,6 +239,7 @@ class _AjustesTenantImpl extends AjustesTenant {
          siteEventsDone: siteEventsDone,
          siteRating: siteRating,
          siteFaq: siteFaq,
+         privacyNoticeUrl: privacyNoticeUrl,
        );
 
   /// Returns a shallow copy of this [AjustesTenant]
@@ -252,6 +263,7 @@ class _AjustesTenantImpl extends AjustesTenant {
     Object? siteEventsDone = _Undefined,
     Object? siteRating = _Undefined,
     List<_i8o8iiln.FaqItem>? siteFaq,
+    Object? privacyNoticeUrl = _Undefined,
   }) {
     return AjustesTenant(
       ivaIncluido: ivaIncluido ?? this.ivaIncluido,
@@ -280,6 +292,9 @@ class _AjustesTenantImpl extends AjustesTenant {
           : this.siteEventsDone,
       siteRating: siteRating is double? ? siteRating : this.siteRating,
       siteFaq: siteFaq ?? this.siteFaq.map((e0) => e0.copyWith()).toList(),
+      privacyNoticeUrl: privacyNoticeUrl is String?
+          ? privacyNoticeUrl
+          : this.privacyNoticeUrl,
     );
   }
 }
