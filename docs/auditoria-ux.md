@@ -109,8 +109,29 @@ Errores que las pruebas de widgets y las capturas no mostraban:
 | Contacto se oculta si no hay datos | Sección vacía | Sin ruido |
 | `app/error.tsx` con Reintentar | Si el servidor fallaba salía una página genérica | El prospecto sabe qué hacer |
 
-Las fotos de categorías y el logo del planeador siguen pendientes de los
-archivos en R2.
+### Página completa (W1–W6)
+
+- **W1:** portada con tipos de evento, Cotiza y Revisar mi fecha, cifras, cómo
+  funciona, sobre nosotros y reseñas.
+- **W2:** cada categoría tiene página propia (`/servicios/[slug]`) con opciones,
+  foto y precio de referencia; "Cotizar" la deja marcada en el registro.
+- **W3:** calendario mensual solo con fechas (`registro.fechasOcupadas`), con el
+  límite de eventos por día que define el planeador.
+- **W4:** categorías, aviso de fecha en vivo, error junto a cada campo sin perder
+  lo escrito y `utm_source` guardado en el cliente.
+- **W5:** galería filtrable por tipo, preguntas y contacto con copiar y Maps.
+- **SEO:** metadatos por página, Open Graph, sitemap con categorías, robots y
+  datos estructurados con el texto escapado.
+
+Todo se edita en Ajustes del panel. Lo que el planeador no llene no se muestra:
+no hay reseñas ni fotos inventadas.
+
+Pendiente: captcha Turnstile y analítica (necesitan cuentas), revalidar al
+guardar en el panel (hoy tarda hasta 60 s) y subir fotos a R2 (hoy se pegan
+links; `unoptimized` hasta tener ese dominio).
+
+Para probar el registro completo en desarrollo, la app debe correr en el puerto
+de `APP_URL`: `flutter run -d chrome --web-port 5000`.
 
 ## Panel
 

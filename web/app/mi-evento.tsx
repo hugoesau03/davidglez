@@ -34,7 +34,11 @@ export function MiEvento() {
           Si tu número está registrado, te enviamos tu link por WhatsApp.
         </p>
       ) : null}
-      <button type="submit" disabled={enviando} className={botonSecundario}>
+      <button
+        type="submit"
+        disabled={enviando}
+        className={`${botonSecundario} cursor-pointer`}
+      >
         {enviando ? "Enviando…" : "Enviarme mi link"}
       </button>
     </form>

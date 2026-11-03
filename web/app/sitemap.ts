@@ -1,8 +1,17 @@
 import type { MetadataRoute } from "next";
-import { headers } from "next/headers";
+import { cargarPlaneador, origenDelSitio, slug } from "@/lib/tenant";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const host = (await headers()).get("host") ?? "localhost:3000";
-  const protocolo = host.startsWith("localhost") ? "http" : "https";
-  return [{ url: `${protocolo}://${host}/`, changeFrequency: "weekly" }];
+  const origen = await origenDelSitio();
+  const { lista } = await cargarPlaneador().catch(() => ({
+    lista: [] as Awaited<ReturnType<typeof cargarPlaneador>>["lista"],
+  }));
+  return [
+    { url: `${origen}/`, changeFrequency: "weekly", priority: 1 },
+    ...lista.map((c) => ({
+      url: `${origen}/servicios/${slug(c.name)}`,
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    })),
+  ];
 }

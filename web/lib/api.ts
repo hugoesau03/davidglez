@@ -17,6 +17,12 @@ export type CategoriaPublica = {
   optionCount: number;
   fromPrice?: number;
   examples: string[];
+  options: {
+    name: string;
+    photoUrl?: string;
+    price: number;
+    unit: string;
+  }[];
 };
 
 export type Sitio = {
@@ -32,6 +38,11 @@ export type Sitio = {
   eventsDone?: number;
   rating?: number;
   faq: { question: string; answer: string }[];
+  about?: string;
+  heroImageUrl?: string;
+  reviews: { author: string; text: string; eventLabel?: string }[];
+  gallery: { url: string; eventLabel?: string; caption?: string }[];
+  eventTypes: string[];
 };
 
 export type Registro = {
@@ -43,6 +54,8 @@ export type Registro = {
   guests?: number;
   place?: string;
   comments?: string;
+  categories?: string[];
+  source?: string;
 };
 
 export class ErrorApi extends Error {
@@ -96,6 +109,9 @@ export const enviarLinkDelPortal = (tenant: string, phone: string) =>
 
 export const fechaOcupada = (tenant: string, fecha: string) =>
   llamar<boolean>("registro", "fechaOcupada", { tenant, fecha }, 0);
+
+export const fechasOcupadas = (tenant: string, desde: string, hasta: string) =>
+  llamar<string[]>("registro", "fechasOcupadas", { tenant, desde, hasta }, 60);
 
 export const registrar = (tenant: string, datos: Registro) =>
   llamar<{ token: string }>("registro", "registrar", { tenant, datos }, 0);

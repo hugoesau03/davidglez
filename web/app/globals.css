@@ -28,6 +28,13 @@
   }
 }
 
+button,
+input,
+select,
+textarea {
+  word-spacing: inherit;
+}
+
 body {
   background: #f3f3f3;
   color: #111111;
