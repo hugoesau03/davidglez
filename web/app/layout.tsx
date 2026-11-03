@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cookie, Plus_Jakarta_Sans } from "next/font/google";
+import { Plus_Jakarta_Sans, Rochester } from "next/font/google";
 import "./globals.css";
 
 const fuente = Plus_Jakarta_Sans({
@@ -7,7 +7,7 @@ const fuente = Plus_Jakarta_Sans({
   subsets: ["latin"],
 });
 
-const cursiva = Cookie({
+const cursiva = Rochester({
   variable: "--font-cursiva",
   weight: "400",
   subsets: ["latin"],

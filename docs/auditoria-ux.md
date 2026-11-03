@@ -132,7 +132,7 @@ links; `unoptimized` hasta tener ese dominio).
 
 ### Imágenes, animaciones y cursiva
 
-- **Títulos en cursiva (Cookie), por decisión del negocio;** textos,
+- **Títulos en cursiva (Rochester), por decisión del negocio;** textos,
   formularios, botones y precios siguen en Plus Jakarta Sans para que se lean.
 - **`EspacioImagen`:** lugar fijo para foto en portada, sobre nosotros, banda
   intermedia, categorías, opciones y galería. Sin foto se ve un panel de marca;
