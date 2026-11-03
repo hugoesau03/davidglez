@@ -130,6 +130,20 @@ Pendiente: captcha Turnstile y analítica (necesitan cuentas), revalidar al
 guardar en el panel (hoy tarda hasta 60 s) y subir fotos a R2 (hoy se pegan
 links; `unoptimized` hasta tener ese dominio).
 
+### Imágenes, animaciones y cursiva
+
+- **Títulos en cursiva (Great Vibes), por decisión del negocio;** textos,
+  formularios, botones y precios siguen en Plus Jakarta Sans para que se lean.
+- **`EspacioImagen`:** lugar fijo para foto en portada, sobre nosotros, banda
+  intermedia, categorías, opciones y galería. Sin foto se ve un panel de marca;
+  al cargarla en el panel la reemplaza sin cambiar el diseño.
+- **Dónde se cargan:** Ajustes (portada, sobre nosotros, banda, galería) y el
+  editor de formularios (categorías y opciones), con links http o https.
+- **Animaciones:** entrada de la portada, cintas que se dibujan, foto de portada
+  que se acerca, aparición al hacer scroll, cifras que cuentan y hover. Solo
+  transform y opacidad. Con "reducir movimiento" se apagan, y sin JavaScript
+  todo el contenido queda visible.
+
 Para probar el registro completo en desarrollo, la app debe correr en el puerto
 de `APP_URL`: `flutter run -d chrome --web-port 5000`.
 

@@ -40,6 +40,8 @@ export type Sitio = {
   faq: { question: string; answer: string }[];
   about?: string;
   heroImageUrl?: string;
+  aboutImageUrl?: string;
+  bannerImageUrl?: string;
   reviews: { author: string; text: string; eventLabel?: string }[];
   gallery: { url: string; eventLabel?: string; caption?: string }[];
   eventTypes: string[];

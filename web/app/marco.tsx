@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { CategoriaPublica, Marca, Sitio } from "@/lib/api";
 import { variablesDeMarca } from "@/lib/colores";
 import { linkDeRed, urlSegura } from "@/lib/tenant";
+import { Animaciones } from "./animaciones";
 import { Encabezado, type EnlaceMenu } from "./encabezado";
 import { IconoFacebook, IconoInstagram, IconoMensaje } from "./iconos";
 
@@ -52,6 +53,7 @@ export function Marco({
       style={variablesDeMarca(datos.primaryColor, datos.secondaryColor)}
       className="flex flex-1 flex-col"
     >
+      <Animaciones />
       <Encabezado
         nombre={datos.tenantName}
         logoUrl={urlSegura(datos.logoUrl)}
@@ -61,7 +63,7 @@ export function Marco({
       <footer className="border-t border-acento/40 bg-negro text-zinc-300">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-2">
           <div>
-            <p className="text-lg font-extrabold tracking-tight text-white">
+            <p className="font-titulo text-4xl text-white">
               {datos.tenantName}
             </p>
             {contenido.address ? (
@@ -131,9 +133,13 @@ export function Marco({
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Escribir a ${datos.tenantName} por WhatsApp`}
-          className="fixed bottom-4 right-4 z-20 flex size-14 items-center justify-center rounded-full border border-acento bg-negro text-acento-oscuro shadow-xl transition hover:brightness-150"
+          className="group fixed bottom-4 right-4 z-20 flex size-14 items-center justify-center rounded-full border border-acento bg-negro text-acento-oscuro shadow-xl transition hover:brightness-150"
         >
-          <IconoMensaje className="size-6" />
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 rounded-full border border-acento motion-safe:animate-onda"
+          />
+          <IconoMensaje className="size-6 transition-transform motion-safe:group-hover:scale-110" />
         </a>
       ) : null}
     </div>

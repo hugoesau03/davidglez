@@ -12,15 +12,17 @@ import {
   slug,
   urlSegura,
 } from "@/lib/tenant";
+import { Aparece, Contador } from "./animaciones";
 import { Calendario } from "./calendario";
+import { Cintas } from "./cintas";
 import { BotonCopiar } from "./copiar";
+import { EspacioImagen } from "./espacio-imagen";
 import { botonPrincipal, tarjeta } from "./estilos";
 import { FormularioRegistro } from "./formulario-registro";
 import { Galeria } from "./galeria";
 import {
   IconoCalendario,
   IconoCorreo,
-  IconoDestello,
   IconoEstrella,
   IconoFacebook,
   IconoFlecha,
@@ -55,42 +57,6 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** Cintas decorativas de las esquinas, como en la app. */
-function Cintas() {
-  return (
-    <svg
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 h-full w-full"
-      viewBox="0 0 1200 600"
-      preserveAspectRatio="xMidYMid slice"
-      fill="none"
-    >
-      <path
-        d="M0 215C80 165 150 120 225 75 265 50 300 25 335 0"
-        stroke="var(--acento)"
-        strokeWidth="5"
-      />
-      <path
-        d="M0 290C100 225 190 165 280 110 330 78 375 40 415 0"
-        stroke="var(--acento)"
-        strokeOpacity=".3"
-        strokeWidth="2"
-      />
-      <path
-        d="M1200 395C1120 450 1040 495 965 530 925 550 890 575 865 600"
-        stroke="var(--acento)"
-        strokeWidth="5"
-      />
-      <path
-        d="M1200 320C1100 395 1000 455 905 500 860 525 815 560 785 600"
-        stroke="var(--acento)"
-        strokeOpacity=".3"
-        strokeWidth="2"
-      />
-    </svg>
-  );
-}
-
 /** Título de sección con antetítulo dorado. */
 function Titulo({
   antes,
@@ -106,14 +72,16 @@ function Titulo({
   oscuro?: boolean;
 }) {
   return (
-    <div className={centrado ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
+    <Aparece
+      className={centrado ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}
+    >
       <p
         className={`text-xs font-bold uppercase tracking-[0.2em] ${oscuro ? "text-acento-oscuro" : "text-acento-texto"}`}
       >
         {antes}
       </p>
       <h2
-        className={`mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl ${oscuro ? "text-white" : ""}`}
+        className={`mt-1 font-titulo text-5xl leading-tight sm:text-6xl ${oscuro ? "text-white" : ""}`}
       >
         {texto}
       </h2>
@@ -124,7 +92,7 @@ function Titulo({
           {apoyo}
         </p>
       ) : null}
-    </div>
+    </Aparece>
   );
 }
 
@@ -165,9 +133,9 @@ export default async function Inicio({
   ).catch(() => [] as string[]);
 
   const portada = urlSegura(contenido.heroImageUrl);
+  const sobreFoto = urlSegura(contenido.aboutImageUrl);
   const whatsapp = linkWhatsapp(contenido);
   const nombres = [...new Set(lista.map((c) => c.name))];
-  const algunaFoto = lista.some((c) => urlSegura(c.imageUrl));
   const fechaInicial =
     parametros.fecha &&
     /^\d{4}-\d{2}-\d{2}$/.test(parametros.fecha) &&
@@ -230,7 +198,7 @@ export default async function Inicio({
               priority
               unoptimized
               sizes="100vw"
-              className="object-cover"
+              className="object-cover motion-safe:animate-acercar"
             />
             <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/60 to-black/85" />
           </>
@@ -239,23 +207,24 @@ export default async function Inicio({
         )}
         <div className="relative mx-auto flex max-w-4xl flex-col items-center px-4 py-20 text-center sm:py-32">
           {contenido.eventTypes.length > 0 ? (
-            <p className="text-xs font-bold uppercase leading-relaxed tracking-[0.2em] text-acento-oscuro sm:text-sm">
+            <p className="text-xs font-bold uppercase leading-relaxed tracking-[0.2em] text-acento-oscuro motion-safe:animate-entrar sm:text-sm">
               {contenido.eventTypes.map(nombreTipoEvento).join(" · ")}
             </p>
           ) : null}
-          <h1 className="mt-4 text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-6xl">
+          <h1 className="mt-4 font-titulo text-6xl leading-[1.05] [animation-delay:150ms] motion-safe:animate-entrar sm:text-8xl">
             {contenido.headline ?? "El evento que imaginas, con precio claro"}
           </h1>
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-zinc-200 sm:text-xl">
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-zinc-200 [animation-delay:300ms] motion-safe:animate-entrar sm:text-xl">
             {contenido.subheadline ??
               `Arma tu cotización por categorías, ve cada precio y recibe tu propuesta de ${datos.tenantName}.`}
           </p>
-          <div className="mt-10 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
+          <div className="mt-10 flex w-full flex-col justify-center gap-3 [animation-delay:450ms] motion-safe:animate-entrar sm:w-auto sm:flex-row">
             <a
               href="#registro"
-              className="inline-flex min-h-13 items-center justify-center gap-2 rounded-full bg-acento-oscuro px-9 py-3 font-bold text-sobre-acento shadow-lg transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="group inline-flex min-h-13 items-center justify-center gap-2 rounded-full bg-acento-oscuro px-9 py-3 font-bold text-sobre-acento shadow-lg transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
-              Cotiza tu evento <IconoFlecha />
+              Cotiza tu evento{" "}
+              <IconoFlecha className="size-5 transition-transform motion-safe:group-hover:translate-x-1" />
             </a>
             <a
               href="#disponibilidad"
@@ -265,12 +234,12 @@ export default async function Inicio({
             </a>
           </div>
           {contenido.eventsDone || contenido.rating ? (
-            <dl className="mt-14 flex justify-center gap-12 text-sm text-zinc-300">
+            <dl className="mt-14 flex justify-center gap-12 text-sm text-zinc-300 [animation-delay:600ms] motion-safe:animate-entrar">
               {contenido.eventsDone ? (
                 <div className="flex flex-col-reverse gap-1">
                   <dt>Eventos realizados</dt>
                   <dd className="text-3xl font-extrabold text-acento-oscuro">
-                    {contenido.eventsDone.toLocaleString("es-MX")}
+                    <Contador valor={contenido.eventsDone} />
                   </dd>
                 </div>
               ) : null}
@@ -278,7 +247,7 @@ export default async function Inicio({
                 <div className="flex flex-col-reverse gap-1">
                   <dt>Calificación</dt>
                   <dd className="flex items-center justify-center gap-1 text-3xl font-extrabold text-acento-oscuro">
-                    {contenido.rating.toFixed(1)}
+                    <Contador valor={contenido.rating} decimales={1} />
                     <IconoEstrella className="size-5" />
                   </dd>
                 </div>
@@ -298,15 +267,20 @@ export default async function Inicio({
           />
           <ol className="mt-12 grid gap-8 md:grid-cols-3">
             {PASOS.map((p, i) => (
-              <li key={p.titulo} className="text-center">
+              <Aparece
+                as="li"
+                retardo={i * 150}
+                key={p.titulo}
+                className="text-center"
+              >
                 <span className="mx-auto flex size-14 items-center justify-center rounded-full border border-acento text-xl font-extrabold text-acento-texto">
                   {i + 1}
                 </span>
-                <h3 className="mt-4 text-xl font-bold">{p.titulo}</h3>
+                <h3 className="mt-4 font-titulo text-4xl">{p.titulo}</h3>
                 <p className="mx-auto mt-2 max-w-xs leading-relaxed text-zinc-600">
                   {p.texto}
                 </p>
-              </li>
+              </Aparece>
             ))}
           </ol>
         </div>
@@ -322,79 +296,117 @@ export default async function Inicio({
               apoyo="Elige una categoría para ver sus opciones. Precios antes de IVA."
             />
             <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {lista.map((c, i) => {
-                const foto = urlSegura(c.imageUrl);
-                return (
-                  <li key={`${c.name}-${i}`}>
-                    <Link
-                      href={`/servicios/${slug(c.name)}`}
-                      className={`${tarjeta} group flex h-full flex-col overflow-hidden transition-shadow hover:shadow-lg focus-visible:outline-2 focus-visible:outline-acento-texto`}
-                    >
-                      {foto ? (
-                        <div className="relative aspect-[4/3] overflow-hidden bg-zinc-200">
-                          <Image
-                            src={foto}
-                            alt=""
-                            fill
-                            unoptimized
-                            loading="lazy"
-                            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                            className="object-cover transition-transform duration-300 motion-safe:group-hover:scale-105"
-                          />
-                        </div>
-                      ) : algunaFoto ? (
-                        // Sin foto entre tarjetas con foto: mismo alto, sin hueco.
-                        <div className="flex aspect-[4/3] items-center justify-center bg-negro text-acento-oscuro">
-                          <IconoDestello className="size-10" />
-                        </div>
-                      ) : null}
-                      <div className="flex flex-1 flex-col p-6">
-                        {foto || algunaFoto ? null : (
-                          <IconoDestello className="mb-3 size-7 text-acento-texto" />
-                        )}
-                        <h3 className="text-xl font-bold">{c.name}</h3>
-                        <p className="mt-1 flex-1 text-sm leading-relaxed text-zinc-600">
-                          {c.examples.join(" · ")}
+              {lista.map((c, i) => (
+                <Aparece as="li" retardo={(i % 3) * 120} key={`${c.name}-${i}`}>
+                  <Link
+                    href={`/servicios/${slug(c.name)}`}
+                    className={`${tarjeta} group flex h-full flex-col overflow-hidden transition duration-300 hover:shadow-xl motion-safe:hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-acento-texto`}
+                  >
+                    <EspacioImagen
+                      src={urlSegura(c.imageUrl)}
+                      variante={i}
+                      acercar
+                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                      className="aspect-[4/3]"
+                    />
+                    <div className="flex flex-1 flex-col p-6">
+                      <h3 className="font-titulo text-4xl">{c.name}</h3>
+                      <p className="mt-1 flex-1 text-sm leading-relaxed text-zinc-600">
+                        {c.examples.join(" · ")}
+                      </p>
+                      <div className="mt-5 flex items-end justify-between gap-3">
+                        <p className="text-sm text-zinc-600">
+                          {c.fromPrice ? (
+                            <>
+                              Desde{" "}
+                              <strong className="text-lg font-extrabold text-acento-texto">
+                                {pesos(c.fromPrice)}
+                              </strong>
+                            </>
+                          ) : (
+                            `${c.optionCount} opciones`
+                          )}
                         </p>
-                        <div className="mt-5 flex items-end justify-between gap-3">
-                          <p className="text-sm text-zinc-600">
-                            {c.fromPrice ? (
-                              <>
-                                Desde{" "}
-                                <strong className="text-lg font-extrabold text-acento-texto">
-                                  {pesos(c.fromPrice)}
-                                </strong>
-                              </>
-                            ) : (
-                              `${c.optionCount} opciones`
-                            )}
-                          </p>
-                          <span className="flex items-center gap-1 text-sm font-semibold">
-                            Ver opciones <IconoFlecha className="size-4" />
-                          </span>
-                        </div>
+                        <span className="flex items-center gap-1 text-sm font-semibold">
+                          Ver opciones{" "}
+                          <IconoFlecha className="size-4 transition-transform motion-safe:group-hover:translate-x-1" />
+                        </span>
                       </div>
-                    </Link>
-                  </li>
-                );
-              })}
+                    </div>
+                  </Link>
+                </Aparece>
+              ))}
             </ul>
           </div>
         </section>
       ) : null}
 
-      {/* W5 · Galería */}
-      {contenido.gallery.length > 0 ? (
-        <section id="galeria" className="scroll-mt-20 bg-[#fdfdfd] py-20">
-          <div className="mx-auto max-w-6xl px-4">
-            <Titulo antes="Galería" texto="Eventos que hemos hecho realidad" />
-            <Galeria
-              planeador={datos.tenantName}
-              fotos={contenido.gallery.filter((f) => urlSegura(f.url))}
+      {/* Sobre nosotros */}
+      {contenido.about || sobreFoto ? (
+        <section className="bg-[#fdfdfd] py-20">
+          <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 md:grid-cols-2">
+            <Aparece className="relative mx-auto w-full max-w-md">
+              <div
+                aria-hidden="true"
+                className="absolute -bottom-4 -right-4 h-full w-full rounded-3xl border-2 border-acento"
+              />
+              <EspacioImagen
+                src={sobreFoto}
+                alt={`Equipo de ${datos.tenantName}`}
+                sizes="(min-width: 768px) 40vw, 100vw"
+                className="aspect-[4/5] rounded-3xl"
+              />
+            </Aparece>
+            <Titulo
+              antes={`Sobre ${datos.tenantName}`}
+              texto="Tu evento en buenas manos"
+              apoyo={contenido.about}
             />
           </div>
         </section>
       ) : null}
+
+      {/* Banda con foto */}
+      <section className="relative overflow-hidden bg-negro text-white">
+        <div className="absolute inset-0">
+          <EspacioImagen
+            src={urlSegura(contenido.bannerImageUrl)}
+            sizes="100vw"
+            variante={2}
+            icono={<span />}
+            className="h-full w-full"
+          />
+        </div>
+        <div className="absolute inset-0 bg-black/55" />
+        <Aparece className="relative mx-auto max-w-3xl px-4 py-24 text-center sm:py-32">
+          <p className="font-titulo text-5xl leading-tight sm:text-7xl">
+            Cada detalle de tu evento, a tu manera
+          </p>
+          <a
+            href="#registro"
+            className="mt-8 inline-flex min-h-13 items-center rounded-full border border-white/60 px-9 py-3 font-semibold transition-colors hover:bg-white hover:text-negro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            Empieza tu cotización
+          </a>
+        </Aparece>
+      </section>
+
+      {/* W5 · Galería */}
+      <section id="galeria" className="scroll-mt-20 bg-[#fdfdfd] py-20">
+        <div className="mx-auto max-w-6xl px-4">
+          <Titulo antes="Galería" texto="Nuestros eventos" />
+          <Aparece>
+            <Galeria
+              planeador={datos.tenantName}
+              fotos={contenido.gallery.filter((f) => urlSegura(f.url))}
+              tipos={(contenido.eventTypes.length > 0
+                ? contenido.eventTypes
+                : ["boda", "xv_anos", "bautizo", "empresarial"]
+              ).map(nombreTipoEvento)}
+            />
+          </Aparece>
+        </div>
+      </section>
 
       {/* W1 · Reseñas */}
       {contenido.reviews.length > 0 ? (
@@ -407,8 +419,10 @@ export default async function Inicio({
               texto="Lo que dicen nuestros clientes"
             />
             <ul className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {contenido.reviews.map((r) => (
-                <li
+              {contenido.reviews.map((r, i) => (
+                <Aparece
+                  as="li"
+                  retardo={(i % 3) * 120}
                   key={`${r.author}-${r.text.slice(0, 20)}`}
                   className="flex flex-col rounded-3xl border border-acento/40 bg-white/5 p-7"
                 >
@@ -419,38 +433,27 @@ export default async function Inicio({
                   {r.eventLabel ? (
                     <p className="text-sm text-acento-oscuro">{r.eventLabel}</p>
                   ) : null}
-                </li>
+                </Aparece>
               ))}
             </ul>
           </div>
         </section>
       ) : null}
 
-      {/* Sobre nosotros + W3 · Disponibilidad */}
+      {/* W3 · Disponibilidad */}
       <section id="disponibilidad" className="scroll-mt-20 py-20">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 lg:grid-cols-2">
-          <div>
-            {contenido.about ? (
-              <div className="mb-10">
-                <Titulo
-                  antes={`Sobre ${datos.tenantName}`}
-                  texto="Tu evento en buenas manos"
-                  apoyo={contenido.about}
-                />
-              </div>
-            ) : null}
-            <Titulo
-              antes="Disponibilidad"
-              texto="¿Tu fecha está libre?"
-              apoyo="Revisa el calendario y elige un día libre para empezar a cotizar."
-            />
-          </div>
-          <div className={`${tarjeta} p-5 sm:p-8`}>
+          <Titulo
+            antes="Disponibilidad"
+            texto="¿Tu fecha está libre?"
+            apoyo="Revisa el calendario y elige un día libre para empezar a cotizar."
+          />
+          <Aparece className={`${tarjeta} p-5 sm:p-8`}>
             <Calendario
               hoy={hoy}
               ocupadasIniciales={ocupadas.map((f) => f.slice(0, 10))}
             />
-          </div>
+          </Aparece>
         </div>
       </section>
 
@@ -460,10 +463,10 @@ export default async function Inicio({
         className="relative scroll-mt-20 overflow-hidden bg-negro px-4 py-20"
       >
         <Cintas />
-        <div
+        <Aparece
           className={`${tarjeta} relative mx-auto max-w-2xl p-6 shadow-2xl sm:p-10`}
         >
-          <h2 className="text-center text-3xl font-extrabold tracking-tight sm:text-4xl">
+          <h2 className="text-center font-titulo text-5xl sm:text-6xl">
             Cotiza tu evento
           </h2>
           <p className="mb-8 mt-2 text-center text-zinc-600">
@@ -480,7 +483,7 @@ export default async function Inicio({
             fechaInicial={fechaInicial}
             origen={parametros.utm_source?.slice(0, 60)}
           />
-        </div>
+        </Aparece>
       </section>
 
       {/* W5 · Preguntas */}

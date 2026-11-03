@@ -29,7 +29,7 @@ export function Encabezado({
         <Link
           href="/"
           onClick={cerrar}
-          className="flex min-h-12 min-w-0 items-center text-lg font-extrabold tracking-tight text-white"
+          className="flex min-h-12 min-w-0 items-center font-titulo text-3xl text-white"
         >
           {logoUrl ? (
             <Image
@@ -49,7 +49,7 @@ export function Encabezado({
             <li key={e.href}>
               <Link
                 href={e.href}
-                className="flex min-h-12 items-center px-3 transition-colors hover:text-white"
+                className="relative flex min-h-12 items-center px-3 transition-colors after:absolute after:inset-x-3 after:bottom-2.5 after:h-px after:origin-left after:scale-x-0 after:bg-acento-oscuro after:transition-transform after:duration-300 hover:text-white hover:after:scale-x-100"
               >
                 {e.texto}
               </Link>

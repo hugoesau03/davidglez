@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -10,8 +9,10 @@ import {
   textoUnidad,
   urlSegura,
 } from "@/lib/tenant";
+import { Aparece } from "../../animaciones";
+import { EspacioImagen } from "../../espacio-imagen";
 import { botonPrincipal, tarjeta } from "../../estilos";
-import { IconoAtras, IconoDestello, IconoFlecha } from "../../iconos";
+import { IconoAtras, IconoFlecha } from "../../iconos";
 import { Marco } from "../../marco";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -58,7 +59,7 @@ export default async function Servicio({ params }: Props) {
           >
             <IconoAtras className="size-4" /> Todos los servicios
           </Link>
-          <h1 className="mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">
+          <h1 className="mt-3 font-titulo text-6xl sm:text-8xl motion-safe:animate-entrar">
             {categoria.name}
           </h1>
           <p className="mt-3 text-lg text-zinc-300">
@@ -74,30 +75,24 @@ export default async function Servicio({ params }: Props) {
       <section className="py-14">
         <div className="mx-auto max-w-6xl px-4">
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {categoria.options.map((o) => {
+            {categoria.options.map((o, i) => {
               const foto = urlSegura(o.photoUrl);
               return (
-                <li
+                <Aparece
+                  as="li"
+                  retardo={(i % 3) * 120}
                   key={o.name}
-                  className={`${tarjeta} flex flex-col overflow-hidden`}
+                  className={`${tarjeta} group flex flex-col overflow-hidden`}
                 >
-                  {foto ? (
-                    <div className="relative aspect-[4/3] bg-zinc-200">
-                      <Image
-                        src={foto}
-                        alt={o.name}
-                        fill
-                        unoptimized
-                        loading="lazy"
-                        sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                        className="object-cover"
-                      />
-                    </div>
-                  ) : null}
+                  <EspacioImagen
+                    src={foto}
+                    alt={o.name}
+                    variante={i}
+                    acercar
+                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                    className="aspect-[4/3]"
+                  />
                   <div className="flex flex-1 flex-col p-6">
-                    {foto ? null : (
-                      <IconoDestello className="mb-3 size-6 text-acento-texto" />
-                    )}
                     <h2 className="text-lg font-bold">{o.name}</h2>
                     {o.price > 0 ? (
                       <p className="mt-2 text-sm text-zinc-600">
@@ -108,7 +103,7 @@ export default async function Servicio({ params }: Props) {
                       </p>
                     ) : null}
                   </div>
-                </li>
+                </Aparece>
               );
             })}
           </ul>
