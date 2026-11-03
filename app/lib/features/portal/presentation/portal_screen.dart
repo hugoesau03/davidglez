@@ -111,7 +111,7 @@ class PortalScreen extends ConsumerWidget {
       data: (e) => Theme(
         data: temaAether(
           brillo: Theme.of(context).brightness,
-          familiaFuente: null,
+          familiaFuente: fuenteDelTema(context),
           paleta: PaletaMarca(
             primario:
                 colorDeMarca(e.primaryColor) ?? const PaletaMarca().primario,
@@ -561,9 +561,7 @@ class _Nuevo extends StatelessWidget {
       ),
       child: Text(
         'Nuevo',
-        style: tema.textTheme.labelMedium?.copyWith(
-          fontWeight: FontWeight.w700,
-        ),
+        style: conPeso(context, tema.textTheme.labelMedium, FontWeight.w700),
       ),
     );
   }
@@ -807,12 +805,19 @@ class _Pagos extends StatelessWidget {
     final t = totalesDePagos(evento.payments);
     if (evento.payments.isEmpty) {
       final anticipo = evento.depositHint;
+      final porConfirmar =
+          evento.status == EstadoEvento.prospecto ||
+          evento.status == EstadoEvento.cotizado;
       return EstadoVacio(
         icono: Icons.payments_outlined,
-        titulo: 'Tu plan de pagos aparece cuando confirmes tu evento.',
-        mensaje: anticipo == null
-            ? null
-            : 'Tu anticipo será de ${dom.formatoMxn(anticipo)}.',
+        titulo: porConfirmar
+            ? 'Tu plan de pagos aparece cuando confirmes tu evento.'
+            : 'Tu planeador está preparando tu plan de pagos.',
+        mensaje: porConfirmar
+            ? (anticipo == null
+                  ? null
+                  : 'Tu anticipo será de ${dom.formatoMxn(anticipo)}.')
+            : 'Aquí verás las fechas y los montos en cuanto esté listo.',
       );
     }
     final proximo = evento.payments.where((p) => !p.paid).firstOrNull;

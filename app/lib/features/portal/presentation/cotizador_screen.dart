@@ -5,6 +5,7 @@ import 'package:dominio/dominio.dart' as dom;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ui/ui.dart';
 
 import '../../panel/presentation/formulario_editor_screen.dart'
     show etiquetaUnidad;
@@ -550,10 +551,11 @@ class _BarraTotal extends StatelessWidget {
                           if (diferencia != null)
                             Text(
                               '${textoDeDiferencia(diferencia)} vs tu cotización',
-                              style: tema.textTheme.bodySmall?.copyWith(
-                                color: tema.colorScheme.secondary,
-                                fontWeight: FontWeight.w600,
-                              ),
+                              style: conPeso(
+                                context,
+                                tema.textTheme.bodySmall,
+                                FontWeight.w600,
+                              ).copyWith(color: tema.colorScheme.secondary),
                             ),
                           if (alVerDetalle != null)
                             TextButton(

@@ -153,7 +153,18 @@ class _InventarioScreenState extends ConsumerState<InventarioScreen> {
           ),
         ),
         data: (articulos) => articulos.isEmpty
-            ? const Center(child: Text('Aún no hay artículos.'))
+            ? ListView(
+                padding: const EdgeInsets.all(16),
+                children: const [
+                  EstadoVacio(
+                    icono: Icons.inventory_2_outlined,
+                    titulo: 'Aún no hay artículos.',
+                    mensaje:
+                        'Agrega tu mobiliario con "Nuevo artículo" para ver '
+                        'la disponibilidad por fecha.',
+                  ),
+                ],
+              )
             : ListView(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
                 children: [

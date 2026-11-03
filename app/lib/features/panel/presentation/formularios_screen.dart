@@ -53,15 +53,17 @@ class FormulariosScreen extends ConsumerWidget {
               ),
             ),
             data: (lista) => lista.isEmpty
-                ? const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Text(
-                        'Aún no tienes formularios. Crea uno para que tus '
-                        'clientes puedan cotizar.',
-                        textAlign: TextAlign.center,
+                ? ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: const [
+                      EstadoVacio(
+                        icono: Icons.request_quote_outlined,
+                        titulo: 'Aún no tienes formularios.',
+                        mensaje:
+                            'Crea uno con "Nuevo formulario" para que tus '
+                            'clientes puedan cotizar.',
                       ),
-                    ),
+                    ],
                   )
                 : ListView(
                     padding: const EdgeInsets.all(16),

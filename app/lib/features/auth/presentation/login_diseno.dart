@@ -169,7 +169,10 @@ class CampoLogin extends StatelessWidget {
       cursorColor: ColoresLogin.oro,
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(color: Color(0xFF9A9A9A), fontSize: 16),
+        hintStyle: const TextStyle(
+          color: ColoresLogin.textoSuave,
+          fontSize: 16,
+        ),
         filled: true,
         fillColor: Colors.white,
         prefixIcon: Padding(
@@ -234,10 +237,10 @@ class BotonPrincipalLogin extends StatelessWidget {
                   children: [
                     Text(
                       texto,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
+                      style: conPeso(
+                        context,
+                        const TextStyle(color: Colors.white, fontSize: 17),
+                        FontWeight.w700,
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -284,11 +287,18 @@ class BotonSecundarioLogin extends StatelessWidget {
         children: [
           SizedBox(width: 26, child: Center(child: icono)),
           const SizedBox(width: 14),
+          // Se reduce antes que cortarse a 390 px.
           Flexible(
-            child: Text(
-              texto,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                texto,
+                style: conPeso(
+                  context,
+                  const TextStyle(fontSize: 16),
+                  FontWeight.w500,
+                ),
+              ),
             ),
           ),
         ],
@@ -352,12 +362,19 @@ class PieLogin extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 4),
           child: Text(
             accion,
-            style: const TextStyle(
-              color: ColoresLogin.oro,
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
-              decoration: TextDecoration.underline,
-              decorationColor: ColoresLogin.oro,
+            style: conPeso(
+              context,
+              TextStyle(
+                // El dorado de la marca no pasa AA como texto sobre blanco.
+                color: legibleSobre(ColoresLogin.oro, ColoresLogin.tarjeta),
+                fontSize: 15,
+                decoration: TextDecoration.underline,
+                decorationColor: legibleSobre(
+                  ColoresLogin.oro,
+                  ColoresLogin.tarjeta,
+                ),
+              ),
+              FontWeight.w700,
             ),
           ),
         ),

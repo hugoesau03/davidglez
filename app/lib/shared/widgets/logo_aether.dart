@@ -21,10 +21,11 @@ class LogoAether extends StatelessWidget {
         const SizedBox(width: 10),
         Text(
           'Aether Eventos',
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            color: colorTexto,
-            fontWeight: FontWeight.w800,
-          ),
+          style: conPeso(
+            context,
+            Theme.of(context).textTheme.titleMedium,
+            FontWeight.w800,
+          ).copyWith(color: colorTexto),
         ),
       ],
     );

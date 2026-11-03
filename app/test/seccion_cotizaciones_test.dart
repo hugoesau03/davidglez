@@ -134,10 +134,7 @@ void main() {
         find.widgetWithText(TextField, 'Motivo o concepto'),
         'Cortesía de la casa',
       );
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Monto'),
-        '1500',
-      );
+      await tester.enterText(find.widgetWithText(TextField, 'Monto'), '1500');
       await tester.pump();
       await tester.tap(find.text('Agregar otro'));
       await tester.pump();

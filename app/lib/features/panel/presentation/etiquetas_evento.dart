@@ -25,7 +25,7 @@ String etiquetaEstadoEvento(EstadoEvento estado) => switch (estado) {
 
 Color colorEstadoEvento(EstadoEvento estado, ColorScheme colores) =>
     switch (estado) {
-      EstadoEvento.prospecto => colores.outline,
+      EstadoEvento.prospecto => colores.onSurfaceVariant,
       EstadoEvento.cotizado => colores.tertiary,
       EstadoEvento.confirmado || EstadoEvento.enPlaneacion => colores.primary,
       EstadoEvento.realizado => colores.secondary,

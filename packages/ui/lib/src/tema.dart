@@ -67,6 +67,39 @@ Color legibleSobre(Color c, Color fondo, {double minimo = 4.5}) {
 Color _sobre(Color c) =>
     c.computeLuminance() > 0.3 ? const Color(0xFF111111) : Colors.white;
 
+/// Fuente de Google Fonts del tema, para que las pantallas con la marca del
+/// planeador y los estilos sueltos usen la misma.
+class FuenteMarca extends ThemeExtension<FuenteMarca> {
+  const FuenteMarca(this.familia);
+
+  final String? familia;
+
+  @override
+  FuenteMarca copyWith({String? familia}) =>
+      FuenteMarca(familia ?? this.familia);
+
+  @override
+  FuenteMarca lerp(FuenteMarca? other, double t) =>
+      t < 0.5 ? this : (other ?? this);
+}
+
+/// Fuente del tema actual; nula sin Google Fonts (pruebas sin red).
+String? fuenteDelTema(BuildContext context) =>
+    Theme.of(context).extension<FuenteMarca>()?.familia;
+
+/// [estilo] con [peso]. Google Fonts descarga un archivo por grosor: un
+/// `copyWith(fontWeight:)` suelto no lo pide y el texto no sale en negrita.
+TextStyle _conPeso(String? familia, TextStyle? estilo, FontWeight peso) {
+  final base = estilo ?? const TextStyle();
+  return familia == null
+      ? base.copyWith(fontWeight: peso)
+      : GoogleFonts.getFont(familia, textStyle: base, fontWeight: peso);
+}
+
+/// [estilo] con [peso] en la fuente del tema.
+TextStyle conPeso(BuildContext context, TextStyle? estilo, FontWeight peso) =>
+    _conPeso(fuenteDelTema(context), estilo, peso);
+
 /// Tema de la app con la paleta de la marca. [familiaFuente] es una fuente
 /// de Google Fonts (p. ej. "Plus Jakarta Sans"); nulo usa la del sistema.
 ThemeData temaAether({
@@ -96,7 +129,7 @@ ThemeData temaAether({
     onSecondary: _sobre(acentoTexto),
     secondaryContainer: acento.withValues(alpha: 0.22),
     onSecondaryContainer: c.texto,
-    tertiary: acento,
+    tertiary: acentoTexto,
     onTertiary: _sobre(acento),
     error: const Color(0xFFD93F3F),
     onError: Colors.white,
@@ -138,7 +171,7 @@ ThemeData temaAether({
     padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 22)),
     shape: const WidgetStatePropertyAll(pildora),
     textStyle: WidgetStatePropertyAll(
-      textos.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+      _conPeso(familiaFuente, textos.labelLarge, FontWeight.w700),
     ),
   );
   OutlineInputBorder bordeCampo(Color color, [double ancho = 1]) =>
@@ -148,25 +181,30 @@ ThemeData temaAether({
       );
 
   return base.copyWith(
+    extensions: [FuenteMarca(familiaFuente)],
     scaffoldBackgroundColor: c.fondo,
     // Áreas táctiles de al menos 48 px también en web y escritorio.
     materialTapTargetSize: MaterialTapTargetSize.padded,
     visualDensity: VisualDensity.standard,
     textTheme: textos.copyWith(
-      headlineLarge: textos.headlineLarge?.copyWith(
-        fontWeight: FontWeight.w800,
-        letterSpacing: -0.6,
-      ),
-      headlineMedium: textos.headlineMedium?.copyWith(
-        fontWeight: FontWeight.w800,
-        letterSpacing: -0.5,
-      ),
-      headlineSmall: textos.headlineSmall?.copyWith(
-        fontWeight: FontWeight.w800,
-        letterSpacing: -0.3,
-      ),
-      titleLarge: textos.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-      titleMedium: textos.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+      headlineLarge: _conPeso(
+        familiaFuente,
+        textos.headlineLarge,
+        FontWeight.w800,
+      ).copyWith(letterSpacing: -0.6),
+      headlineMedium: _conPeso(
+        familiaFuente,
+        textos.headlineMedium,
+        FontWeight.w800,
+      ).copyWith(letterSpacing: -0.5),
+      headlineSmall: _conPeso(
+        familiaFuente,
+        textos.headlineSmall,
+        FontWeight.w800,
+      ).copyWith(letterSpacing: -0.3),
+      titleLarge: _conPeso(familiaFuente, textos.titleLarge, FontWeight.w700),
+      titleMedium: _conPeso(familiaFuente, textos.titleMedium, FontWeight.w600),
+      titleSmall: _conPeso(familiaFuente, textos.titleSmall, FontWeight.w600),
     ),
     appBarTheme: AppBarTheme(
       backgroundColor: c.fondo,
@@ -174,11 +212,11 @@ ThemeData temaAether({
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
-      titleTextStyle: textos.titleLarge?.copyWith(
-        color: c.texto,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -0.3,
-      ),
+      titleTextStyle: _conPeso(
+        familiaFuente,
+        textos.titleLarge,
+        FontWeight.w800,
+      ).copyWith(color: c.texto, letterSpacing: -0.3),
     ),
     cardTheme: CardThemeData(
       color: c.tarjeta,
@@ -195,11 +233,11 @@ ThemeData temaAether({
       // En celular, 16 px a los lados (como el resto de las pantallas) para
       // que los campos no se corten; el título cabe en una o dos líneas.
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-      titleTextStyle: textos.titleLarge?.copyWith(
-        color: c.texto,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -0.3,
-      ),
+      titleTextStyle: _conPeso(
+        familiaFuente,
+        textos.titleLarge,
+        FontWeight.w800,
+      ).copyWith(color: c.texto, letterSpacing: -0.3),
       contentTextStyle: textos.bodyMedium?.copyWith(color: c.texto),
       actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
       shape: RoundedRectangleBorder(
@@ -240,14 +278,14 @@ ThemeData temaAether({
         minimumSize: alturaBoton,
         padding: const EdgeInsets.symmetric(horizontal: 20),
         shape: pildora,
-        textStyle: textos.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+        textStyle: _conPeso(familiaFuente, textos.labelLarge, FontWeight.w600),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         foregroundColor: oscuro ? acentoTexto : primario,
         shape: pildora,
-        textStyle: textos.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+        textStyle: _conPeso(familiaFuente, textos.labelLarge, FontWeight.w700),
       ),
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
@@ -264,6 +302,9 @@ ThemeData temaAether({
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: ButtonStyle(
+        padding: const WidgetStatePropertyAll(
+          EdgeInsets.symmetric(horizontal: 8),
+        ),
         shape: const WidgetStatePropertyAll(pildora),
         backgroundColor: WidgetStateProperty.resolveWith(
           (e) => e.contains(WidgetState.selected)
@@ -289,10 +330,11 @@ ThemeData temaAether({
       indicatorColor: acento.withValues(alpha: 0.18),
       selectedIconTheme: IconThemeData(color: acento),
       unselectedIconTheme: const IconThemeData(color: Color(0xFFB5B5B5)),
-      selectedLabelTextStyle: textos.labelLarge?.copyWith(
-        color: acento,
-        fontWeight: FontWeight.w700,
-      ),
+      selectedLabelTextStyle: _conPeso(
+        familiaFuente,
+        textos.labelLarge,
+        FontWeight.w700,
+      ).copyWith(color: acento),
       unselectedLabelTextStyle: textos.labelLarge?.copyWith(color: _nav.texto),
     ),
     navigationBarTheme: NavigationBarThemeData(
@@ -305,12 +347,18 @@ ThemeData temaAether({
         ),
       ),
       labelTextStyle: WidgetStateProperty.resolveWith(
-        (estados) => textos.labelMedium?.copyWith(
-          color: estados.contains(WidgetState.selected) ? acento : _nav.texto,
-          fontWeight: estados.contains(WidgetState.selected)
-              ? FontWeight.w700
-              : FontWeight.w500,
-        ),
+        (estados) =>
+            _conPeso(
+              familiaFuente,
+              textos.labelMedium,
+              estados.contains(WidgetState.selected)
+                  ? FontWeight.w700
+                  : FontWeight.w500,
+            ).copyWith(
+              color: estados.contains(WidgetState.selected)
+                  ? acento
+                  : _nav.texto,
+            ),
       ),
     ),
   );

@@ -188,18 +188,35 @@ class InvitadosPortalContenido extends ConsumerWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Card(
-              child: ListTile(
-                title: Text(
-                  '${r.invitaciones} invitaciones · ${r.lugares}'
-                  '${cupo == null ? '' : ' de $cupo'} lugares',
-                ),
-                subtitle: Text(
-                  '${r.confirmados} personas confirmadas · '
-                  '${r.noAsisten} no asistirán · ${r.sinRespuesta} sin respuesta',
+            if (invitados.isEmpty)
+              EstadoVacio(
+                icono: Icons.groups_outlined,
+                titulo: 'Aún no has agregado invitados.',
+                mensaje: soloLectura
+                    ? null
+                    : 'Agrega a quienes quieres invitar. Después les mandamos '
+                          'su confirmación por WhatsApp.',
+                accion: soloLectura
+                    ? null
+                    : FilledButton.icon(
+                        onPressed: () => _agregar(context, ref),
+                        icon: const Icon(Icons.add),
+                        label: const Text('Agregar invitados'),
+                      ),
+              )
+            else
+              Card(
+                child: ListTile(
+                  title: Text(
+                    '${r.invitaciones} invitaciones · ${r.lugares}'
+                    '${cupo == null ? '' : ' de $cupo'} lugares',
+                  ),
+                  subtitle: Text(
+                    '${r.confirmados} personas confirmadas · '
+                    '${r.noAsisten} no asistirán · ${r.sinRespuesta} sin respuesta',
+                  ),
                 ),
               ),
-            ),
             if (cupo != null && r.lugares > cupo!)
               Card(
                 color: tema.colorScheme.errorContainer,
@@ -219,47 +236,49 @@ class InvitadosPortalContenido extends ConsumerWidget {
                   title: Text('Hay teléfonos repetidos en tu lista.'),
                 ),
               ),
+            const SizedBox(height: 12),
             if (!soloLectura)
+              // Sin invitados no hay a quién enviar ni recordar.
               Wrap(
                 spacing: 8,
+                runSpacing: 8,
                 children: [
-                  FilledButton.icon(
-                    onPressed: () => _agregar(context, ref),
-                    icon: const Icon(Icons.add),
-                    label: const Text('Agregar invitados'),
-                  ),
+                  if (invitados.isNotEmpty)
+                    FilledButton.icon(
+                      onPressed: () => _agregar(context, ref),
+                      icon: const Icon(Icons.add),
+                      label: const Text('Agregar invitados'),
+                    ),
                   OutlinedButton.icon(
                     onPressed: () => _personalizar(context, ref),
                     icon: const Icon(Icons.palette_outlined),
                     label: const Text('Personalizar invitación'),
                   ),
-                  OutlinedButton.icon(
-                    onPressed: () => _intentar(context, () async {
-                      final n = await gestion.enviarInvitaciones(token);
-                      return n == 0
-                          ? 'No hay invitaciones nuevas por enviar.'
-                          : '$n invitaciones en camino por WhatsApp.';
-                    }, 'No pudimos enviar las invitaciones.'),
-                    icon: const Icon(Icons.send),
-                    label: const Text('Enviar confirmaciones'),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: () => _intentar(context, () async {
-                      final n = await gestion.recordarPendientes(token);
-                      return n == 0
-                          ? 'Todos ya respondieron.'
-                          : '$n recordatorios en camino por WhatsApp.';
-                    }, 'No pudimos enviar los recordatorios.'),
-                    icon: const Icon(Icons.notifications_none),
-                    label: const Text('Recordar a quienes no responden'),
-                  ),
+                  if (invitados.isNotEmpty) ...[
+                    OutlinedButton.icon(
+                      onPressed: () => _intentar(context, () async {
+                        final n = await gestion.enviarInvitaciones(token);
+                        return n == 0
+                            ? 'No hay invitaciones nuevas por enviar.'
+                            : '$n invitaciones en camino por WhatsApp.';
+                      }, 'No pudimos enviar las invitaciones.'),
+                      icon: const Icon(Icons.send),
+                      label: const Text('Enviar confirmaciones'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () => _intentar(context, () async {
+                        final n = await gestion.recordarPendientes(token);
+                        return n == 0
+                            ? 'Todos ya respondieron.'
+                            : '$n recordatorios en camino por WhatsApp.';
+                      }, 'No pudimos enviar los recordatorios.'),
+                      icon: const Icon(Icons.notifications_none),
+                      label: const Text('Recordar a quienes no responden'),
+                    ),
+                  ],
                 ],
               ),
             const SizedBox(height: 8),
-            if (invitados.isEmpty)
-              const Card(
-                child: ListTile(title: Text('Aún no has agregado invitados.')),
-              ),
             for (final i in invitados)
               Card(
                 child: ListTile(

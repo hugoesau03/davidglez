@@ -21,21 +21,7 @@ class ConfiguracionScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final marca = ref.watch(marcaProvider);
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Configuración'),
-        actions: [
-          TextButton.icon(
-            onPressed: () => context.go('/panel/ajustes'),
-            icon: const Icon(Icons.tune),
-            label: const Text('Ajustes'),
-          ),
-          TextButton.icon(
-            onPressed: () => context.go('/panel/reglas'),
-            icon: const Icon(Icons.rule),
-            label: const Text('Reglas de precio'),
-          ),
-        ],
-      ),
+      appBar: AppBar(title: const Text('Configuración')),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 600),
@@ -126,6 +112,27 @@ class _FormularioMarcaState extends ConsumerState<_FormularioMarca> {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          Card(
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.tune),
+                  title: const Text('Ajustes'),
+                  subtitle: const Text('IVA, pagos, checklist y sitio público'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.go('/panel/ajustes'),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.rule),
+                  title: const Text('Reglas de precio'),
+                  subtitle: const Text('Recargos, descuentos y mínimos'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.go('/panel/reglas'),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
           Text('Mi marca', style: tema.textTheme.titleLarge),
           const SizedBox(height: 16),
           TextFormField(

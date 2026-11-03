@@ -39,7 +39,7 @@ class RegistroScreen extends ConsumerWidget {
       data: (marca) => Theme(
         data: temaAether(
           brillo: Theme.of(context).brightness,
-          familiaFuente: null,
+          familiaFuente: fuenteDelTema(context),
           paleta: PaletaMarca(
             primario:
                 colorDeMarca(marca.primaryColor) ??

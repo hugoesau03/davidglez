@@ -13,10 +13,7 @@ import 'login_diseno.dart';
 /// El flujo de correo (crear cuenta, código, contraseña) lo maneja el
 /// [EmailAuthController] de Serverpod; aquí solo va el diseño.
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key, this.familiaFuente = 'Plus Jakarta Sans'});
-
-  /// Fuente de Google Fonts; nulo usa la del sistema (pruebas sin red).
-  final String? familiaFuente;
+  const LoginScreen({super.key});
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -131,7 +128,7 @@ class _LoginScreenState extends State<LoginScreen> {
       // El login siempre se ve claro, como en el diseño.
       data: temaAether(
         brillo: Brightness.light,
-        familiaFuente: widget.familiaFuente,
+        familiaFuente: fuenteDelTema(context),
         paleta: const PaletaMarca(
           primario: ColoresLogin.negro,
           acento: ColoresLogin.oro,
@@ -169,15 +166,18 @@ class _LoginScreenState extends State<LoginScreen> {
         children: [
           const Center(child: IsotipoAether(tamano: 52)),
           const SizedBox(height: 22),
-          const Text(
+          Text(
             'Panel del planeador',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 32,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.6,
-              height: 1.1,
-              color: ColoresLogin.texto,
+            style: conPeso(
+              context,
+              const TextStyle(
+                fontSize: 32,
+                letterSpacing: -0.6,
+                height: 1.1,
+                color: ColoresLogin.texto,
+              ),
+              FontWeight.w800,
             ),
           ),
           const SizedBox(height: 12),

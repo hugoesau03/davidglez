@@ -95,12 +95,6 @@ class _Encabezado extends StatelessWidget {
         if (MediaQuery.sizeOf(context).width < 840)
           const IsotipoAether(tamano: 26),
         const Spacer(),
-        const IconButton(
-          onPressed: null,
-          tooltip: 'Avisos (próximamente)',
-          icon: Icon(Icons.notifications_none),
-        ),
-        const SizedBox(width: 4),
         PopupMenuButton<void>(
           tooltip: 'Mi cuenta',
           offset: const Offset(0, 44),
@@ -141,7 +135,6 @@ class _ContenidoTablero extends StatelessWidget {
         _Indicador(
           etiqueta: 'Ingresos del mes',
           valor: formatoPesos(resumen.monthRevenue!),
-          icono: Icons.payments_outlined,
         ),
       if (resumen.pendingChanges > 0)
         _Indicador(
@@ -289,10 +282,7 @@ class _ProximosEventos extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
             child: Text(
               'Próximos eventos',
-              style: tema.textTheme.titleMedium?.copyWith(
-                color: texto,
-                fontWeight: FontWeight.w600,
-              ),
+              style: tema.textTheme.titleMedium?.copyWith(color: texto),
             ),
           ),
           if (eventos.isEmpty)
@@ -313,7 +303,7 @@ class _ProximosEventos extends StatelessWidget {
               ),
               title: Text(
                 '${etiquetaTipoEvento(e.type)} · ${e.clientName}',
-                style: TextStyle(color: texto, fontWeight: FontWeight.w600),
+                style: tema.textTheme.titleSmall?.copyWith(color: texto),
               ),
               subtitle: Text(
                 [

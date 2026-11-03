@@ -1,6 +1,7 @@
 import 'package:aether_client/aether_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:ui/ui.dart';
 
@@ -185,7 +186,10 @@ class _CheckinScreenState extends ConsumerState<CheckinScreen> {
     final tema = Theme.of(context);
     final r = _resultado;
     return Scaffold(
-      appBar: AppBar(title: const Text('Check-in')),
+      appBar: AppBar(
+        leading: BackButton(onPressed: () => context.go('/checkin')),
+        title: const Text('Check-in'),
+      ),
       body: Column(
         children: [
           SizedBox(height: 220, child: widget.escaner(context, _alLeer)),
@@ -199,10 +203,11 @@ class _CheckinScreenState extends ConsumerState<CheckinScreen> {
                   if (r.guestName.isNotEmpty) r.guestName,
                   r.message,
                 ].join(' · '),
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: conPeso(
+                  context,
+                  const TextStyle(color: Colors.white),
+                  FontWeight.w700,
+                ).copyWith(),
               ),
             ),
           if ((datoSiCargo(ref.watch(pendientesCheckinProvider(_evento))) ??

@@ -151,8 +151,17 @@ class _RentabilidadScreenState extends ConsumerState<RentabilidadScreen> {
         ),
         data: (todas) {
           if (todas.isEmpty) {
-            return const Center(
-              child: Text('Aún no hay cotizaciones aceptadas.'),
+            return ListView(
+              padding: const EdgeInsets.all(16),
+              children: const [
+                EstadoVacio(
+                  icono: Icons.insights_outlined,
+                  titulo: 'Aún no hay cotizaciones aceptadas.',
+                  mensaje:
+                      'El margen de cada evento aparece aquí cuando el '
+                      'cliente acepta su cotización.',
+                ),
+              ],
             );
           }
           final filas = filtrarPorPeriodo(

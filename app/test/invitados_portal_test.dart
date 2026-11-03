@@ -37,6 +37,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Aún no has agregado invitados.'), findsOneWidget);
+    // Sin invitados no se ofrece enviar ni recordar.
+    expect(find.text('Enviar confirmaciones'), findsNothing);
+    expect(find.text('Recordar a quienes no responden'), findsNothing);
   });
 
   testWidgets('lista a los invitados con su estado', (tester) async {

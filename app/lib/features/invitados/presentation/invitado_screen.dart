@@ -43,7 +43,7 @@ class InvitadoScreen extends ConsumerWidget {
       data: (i) => Theme(
         data: temaAether(
           brillo: Theme.of(context).brightness,
-          familiaFuente: null,
+          familiaFuente: fuenteDelTema(context),
           paleta: PaletaMarca(
             primario:
                 colorDeMarca(i.primaryColor) ?? const PaletaMarca().primario,

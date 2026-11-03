@@ -71,7 +71,9 @@ class _Escritorio extends StatelessWidget {
                   child: TextButton.icon(
                     // El menú es negro: el texto va en el color de acento.
                     style: TextButton.styleFrom(
-                      foregroundColor: Theme.of(context).colorScheme.secondary,
+                      foregroundColor: Theme.of(
+                        context,
+                      ).navigationRailTheme.selectedIconTheme?.color,
                     ),
                     onPressed: () => client.auth.signOutDevice(),
                     icon: const Icon(Icons.logout),

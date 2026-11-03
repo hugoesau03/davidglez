@@ -35,7 +35,10 @@ class ElegirEventoScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final eventos = ref.watch(eventosProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Check-in · Elige el evento')),
+      appBar: AppBar(
+        leading: BackButton(onPressed: () => context.go('/panel')),
+        title: const Text('Check-in · Elige el evento'),
+      ),
       body: eventos.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, _) => Center(
@@ -47,8 +50,16 @@ class ElegirEventoScreen extends ConsumerWidget {
         data: (todos) {
           final lista = eventosParaCheckin(todos);
           if (lista.isEmpty) {
-            return const Center(
-              child: Text('No hay eventos confirmados para el check-in.'),
+            return ListView(
+              padding: const EdgeInsets.all(16),
+              children: const [
+                EstadoVacio(
+                  icono: Icons.qr_code_scanner,
+                  titulo: 'No hay eventos confirmados para el check-in.',
+                  mensaje:
+                      'Aparecerán aquí cuando un evento pase a Confirmado.',
+                ),
+              ],
             );
           }
           return ListView(

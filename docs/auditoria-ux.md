@@ -78,6 +78,25 @@ cosmético. Cada ronda se verifica con pruebas de widgets y capturas a 390 px.
 | Accesos rápidos (chips) a cada sección | 12 tarjetas, ~2,000 px de desplazamiento | Se llega a Invitados o Pagos en un toque |
 | Alineado arriba | Con poco contenido quedaba centrado con un hueco arriba | Consistente con el resto de pantallas |
 
+## Revisión en navegador real (390 px y escritorio)
+
+Errores que las pruebas de widgets y las capturas no mostraban:
+
+| Hallazgo | Corrección |
+| --- | --- |
+| Calendario y selector de hora en inglés, también en el registro de clientes | Idioma es-MX en toda la app (`flutter_localizations`) y horas en 24 h |
+| Los títulos no salían en negrita: Google Fonts solo descargaba el grosor normal | El tema pide cada grosor; `conPeso()` para estilos sueltos |
+| Portal, registro e invitación sin la fuente de la marca | La fuente viaja en el tema (`FuenteMarca`) |
+| Pagos decía "cuando confirmes tu evento" con el evento ya confirmado | Mensaje según la etapa |
+| Invitados vacío ofrecía enviar y recordar, con un resumen en ceros | Estado vacío con una sola acción |
+| Check-in sin forma de regresar | Flecha de regreso en sus dos pantallas |
+| "Prospecto" casi invisible (usaba el color de borde) | Color de texto secundario |
+| Link dorado del login y "Cerrar sesión" sin contraste; demo cortado | Dorado según el fondo; el texto se reduce antes de cortarse |
+| Agenda "Calendari/o" y Configuración "Config…" cortados | Segmentos a todo el ancho; accesos movidos al cuerpo |
+| Vacíos de Agenda, Inventario, Rentabilidad, Formularios y Check-in eran texto suelto | `EstadoVacio` |
+| Campana desactivada en Inicio | Eliminada: un control sin función confunde |
+| Nueva cita angosta, sin fecha y sin decir por qué no se podía agendar | Todo el ancho, fecha del día en pantalla y aviso de lo que falta |
+
 ## Panel
 
 - Pestaña "Más" eliminada; en celular, Inicio trae accesos a las demás

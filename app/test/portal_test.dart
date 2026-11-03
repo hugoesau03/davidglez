@@ -529,4 +529,18 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('con el evento confirmado, pagos no pide confirmarlo', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app((_) async => _evento()));
+    await tester.pumpAndSettle();
+    await _ir(tester, 'Pagos');
+
+    expect(find.textContaining('cuando confirmes'), findsNothing);
+    expect(
+      find.text('Tu planeador está preparando tu plan de pagos.'),
+      findsOneWidget,
+    );
+  });
 }

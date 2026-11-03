@@ -262,13 +262,15 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
           Padding(
             padding: const EdgeInsets.all(8),
             child: SegmentedButton<VistaAgenda>(
+              showSelectedIcon: false,
+              expandedInsets: EdgeInsets.zero,
               segments: const [
                 ButtonSegment(value: VistaAgenda.dia, label: Text('Día')),
                 ButtonSegment(value: VistaAgenda.semana, label: Text('Semana')),
                 ButtonSegment(value: VistaAgenda.lista, label: Text('Lista')),
                 ButtonSegment(
                   value: VistaAgenda.calendario,
-                  label: Text('Calendario'),
+                  label: FittedBox(child: Text('Calendario')),
                 ),
               ],
               selected: {_vista},
@@ -293,12 +295,19 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                       alElegirDia: (d) => setState(() => _ancla = d),
                     )
                   : lista.isEmpty
-                  ? Center(
-                      child: Text(
-                        _vista == VistaAgenda.lista
-                            ? 'No hay citas este mes.'
-                            : 'No hay citas en este periodo.',
-                      ),
+                  ? ListView(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+                      children: [
+                        EstadoVacio(
+                          icono: Icons.event_available_outlined,
+                          titulo: _vista == VistaAgenda.lista
+                              ? 'No hay citas este mes.'
+                              : 'No hay citas en este periodo.',
+                          mensaje:
+                              'Agenda visitas, degustaciones o juntas con '
+                              '"Nueva cita".',
+                        ),
+                      ],
                     )
                   : ListView(
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
@@ -356,7 +365,8 @@ class _DialogoCitaState extends State<DialogoCita> {
   late final _titulo = TextEditingController(text: widget.existente?.title);
   late final _lugar = TextEditingController(text: widget.existente?.place);
   late TipoCita _tipo = widget.existente?.type ?? TipoCita.visita;
-  late DateTime? _fecha = widget.existente?.startsAt.toLocal();
+  // Ya abre en el día que se está viendo: un paso menos.
+  late DateTime? _fecha = widget.existente?.startsAt.toLocal() ?? widget.base;
   late TimeOfDay _hora = widget.existente == null
       ? const TimeOfDay(hour: 12, minute: 0)
       : TimeOfDay.fromDateTime(widget.existente!.startsAt.toLocal());
@@ -392,111 +402,133 @@ class _DialogoCitaState extends State<DialogoCita> {
     final valido = _titulo.text.trim().isNotEmpty && _fecha != null;
     return AlertDialog(
       title: Text(mover ? 'Mover cita' : 'Nueva cita'),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (!mover) ...[
-              DropdownButtonFormField<TipoCita>(
-                initialValue: _tipo,
-                decoration: const InputDecoration(labelText: 'Tipo'),
-                items: [
-                  for (final t in TipoCita.values)
-                    DropdownMenuItem(
-                      value: t,
-                      child: Text(etiquetaTipoCita(t)),
-                    ),
-                ],
-                onChanged: (v) => setState(() => _tipo = v ?? _tipo),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _titulo,
-                decoration: const InputDecoration(labelText: 'Motivo'),
-                onChanged: (_) => setState(() {}),
-              ),
-              if (widget.eventos.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                DropdownButtonFormField<UuidValue?>(
-                  initialValue: _evento,
-                  isExpanded: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Cliente / evento (opcional)',
-                  ),
+      content: SizedBox(
+        width: 480,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (!mover) ...[
+                DropdownButtonFormField<TipoCita>(
+                  initialValue: _tipo,
+                  decoration: const InputDecoration(labelText: 'Tipo'),
                   items: [
-                    const DropdownMenuItem(value: null, child: Text('Ninguno')),
-                    for (final e in widget.eventos)
+                    for (final t in TipoCita.values)
                       DropdownMenuItem(
-                        value: e.id,
-                        child: Text(
-                          '${e.clientName} · ${etiquetaTipoEvento(e.type)}',
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                        value: t,
+                        child: Text(etiquetaTipoCita(t)),
                       ),
                   ],
-                  onChanged: (v) => setState(() => _evento = v),
+                  onChanged: (v) => setState(() => _tipo = v ?? _tipo),
                 ),
-              ],
-              if (widget.equipo.isNotEmpty) ...[
                 const SizedBox(height: 12),
-                DropdownButtonFormField<UuidValue?>(
-                  initialValue: _responsable,
-                  decoration: const InputDecoration(labelText: 'Responsable'),
-                  items: [
-                    const DropdownMenuItem(value: null, child: Text('Yo')),
-                    for (final u in widget.equipo)
-                      DropdownMenuItem(value: u.id, child: Text(u.name)),
-                  ],
-                  onChanged: (v) => setState(() => _responsable = v),
+                TextField(
+                  controller: _titulo,
+                  decoration: const InputDecoration(labelText: 'Motivo'),
+                  onChanged: (_) => setState(() {}),
                 ),
-              ],
-            ] else
-              TextField(
-                controller: _titulo,
-                enabled: false,
-                decoration: const InputDecoration(labelText: 'Motivo'),
-              ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _lugar,
-              decoration: const InputDecoration(labelText: 'Lugar (opcional)'),
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              children: [
-                OutlinedButton.icon(
-                  onPressed: _elegirFecha,
-                  icon: const Icon(Icons.calendar_today),
-                  label: Text(
-                    _fecha == null
-                        ? 'Fecha'
-                        : dom.formatoFechaEvento(
-                            dom.fechaParaServidor(_fecha!),
+                if (widget.eventos.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<UuidValue?>(
+                    initialValue: _evento,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Cliente / evento (opcional)',
+                    ),
+                    items: [
+                      const DropdownMenuItem(
+                        value: null,
+                        child: Text('Ninguno'),
+                      ),
+                      for (final e in widget.eventos)
+                        DropdownMenuItem(
+                          value: e.id,
+                          child: Text(
+                            '${e.clientName} · ${etiquetaTipoEvento(e.type)}',
+                            overflow: TextOverflow.ellipsis,
                           ),
+                        ),
+                    ],
+                    onChanged: (v) => setState(() => _evento = v),
                   ),
+                ],
+                if (widget.equipo.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<UuidValue?>(
+                    initialValue: _responsable,
+                    decoration: const InputDecoration(labelText: 'Responsable'),
+                    items: [
+                      const DropdownMenuItem(value: null, child: Text('Yo')),
+                      for (final u in widget.equipo)
+                        DropdownMenuItem(value: u.id, child: Text(u.name)),
+                    ],
+                    onChanged: (v) => setState(() => _responsable = v),
+                  ),
+                ],
+              ] else
+                TextField(
+                  controller: _titulo,
+                  enabled: false,
+                  decoration: const InputDecoration(labelText: 'Motivo'),
                 ),
-                OutlinedButton.icon(
-                  onPressed: _elegirHora,
-                  icon: const Icon(Icons.schedule),
-                  label: Text(_hora.format(context)),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _lugar,
+                decoration: const InputDecoration(
+                  labelText: 'Lugar (opcional)',
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: _elegirFecha,
+                      icon: const Icon(Icons.calendar_today),
+                      label: Text(
+                        _fecha == null
+                            ? 'Fecha'
+                            : dom.formatoFechaEvento(
+                                dom.fechaParaServidor(_fecha!),
+                              ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: _elegirHora,
+                      icon: const Icon(Icons.schedule),
+                      label: Text(_hora.format(context)),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<int>(
+                initialValue: _minutos,
+                decoration: const InputDecoration(labelText: 'Duración'),
+                items: const [
+                  DropdownMenuItem(value: 30, child: Text('30 min')),
+                  DropdownMenuItem(value: 60, child: Text('1 hora')),
+                  DropdownMenuItem(value: 90, child: Text('1 h 30 min')),
+                  DropdownMenuItem(value: 120, child: Text('2 horas')),
+                  DropdownMenuItem(value: 180, child: Text('3 horas')),
+                ],
+                onChanged: (v) => setState(() => _minutos = v ?? _minutos),
+              ),
+              // Dice qué falta en vez de solo apagar el botón.
+              if (!valido) ...[
+                const SizedBox(height: 12),
+                Text(
+                  _titulo.text.trim().isEmpty
+                      ? 'Escribe el motivo para poder agendar.'
+                      : 'Elige la fecha para poder agendar.',
+                  style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],
-            ),
-            const SizedBox(height: 12),
-            DropdownButtonFormField<int>(
-              initialValue: _minutos,
-              decoration: const InputDecoration(labelText: 'Duración'),
-              items: const [
-                DropdownMenuItem(value: 30, child: Text('30 min')),
-                DropdownMenuItem(value: 60, child: Text('1 hora')),
-                DropdownMenuItem(value: 90, child: Text('1 h 30 min')),
-                DropdownMenuItem(value: 120, child: Text('2 horas')),
-                DropdownMenuItem(value: 180, child: Text('3 horas')),
-              ],
-              onChanged: (v) => setState(() => _minutos = v ?? _minutos),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
       actions: [
