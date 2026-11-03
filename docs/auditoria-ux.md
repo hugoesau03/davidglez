@@ -97,6 +97,21 @@ Errores que las pruebas de widgets y las capturas no mostraban:
 | Campana desactivada en Inicio | Eliminada: un control sin función confunde |
 | Nueva cita angosta, sin fecha y sin decir por qué no se podía agendar | Todo el ancho, fecha del día en pantalla y aviso de lo que falta |
 
+## Página web pública (`web/`)
+
+| Cambio | Por qué | Mejora |
+| --- | --- | --- |
+| Estética de la app: portada negra con cintas, tarjetas con borde dorado, botones y campos en píldora, Plus Jakarta Sans | Era morada y genérica, sin relación con la app | Una sola identidad de la web al portal |
+| `lib/colores.ts`: colores de marca con contraste calculado; el acento usa el primer color del planeador que se distinga sobre negro | Un color cualquiera podía quedar ilegible o la marca no verse | Marca blanca que se lee con cualquier color; sin colores, negro y dorado |
+| "Mi evento" y "Cotiza" fijos en la barra, también en celular | En celular no había navegación | La acción principal siempre a la vista |
+| Invitados, lugar y comentarios plegados, con indicador + / × | Muchos campos de golpe | Formulario corto, igual que en la app |
+| Categorías como enlace al registro; teléfono y correo como enlaces | Tarjetas sin acción; datos que había que copiar | Un paso menos |
+| Contacto se oculta si no hay datos | Sección vacía | Sin ruido |
+| `app/error.tsx` con Reintentar | Si el servidor fallaba salía una página genérica | El prospecto sabe qué hacer |
+
+Las fotos de categorías y el logo del planeador siguen pendientes de los
+archivos en R2.
+
 ## Panel
 
 - Pestaña "Más" eliminada; en celular, Inicio trae accesos a las demás

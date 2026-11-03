@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { enviarRegistro, type EstadoRegistro } from "./actions";
+import { botonPrincipal, campo, etiqueta } from "./estilos";
 
 const TIPOS = [
   ["boda", "Boda"],
@@ -11,9 +12,6 @@ const TIPOS = [
   ["empresarial", "Evento empresarial"],
   ["renta", "Renta de mobiliario"],
 ] as const;
-
-const campo =
-  "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-zinc-900 focus:outline-2 focus:outline-[var(--marca)]";
 
 export function FormularioRegistro({
   planeador,
@@ -30,11 +28,11 @@ export function FormularioRegistro({
 
   return (
     <form action={accion} className="grid gap-4" noValidate>
-      <label className="grid gap-1 text-sm font-medium">
-        Nombre
+      <label className={etiqueta}>
+        Tu nombre
         <input name="name" required autoComplete="name" className={campo} />
       </label>
-      <label className="grid gap-1 text-sm font-medium">
+      <label className={etiqueta}>
         WhatsApp (10 dígitos)
         <input
           name="phone"
@@ -42,10 +40,11 @@ export function FormularioRegistro({
           type="tel"
           inputMode="numeric"
           autoComplete="tel-national"
+          placeholder="55 1234 5678"
           className={campo}
         />
       </label>
-      <label className="grid gap-1 text-sm font-medium">
+      <label className={etiqueta}>
         Correo (opcional)
         <input
           name="email"
@@ -55,38 +54,53 @@ export function FormularioRegistro({
         />
       </label>
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="grid gap-1 text-sm font-medium">
+        <label className={etiqueta}>
           Tipo de evento
           <select name="type" required defaultValue="" className={campo}>
             <option value="" disabled>
               Elige uno
             </option>
-            {TIPOS.map(([valor, etiqueta]) => (
+            {TIPOS.map(([valor, nombre]) => (
               <option key={valor} value={valor}>
-                {etiqueta}
+                {nombre}
               </option>
             ))}
           </select>
         </label>
-        <label className="grid gap-1 text-sm font-medium">
+        <label className={etiqueta}>
           Fecha tentativa
           <input name="date" required type="date" min={hoy} className={campo} />
         </label>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className="grid gap-1 text-sm font-medium">
-          Invitados aproximados
-          <input name="guests" type="number" min={1} className={campo} />
-        </label>
-        <label className="grid gap-1 text-sm font-medium">
-          Lugar (si ya lo tienes)
-          <input name="place" className={campo} />
-        </label>
-      </div>
-      <label className="grid gap-1 text-sm font-medium">
-        Comentarios
-        <textarea name="comments" rows={3} className={campo} />
-      </label>
+      {/* Lo opcional va plegado para que el formulario se vea corto; lo que
+          se escriba aquí se envía aunque se vuelva a plegar. */}
+      <details className="group">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center font-semibold text-zinc-800">
+          <span
+            aria-hidden="true"
+            className="mr-2 text-xl leading-none text-acento-texto transition group-open:rotate-45"
+          >
+            +
+          </span>
+          Agregar invitados, lugar o comentarios
+        </summary>
+        <div className="mt-2 grid gap-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className={etiqueta}>
+              Invitados aproximados
+              <input name="guests" type="number" min={1} className={campo} />
+            </label>
+            <label className={etiqueta}>
+              Lugar (si ya lo tienes)
+              <input name="place" className={campo} />
+            </label>
+          </div>
+          <label className={etiqueta}>
+            Comentarios
+            <textarea name="comments" rows={3} className={campo} />
+          </label>
+        </div>
+      </details>
       {avisoUrl ? (
         <p className="text-sm text-zinc-600">
           Al enviar aceptas el{" "}
@@ -94,7 +108,7 @@ export function FormularioRegistro({
             href={avisoUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-semibold underline"
+            className="font-semibold text-acento-texto underline"
           >
             aviso de privacidad
           </a>{" "}
@@ -106,15 +120,11 @@ export function FormularioRegistro({
         </p>
       )}
       {estado.error ? (
-        <p role="alert" className="text-sm font-medium text-red-700">
+        <p role="alert" className="text-sm font-semibold text-red-700">
           {estado.error}
         </p>
       ) : null}
-      <button
-        type="submit"
-        disabled={enviando}
-        className="rounded-full bg-[var(--marca)] px-6 py-3 font-semibold text-white disabled:opacity-60"
-      >
+      <button type="submit" disabled={enviando} className={botonPrincipal}>
         {enviando ? "Enviando…" : "Enviar y cotizar mi evento"}
       </button>
     </form>
