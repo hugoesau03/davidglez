@@ -38,6 +38,8 @@ abstract class AjustesTenant
     required this.siteFaq,
     this.siteAbout,
     this.siteHeroImageUrl,
+    this.siteAboutImageUrl,
+    this.siteBannerImageUrl,
     this.siteReviews,
     this.siteGallery,
     int? siteMaxEventsPerDay,
@@ -63,6 +65,8 @@ abstract class AjustesTenant
     required List<_i8o8iiln.FaqItem> siteFaq,
     String? siteAbout,
     String? siteHeroImageUrl,
+    String? siteAboutImageUrl,
+    String? siteBannerImageUrl,
     List<_iglsl1lg.ResenaSitio>? siteReviews,
     List<_i6jj8ol8.FotoGaleria>? siteGallery,
     int? siteMaxEventsPerDay,
@@ -99,6 +103,8 @@ abstract class AjustesTenant
       ),
       siteAbout: jsonSerialization['siteAbout'] as String?,
       siteHeroImageUrl: jsonSerialization['siteHeroImageUrl'] as String?,
+      siteAboutImageUrl: jsonSerialization['siteAboutImageUrl'] as String?,
+      siteBannerImageUrl: jsonSerialization['siteBannerImageUrl'] as String?,
       siteReviews: jsonSerialization['siteReviews'] == null
           ? null
           : _i4vlbx5d.Protocol().deserialize<List<_iglsl1lg.ResenaSitio>>(
@@ -151,6 +157,10 @@ abstract class AjustesTenant
 
   String? siteHeroImageUrl;
 
+  String? siteAboutImageUrl;
+
+  String? siteBannerImageUrl;
+
   List<_iglsl1lg.ResenaSitio>? siteReviews;
 
   List<_i6jj8ol8.FotoGaleria>? siteGallery;
@@ -182,6 +192,8 @@ abstract class AjustesTenant
     List<_i8o8iiln.FaqItem>? siteFaq,
     String? siteAbout,
     String? siteHeroImageUrl,
+    String? siteAboutImageUrl,
+    String? siteBannerImageUrl,
     List<_iglsl1lg.ResenaSitio>? siteReviews,
     List<_i6jj8ol8.FotoGaleria>? siteGallery,
     int? siteMaxEventsPerDay,
@@ -209,6 +221,8 @@ abstract class AjustesTenant
       'siteFaq': siteFaq.toJson(valueToJson: (v) => v.toJson()),
       if (siteAbout != null) 'siteAbout': siteAbout,
       if (siteHeroImageUrl != null) 'siteHeroImageUrl': siteHeroImageUrl,
+      if (siteAboutImageUrl != null) 'siteAboutImageUrl': siteAboutImageUrl,
+      if (siteBannerImageUrl != null) 'siteBannerImageUrl': siteBannerImageUrl,
       if (siteReviews != null)
         'siteReviews': siteReviews?.toJson(valueToJson: (v) => v.toJson()),
       if (siteGallery != null)
@@ -240,6 +254,8 @@ abstract class AjustesTenant
       'siteFaq': siteFaq.toJson(valueToJson: (v) => v.toJsonForProtocol()),
       if (siteAbout != null) 'siteAbout': siteAbout,
       if (siteHeroImageUrl != null) 'siteHeroImageUrl': siteHeroImageUrl,
+      if (siteAboutImageUrl != null) 'siteAboutImageUrl': siteAboutImageUrl,
+      if (siteBannerImageUrl != null) 'siteBannerImageUrl': siteBannerImageUrl,
       if (siteReviews != null)
         'siteReviews': siteReviews?.toJson(
           valueToJson: (v) => v.toJsonForProtocol(),
@@ -281,6 +297,8 @@ class _AjustesTenantImpl extends AjustesTenant {
     required List<_i8o8iiln.FaqItem> siteFaq,
     String? siteAbout,
     String? siteHeroImageUrl,
+    String? siteAboutImageUrl,
+    String? siteBannerImageUrl,
     List<_iglsl1lg.ResenaSitio>? siteReviews,
     List<_i6jj8ol8.FotoGaleria>? siteGallery,
     int? siteMaxEventsPerDay,
@@ -304,6 +322,8 @@ class _AjustesTenantImpl extends AjustesTenant {
          siteFaq: siteFaq,
          siteAbout: siteAbout,
          siteHeroImageUrl: siteHeroImageUrl,
+         siteAboutImageUrl: siteAboutImageUrl,
+         siteBannerImageUrl: siteBannerImageUrl,
          siteReviews: siteReviews,
          siteGallery: siteGallery,
          siteMaxEventsPerDay: siteMaxEventsPerDay,
@@ -333,6 +353,8 @@ class _AjustesTenantImpl extends AjustesTenant {
     List<_i8o8iiln.FaqItem>? siteFaq,
     Object? siteAbout = _Undefined,
     Object? siteHeroImageUrl = _Undefined,
+    Object? siteAboutImageUrl = _Undefined,
+    Object? siteBannerImageUrl = _Undefined,
     Object? siteReviews = _Undefined,
     Object? siteGallery = _Undefined,
     int? siteMaxEventsPerDay,
@@ -369,6 +391,12 @@ class _AjustesTenantImpl extends AjustesTenant {
       siteHeroImageUrl: siteHeroImageUrl is String?
           ? siteHeroImageUrl
           : this.siteHeroImageUrl,
+      siteAboutImageUrl: siteAboutImageUrl is String?
+          ? siteAboutImageUrl
+          : this.siteAboutImageUrl,
+      siteBannerImageUrl: siteBannerImageUrl is String?
+          ? siteBannerImageUrl
+          : this.siteBannerImageUrl,
       siteReviews: siteReviews is List<_iglsl1lg.ResenaSitio>?
           ? siteReviews
           : this.siteReviews?.map((e0) => e0.copyWith()).toList(),

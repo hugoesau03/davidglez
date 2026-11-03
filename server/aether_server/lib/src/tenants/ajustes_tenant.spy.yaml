@@ -22,6 +22,8 @@ fields:
   siteFaq: List<FaqItem>
   siteAbout: String?
   siteHeroImageUrl: String?
+  siteAboutImageUrl: String?
+  siteBannerImageUrl: String?
   siteReviews: List<ResenaSitio>?
   siteGallery: List<FotoGaleria>?
   siteMaxEventsPerDay: int, default=1

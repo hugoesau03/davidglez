@@ -46,6 +46,8 @@ abstract class Tenant
     this.siteFaq,
     this.siteAbout,
     this.siteHeroImageUrl,
+    this.siteAboutImageUrl,
+    this.siteBannerImageUrl,
     this.siteReviews,
     this.siteGallery,
     int? siteMaxEventsPerDay,
@@ -86,6 +88,8 @@ abstract class Tenant
     List<_i8o8iiln.FaqItem>? siteFaq,
     String? siteAbout,
     String? siteHeroImageUrl,
+    String? siteAboutImageUrl,
+    String? siteBannerImageUrl,
     List<_iglsl1lg.ResenaSitio>? siteReviews,
     List<_i6jj8ol8.FotoGaleria>? siteGallery,
     int? siteMaxEventsPerDay,
@@ -142,6 +146,8 @@ abstract class Tenant
             ),
       siteAbout: jsonSerialization['siteAbout'] as String?,
       siteHeroImageUrl: jsonSerialization['siteHeroImageUrl'] as String?,
+      siteAboutImageUrl: jsonSerialization['siteAboutImageUrl'] as String?,
+      siteBannerImageUrl: jsonSerialization['siteBannerImageUrl'] as String?,
       siteReviews: jsonSerialization['siteReviews'] == null
           ? null
           : _ioikxmwd.Protocol().deserialize<List<_iglsl1lg.ResenaSitio>>(
@@ -232,6 +238,10 @@ abstract class Tenant
 
   String? siteHeroImageUrl;
 
+  String? siteAboutImageUrl;
+
+  String? siteBannerImageUrl;
+
   List<_iglsl1lg.ResenaSitio>? siteReviews;
 
   List<_i6jj8ol8.FotoGaleria>? siteGallery;
@@ -279,6 +289,8 @@ abstract class Tenant
     List<_i8o8iiln.FaqItem>? siteFaq,
     String? siteAbout,
     String? siteHeroImageUrl,
+    String? siteAboutImageUrl,
+    String? siteBannerImageUrl,
     List<_iglsl1lg.ResenaSitio>? siteReviews,
     List<_i6jj8ol8.FotoGaleria>? siteGallery,
     int? siteMaxEventsPerDay,
@@ -318,6 +330,8 @@ abstract class Tenant
         'siteFaq': siteFaq?.toJson(valueToJson: (v) => v.toJson()),
       if (siteAbout != null) 'siteAbout': siteAbout,
       if (siteHeroImageUrl != null) 'siteHeroImageUrl': siteHeroImageUrl,
+      if (siteAboutImageUrl != null) 'siteAboutImageUrl': siteAboutImageUrl,
+      if (siteBannerImageUrl != null) 'siteBannerImageUrl': siteBannerImageUrl,
       if (siteReviews != null)
         'siteReviews': siteReviews?.toJson(valueToJson: (v) => v.toJson()),
       if (siteGallery != null)
@@ -361,6 +375,8 @@ abstract class Tenant
         'siteFaq': siteFaq?.toJson(valueToJson: (v) => v.toJsonForProtocol()),
       if (siteAbout != null) 'siteAbout': siteAbout,
       if (siteHeroImageUrl != null) 'siteHeroImageUrl': siteHeroImageUrl,
+      if (siteAboutImageUrl != null) 'siteAboutImageUrl': siteAboutImageUrl,
+      if (siteBannerImageUrl != null) 'siteBannerImageUrl': siteBannerImageUrl,
       if (siteReviews != null)
         'siteReviews': siteReviews?.toJson(
           valueToJson: (v) => v.toJsonForProtocol(),
@@ -434,6 +450,8 @@ class _TenantImpl extends Tenant {
     List<_i8o8iiln.FaqItem>? siteFaq,
     String? siteAbout,
     String? siteHeroImageUrl,
+    String? siteAboutImageUrl,
+    String? siteBannerImageUrl,
     List<_iglsl1lg.ResenaSitio>? siteReviews,
     List<_i6jj8ol8.FotoGaleria>? siteGallery,
     int? siteMaxEventsPerDay,
@@ -467,6 +485,8 @@ class _TenantImpl extends Tenant {
          siteFaq: siteFaq,
          siteAbout: siteAbout,
          siteHeroImageUrl: siteHeroImageUrl,
+         siteAboutImageUrl: siteAboutImageUrl,
+         siteBannerImageUrl: siteBannerImageUrl,
          siteReviews: siteReviews,
          siteGallery: siteGallery,
          siteMaxEventsPerDay: siteMaxEventsPerDay,
@@ -506,6 +526,8 @@ class _TenantImpl extends Tenant {
     Object? siteFaq = _Undefined,
     Object? siteAbout = _Undefined,
     Object? siteHeroImageUrl = _Undefined,
+    Object? siteAboutImageUrl = _Undefined,
+    Object? siteBannerImageUrl = _Undefined,
     Object? siteReviews = _Undefined,
     Object? siteGallery = _Undefined,
     int? siteMaxEventsPerDay,
@@ -558,6 +580,12 @@ class _TenantImpl extends Tenant {
       siteHeroImageUrl: siteHeroImageUrl is String?
           ? siteHeroImageUrl
           : this.siteHeroImageUrl,
+      siteAboutImageUrl: siteAboutImageUrl is String?
+          ? siteAboutImageUrl
+          : this.siteAboutImageUrl,
+      siteBannerImageUrl: siteBannerImageUrl is String?
+          ? siteBannerImageUrl
+          : this.siteBannerImageUrl,
       siteReviews: siteReviews is List<_iglsl1lg.ResenaSitio>?
           ? siteReviews
           : this.siteReviews?.map((e0) => e0.copyWith()).toList(),
@@ -718,6 +746,18 @@ class TenantUpdateTable extends _is.UpdateTable<TenantTable> {
         value,
       );
 
+  _is.ColumnValue<String, String> siteAboutImageUrl(String? value) =>
+      _is.ColumnValue(
+        table.siteAboutImageUrl,
+        value,
+      );
+
+  _is.ColumnValue<String, String> siteBannerImageUrl(String? value) =>
+      _is.ColumnValue(
+        table.siteBannerImageUrl,
+        value,
+      );
+
   _is.ColumnValue<List<_iglsl1lg.ResenaSitio>, List<_iglsl1lg.ResenaSitio>>
   siteReviews(List<_iglsl1lg.ResenaSitio>? value) => _is.ColumnValue(
     table.siteReviews,
@@ -860,6 +900,14 @@ class TenantTable extends _is.Table<_is.UuidValue?> {
       'siteHeroImageUrl',
       this,
     );
+    siteAboutImageUrl = _is.ColumnString(
+      'siteAboutImageUrl',
+      this,
+    );
+    siteBannerImageUrl = _is.ColumnString(
+      'siteBannerImageUrl',
+      this,
+    );
     siteReviews = _is.ColumnSerializable<List<_iglsl1lg.ResenaSitio>>(
       'siteReviews',
       this,
@@ -953,6 +1001,10 @@ class TenantTable extends _is.Table<_is.UuidValue?> {
 
   late final _is.ColumnString siteHeroImageUrl;
 
+  late final _is.ColumnString siteAboutImageUrl;
+
+  late final _is.ColumnString siteBannerImageUrl;
+
   late final _is.ColumnSerializable<List<_iglsl1lg.ResenaSitio>> siteReviews;
 
   late final _is.ColumnSerializable<List<_i6jj8ol8.FotoGaleria>> siteGallery;
@@ -995,6 +1047,8 @@ class TenantTable extends _is.Table<_is.UuidValue?> {
     siteFaq,
     siteAbout,
     siteHeroImageUrl,
+    siteAboutImageUrl,
+    siteBannerImageUrl,
     siteReviews,
     siteGallery,
     siteMaxEventsPerDay,

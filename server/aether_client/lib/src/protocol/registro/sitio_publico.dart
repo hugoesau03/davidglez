@@ -34,6 +34,8 @@ abstract class SitioPublico
     required this.faq,
     this.about,
     this.heroImageUrl,
+    this.aboutImageUrl,
+    this.bannerImageUrl,
     required this.reviews,
     required this.gallery,
     required this.eventTypes,
@@ -54,6 +56,8 @@ abstract class SitioPublico
     required List<_i8o8iiln.FaqItem> faq,
     String? about,
     String? heroImageUrl,
+    String? aboutImageUrl,
+    String? bannerImageUrl,
     required List<_iglsl1lg.ResenaSitio> reviews,
     required List<_i6jj8ol8.FotoGaleria> gallery,
     required List<String> eventTypes,
@@ -77,6 +81,8 @@ abstract class SitioPublico
       ),
       about: jsonSerialization['about'] as String?,
       heroImageUrl: jsonSerialization['heroImageUrl'] as String?,
+      aboutImageUrl: jsonSerialization['aboutImageUrl'] as String?,
+      bannerImageUrl: jsonSerialization['bannerImageUrl'] as String?,
       reviews: _i4vlbx5d.Protocol().deserialize<List<_iglsl1lg.ResenaSitio>>(
         jsonSerialization['reviews'],
       ),
@@ -117,6 +123,10 @@ abstract class SitioPublico
 
   String? heroImageUrl;
 
+  String? aboutImageUrl;
+
+  String? bannerImageUrl;
+
   List<_iglsl1lg.ResenaSitio> reviews;
 
   List<_i6jj8ol8.FotoGaleria> gallery;
@@ -142,6 +152,8 @@ abstract class SitioPublico
     List<_i8o8iiln.FaqItem>? faq,
     String? about,
     String? heroImageUrl,
+    String? aboutImageUrl,
+    String? bannerImageUrl,
     List<_iglsl1lg.ResenaSitio>? reviews,
     List<_i6jj8ol8.FotoGaleria>? gallery,
     List<String>? eventTypes,
@@ -164,6 +176,8 @@ abstract class SitioPublico
       'faq': faq.toJson(valueToJson: (v) => v.toJson()),
       if (about != null) 'about': about,
       if (heroImageUrl != null) 'heroImageUrl': heroImageUrl,
+      if (aboutImageUrl != null) 'aboutImageUrl': aboutImageUrl,
+      if (bannerImageUrl != null) 'bannerImageUrl': bannerImageUrl,
       'reviews': reviews.toJson(valueToJson: (v) => v.toJson()),
       'gallery': gallery.toJson(valueToJson: (v) => v.toJson()),
       'eventTypes': eventTypes.toJson(),
@@ -188,6 +202,8 @@ abstract class SitioPublico
       'faq': faq.toJson(valueToJson: (v) => v.toJsonForProtocol()),
       if (about != null) 'about': about,
       if (heroImageUrl != null) 'heroImageUrl': heroImageUrl,
+      if (aboutImageUrl != null) 'aboutImageUrl': aboutImageUrl,
+      if (bannerImageUrl != null) 'bannerImageUrl': bannerImageUrl,
       'reviews': reviews.toJson(valueToJson: (v) => v.toJsonForProtocol()),
       'gallery': gallery.toJson(valueToJson: (v) => v.toJsonForProtocol()),
       'eventTypes': eventTypes.toJson(),
@@ -218,6 +234,8 @@ class _SitioPublicoImpl extends SitioPublico {
     required List<_i8o8iiln.FaqItem> faq,
     String? about,
     String? heroImageUrl,
+    String? aboutImageUrl,
+    String? bannerImageUrl,
     required List<_iglsl1lg.ResenaSitio> reviews,
     required List<_i6jj8ol8.FotoGaleria> gallery,
     required List<String> eventTypes,
@@ -236,6 +254,8 @@ class _SitioPublicoImpl extends SitioPublico {
          faq: faq,
          about: about,
          heroImageUrl: heroImageUrl,
+         aboutImageUrl: aboutImageUrl,
+         bannerImageUrl: bannerImageUrl,
          reviews: reviews,
          gallery: gallery,
          eventTypes: eventTypes,
@@ -260,6 +280,8 @@ class _SitioPublicoImpl extends SitioPublico {
     List<_i8o8iiln.FaqItem>? faq,
     Object? about = _Undefined,
     Object? heroImageUrl = _Undefined,
+    Object? aboutImageUrl = _Undefined,
+    Object? bannerImageUrl = _Undefined,
     List<_iglsl1lg.ResenaSitio>? reviews,
     List<_i6jj8ol8.FotoGaleria>? gallery,
     List<String>? eventTypes,
@@ -279,6 +301,12 @@ class _SitioPublicoImpl extends SitioPublico {
       faq: faq ?? this.faq.map((e0) => e0.copyWith()).toList(),
       about: about is String? ? about : this.about,
       heroImageUrl: heroImageUrl is String? ? heroImageUrl : this.heroImageUrl,
+      aboutImageUrl: aboutImageUrl is String?
+          ? aboutImageUrl
+          : this.aboutImageUrl,
+      bannerImageUrl: bannerImageUrl is String?
+          ? bannerImageUrl
+          : this.bannerImageUrl,
       reviews: reviews ?? this.reviews.map((e0) => e0.copyWith()).toList(),
       gallery: gallery ?? this.gallery.map((e0) => e0.copyWith()).toList(),
       eventTypes: eventTypes ?? this.eventTypes.map((e0) => e0).toList(),

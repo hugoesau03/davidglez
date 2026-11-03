@@ -94,7 +94,7 @@ Reglas:
 - **Prohibido código por plataforma** salvo que no exista otra forma. Si un paquete no funciona en web o en nativo, búscale reemplazo antes de escribir una versión aparte. Si es inevitable, aíslalo detrás de una interfaz con importación condicional (`if (dart.library.js_interop)`) en `shared/platform/`.
 - Antes de agregar un paquete de pub.dev, verifica que soporte **web, Android e iOS**.
 - La página web (`web/`) **no tiene lógica de negocio**: solo lee datos públicos (marca, categorías y precios "desde", fechas ocupadas, galería) y envía el registro. Los precios de la cotización se calculan siempre en la app y en el servidor.
-- La página web usa los mismos colores, logo y tipografía de `tenant_branding` que la app, con variables CSS en Tailwind.
+- La página web usa los mismos colores y logo de `tenant_branding` que la app, con variables CSS en Tailwind. Sus títulos van en fuente cursiva (decisión del negocio); textos, formularios y botones usan la fuente de la app.
 - Las rutas deben funcionar como links en web (el link del portal y del check-in se abren directo) y como *deep links* en nativo (App Links / Universal Links).
 
 ---

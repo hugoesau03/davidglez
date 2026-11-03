@@ -141,6 +141,12 @@ class _FormularioAjustesState extends ConsumerState<FormularioAjustes> {
   late final _portada = TextEditingController(
     text: widget.ajustes.siteHeroImageUrl,
   );
+  late final _fotoSobre = TextEditingController(
+    text: widget.ajustes.siteAboutImageUrl,
+  );
+  late final _banda = TextEditingController(
+    text: widget.ajustes.siteBannerImageUrl,
+  );
   late final _resenas = TextEditingController(
     text: (widget.ajustes.siteReviews ?? const <ResenaSitio>[])
         .map(
@@ -196,6 +202,8 @@ class _FormularioAjustesState extends ConsumerState<FormularioAjustes> {
       _aviso,
       _sobre,
       _portada,
+      _fotoSobre,
+      _banda,
       _resenas,
       _galeria,
       _porDia,
@@ -265,6 +273,8 @@ class _FormularioAjustesState extends ConsumerState<FormularioAjustes> {
           privacyNoticeUrl: _texto(_aviso),
           siteAbout: _texto(_sobre),
           siteHeroImageUrl: _texto(_portada),
+          siteAboutImageUrl: _texto(_fotoSobre),
+          siteBannerImageUrl: _texto(_banda),
           siteReviews: resenas.resenas,
           siteGallery: leerGaleria(_galeria.text),
           siteMaxEventsPerDay: porDia!,
@@ -337,7 +347,17 @@ class _FormularioAjustesState extends ConsumerState<FormularioAjustes> {
             _campo(_sobre, 'Sobre nosotros', lineas: 3),
             _campo(
               _portada,
-              'Link de la foto de portada (https://…)',
+              'Foto de portada: link https:// (horizontal, 1920 × 1080 px)',
+              teclado: TextInputType.url,
+            ),
+            _campo(
+              _fotoSobre,
+              'Foto de "Sobre nosotros": link https:// (vertical, 1000 × 1250 px)',
+              teclado: TextInputType.url,
+            ),
+            _campo(
+              _banda,
+              'Foto de la banda intermedia: link https:// (horizontal, 1920 × 800 px)',
               teclado: TextInputType.url,
             ),
             _campo(_whatsapp, 'WhatsApp', teclado: TextInputType.phone),

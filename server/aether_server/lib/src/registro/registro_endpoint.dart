@@ -166,6 +166,8 @@ class RegistroEndpoint extends Endpoint {
       faq: t.siteFaq ?? const [],
       about: t.siteAbout,
       heroImageUrl: t.siteHeroImageUrl,
+      aboutImageUrl: t.siteAboutImageUrl,
+      bannerImageUrl: t.siteBannerImageUrl,
       reviews: t.siteReviews ?? const [],
       gallery: t.siteGallery ?? const [],
       eventTypes: await _tiposDeEvento(session, t),

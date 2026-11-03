@@ -3,12 +3,21 @@ import 'package:serverpod/serverpod.dart';
 import '../audit/auditoria.dart';
 import '../auth/contexto.dart';
 import '../generated/protocol.dart';
+import '../tenants/ajustes_endpoint.dart' show esLinkWeb;
 import 'formulario_arbol.dart';
 
 /// Editor de formularios de cotización (P13/P14, ver CLAUDE.md secciones 6 y
 /// 8). Solo el admin. Las categorías y opciones no se borran: se marcan
 /// inactivas, porque pueden estar en cotizaciones ya enviadas (sección 11).
 class FormulariosEndpoint extends Endpoint {
+  /// Las fotos se muestran en la página pública: solo links http o https.
+  void _validarFoto(String? link) {
+    final foto = link?.trim() ?? '';
+    if (foto.isNotEmpty && !esLinkWeb(foto)) {
+      throw _invalida('La foto debe ser un link que empiece con https://.');
+    }
+  }
+
   @override
   bool get requireLogin => true;
 
@@ -96,6 +105,7 @@ class FormulariosEndpoint extends Endpoint {
     final ctx = await _admin(session);
     final form = await _formulario(session, ctx, datos.formId);
     final nombre = _nombre(datos.name, 'de la categoría');
+    _validarFoto(datos.imageUrl);
     final existente = datos.id == null
         ? null
         : await _categoria(session, ctx, datos.id!);
@@ -227,6 +237,7 @@ class FormulariosEndpoint extends Endpoint {
     final categoria = await _categoria(session, ctx, campo.categoryId);
     final form = await _formulario(session, ctx, categoria.formId);
     final nombre = _nombre(datos.name, 'de la opción');
+    _validarFoto(datos.photoUrl);
     if (datos.price < 0 || datos.cost < 0) {
       throw _invalida('El precio y el costo no pueden ser negativos.');
     }

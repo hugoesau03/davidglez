@@ -97,6 +97,19 @@ void main() {
       isNotNull,
     );
     expect(validarAjustes(_ajustes(porDia: 0)), isNotNull);
+    for (final malo in ['javascript:alert(1)', 'a.mx/f.jpg']) {
+      final a = _ajustes();
+      expect(
+        validarAjustes(a.copyWith(siteAboutImageUrl: malo)),
+        isNotNull,
+        reason: malo,
+      );
+      expect(
+        validarAjustes(a.copyWith(siteBannerImageUrl: malo)),
+        isNotNull,
+        reason: malo,
+      );
+    }
   });
 
   withServerpod('Given the public website', (sessionBuilder, endpoints) {

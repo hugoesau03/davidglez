@@ -28,6 +28,8 @@ AjustesTenant ajustesDe(Tenant t) => AjustesTenant(
   privacyNoticeUrl: t.privacyNoticeUrl,
   siteAbout: t.siteAbout,
   siteHeroImageUrl: t.siteHeroImageUrl,
+  siteAboutImageUrl: t.siteAboutImageUrl,
+  siteBannerImageUrl: t.siteBannerImageUrl,
   siteReviews: t.siteReviews ?? const [],
   siteGallery: t.siteGallery ?? const [],
   siteMaxEventsPerDay: t.siteMaxEventsPerDay,
@@ -57,16 +59,22 @@ String? validarAjustes(AjustesTenant a) {
     return 'Cada pregunta frecuente necesita pregunta y respuesta.';
   }
   final aviso = a.privacyNoticeUrl?.trim() ?? '';
-  if (aviso.isNotEmpty && !_esLinkWeb(aviso)) {
+  if (aviso.isNotEmpty && !esLinkWeb(aviso)) {
     return 'El aviso de privacidad debe ser un link que empiece con https://.';
   }
-  final portada = a.siteHeroImageUrl?.trim() ?? '';
-  if (portada.isNotEmpty && !_esLinkWeb(portada)) {
-    return 'La foto de portada debe ser un link que empiece con https://.';
+  for (final foto in [
+    a.siteHeroImageUrl,
+    a.siteAboutImageUrl,
+    a.siteBannerImageUrl,
+  ]) {
+    final link = foto?.trim() ?? '';
+    if (link.isNotEmpty && !esLinkWeb(link)) {
+      return 'Cada foto debe ser un link que empiece con https://.';
+    }
   }
   final galeria = a.siteGallery ?? const <FotoGaleria>[];
   if (galeria.length > 60) return 'La galería admite hasta 60 fotos.';
-  if (galeria.any((f) => !_esLinkWeb(f.url.trim()))) {
+  if (galeria.any((f) => !esLinkWeb(f.url.trim()))) {
     return 'Cada foto de la galería debe ser un link que empiece con https://.';
   }
   final resenas = a.siteReviews ?? const <ResenaSitio>[];
@@ -80,7 +88,7 @@ String? validarAjustes(AjustesTenant a) {
 }
 
 /// Solo http o https: el link se abre a los prospectos.
-bool _esLinkWeb(String texto) {
+bool esLinkWeb(String texto) {
   final uri = Uri.tryParse(texto);
   return uri != null &&
       (uri.scheme == 'http' || uri.scheme == 'https') &&
@@ -138,6 +146,8 @@ class AjustesEndpoint extends Endpoint {
           privacyNoticeUrl: _limpio(a.privacyNoticeUrl),
           siteAbout: _limpio(a.siteAbout),
           siteHeroImageUrl: _limpio(a.siteHeroImageUrl),
+          siteAboutImageUrl: _limpio(a.siteAboutImageUrl),
+          siteBannerImageUrl: _limpio(a.siteBannerImageUrl),
           siteReviews: [
             for (final r in a.siteReviews ?? const <ResenaSitio>[])
               ResenaSitio(

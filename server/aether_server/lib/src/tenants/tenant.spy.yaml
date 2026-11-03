@@ -47,6 +47,8 @@ fields:
   ### Pagina web: texto de presentacion, portada, resenas y galeria.
   siteAbout: String?
   siteHeroImageUrl: String?
+  siteAboutImageUrl: String?
+  siteBannerImageUrl: String?
   siteReviews: List<ResenaSitio>?
   siteGallery: List<FotoGaleria>?
   ### Eventos que acepta por dia antes de marcar la fecha como ocupada.

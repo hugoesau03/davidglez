@@ -50,7 +50,7 @@ class FormularioEditorScreen extends ConsumerWidget {
     FormularioCompleto f, [
     QuoteCategory? actual,
   ]) async {
-    final r = await showDialog<(String, bool)>(
+    final r = await showDialog<(String, bool, String?)>(
       context: context,
       builder: (_) => _DialogoCategoria(actual: actual),
     );
@@ -73,7 +73,7 @@ class FormularioEditorScreen extends ConsumerWidget {
                       name: '',
                       orderIndex: orden,
                     ))
-                .copyWith(name: r.$1, active: r.$2),
+                .copyWith(name: r.$1, active: r.$2, imageUrl: r.$3),
           ),
     );
   }
@@ -404,11 +404,13 @@ class _DialogoCategoria extends StatefulWidget {
 
 class _DialogoCategoriaState extends State<_DialogoCategoria> {
   late final _nombre = TextEditingController(text: widget.actual?.name ?? '');
+  late final _foto = TextEditingController(text: widget.actual?.imageUrl ?? '');
   late bool _activa = widget.actual?.active ?? true;
 
   @override
   void dispose() {
     _nombre.dispose();
+    _foto.dispose();
     super.dispose();
   }
 
@@ -425,6 +427,15 @@ class _DialogoCategoriaState extends State<_DialogoCategoria> {
             decoration: const InputDecoration(labelText: 'Nombre'),
             onChanged: (_) => setState(() {}),
           ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _foto,
+            keyboardType: TextInputType.url,
+            decoration: const InputDecoration(
+              labelText: 'Link de la foto (opcional)',
+              helperText: 'Se ve en tu página web. Horizontal, 1200 × 900 px.',
+            ),
+          ),
           SwitchListTile(
             value: _activa,
             onChanged: (v) => setState(() => _activa = v),
@@ -440,7 +451,11 @@ class _DialogoCategoriaState extends State<_DialogoCategoria> {
         FilledButton(
           onPressed: _nombre.text.trim().isEmpty
               ? null
-              : () => Navigator.pop(context, (_nombre.text.trim(), _activa)),
+              : () => Navigator.pop(context, (
+                  _nombre.text.trim(),
+                  _activa,
+                  _foto.text.trim().isEmpty ? null : _foto.text.trim(),
+                )),
           child: const Text('Guardar'),
         ),
       ],
@@ -549,6 +564,7 @@ class DialogoOpcion extends StatefulWidget {
 
 class _DialogoOpcionState extends State<DialogoOpcion> {
   late final _nombre = TextEditingController(text: widget.actual?.name ?? '');
+  late final _foto = TextEditingController(text: widget.actual?.photoUrl ?? '');
   late final _precio = TextEditingController(
     text: widget.actual == null ? '' : dom.pesosEditables(widget.actual!.price),
   );
@@ -570,7 +586,7 @@ class _DialogoOpcionState extends State<DialogoOpcion> {
 
   @override
   void dispose() {
-    for (final c in [_nombre, _precio, _costo, _capacidad, _maximo]) {
+    for (final c in [_nombre, _foto, _precio, _costo, _capacidad, _maximo]) {
       c.dispose();
     }
     super.dispose();
@@ -599,6 +615,7 @@ class _DialogoOpcionState extends State<DialogoOpcion> {
       context,
       base.copyWith(
         name: _nombre.text.trim(),
+        photoUrl: _foto.text.trim().isEmpty ? null : _foto.text.trim(),
         price: _centavosPrecio,
         cost: _centavosCosto,
         unit: _unidad,
@@ -623,6 +640,14 @@ class _DialogoOpcionState extends State<DialogoOpcion> {
               autofocus: true,
               decoration: const InputDecoration(labelText: 'Nombre'),
               onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _foto,
+              keyboardType: TextInputType.url,
+              decoration: const InputDecoration(
+                labelText: 'Link de la foto (opcional)',
+              ),
             ),
             const SizedBox(height: 12),
             TextField(

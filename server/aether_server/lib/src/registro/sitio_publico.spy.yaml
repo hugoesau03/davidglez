@@ -16,6 +16,8 @@ fields:
   faq: List<FaqItem>
   about: String?
   heroImageUrl: String?
+  aboutImageUrl: String?
+  bannerImageUrl: String?
   reviews: List<ResenaSitio>
   gallery: List<FotoGaleria>
   ### Tipos de evento que organiza, segun sus formularios.
