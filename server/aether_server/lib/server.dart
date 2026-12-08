@@ -1,10 +1,10 @@
 import 'dart:io';
 
 import 'package:serverpod_auth_idp_server/core.dart';
-import 'package:serverpod_auth_idp_server/providers/email.dart';
 import 'package:serverpod_auth_idp_server/providers/google.dart';
 import 'package:serverpod_cloud_storage/serverpod_cloud_storage.dart';
 
+import 'src/auth/correo_codigos.dart';
 import 'src/auth/super_admin.dart';
 import 'src/generated/serverpod.dart';
 
@@ -18,8 +18,8 @@ void run(List<String> args) async {
   pod.initializeAuthServices(
     tokenManagerBuilders: [JwtConfigFromPasswords()],
     identityProviderBuilders: [
-      // En desarrollo los códigos de verificación se imprimen en consola.
-      ServerpodCloudEmailIdpConfig(appDisplayName: 'Aether Eventos'),
+      // Códigos por Resend; en desarrollo se imprimen en consola.
+      configCorreoEquipo(),
       // Google se activa cuando `googleClientSecret` existe en passwords.yaml
       // (JSON descargado de Google Cloud Console).
       if (pod.getPassword('googleClientSecret') != null)
