@@ -1,0 +1,50 @@
+# Producción en un VPS: Postgres, Redis, servidor Serverpod y página Next.js.
+# Solo se publican en 127.0.0.1; el nginx del VPS (Plesk) pone el HTTPS:
+#   www.eventosdg.com → 127.0.0.1:13000   api.eventosdg.com → 127.0.0.1:18080
+# Los secretos van en deploy/.env y deploy/passwords.yaml (no están en git).
+name: aether
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: aether
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - aether_db:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}"]
+
+  server:
+    build:
+      context: ..
+      dockerfile: deploy/server.Dockerfile
+    restart: unless-stopped
+    depends_on: [postgres, redis]
+    ports:
+      - "127.0.0.1:18080:8080"
+    volumes:
+      - ./passwords.yaml:/app/config/passwords.yaml:ro
+    environment:
+      AETHER_SITE_URL: ${SITE_URL}
+      AETHER_WEB_URL: http://web:3000
+      AETHER_REVALIDATE_SECRET: ${REVALIDATE_SECRET}
+
+  web:
+    build: ../web
+    restart: unless-stopped
+    depends_on: [server]
+    ports:
+      - "127.0.0.1:13000:3000"
+    environment:
+      API_URL: http://server:8080
+      SITE_TENANT: ${SITE_TENANT}
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET}
+
+volumes:
+  aether_db:

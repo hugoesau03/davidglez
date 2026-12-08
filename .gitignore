@@ -50,3 +50,7 @@ Thumbs.db
 /Microsoft/
 # Original del reel (más de 100 MB); la página usa reel.mp4
 /web/public/img/video/Reel WP HD 1.mp4
+
+# Secretos de producción
+/deploy/.env
+/deploy/passwords.yaml
