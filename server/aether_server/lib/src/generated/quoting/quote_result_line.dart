@@ -26,12 +26,13 @@ abstract class QuoteResultLine
     required this.optionName,
     required this.unit,
     required this.quantity,
+    bool? acceptsBudget,
     required this.unitPrice,
     required this.amount,
     required this.unitCost,
     required this.totalCost,
     this.inventoryItemId,
-  });
+  }) : acceptsBudget = acceptsBudget ?? false;
 
   factory QuoteResultLine({
     required _is.UuidValue categoryId,
@@ -42,6 +43,7 @@ abstract class QuoteResultLine
     required String optionName,
     required _intpdhxa.UnidadCobro unit,
     required int quantity,
+    bool? acceptsBudget,
     required int unitPrice,
     required int amount,
     required int unitCost,
@@ -67,6 +69,9 @@ abstract class QuoteResultLine
         (jsonSerialization['unit'] as String),
       ),
       quantity: jsonSerialization['quantity'] as int,
+      acceptsBudget: jsonSerialization['acceptsBudget'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['acceptsBudget']),
       unitPrice: jsonSerialization['unitPrice'] as int,
       amount: jsonSerialization['amount'] as int,
       unitCost: jsonSerialization['unitCost'] as int,
@@ -95,6 +100,8 @@ abstract class QuoteResultLine
 
   int quantity;
 
+  bool acceptsBudget;
+
   /// Centavos.
   int unitPrice;
 
@@ -121,6 +128,7 @@ abstract class QuoteResultLine
     String? optionName,
     _intpdhxa.UnidadCobro? unit,
     int? quantity,
+    bool? acceptsBudget,
     int? unitPrice,
     int? amount,
     int? unitCost,
@@ -139,6 +147,7 @@ abstract class QuoteResultLine
       'optionName': optionName,
       'unit': unit.toJson(),
       'quantity': quantity,
+      'acceptsBudget': acceptsBudget,
       'unitPrice': unitPrice,
       'amount': amount,
       'unitCost': unitCost,
@@ -159,6 +168,7 @@ abstract class QuoteResultLine
       'optionName': optionName,
       'unit': unit.toJson(),
       'quantity': quantity,
+      'acceptsBudget': acceptsBudget,
       'unitPrice': unitPrice,
       'amount': amount,
       'unitCost': unitCost,
@@ -185,6 +195,7 @@ class _QuoteResultLineImpl extends QuoteResultLine {
     required String optionName,
     required _intpdhxa.UnidadCobro unit,
     required int quantity,
+    bool? acceptsBudget,
     required int unitPrice,
     required int amount,
     required int unitCost,
@@ -199,6 +210,7 @@ class _QuoteResultLineImpl extends QuoteResultLine {
          optionName: optionName,
          unit: unit,
          quantity: quantity,
+         acceptsBudget: acceptsBudget,
          unitPrice: unitPrice,
          amount: amount,
          unitCost: unitCost,
@@ -219,6 +231,7 @@ class _QuoteResultLineImpl extends QuoteResultLine {
     String? optionName,
     _intpdhxa.UnidadCobro? unit,
     int? quantity,
+    bool? acceptsBudget,
     int? unitPrice,
     int? amount,
     int? unitCost,
@@ -234,6 +247,7 @@ class _QuoteResultLineImpl extends QuoteResultLine {
       optionName: optionName ?? this.optionName,
       unit: unit ?? this.unit,
       quantity: quantity ?? this.quantity,
+      acceptsBudget: acceptsBudget ?? this.acceptsBudget,
       unitPrice: unitPrice ?? this.unitPrice,
       amount: amount ?? this.amount,
       unitCost: unitCost ?? this.unitCost,

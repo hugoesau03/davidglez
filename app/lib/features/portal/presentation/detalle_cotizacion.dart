@@ -64,7 +64,7 @@ class DetalleCotizacion extends StatelessWidget {
                   l.quantity > 1
                       ? '${l.optionName} × ${l.quantity}'
                       : l.optionName,
-                  dom.formatoMxn(l.amount),
+                  l.acceptsBudget ? 'Por cotizar' : dom.formatoMxn(l.amount),
                   estilo: tema.textTheme.bodySmall,
                 ),
               ),

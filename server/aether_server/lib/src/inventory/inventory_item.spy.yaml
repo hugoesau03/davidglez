@@ -11,6 +11,8 @@ fields:
 
   name: String
   category: String?
+  ### Foto del artículo (link público).
+  photoUrl: String?
   ### Piezas que posee el planeador.
   total: int
   ### Costo por pieza, en centavos.

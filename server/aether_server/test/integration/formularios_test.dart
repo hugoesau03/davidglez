@@ -38,7 +38,7 @@ void main() {
             role: RolCampo.mesa,
           ),
         );
-        await endpoints.formularios.guardarOpcion(
+        final redonda = await endpoints.formularios.guardarOpcion(
           admin,
           QuoteOption(
             tenantId: e.tenant.id!,
@@ -50,11 +50,24 @@ void main() {
             maxQuantity: 5,
           ),
         );
+        // La categoría va al catálogo; la plantilla nueva la toma al elegirla.
+        expect(categoria.formId, isNull);
+        expect(
+          (await endpoints.formularios.obtener(admin, form.id!)).categories,
+          isEmpty,
+        );
+        await endpoints.formularios.guardarSeleccion(admin, form.id!, [
+          SeleccionCampo(
+            fieldId: campo.id!,
+            optionIds: [redonda.id!],
+            fixed: false,
+          ),
+        ]);
 
         final completo = await endpoints.formularios.obtener(admin, form.id!);
 
         expect(completo.form.name, 'Bodas');
-        expect(completo.form.version, 4);
+        expect(completo.form.version, 5);
         final opcion = completo.categories.single.fields.single.options.single;
         expect(opcion.name, 'Redonda');
         expect(opcion.capacity, 10);
@@ -88,6 +101,61 @@ void main() {
         1,
       );
     });
+
+    test(
+      'when an option gets several photos then they are cleaned and the first is the cover',
+      () async {
+        final e = await Escenario.sembrar(sessionBuilder.build(), 'fotos');
+        final admin = como(sessionBuilder, e.admin);
+
+        final opcion = await endpoints.formularios.guardarOpcion(
+          admin,
+          e.opcion.copyWith(
+            photoUrls: [
+              ' https://x.mx/a.jpg ',
+              '',
+              'https://x.mx/b.jpg',
+              'https://x.mx/a.jpg',
+            ],
+          ),
+        );
+
+        expect(opcion.photoUrls, ['https://x.mx/a.jpg', 'https://x.mx/b.jpg']);
+        expect(opcion.photoUrl, 'https://x.mx/a.jpg');
+
+        final sinFotos = await endpoints.formularios.guardarOpcion(
+          admin,
+          opcion.copyWith(photoUrls: []),
+        );
+        expect(sinFotos.photoUrls, isNull);
+        expect(sinFotos.photoUrl, isNull);
+      },
+    );
+
+    test(
+      'when photos are not web links or are too many then they are rejected',
+      () async {
+        final e = await Escenario.sembrar(sessionBuilder.build(), 'fotos-mal');
+        final admin = como(sessionBuilder, e.admin);
+
+        await expectLater(
+          () => endpoints.formularios.guardarOpcion(
+            admin,
+            e.opcion.copyWith(photoUrls: ['foto-sin-link.jpg']),
+          ),
+          _lanza('invalid_request'),
+        );
+        await expectLater(
+          () => endpoints.formularios.guardarOpcion(
+            admin,
+            e.opcion.copyWith(
+              photoUrls: [for (var i = 0; i < 11; i++) 'https://x.mx/$i.jpg'],
+            ),
+          ),
+          _lanza('invalid_request'),
+        );
+      },
+    );
 
     test('when data is not valid then it is rejected', () async {
       final e = await Escenario.sembrar(sessionBuilder.build(), 'forms-bad');
@@ -175,15 +243,20 @@ void main() {
         () => endpoints.formularios.guardarOpcion(adminB, a.opcion),
         _lanza('not_found'),
       );
-      await expectLater(
-        () => endpoints.formularios.guardarCategoria(
-          adminB,
-          QuoteCategory(
-            tenantId: b.tenant.id!,
-            formId: a.form.id!,
-            name: 'Intrusa',
-          ),
+      // Una categoría nueva siempre va al catálogo de quien la crea, aunque
+      // traiga el formulario de otro.
+      final intrusa = await endpoints.formularios.guardarCategoria(
+        adminB,
+        QuoteCategory(
+          tenantId: a.tenant.id!,
+          formId: a.form.id!,
+          name: 'Intrusa',
         ),
+      );
+      expect(intrusa.tenantId, b.tenant.id);
+      expect(intrusa.formId, isNull);
+      await expectLater(
+        () => endpoints.formularios.seleccion(adminB, a.form.id!),
         _lanza('not_found'),
       );
       expect(await endpoints.formularios.listar(adminB), hasLength(1));

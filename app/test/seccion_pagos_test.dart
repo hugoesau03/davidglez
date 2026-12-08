@@ -55,11 +55,31 @@ class _Falsa implements GestionPagos {
 Widget _app(ResumenPagos resumen, {GestionPagos? gestion}) => ProviderScope(
   overrides: [
     pagosProvider.overrideWith((ref, id) async => resumen),
+    eventoDetalleProvider.overrideWith(
+      (ref, id) async => EventDetail(
+        id: id,
+        type: 'boda',
+        date: DateTime.utc(2027, 1, 10),
+        status: EstadoEvento.cotizado,
+        clientId: _evento,
+        clientName: 'Ana',
+        guests: 100,
+      ),
+    ),
     if (gestion != null) gestionPagosProvider.overrideWithValue(gestion),
   ],
   child: MaterialApp(
     theme: temaAether(brillo: Brightness.dark, familiaFuente: null),
-    home: Scaffold(body: SeccionPagos(eventoId: _evento)),
+    home: Navigator(
+      onGenerateRoute: (_) => MaterialPageRoute<void>(
+        builder: (_) => Consumer(
+          builder: (context, ref, child) {
+            ref.watch(eventoDetalleProvider(_evento));
+            return Scaffold(body: SeccionPagos(eventoId: _evento));
+          },
+        ),
+      ),
+    ),
   ),
 );
 
@@ -104,6 +124,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(falsa.metodo, 'transferencia');
+    expect(find.byType(SimpleDialog), findsNothing);
+    expect(find.text('¿Confirmar el evento?'), findsOneWidget);
+
+    await tester.tap(find.text('Todavía no'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('¿Confirmar el evento?'), findsNothing);
+    expect(find.byType(SeccionPagos), findsOneWidget);
   });
 
   testWidgets('un pago cobrado ya no ofrece registrar ni eliminar', (
@@ -115,5 +143,9 @@ void main() {
     expect(find.text('Pagado (efectivo)'), findsOneWidget);
     expect(find.text('Registrar pago'), findsNothing);
     expect(find.byTooltip('Eliminar pago'), findsNothing);
+    await tester.tap(find.byTooltip('Opciones del recibo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Descargar recibo'), findsOneWidget);
+    expect(find.text('Compartir recibo'), findsOneWidget);
   });
 }

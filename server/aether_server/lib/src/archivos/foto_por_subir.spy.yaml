@@ -1,0 +1,7 @@
+### Permiso para subir una foto: dónde quedará y la descripción que usa el
+### FileUploader de la app.
+class: FotoPorSubir
+
+fields:
+  path: String
+  uploadDescription: String

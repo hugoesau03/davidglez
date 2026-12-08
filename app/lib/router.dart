@@ -2,14 +2,22 @@ import 'package:aether_client/aether_client.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import 'shared/transiciones.dart';
+import 'features/admin/presentation/admin_screen.dart';
 import 'features/auth/presentation/login_screen.dart';
 import 'features/checkin/presentation/checkin_screen.dart';
 import 'features/checkin/presentation/elegir_evento_screen.dart';
 import 'features/invitados/presentation/invitado_screen.dart';
 import 'features/panel/presentation/agenda_screen.dart';
+import 'features/panel/presentation/armado_evento_screen.dart';
+import 'features/panel/presentation/cotizacion_version_screen.dart';
 import 'features/panel/presentation/ajustes_screen.dart';
+import 'features/panel/presentation/tipos_evento_screen.dart';
+import 'features/panel/presentation/cliente_screen.dart';
 import 'features/panel/presentation/clientes_screen.dart';
 import 'features/panel/presentation/configuracion_screen.dart';
+import 'features/panel/presentation/cuenta_screen.dart';
+import 'features/panel/presentation/notificaciones_screen.dart';
 import 'features/panel/presentation/evento_screen.dart';
 import 'features/panel/presentation/eventos_screen.dart';
 import 'features/panel/presentation/formulario_editor_screen.dart';
@@ -35,11 +43,14 @@ import 'features/registro/presentation/registro_screen.dart';
 /// equipo; quien ya tiene sesión no ve el login.
 String? redireccionPorSesion(String ruta, bool autenticado) {
   if (ruta == '/') return autenticado ? '/panel' : '/login';
+  // `/admin` muestra su propio login sin cambiar de dirección.
   if ((ruta.startsWith('/panel') || ruta.startsWith('/checkin')) &&
       !autenticado) {
     return '/login';
   }
-  if (ruta == '/login' && autenticado) return '/panel';
+  if ((ruta == '/login' || ruta.startsWith('/login/')) && autenticado) {
+    return '/panel';
+  }
   return null;
 }
 
@@ -57,31 +68,59 @@ GoRouter crearRouter({
     routes: [
       // `/` siempre redirige (ver redireccionPorSesion); no tiene pantalla.
       GoRoute(path: '/', builder: (context, state) => const SizedBox.shrink()),
-      GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
+      GoRoute(
+        path: '/login',
+        pageBuilder: (context, state) =>
+            paginaSeccion(state, const LoginScreen()),
+      ),
+      // Super admin de Aether: planeadores y sus usuarios.
+      GoRoute(
+        path: '/admin',
+        pageBuilder: (context, state) =>
+            paginaSeccion(state, const AdminScreen()),
+      ),
+      // Login con la marca del planeador (su link propio).
+      GoRoute(
+        path: '/login/:tenant',
+        pageBuilder: (context, state) => paginaDetalle(
+          state,
+          LoginScreen(tenant: state.pathParameters['tenant']),
+        ),
+      ),
       GoRoute(
         path: '/registro/:tenant',
-        builder: (context, state) =>
-            RegistroScreen(tenant: state.pathParameters['tenant']!),
+        pageBuilder: (context, state) => paginaDetalle(
+          state,
+          RegistroScreen(tenant: state.pathParameters['tenant']!),
+        ),
       ),
       GoRoute(
         path: '/mi-evento/:token',
-        builder: (context, state) =>
-            PortalScreen(token: state.pathParameters['token']!),
+        pageBuilder: (context, state) => paginaDetalle(
+          state,
+          PortalScreen(token: state.pathParameters['token']!),
+        ),
       ),
       GoRoute(
         path: '/mi-evento/:token/cotizar',
-        builder: (context, state) =>
-            CotizadorScreen(token: state.pathParameters['token']!),
+        pageBuilder: (context, state) => paginaDetalle(
+          state,
+          CotizadorScreen(token: state.pathParameters['token']!),
+        ),
       ),
       GoRoute(
         path: '/mi-evento/:token/invitados',
-        builder: (context, state) =>
-            InvitadosPortalScreen(token: state.pathParameters['token']!),
+        pageBuilder: (context, state) => paginaDetalle(
+          state,
+          InvitadosPortalScreen(token: state.pathParameters['token']!),
+        ),
       ),
       GoRoute(
         path: '/invitado/:token',
-        builder: (context, state) =>
-            InvitadoScreen(token: state.pathParameters['token']!),
+        pageBuilder: (context, state) => paginaDetalle(
+          state,
+          InvitadoScreen(token: state.pathParameters['token']!),
+        ),
       ),
       ShellRoute(
         builder: (context, state, child) =>
@@ -89,84 +128,165 @@ GoRouter crearRouter({
         routes: [
           GoRoute(
             path: '/panel',
-            builder: (context, state) => const TableroScreen(),
+            pageBuilder: (context, state) =>
+                paginaSeccion(state, const TableroScreen()),
           ),
           GoRoute(
             path: '/panel/eventos',
-            builder: (context, state) => const EventosScreen(),
+            pageBuilder: (context, state) =>
+                paginaSeccion(state, const EventosScreen()),
           ),
           GoRoute(
             path: '/panel/eventos/nuevo',
-            builder: (context, state) => NuevoEventoScreen(
-              fechaInicial: DateTime.tryParse(
-                state.uri.queryParameters['fecha'] ?? '',
+            pageBuilder: (context, state) => paginaDetalle(
+              state,
+              NuevoEventoScreen(
+                fechaInicial: DateTime.tryParse(
+                  state.uri.queryParameters['fecha'] ?? '',
+                ),
               ),
             ),
           ),
           GoRoute(
             path: '/panel/eventos/:id',
-            builder: (context, state) => EventoScreen(
-              eventoId: UuidValue.fromString(state.pathParameters['id']!),
+            pageBuilder: (context, state) => paginaDetalle(
+              state,
+              EventoScreen(
+                eventoId: UuidValue.fromString(state.pathParameters['id']!),
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '/panel/eventos/:id/cotizaciones/:quote',
+            pageBuilder: (context, state) => paginaDetalle(
+              state,
+              CotizacionVersionScreen(
+                eventoId: UuidValue.fromString(state.pathParameters['id']!),
+                quoteId: UuidValue.fromString(state.pathParameters['quote']!),
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '/panel/eventos/:id/cotizacion',
+            pageBuilder: (context, state) => paginaDetalle(
+              state,
+              ArmadoEventoScreen(
+                eventoId: UuidValue.fromString(state.pathParameters['id']!),
+              ),
             ),
           ),
           GoRoute(
             path: '/panel/clientes',
-            builder: (context, state) => const ClientesScreen(),
+            pageBuilder: (context, state) =>
+                paginaSeccion(state, const ClientesScreen()),
           ),
           GoRoute(
-            path: '/panel/configuracion',
-            builder: (context, state) => const ConfiguracionScreen(),
-          ),
-          GoRoute(
-            path: '/panel/agenda',
-            builder: (context, state) => const AgendaScreen(),
-          ),
-          GoRoute(
-            path: '/panel/usuarios',
-            builder: (context, state) => const UsuariosScreen(),
-          ),
-          GoRoute(
-            path: '/panel/ajustes',
-            builder: (context, state) => const AjustesScreen(),
-          ),
-          GoRoute(
-            path: '/panel/reglas',
-            builder: (context, state) => const ReglasScreen(),
-          ),
-          GoRoute(
-            path: '/panel/rentabilidad',
-            builder: (context, state) => const RentabilidadScreen(),
-          ),
-          GoRoute(
-            path: '/panel/inventario',
-            builder: (context, state) => const InventarioScreen(),
-          ),
-          GoRoute(
-            path: '/panel/formularios',
-            builder: (context, state) => const FormulariosScreen(),
-          ),
-          GoRoute(
-            path: '/panel/formularios/:id/probar',
-            builder: (context, state) => PruebaClienteScreen(
-              formId: UuidValue.fromString(state.pathParameters['id']!),
+            path: '/panel/clientes/:id',
+            pageBuilder: (context, state) => paginaDetalle(
+              state,
+              ClienteScreen(
+                clienteId: UuidValue.fromString(state.pathParameters['id']!),
+              ),
             ),
           ),
           GoRoute(
-            path: '/panel/formularios/:id',
-            builder: (context, state) => FormularioEditorScreen(
-              formId: UuidValue.fromString(state.pathParameters['id']!),
+            path: '/panel/notificaciones',
+            pageBuilder: (context, state) =>
+                paginaDetalle(state, const NotificacionesScreen()),
+          ),
+          GoRoute(
+            path: '/panel/cuenta',
+            pageBuilder: (context, state) =>
+                paginaDetalle(state, const CuentaScreen()),
+          ),
+          GoRoute(
+            path: '/panel/configuracion',
+            pageBuilder: (context, state) =>
+                paginaSeccion(state, const ConfiguracionScreen()),
+          ),
+          GoRoute(
+            path: '/panel/agenda',
+            pageBuilder: (context, state) =>
+                paginaSeccion(state, const AgendaScreen()),
+          ),
+          GoRoute(
+            path: '/panel/usuarios',
+            pageBuilder: (context, state) =>
+                paginaDetalle(state, const UsuariosScreen()),
+          ),
+          GoRoute(
+            path: '/panel/ajustes',
+            pageBuilder: (context, state) =>
+                paginaDetalle(state, const AjustesScreen()),
+          ),
+          GoRoute(
+            path: '/panel/tipos-evento',
+            pageBuilder: (context, state) =>
+                paginaDetalle(state, const TiposEventoScreen()),
+          ),
+          GoRoute(
+            path: '/panel/reglas',
+            pageBuilder: (context, state) =>
+                paginaDetalle(state, const ReglasScreen()),
+          ),
+          GoRoute(
+            path: '/panel/rentabilidad',
+            pageBuilder: (context, state) =>
+                paginaSeccion(state, const RentabilidadScreen()),
+          ),
+          GoRoute(
+            path: '/panel/inventario',
+            pageBuilder: (context, state) =>
+                paginaSeccion(state, const InventarioScreen()),
+          ),
+          GoRoute(
+            path: '/panel/catalogo',
+            pageBuilder: (context, state) => paginaSeccion(
+              state,
+              CatalogoScreen(
+                pestanaInicial:
+                    state.uri.queryParameters['pestana'] == 'plantillas'
+                    ? 1
+                    : 0,
+              ),
+            ),
+          ),
+          // Links anteriores al catálogo.
+          GoRoute(
+            path: '/panel/formularios',
+            redirect: (context, state) => '/panel/catalogo',
+          ),
+          GoRoute(
+            path: '/panel/catalogo/:id/probar',
+            pageBuilder: (context, state) => paginaDetalle(
+              state,
+              PruebaClienteScreen(
+                formId: UuidValue.fromString(state.pathParameters['id']!),
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '/panel/catalogo/:id',
+            pageBuilder: (context, state) => paginaDetalle(
+              state,
+              FormularioEditorScreen(
+                formId: UuidValue.fromString(state.pathParameters['id']!),
+              ),
             ),
           ),
         ],
       ),
       GoRoute(
         path: '/checkin',
-        builder: (context, state) => const ElegirEventoScreen(),
+        pageBuilder: (context, state) =>
+            paginaSeccion(state, const ElegirEventoScreen()),
       ),
       GoRoute(
         path: '/checkin/:evento',
-        builder: (context, state) =>
-            CheckinScreen(eventoId: state.pathParameters['evento']!),
+        pageBuilder: (context, state) => paginaDetalle(
+          state,
+          CheckinScreen(eventoId: state.pathParameters['evento']!),
+        ),
       ),
     ],
   );

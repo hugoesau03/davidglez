@@ -40,6 +40,25 @@ void main() {
 
         // Idempotente.
         expect(await vencerCotizaciones(session, pasados), 0);
+
+        final reabierta = await endpoints.quote.reabrir(admin, q.id!);
+        expect(reabierta.quote.status, EstadoCotizacion.enviada);
+        expect(reabierta.quote.version, enviada.quote.version);
+        expect(reabierta.quote.total, enviada.quote.total);
+        expect(
+          reabierta.lines.map((l) => l.id),
+          enviada.lines.map((l) => l.id),
+        );
+        expect(reabierta.quote.sentAt, isNotNull);
+        expect(
+          reabierta.quote.sentAt!.isBefore(enviada.quote.sentAt!),
+          isFalse,
+        );
+        expect(
+          (await Event.db.findById(session, e.evento.id!))!.status,
+          EstadoEvento.cotizado,
+        );
+        expect(await vencerCotizaciones(session, DateTime.now()), 0);
       },
     );
 

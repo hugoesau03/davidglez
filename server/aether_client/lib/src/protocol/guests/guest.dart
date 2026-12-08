@@ -30,11 +30,17 @@ abstract class Guest
     int? seatsAssigned,
     this.seatsConfirmed,
     this.tableLabel,
+    this.personalMessage,
+    this.openedAt,
+    this.lastOpenedAt,
+    int? openCount,
+    this.respondedAt,
     _iph55yuw.EstadoRsvp? rsvp,
     bool? optOut,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) : seatsAssigned = seatsAssigned ?? 1,
+       openCount = openCount ?? 0,
        rsvp = rsvp ?? _iph55yuw.EstadoRsvp.pendiente,
        optOut = optOut ?? false,
        createdAt = createdAt ?? DateTime.now(),
@@ -51,6 +57,11 @@ abstract class Guest
     int? seatsAssigned,
     int? seatsConfirmed,
     String? tableLabel,
+    String? personalMessage,
+    DateTime? openedAt,
+    DateTime? lastOpenedAt,
+    int? openCount,
+    DateTime? respondedAt,
     _iph55yuw.EstadoRsvp? rsvp,
     bool? optOut,
     DateTime? createdAt,
@@ -83,6 +94,21 @@ abstract class Guest
       seatsAssigned: jsonSerialization['seatsAssigned'] as int?,
       seatsConfirmed: jsonSerialization['seatsConfirmed'] as int?,
       tableLabel: jsonSerialization['tableLabel'] as String?,
+      personalMessage: jsonSerialization['personalMessage'] as String?,
+      openedAt: jsonSerialization['openedAt'] == null
+          ? null
+          : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['openedAt']),
+      lastOpenedAt: jsonSerialization['lastOpenedAt'] == null
+          ? null
+          : _isc.DateTimeJsonExtension.fromJson(
+              jsonSerialization['lastOpenedAt'],
+            ),
+      openCount: jsonSerialization['openCount'] as int?,
+      respondedAt: jsonSerialization['respondedAt'] == null
+          ? null
+          : _isc.DateTimeJsonExtension.fromJson(
+              jsonSerialization['respondedAt'],
+            ),
       rsvp: jsonSerialization['rsvp'] == null
           ? null
           : _iph55yuw.EstadoRsvp.fromJson(
@@ -124,6 +150,19 @@ abstract class Guest
 
   String? tableLabel;
 
+  /// Texto personal que sale en su invitación ("Tía Rosa, te esperamos…").
+  String? personalMessage;
+
+  /// Seguimiento de la invitación web: cuándo la abrió por primera y última
+  /// vez, cuántas veces, y cuándo respondió.
+  DateTime? openedAt;
+
+  DateTime? lastOpenedAt;
+
+  int openCount;
+
+  DateTime? respondedAt;
+
   _iph55yuw.EstadoRsvp rsvp;
 
   /// Pidió no recibir mensajes (BAJA).
@@ -147,6 +186,11 @@ abstract class Guest
     int? seatsAssigned,
     int? seatsConfirmed,
     String? tableLabel,
+    String? personalMessage,
+    DateTime? openedAt,
+    DateTime? lastOpenedAt,
+    int? openCount,
+    DateTime? respondedAt,
     _iph55yuw.EstadoRsvp? rsvp,
     bool? optOut,
     DateTime? createdAt,
@@ -166,6 +210,11 @@ abstract class Guest
       'seatsAssigned': seatsAssigned,
       if (seatsConfirmed != null) 'seatsConfirmed': seatsConfirmed,
       if (tableLabel != null) 'tableLabel': tableLabel,
+      if (personalMessage != null) 'personalMessage': personalMessage,
+      if (openedAt != null) 'openedAt': openedAt?.toJson(),
+      if (lastOpenedAt != null) 'lastOpenedAt': lastOpenedAt?.toJson(),
+      'openCount': openCount,
+      if (respondedAt != null) 'respondedAt': respondedAt?.toJson(),
       'rsvp': rsvp.toJson(),
       'optOut': optOut,
       'createdAt': createdAt.toJson(),
@@ -187,6 +236,11 @@ abstract class Guest
       'seatsAssigned': seatsAssigned,
       if (seatsConfirmed != null) 'seatsConfirmed': seatsConfirmed,
       if (tableLabel != null) 'tableLabel': tableLabel,
+      if (personalMessage != null) 'personalMessage': personalMessage,
+      if (openedAt != null) 'openedAt': openedAt?.toJson(),
+      if (lastOpenedAt != null) 'lastOpenedAt': lastOpenedAt?.toJson(),
+      'openCount': openCount,
+      if (respondedAt != null) 'respondedAt': respondedAt?.toJson(),
       'rsvp': rsvp.toJson(),
       'optOut': optOut,
       'createdAt': createdAt.toJson(),
@@ -214,6 +268,11 @@ class _GuestImpl extends Guest {
     int? seatsAssigned,
     int? seatsConfirmed,
     String? tableLabel,
+    String? personalMessage,
+    DateTime? openedAt,
+    DateTime? lastOpenedAt,
+    int? openCount,
+    DateTime? respondedAt,
     _iph55yuw.EstadoRsvp? rsvp,
     bool? optOut,
     DateTime? createdAt,
@@ -229,6 +288,11 @@ class _GuestImpl extends Guest {
          seatsAssigned: seatsAssigned,
          seatsConfirmed: seatsConfirmed,
          tableLabel: tableLabel,
+         personalMessage: personalMessage,
+         openedAt: openedAt,
+         lastOpenedAt: lastOpenedAt,
+         openCount: openCount,
+         respondedAt: respondedAt,
          rsvp: rsvp,
          optOut: optOut,
          createdAt: createdAt,
@@ -250,6 +314,11 @@ class _GuestImpl extends Guest {
     int? seatsAssigned,
     Object? seatsConfirmed = _Undefined,
     Object? tableLabel = _Undefined,
+    Object? personalMessage = _Undefined,
+    Object? openedAt = _Undefined,
+    Object? lastOpenedAt = _Undefined,
+    int? openCount,
+    Object? respondedAt = _Undefined,
     _iph55yuw.EstadoRsvp? rsvp,
     bool? optOut,
     DateTime? createdAt,
@@ -268,6 +337,15 @@ class _GuestImpl extends Guest {
           ? seatsConfirmed
           : this.seatsConfirmed,
       tableLabel: tableLabel is String? ? tableLabel : this.tableLabel,
+      personalMessage: personalMessage is String?
+          ? personalMessage
+          : this.personalMessage,
+      openedAt: openedAt is DateTime? ? openedAt : this.openedAt,
+      lastOpenedAt: lastOpenedAt is DateTime?
+          ? lastOpenedAt
+          : this.lastOpenedAt,
+      openCount: openCount ?? this.openCount,
+      respondedAt: respondedAt is DateTime? ? respondedAt : this.respondedAt,
       rsvp: rsvp ?? this.rsvp,
       optOut: optOut ?? this.optOut,
       createdAt: createdAt ?? this.createdAt,

@@ -19,6 +19,7 @@ abstract class MarcaTenant
     required this.name,
     required this.subdomain,
     this.logoUrl,
+    this.logoOnLightUrl,
     this.primaryColor,
     this.secondaryColor,
   });
@@ -27,6 +28,7 @@ abstract class MarcaTenant
     required String name,
     required String subdomain,
     String? logoUrl,
+    String? logoOnLightUrl,
     String? primaryColor,
     String? secondaryColor,
   }) = _MarcaTenantImpl;
@@ -36,6 +38,7 @@ abstract class MarcaTenant
       name: jsonSerialization['name'] as String,
       subdomain: jsonSerialization['subdomain'] as String,
       logoUrl: jsonSerialization['logoUrl'] as String?,
+      logoOnLightUrl: jsonSerialization['logoOnLightUrl'] as String?,
       primaryColor: jsonSerialization['primaryColor'] as String?,
       secondaryColor: jsonSerialization['secondaryColor'] as String?,
     );
@@ -46,7 +49,11 @@ abstract class MarcaTenant
   /// Subdominio del link de registro; solo lectura.
   String subdomain;
 
+  /// Logo para fondos oscuros.
   String? logoUrl;
+
+  /// Logo para fondos claros; nulo usa [logoUrl].
+  String? logoOnLightUrl;
 
   /// "#RRGGBB"; nulo usa los colores de Aether.
   String? primaryColor;
@@ -60,6 +67,7 @@ abstract class MarcaTenant
     String? name,
     String? subdomain,
     String? logoUrl,
+    String? logoOnLightUrl,
     String? primaryColor,
     String? secondaryColor,
   });
@@ -70,6 +78,7 @@ abstract class MarcaTenant
       'name': name,
       'subdomain': subdomain,
       if (logoUrl != null) 'logoUrl': logoUrl,
+      if (logoOnLightUrl != null) 'logoOnLightUrl': logoOnLightUrl,
       if (primaryColor != null) 'primaryColor': primaryColor,
       if (secondaryColor != null) 'secondaryColor': secondaryColor,
     };
@@ -82,6 +91,7 @@ abstract class MarcaTenant
       'name': name,
       'subdomain': subdomain,
       if (logoUrl != null) 'logoUrl': logoUrl,
+      if (logoOnLightUrl != null) 'logoOnLightUrl': logoOnLightUrl,
       if (primaryColor != null) 'primaryColor': primaryColor,
       if (secondaryColor != null) 'secondaryColor': secondaryColor,
     };
@@ -100,12 +110,14 @@ class _MarcaTenantImpl extends MarcaTenant {
     required String name,
     required String subdomain,
     String? logoUrl,
+    String? logoOnLightUrl,
     String? primaryColor,
     String? secondaryColor,
   }) : super._(
          name: name,
          subdomain: subdomain,
          logoUrl: logoUrl,
+         logoOnLightUrl: logoOnLightUrl,
          primaryColor: primaryColor,
          secondaryColor: secondaryColor,
        );
@@ -118,6 +130,7 @@ class _MarcaTenantImpl extends MarcaTenant {
     String? name,
     String? subdomain,
     Object? logoUrl = _Undefined,
+    Object? logoOnLightUrl = _Undefined,
     Object? primaryColor = _Undefined,
     Object? secondaryColor = _Undefined,
   }) {
@@ -125,6 +138,9 @@ class _MarcaTenantImpl extends MarcaTenant {
       name: name ?? this.name,
       subdomain: subdomain ?? this.subdomain,
       logoUrl: logoUrl is String? ? logoUrl : this.logoUrl,
+      logoOnLightUrl: logoOnLightUrl is String?
+          ? logoOnLightUrl
+          : this.logoOnLightUrl,
       primaryColor: primaryColor is String? ? primaryColor : this.primaryColor,
       secondaryColor: secondaryColor is String?
           ? secondaryColor

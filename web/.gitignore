@@ -20,6 +20,9 @@
 # production
 /build
 
+# app Flutter compilada (npm run app)
+/public/app/
+
 # misc
 .DS_Store
 *.pem

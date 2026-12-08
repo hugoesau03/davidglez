@@ -6,9 +6,11 @@ import '../generated/protocol.dart';
 import '../tenants/ajustes_endpoint.dart' show esLinkWeb;
 import 'formulario_arbol.dart';
 
-/// Editor de formularios de cotización (P13/P14, ver CLAUDE.md secciones 6 y
-/// 8). Solo el admin. Las categorías y opciones no se borran: se marcan
-/// inactivas, porque pueden estar en cotizaciones ya enviadas (sección 11).
+/// Catálogo y plantillas de cotización (P13/P14, ver CLAUDE.md secciones 6 y
+/// 8). El catálogo guarda las categorías, campos y productos del planeador una
+/// sola vez; cada plantilla (por tipo de evento) elige qué toma de ahí y qué
+/// va fijo. Las categorías y productos no se borran: se marcan inactivos,
+/// porque pueden estar en cotizaciones ya enviadas (sección 11).
 class FormulariosEndpoint extends Endpoint {
   /// Las fotos se muestran en la página pública: solo links http o https.
   void _validarFoto(String? link) {
@@ -18,11 +20,34 @@ class FormulariosEndpoint extends Endpoint {
     }
   }
 
+  /// Fotos limpias de la opción: sin vacías ni repetidas, todas https y
+  /// a lo más [maximoFotos]. Si solo llega [QuoteOption.photoUrl] (apps
+  /// anteriores), esa es la única foto.
+  List<String> _fotos(QuoteOption datos) {
+    final escritas = datos.photoUrls ?? [?datos.photoUrl];
+    final fotos = <String>[];
+    for (final f in escritas) {
+      final foto = f.trim();
+      if (foto.isEmpty || fotos.contains(foto)) continue;
+      _validarFoto(foto);
+      fotos.add(foto);
+    }
+    if (fotos.length > maximoFotos) {
+      throw _invalida('Una opción puede tener hasta $maximoFotos fotos.');
+    }
+    return fotos;
+  }
+
+  static const maximoFotos = 10;
+
   @override
   bool get requireLogin => true;
 
-  Future<ContextoEquipo> _admin(Session session) =>
-      requerirEquipo(session, roles: {Role.adminPlaneador});
+  Future<ContextoEquipo> _admin(Session session) async {
+    final ctx = await requerirEquipo(session);
+    ctx.exigir(ctx.tieneSeccion('formularios'));
+    return ctx;
+  }
 
   Future<List<QuoteForm>> listar(Session session) async {
     final ctx = await _admin(session);
@@ -39,6 +64,64 @@ class FormulariosEndpoint extends Endpoint {
     return construirFormularioCompleto(session, form);
   }
 
+  /// Todo el catálogo, con lo inactivo, para editarlo.
+  Future<List<CategoriaCompleta>> catalogo(Session session) async {
+    final ctx = await _admin(session);
+    return cargarCatalogo(session, ctx.tenantId);
+  }
+
+  /// Qué toma la plantilla del catálogo y qué va fijo.
+  Future<List<SeleccionCampo>> seleccion(
+    Session session,
+    UuidValue formId,
+  ) async {
+    final ctx = await _admin(session);
+    return seleccionDe(session, await _formulario(session, ctx, formId));
+  }
+
+  /// Guarda lo que la plantilla toma del catálogo.
+  Future<QuoteForm> guardarSeleccion(
+    Session session,
+    UuidValue formId,
+    List<SeleccionCampo> items,
+  ) async {
+    final ctx = await _admin(session);
+    final actual = await _formulario(session, ctx, formId);
+    final error = validarSeleccion(
+      items,
+      await cargarCatalogo(session, ctx.tenantId),
+    );
+    if (error != null) throw _invalida(error);
+    final limpios = [
+      for (final i in items)
+        SeleccionCampo(
+          fieldId: i.fieldId,
+          optionIds: [...i.optionIds],
+          fixed: i.fixed,
+          quantities: i.fixed && i.quantities != null
+              ? Map<String, int>.of(i.quantities!)
+              : null,
+        ),
+    ];
+    return session.db.transaction((tx) async {
+      final nuevo = await QuoteForm.db.updateRow(
+        session,
+        actual.copyWith(
+          items: limpios,
+          version: actual.version + 1,
+          updatedAt: DateTime.now().toUtc(),
+        ),
+        transaction: tx,
+      );
+      await _auditar(session, ctx, tx, 'quote_form', formId, 'template', {
+        'fields': limpios.length,
+        'fixed': limpios.where((i) => i.fixed).length,
+        'version': nuevo.version,
+      });
+      return nuevo;
+    });
+  }
+
   Future<QuoteForm> crear(
     Session session,
     String name,
@@ -53,6 +136,8 @@ class FormulariosEndpoint extends Endpoint {
           tenantId: ctx.tenantId,
           name: nombre,
           eventTypes: [...eventTypes],
+          // Plantilla nueva: empieza vacía y toma productos del catálogo.
+          items: const [],
         ),
         transaction: tx,
       );
@@ -103,7 +188,6 @@ class FormulariosEndpoint extends Endpoint {
     QuoteCategory datos,
   ) async {
     final ctx = await _admin(session);
-    final form = await _formulario(session, ctx, datos.formId);
     final nombre = _nombre(datos.name, 'de la categoría');
     _validarFoto(datos.imageUrl);
     final existente = datos.id == null
@@ -117,7 +201,6 @@ class FormulariosEndpoint extends Endpoint {
           session,
           QuoteCategory(
             tenantId: ctx.tenantId,
-            formId: form.id!,
             name: nombre,
             orderIndex: datos.orderIndex,
             imageUrl: datos.imageUrl,
@@ -138,7 +221,7 @@ class FormulariosEndpoint extends Endpoint {
           transaction: tx,
         );
       }
-      await _subirVersion(session, form, tx);
+      await _subirVersiones(session, ctx, tx);
       await _auditar(
         session,
         ctx,
@@ -155,7 +238,6 @@ class FormulariosEndpoint extends Endpoint {
   Future<QuoteField> guardarCampo(Session session, QuoteField datos) async {
     final ctx = await _admin(session);
     final categoria = await _categoria(session, ctx, datos.categoryId);
-    final form = await _formulario(session, ctx, categoria.formId);
     final etiqueta = _nombre(datos.label, 'del campo');
     if (datos.role == RolCampo.mesa && datos.type != TipoCampo.unica) {
       throw _invalida('El campo de mesa debe ser de opción única.');
@@ -191,8 +273,20 @@ class FormulariosEndpoint extends Endpoint {
           ),
           transaction: tx,
         );
+        if (guardado.type == TipoCampo.unica &&
+            await QuoteOption.db.count(
+                  session,
+                  where: (t) =>
+                      t.fieldId.equals(guardado.id!) &
+                      t.active.equals(true) &
+                      t.requiredInQuote.equals(true),
+                  transaction: tx,
+                ) >
+                1) {
+          throw _invalida('Deja un solo producto obligatorio en este grupo.');
+        }
       }
-      await _subirVersion(session, form, tx);
+      await _subirVersiones(session, ctx, tx);
       await _auditar(
         session,
         ctx,
@@ -210,8 +304,6 @@ class FormulariosEndpoint extends Endpoint {
   Future<void> eliminarCampo(Session session, UuidValue fieldId) async {
     final ctx = await _admin(session);
     final campo = await _campo(session, ctx, fieldId);
-    final categoria = await _categoria(session, ctx, campo.categoryId);
-    final form = await _formulario(session, ctx, categoria.formId);
 
     final opciones = await QuoteOption.db.count(
       session,
@@ -224,7 +316,7 @@ class FormulariosEndpoint extends Endpoint {
     }
     await session.db.transaction((tx) async {
       await QuoteField.db.deleteRow(session, campo, transaction: tx);
-      await _subirVersion(session, form, tx);
+      await _subirVersiones(session, ctx, tx);
       await _auditar(session, ctx, tx, 'quote_field', fieldId, 'delete', {
         'label': campo.label,
       });
@@ -233,11 +325,12 @@ class FormulariosEndpoint extends Endpoint {
 
   Future<QuoteOption> guardarOpcion(Session session, QuoteOption datos) async {
     final ctx = await _admin(session);
-    final campo = await _campo(session, ctx, datos.fieldId);
-    final categoria = await _categoria(session, ctx, campo.categoryId);
-    final form = await _formulario(session, ctx, categoria.formId);
+    final existente = datos.id == null
+        ? null
+        : await _opcion(session, ctx, datos.id!);
+    final fieldId = existente?.fieldId ?? datos.fieldId;
     final nombre = _nombre(datos.name, 'de la opción');
-    _validarFoto(datos.photoUrl);
+    final fotos = _fotos(datos);
     if (datos.price < 0 || datos.cost < 0) {
       throw _invalida('El precio y el costo no pueden ser negativos.');
     }
@@ -249,20 +342,40 @@ class FormulariosEndpoint extends Endpoint {
     if (maximo != null && maximo < 1) {
       throw _invalida('El máximo debe ser al menos 1.');
     }
-    final foto = datos.photoUrl?.trim();
-
-    final valores = (
-      nombre: nombre,
-      foto: foto == null || foto.isEmpty ? null : foto,
-      // La capacidad solo aplica a mesas; el máximo, a campos de cantidad.
-      capacidad: campo.role == RolCampo.mesa ? capacidad : null,
-      maximo: campo.type == TipoCampo.cantidad ? maximo : null,
-    );
-    final existente = datos.id == null
-        ? null
-        : await _opcion(session, ctx, datos.id!);
-
     return session.db.transaction((tx) async {
+      final campo = await QuoteField.db.findFirstRow(
+        session,
+        where: (t) => t.id.equals(fieldId) & t.tenantId.equals(ctx.tenantId),
+        transaction: tx,
+        lockMode: LockMode.forUpdate,
+      );
+      if (campo == null) {
+        throw _invalida('Ese grupo ya no está en tu catálogo.');
+      }
+      if (campo.type == TipoCampo.unica &&
+          datos.active &&
+          datos.requiredInQuote) {
+        final otros = await QuoteOption.db.find(
+          session,
+          where: (t) =>
+              t.fieldId.equals(fieldId) &
+              t.active.equals(true) &
+              t.requiredInQuote.equals(true),
+          transaction: tx,
+        );
+        if (otros.any((o) => o.id != datos.id)) {
+          throw _invalida(
+            'En un grupo de opción única solo puede haber un producto obligatorio.',
+          );
+        }
+      }
+      final valores = (
+        nombre: nombre,
+        foto: fotos.firstOrNull,
+        fotos: fotos.isEmpty ? null : fotos,
+        capacidad: campo.role == RolCampo.mesa ? capacidad : null,
+        maximo: campo.type == TipoCampo.cantidad ? maximo : null,
+      );
       final QuoteOption guardada;
       if (datos.id == null) {
         guardada = await QuoteOption.db.insertRow(
@@ -272,12 +385,15 @@ class FormulariosEndpoint extends Endpoint {
             fieldId: campo.id!,
             name: valores.nombre,
             photoUrl: valores.foto,
+            photoUrls: valores.fotos,
             price: datos.price,
             cost: datos.cost,
             unit: datos.unit,
             capacity: valores.capacidad,
             inventoryItemId: datos.inventoryItemId,
             maxQuantity: valores.maximo,
+            requiredInQuote: datos.requiredInQuote,
+            acceptsBudget: datos.acceptsBudget,
             active: datos.active,
           ),
           transaction: tx,
@@ -288,19 +404,22 @@ class FormulariosEndpoint extends Endpoint {
           existente!.copyWith(
             name: valores.nombre,
             photoUrl: valores.foto,
+            photoUrls: valores.fotos,
             price: datos.price,
             cost: datos.cost,
             unit: datos.unit,
             capacity: valores.capacidad,
             inventoryItemId: datos.inventoryItemId,
             maxQuantity: valores.maximo,
+            requiredInQuote: datos.requiredInQuote,
+            acceptsBudget: datos.acceptsBudget,
             active: datos.active,
             updatedAt: DateTime.now().toUtc(),
           ),
           transaction: tx,
         );
       }
-      await _subirVersion(session, form, tx);
+      await _subirVersiones(session, ctx, tx);
       await _auditar(
         session,
         ctx,
@@ -311,6 +430,7 @@ class FormulariosEndpoint extends Endpoint {
         {
           'name': valores.nombre,
           'price': guardada.price,
+          'requiredInQuote': guardada.requiredInQuote,
           'active': guardada.active,
         },
       );
@@ -318,24 +438,24 @@ class FormulariosEndpoint extends Endpoint {
     });
   }
 
-  Future<void> _subirVersion(
+  /// Un cambio del catálogo puede tocar cualquier plantilla: todas suben de
+  /// versión.
+  Future<void> _subirVersiones(
     Session session,
-    QuoteForm form,
+    ContextoEquipo ctx,
     Transaction tx,
   ) async {
-    final actual = await QuoteForm.db.findById(
+    final formularios = await QuoteForm.db.find(
       session,
-      form.id!,
+      where: (t) => t.tenantId.equals(ctx.tenantId),
       transaction: tx,
     );
-    await QuoteForm.db.updateRow(
-      session,
-      actual!.copyWith(
-        version: actual.version + 1,
-        updatedAt: DateTime.now().toUtc(),
-      ),
-      transaction: tx,
-    );
+    if (formularios.isEmpty) return;
+    final ahora = DateTime.now().toUtc();
+    await QuoteForm.db.update(session, [
+      for (final f in formularios)
+        f.copyWith(version: f.version + 1, updatedAt: ahora),
+    ], transaction: tx);
   }
 
   Future<void> _auditar(

@@ -23,7 +23,8 @@ import '../quoting/quote_result_adjustment.dart' as _ip3pisd9;
 abstract class QuoteCalculationRequest
     implements _is.SerializableModel, _is.ProtocolSerialization {
   QuoteCalculationRequest._({
-    required this.formId,
+    this.formId,
+    this.eventId,
     required this.eventDate,
     required this.eventType,
     required this.guests,
@@ -31,12 +32,17 @@ abstract class QuoteCalculationRequest
     required this.singleAnswers,
     required this.multipleAnswers,
     required this.quantityAnswers,
+    this.customizationNotes,
+    this.inspirationPhotos,
+    this.customerBudgets,
+    this.offeredAmounts,
     this.ivaIncluido,
     this.manualAdjustments,
   });
 
   factory QuoteCalculationRequest({
-    required _is.UuidValue formId,
+    _is.UuidValue? formId,
+    _is.UuidValue? eventId,
     required DateTime eventDate,
     required String eventType,
     required int guests,
@@ -44,6 +50,10 @@ abstract class QuoteCalculationRequest
     required Map<String, _is.UuidValue> singleAnswers,
     required Map<String, List<_is.UuidValue>> multipleAnswers,
     required Map<String, Map<String, int>> quantityAnswers,
+    Map<String, String>? customizationNotes,
+    Map<String, List<String>>? inspirationPhotos,
+    Map<String, int>? customerBudgets,
+    Map<String, int>? offeredAmounts,
     bool? ivaIncluido,
     List<_ip3pisd9.QuoteResultAdjustment>? manualAdjustments,
   }) = _QuoteCalculationRequestImpl;
@@ -52,7 +62,12 @@ abstract class QuoteCalculationRequest
     Map<String, dynamic> jsonSerialization,
   ) {
     return QuoteCalculationRequest(
-      formId: _is.UuidValueJsonExtension.fromJson(jsonSerialization['formId']),
+      formId: jsonSerialization['formId'] == null
+          ? null
+          : _is.UuidValueJsonExtension.fromJson(jsonSerialization['formId']),
+      eventId: jsonSerialization['eventId'] == null
+          ? null
+          : _is.UuidValueJsonExtension.fromJson(jsonSerialization['eventId']),
       eventDate: _is.DateTimeJsonExtension.fromJson(
         jsonSerialization['eventDate'],
       ),
@@ -74,6 +89,26 @@ abstract class QuoteCalculationRequest
           .deserialize<Map<String, Map<String, int>>>(
             jsonSerialization['quantityAnswers'],
           ),
+      customizationNotes: jsonSerialization['customizationNotes'] == null
+          ? null
+          : _ioikxmwd.Protocol().deserialize<Map<String, String>>(
+              jsonSerialization['customizationNotes'],
+            ),
+      inspirationPhotos: jsonSerialization['inspirationPhotos'] == null
+          ? null
+          : _ioikxmwd.Protocol().deserialize<Map<String, List<String>>>(
+              jsonSerialization['inspirationPhotos'],
+            ),
+      customerBudgets: jsonSerialization['customerBudgets'] == null
+          ? null
+          : _ioikxmwd.Protocol().deserialize<Map<String, int>>(
+              jsonSerialization['customerBudgets'],
+            ),
+      offeredAmounts: jsonSerialization['offeredAmounts'] == null
+          ? null
+          : _ioikxmwd.Protocol().deserialize<Map<String, int>>(
+              jsonSerialization['offeredAmounts'],
+            ),
       ivaIncluido: jsonSerialization['ivaIncluido'] == null
           ? null
           : _is.BoolJsonExtension.fromJson(jsonSerialization['ivaIncluido']),
@@ -86,7 +121,13 @@ abstract class QuoteCalculationRequest
     );
   }
 
-  _is.UuidValue formId;
+  /// Plantilla; nula si el evento se cotiza solo con lo armado para él.
+  _is.UuidValue? formId;
+
+  /// Evento que se cotiza: usa lo que el planeador armó para él (productos,
+  /// fijos y precios especiales). El servidor lo pone; no se confía en el
+  /// cliente.
+  _is.UuidValue? eventId;
 
   /// Al cotizar para un evento guardado, se ignoran y se usan los del evento.
   DateTime eventDate;
@@ -107,6 +148,14 @@ abstract class QuoteCalculationRequest
   Map<String, Map<String, int>> quantityAnswers;
 
   /// Nulo = usa el valor configurado en el tenant.
+  Map<String, String>? customizationNotes;
+
+  Map<String, List<String>>? inspirationPhotos;
+
+  Map<String, int>? customerBudgets;
+
+  Map<String, int>? offeredAmounts;
+
   bool? ivaIncluido;
 
   /// Líneas libres y descuentos que agrega el planeador a mano. El portal del
@@ -118,6 +167,7 @@ abstract class QuoteCalculationRequest
   @_is.useResult
   QuoteCalculationRequest copyWith({
     _is.UuidValue? formId,
+    _is.UuidValue? eventId,
     DateTime? eventDate,
     String? eventType,
     int? guests,
@@ -125,6 +175,10 @@ abstract class QuoteCalculationRequest
     Map<String, _is.UuidValue>? singleAnswers,
     Map<String, List<_is.UuidValue>>? multipleAnswers,
     Map<String, Map<String, int>>? quantityAnswers,
+    Map<String, String>? customizationNotes,
+    Map<String, List<String>>? inspirationPhotos,
+    Map<String, int>? customerBudgets,
+    Map<String, int>? offeredAmounts,
     bool? ivaIncluido,
     List<_ip3pisd9.QuoteResultAdjustment>? manualAdjustments,
   });
@@ -132,7 +186,8 @@ abstract class QuoteCalculationRequest
   Map<String, dynamic> toJson() {
     return {
       '__className__': 'QuoteCalculationRequest',
-      'formId': formId.toJson(),
+      if (formId != null) 'formId': formId?.toJson(),
+      if (eventId != null) 'eventId': eventId?.toJson(),
       'eventDate': eventDate.toJson(),
       'eventType': eventType,
       'guests': guests,
@@ -144,6 +199,14 @@ abstract class QuoteCalculationRequest
         valueToJson: (v) => v.toJson(valueToJson: (v) => v.toJson()),
       ),
       'quantityAnswers': quantityAnswers.toJson(valueToJson: (v) => v.toJson()),
+      if (customizationNotes != null)
+        'customizationNotes': customizationNotes?.toJson(),
+      if (inspirationPhotos != null)
+        'inspirationPhotos': inspirationPhotos?.toJson(
+          valueToJson: (v) => v.toJson(),
+        ),
+      if (customerBudgets != null) 'customerBudgets': customerBudgets?.toJson(),
+      if (offeredAmounts != null) 'offeredAmounts': offeredAmounts?.toJson(),
       if (ivaIncluido != null) 'ivaIncluido': ivaIncluido,
       if (manualAdjustments != null)
         'manualAdjustments': manualAdjustments?.toJson(
@@ -156,7 +219,8 @@ abstract class QuoteCalculationRequest
   Map<String, dynamic> toJsonForProtocol() {
     return {
       '__className__': 'QuoteCalculationRequest',
-      'formId': formId.toJson(),
+      if (formId != null) 'formId': formId?.toJson(),
+      if (eventId != null) 'eventId': eventId?.toJson(),
       'eventDate': eventDate.toJson(),
       'eventType': eventType,
       'guests': guests,
@@ -168,6 +232,14 @@ abstract class QuoteCalculationRequest
         valueToJson: (v) => v.toJson(valueToJson: (v) => v.toJson()),
       ),
       'quantityAnswers': quantityAnswers.toJson(valueToJson: (v) => v.toJson()),
+      if (customizationNotes != null)
+        'customizationNotes': customizationNotes?.toJson(),
+      if (inspirationPhotos != null)
+        'inspirationPhotos': inspirationPhotos?.toJson(
+          valueToJson: (v) => v.toJson(),
+        ),
+      if (customerBudgets != null) 'customerBudgets': customerBudgets?.toJson(),
+      if (offeredAmounts != null) 'offeredAmounts': offeredAmounts?.toJson(),
       if (ivaIncluido != null) 'ivaIncluido': ivaIncluido,
       if (manualAdjustments != null)
         'manualAdjustments': manualAdjustments?.toJson(
@@ -186,7 +258,8 @@ class _Undefined {}
 
 class _QuoteCalculationRequestImpl extends QuoteCalculationRequest {
   _QuoteCalculationRequestImpl({
-    required _is.UuidValue formId,
+    _is.UuidValue? formId,
+    _is.UuidValue? eventId,
     required DateTime eventDate,
     required String eventType,
     required int guests,
@@ -194,10 +267,15 @@ class _QuoteCalculationRequestImpl extends QuoteCalculationRequest {
     required Map<String, _is.UuidValue> singleAnswers,
     required Map<String, List<_is.UuidValue>> multipleAnswers,
     required Map<String, Map<String, int>> quantityAnswers,
+    Map<String, String>? customizationNotes,
+    Map<String, List<String>>? inspirationPhotos,
+    Map<String, int>? customerBudgets,
+    Map<String, int>? offeredAmounts,
     bool? ivaIncluido,
     List<_ip3pisd9.QuoteResultAdjustment>? manualAdjustments,
   }) : super._(
          formId: formId,
+         eventId: eventId,
          eventDate: eventDate,
          eventType: eventType,
          guests: guests,
@@ -205,6 +283,10 @@ class _QuoteCalculationRequestImpl extends QuoteCalculationRequest {
          singleAnswers: singleAnswers,
          multipleAnswers: multipleAnswers,
          quantityAnswers: quantityAnswers,
+         customizationNotes: customizationNotes,
+         inspirationPhotos: inspirationPhotos,
+         customerBudgets: customerBudgets,
+         offeredAmounts: offeredAmounts,
          ivaIncluido: ivaIncluido,
          manualAdjustments: manualAdjustments,
        );
@@ -214,7 +296,8 @@ class _QuoteCalculationRequestImpl extends QuoteCalculationRequest {
   @_is.useResult
   @override
   QuoteCalculationRequest copyWith({
-    _is.UuidValue? formId,
+    Object? formId = _Undefined,
+    Object? eventId = _Undefined,
     DateTime? eventDate,
     String? eventType,
     int? guests,
@@ -222,11 +305,16 @@ class _QuoteCalculationRequestImpl extends QuoteCalculationRequest {
     Map<String, _is.UuidValue>? singleAnswers,
     Map<String, List<_is.UuidValue>>? multipleAnswers,
     Map<String, Map<String, int>>? quantityAnswers,
+    Object? customizationNotes = _Undefined,
+    Object? inspirationPhotos = _Undefined,
+    Object? customerBudgets = _Undefined,
+    Object? offeredAmounts = _Undefined,
     Object? ivaIncluido = _Undefined,
     Object? manualAdjustments = _Undefined,
   }) {
     return QuoteCalculationRequest(
-      formId: formId ?? this.formId,
+      formId: formId is _is.UuidValue? ? formId : this.formId,
+      eventId: eventId is _is.UuidValue? ? eventId : this.eventId,
       eventDate: eventDate ?? this.eventDate,
       eventType: eventType ?? this.eventType,
       guests: guests ?? this.guests,
@@ -274,6 +362,50 @@ class _QuoteCalculationRequestImpl extends QuoteCalculationRequest {
               ),
             ),
           ),
+      customizationNotes: customizationNotes is Map<String, String>?
+          ? customizationNotes
+          : this.customizationNotes?.map(
+              (
+                key0,
+                value0,
+              ) => MapEntry(
+                key0,
+                value0,
+              ),
+            ),
+      inspirationPhotos: inspirationPhotos is Map<String, List<String>>?
+          ? inspirationPhotos
+          : this.inspirationPhotos?.map(
+              (
+                key0,
+                value0,
+              ) => MapEntry(
+                key0,
+                value0.map((e1) => e1).toList(),
+              ),
+            ),
+      customerBudgets: customerBudgets is Map<String, int>?
+          ? customerBudgets
+          : this.customerBudgets?.map(
+              (
+                key0,
+                value0,
+              ) => MapEntry(
+                key0,
+                value0,
+              ),
+            ),
+      offeredAmounts: offeredAmounts is Map<String, int>?
+          ? offeredAmounts
+          : this.offeredAmounts?.map(
+              (
+                key0,
+                value0,
+              ) => MapEntry(
+                key0,
+                value0,
+              ),
+            ),
       ivaIncluido: ivaIncluido is bool? ? ivaIncluido : this.ivaIncluido,
       manualAdjustments:
           manualAdjustments is List<_ip3pisd9.QuoteResultAdjustment>?

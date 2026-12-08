@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'sin_red.dart';
+
 AjustesTenant _base() => AjustesTenant(
   ivaIncluido: false,
   quoteValidityDays: 15,
@@ -16,6 +18,7 @@ AjustesTenant _base() => AjustesTenant(
 
 Widget _app(Future<void> Function(AjustesTenant)? guardar) => ProviderScope(
   overrides: [
+    ...sinRedPanel,
     ajustesProvider.overrideWith((ref) async => _base()),
     if (guardar != null) guardarAjustesProvider.overrideWithValue(guardar),
   ],
@@ -102,6 +105,13 @@ void main() {
     expect(leerResenas('Solo nombre').error, isNotNull);
   });
 
+  test('leerPasos exige título y descripción', () {
+    final bien = leerPasos('Te escuchamos | Primero tu idea');
+    expect(bien.error, isNull);
+    expect(bien.pasos.single.title, 'Te escuchamos');
+    expect(leerPasos('Solo título').error, isNotNull);
+  });
+
   test('leerGaleria acepta tipo y descripción opcionales', () {
     final fotos = leerGaleria(
       'https://a.mx/1.jpg | Boda | Jardín\nhttps://a.mx/2.jpg',
@@ -109,5 +119,15 @@ void main() {
     expect(fotos.first.eventLabel, 'Boda');
     expect(fotos.first.caption, 'Jardín');
     expect(fotos.last.eventLabel, isNull);
+  });
+
+  test('leerGaleria agrupa por publicación', () {
+    final fotos = leerGaleria(
+      'https://a.mx/1.jpg | | | post1\nhttps://a.mx/2.mp4 | Boda | | post1',
+    );
+    expect(fotos.first.album, 'post1');
+    expect(fotos.first.eventLabel, isNull);
+    expect(fotos.last.album, 'post1');
+    expect(fotos.last.eventLabel, 'Boda');
   });
 }

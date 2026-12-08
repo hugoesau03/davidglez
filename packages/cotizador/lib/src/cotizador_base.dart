@@ -20,6 +20,7 @@ Cotizacion cotizar({
   required String tipoEvento,
   required List<PricingRule> reglas,
   required bool ivaIncluido,
+  Map<String, int> importesOfertados = const {},
   List<Ajuste> ajustesManuales = const [],
 }) {
   final capacidadMesa = _capacidadMesaElegida(formulario, respuestas);
@@ -29,7 +30,18 @@ Cotizacion cotizar({
   final grupos = <GrupoCategoria>[];
 
   for (final categoria in formulario.categorias) {
-    if (!respuestas.categoriasSeleccionadas.contains(categoria.id)) continue;
+    // Lo fijo del planeador siempre se cotiza, aunque el cliente no haya
+    // elegido su categoría.
+    final conFijos = categoria.campos.any(
+      (c) => c.fijo != null || c.obligatorias.isNotEmpty,
+    );
+    if (!conFijos &&
+        !respuestas.categoriasSeleccionadas.contains(categoria.id)) {
+      continue;
+    }
+    final soloFijos = !respuestas.categoriasSeleccionadas.contains(
+      categoria.id,
+    );
 
     final lineasCategoria = <LineaCotizacion>[];
     for (final campo in categoria.campos) {
@@ -39,6 +51,8 @@ Cotizacion cotizar({
           campo: campo,
           respuestas: respuestas,
           mesas: mesas,
+          incluirOpcionales: !soloFijos,
+          importesOfertados: importesOfertados,
         ),
       );
     }
@@ -133,7 +147,7 @@ int _capacidadMesaElegida(
   for (final categoria in formulario.categorias) {
     for (final campo in categoria.campos) {
       if (campo.rol != RolCampo.mesa || campo.tipo != TipoCampo.unica) continue;
-      final opcionId = respuestas.respuestaUnica(campo.id);
+      final opcionId = _opcionUnica(campo, respuestas, incluirOpcionales: true);
       if (opcionId == null) continue;
       final opcion = campo.opcion(opcionId);
       if (opcion?.capacidad != null) return opcion!.capacidad!;
@@ -142,29 +156,62 @@ int _capacidadMesaElegida(
   return _capacidadMesaPorDefecto;
 }
 
+String? _opcionUnica(
+  CampoCotizacion campo,
+  RespuestasCotizacion respuestas, {
+  required bool incluirOpcionales,
+}) {
+  final fija = campo.fijo;
+  return campo.obligatorias.firstOrNull?.id ??
+      (fija is String ? fija : null) ??
+      (incluirOpcionales ? respuestas.respuestaUnica(campo.id) : null);
+}
+
 List<LineaCotizacion> _lineasDeCampo({
   required CategoriaCotizacion categoria,
   required CampoCotizacion campo,
   required RespuestasCotizacion respuestas,
   required int mesas,
+  required Map<String, int> importesOfertados,
+  required bool incluirOpcionales,
 }) {
+  // Si el planeador lo dejó fijo, cuenta su respuesta y no la del cliente.
+  final fijo = campo.fijo;
+  final r = fijo == null && incluirOpcionales
+      ? respuestas
+      : RespuestasCotizacion(
+          invitados: respuestas.invitados,
+          categoriasSeleccionadas: const {},
+          porCampo: {campo.id: ?fijo},
+        );
+  final cantidades = r.respuestaCantidad(campo.id);
   final seleccionadas = switch (campo.tipo) {
     TipoCampo.unica => () {
-      final id = respuestas.respuestaUnica(campo.id);
+      final id = _opcionUnica(
+        campo,
+        respuestas,
+        incluirOpcionales: incluirOpcionales,
+      );
       return id == null ? <String, int?>{} : {id: null};
     }(),
     TipoCampo.multiple => {
-      for (final id in respuestas.respuestaMultiple(campo.id)) id: null,
+      for (final id in r.respuestaMultiple(campo.id)) id: null,
+      for (final o in campo.obligatorias) o.id: null,
     },
-    TipoCampo.cantidad =>
-      respuestas.respuestaCantidad(campo.id).map((id, c) => MapEntry(id, c)),
+    TipoCampo.cantidad => <String, int?>{
+      ...cantidades,
+      for (final o in campo.obligatorias)
+        o.id: math.max(1, cantidades[o.id] ?? 0),
+    },
   };
 
   final lineas = <LineaCotizacion>[];
   for (final entry in seleccionadas.entries) {
     final opcion = campo.opcion(entry.key);
     if (opcion == null || !opcion.activo) continue;
-    if (opcion.precio == 0) continue;
+    if (opcion.precio == 0 && !opcion.obligatoria && !opcion.pidePresupuesto) {
+      continue;
+    }
 
     final cantidad = switch (opcion.unidad) {
       UnidadCobro.fijo => 1,
@@ -174,6 +221,9 @@ List<LineaCotizacion> _lineasDeCampo({
     };
     if (cantidad <= 0) continue;
 
+    final importe = opcion.pidePresupuesto
+        ? importesOfertados[opcion.id] ?? 0
+        : opcion.precio * cantidad;
     lineas.add(
       LineaCotizacion(
         categoriaId: categoria.id,
@@ -184,8 +234,9 @@ List<LineaCotizacion> _lineasDeCampo({
         opcionNombre: opcion.nombre,
         unidad: opcion.unidad,
         cantidad: cantidad,
-        precioUnitario: opcion.precio,
-        importe: opcion.precio * cantidad,
+        pidePresupuesto: opcion.pidePresupuesto,
+        precioUnitario: (importe / cantidad).round(),
+        importe: importe,
         costoUnitario: opcion.costo,
         costoTotal: opcion.costo * cantidad,
         inventoryItemId: opcion.inventoryItemId,

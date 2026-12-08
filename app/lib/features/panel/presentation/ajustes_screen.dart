@@ -1,8 +1,10 @@
 import 'package:aether_client/aether_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
 
+import 'acciones_panel.dart';
 import '../data/panel_providers.dart';
 
 /// Texto con un elemento por línea → lista sin vacíos.
@@ -54,8 +56,25 @@ List<String> lineas(String texto) => [
   return (resenas: resenas, error: null);
 }
 
-/// Galería escrita como `Link de la foto | Tipo de evento | Descripción` (lo
-/// último es opcional).
+/// Pasos escritos como `Título | Descripción`.
+({List<PasoSitio> pasos, String? error}) leerPasos(String texto) {
+  final pasos = <PasoSitio>[];
+  for (final l in lineas(texto)) {
+    final p = l.split('|').map((x) => x.trim()).toList();
+    if (p.length < 2 || p[0].isEmpty || p[1].isEmpty) {
+      return (
+        pasos: pasos,
+        error: 'Usa el formato: Título | Descripción ("$l").',
+      );
+    }
+    pasos.add(PasoSitio(title: p[0], text: p[1]));
+  }
+  return (pasos: pasos, error: null);
+}
+
+/// Galería escrita como `Link | Tipo de evento | Descripción | Publicación`
+/// (todo menos el link es opcional). Las fotos con la misma publicación van
+/// en un solo cuadro de la página y se recorren en carrusel.
 List<FotoGaleria> leerGaleria(String texto) => [
   for (final l in lineas(texto))
     () {
@@ -64,6 +83,7 @@ List<FotoGaleria> leerGaleria(String texto) => [
         url: p[0],
         eventLabel: p.length > 1 && p[1].isNotEmpty ? p[1] : null,
         caption: p.length > 2 && p[2].isNotEmpty ? p[2] : null,
+        album: p.length > 3 && p[3].isNotEmpty ? p[3] : null,
       );
     }(),
 ];
@@ -76,9 +96,15 @@ class AjustesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final ajustes = ref.watch(ajustesProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Ajustes del planeador')),
+      appBar: BarraPanel(
+        leading: BackButton(
+          onPressed: () => context.go('/panel/configuracion'),
+        ),
+        title: const Text('Ajustes del planeador'),
+        actions: const [AccionesPanel()],
+      ),
       body: ajustes.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const FormularioEsqueleto(campos: 7),
         error: (_, _) => Center(
           child: EstadoError(
             mensaje: 'No pudimos cargar los ajustes.',
@@ -141,6 +167,10 @@ class _FormularioAjustesState extends ConsumerState<FormularioAjustes> {
   late final _portada = TextEditingController(
     text: widget.ajustes.siteHeroImageUrl,
   );
+  late final _videoPortada = TextEditingController(
+    text: widget.ajustes.siteHeroVideoUrl,
+  );
+  late final _reel = TextEditingController(text: widget.ajustes.siteReelUrl);
   late final _fotoSobre = TextEditingController(
     text: widget.ajustes.siteAboutImageUrl,
   );
@@ -156,13 +186,34 @@ class _FormularioAjustesState extends ConsumerState<FormularioAjustes> {
         )
         .join('\n'),
   );
+  late final _celebraciones = TextEditingController(
+    text: (widget.ajustes.siteCelebrations ?? const <FotoGaleria>[])
+        .map(
+          (f) =>
+              '${f.url} | ${f.eventLabel ?? ''}'
+              '${f.caption == null ? '' : ' | ${f.caption}'}',
+        )
+        .join('\n'),
+  );
+  late final _valores = TextEditingController(
+    text: (widget.ajustes.siteValues ?? const <PasoSitio>[])
+        .map((p) => '${p.title} | ${p.text}')
+        .join('\n'),
+  );
+  late final _pasos = TextEditingController(
+    text: (widget.ajustes.siteProcess ?? const <PasoSitio>[])
+        .map((p) => '${p.title} | ${p.text}')
+        .join('\n'),
+  );
   late final _galeria = TextEditingController(
     text: (widget.ajustes.siteGallery ?? const <FotoGaleria>[])
         .map(
           (f) => [
             f.url,
-            if (f.eventLabel != null || f.caption != null) f.eventLabel ?? '',
-            ?f.caption,
+            if (f.eventLabel != null || f.caption != null || f.album != null)
+              f.eventLabel ?? '',
+            if (f.caption != null || f.album != null) f.caption ?? '',
+            ?f.album,
           ].join(' | '),
         )
         .join('\n'),
@@ -202,9 +253,14 @@ class _FormularioAjustesState extends ConsumerState<FormularioAjustes> {
       _aviso,
       _sobre,
       _portada,
+      _videoPortada,
+      _reel,
       _fotoSobre,
       _banda,
       _resenas,
+      _celebraciones,
+      _valores,
+      _pasos,
       _galeria,
       _porDia,
     ]) {
@@ -224,6 +280,8 @@ class _FormularioAjustesState extends ConsumerState<FormularioAjustes> {
     ];
     final faq = leerFaq(_faq.text);
     final resenas = leerResenas(_resenas.text);
+    final pasos = leerPasos(_pasos.text);
+    final valores = leerPasos(_valores.text);
     final porDia = int.tryParse(_porDia.text.trim());
     final vigencia = int.tryParse(_vigencia.text.trim());
     final calificacion = _calificacion.text.trim().isEmpty
@@ -239,6 +297,8 @@ class _FormularioAjustesState extends ConsumerState<FormularioAjustes> {
     }
     error ??= faq.error;
     error ??= resenas.error;
+    error ??= pasos.error;
+    error ??= valores.error;
     if (porDia == null) error = 'Los eventos por día deben ser un número.';
     if (_calificacion.text.trim().isNotEmpty && calificacion == null) {
       error = 'La calificación no es un número.';
@@ -273,10 +333,15 @@ class _FormularioAjustesState extends ConsumerState<FormularioAjustes> {
           privacyNoticeUrl: _texto(_aviso),
           siteAbout: _texto(_sobre),
           siteHeroImageUrl: _texto(_portada),
+          siteHeroVideoUrl: _texto(_videoPortada),
+          siteReelUrl: _texto(_reel),
           siteAboutImageUrl: _texto(_fotoSobre),
           siteBannerImageUrl: _texto(_banda),
           siteReviews: resenas.resenas,
           siteGallery: leerGaleria(_galeria.text),
+          siteCelebrations: leerGaleria(_celebraciones.text),
+          siteProcess: pasos.pasos,
+          siteValues: valores.pasos,
           siteMaxEventsPerDay: porDia!,
         ),
       );
@@ -344,10 +409,24 @@ class _FormularioAjustesState extends ConsumerState<FormularioAjustes> {
             _titulo2('Página web'),
             _campo(_titulo, 'Frase principal'),
             _campo(_subtitulo, 'Subtítulo', lineas: 2),
-            _campo(_sobre, 'Sobre nosotros', lineas: 3),
+            _campo(
+              _sobre,
+              'Sobre nosotros (puede tener varios párrafos)',
+              lineas: 6,
+            ),
             _campo(
               _portada,
               'Foto de portada: link https:// (horizontal, 1920 × 1080 px)',
+              teclado: TextInputType.url,
+            ),
+            _campo(
+              _videoPortada,
+              'Video de fondo de la portada: link https:// (MP4 sin sonido, menos de 5 MB)',
+              teclado: TextInputType.url,
+            ),
+            _campo(
+              _reel,
+              'Video de tus eventos, con sonido: link https:// (MP4)',
               teclado: TextInputType.url,
             ),
             _campo(
@@ -387,8 +466,23 @@ class _FormularioAjustesState extends ConsumerState<FormularioAjustes> {
               lineas: 4,
             ),
             _campo(
+              _celebraciones,
+              'Lo que celebras (Link de la foto | Nombre | Descripción, una por línea)',
+              lineas: 4,
+            ),
+            _campo(
+              _valores,
+              'Lo que te distingue (Título | Descripción, una por línea)',
+              lineas: 4,
+            ),
+            _campo(
+              _pasos,
+              'Tu forma de trabajar (Título | Descripción, una por línea)',
+              lineas: 4,
+            ),
+            _campo(
               _galeria,
-              'Galería (Link de la foto | Tipo de evento | Descripción, una por línea)',
+              'Galería (Link | Tipo de evento | Descripción | Publicación, una por línea)',
               lineas: 4,
             ),
             _campo(

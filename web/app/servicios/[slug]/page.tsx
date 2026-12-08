@@ -1,14 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import {
-  cargarPlaneador,
-  origenDelSitio,
-  pesos,
-  slug,
-  textoUnidad,
-  urlSegura,
-} from "@/lib/tenant";
+import { cargarPlaneador, origenDelSitio, slug, urlSegura } from "@/lib/tenant";
 import { Aparece } from "../../animaciones";
 import { EspacioImagen } from "../../espacio-imagen";
 import { botonPrincipal, tarjeta } from "../../estilos";
@@ -43,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-/** W2 · Una categoría: sus opciones con foto y precio de referencia. */
+/** W2 · Una categoría: sus opciones con foto (sin precios). */
 export default async function Servicio({ params }: Props) {
   const { datos, contenido, lista, categoria } = await buscar(params);
   if (!categoria) notFound();
@@ -51,10 +44,10 @@ export default async function Servicio({ params }: Props) {
 
   return (
     <Marco datos={datos} contenido={contenido} lista={lista}>
-      <section className="bg-negro py-14 text-white sm:py-20">
+      <section className="bg-negro pb-14 pt-32 text-white sm:pb-20 sm:pt-36">
         <div className="mx-auto max-w-6xl px-4">
           <Link
-            href="/#cotizar"
+            href="/#servicios"
             className="-ml-1 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-zinc-300 transition-colors hover:text-white"
           >
             <IconoAtras className="size-4" /> Todos los servicios
@@ -65,9 +58,6 @@ export default async function Servicio({ params }: Props) {
           <p className="mt-3 text-lg text-zinc-300">
             {categoria.optionCount}{" "}
             {categoria.optionCount === 1 ? "opción" : "opciones"}
-            {categoria.fromPrice
-              ? ` desde ${pesos(categoria.fromPrice)} antes de IVA`
-              : ""}
           </p>
         </div>
       </section>
@@ -94,25 +84,17 @@ export default async function Servicio({ params }: Props) {
                   />
                   <div className="flex flex-1 flex-col p-6">
                     <h2 className="text-lg font-bold">{o.name}</h2>
-                    {o.price > 0 ? (
-                      <p className="mt-2 text-sm text-zinc-600">
-                        <strong className="text-lg font-extrabold text-acento-texto">
-                          {pesos(o.price)}
-                        </strong>{" "}
-                        {textoUnidad(o.unit)}
-                      </p>
-                    ) : null}
                   </div>
                 </Aparece>
               );
             })}
           </ul>
           <p className="mt-6 text-sm text-zinc-600">
-            Precios de referencia antes de IVA. El total exacto lo ves al armar
-            tu cotización.
+            Cada propuesta se arma a la medida de lo que imaginas. Cuéntanos y
+            te preparamos la tuya.
           </p>
           <Link href={cotizar} className={`${botonPrincipal} mt-8 gap-2`}>
-            Cotizar {categoria.name.toLowerCase()} <IconoFlecha />
+            Me interesa {categoria.name.toLowerCase()} <IconoFlecha />
           </Link>
         </div>
       </section>

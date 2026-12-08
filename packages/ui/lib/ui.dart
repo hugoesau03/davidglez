@@ -2,6 +2,7 @@
 library;
 
 export 'src/destello.dart';
+export 'src/dialogo.dart';
 export 'src/esqueleto.dart';
 export 'src/marca.dart';
 export 'src/secciones.dart';

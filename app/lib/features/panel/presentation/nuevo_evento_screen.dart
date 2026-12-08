@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'acciones_panel.dart';
 import '../data/panel_providers.dart';
 import 'etiquetas_evento.dart';
 
@@ -96,7 +97,10 @@ class _NuevoEventoScreenState extends ConsumerState<NuevoEventoScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Nuevo evento')),
+      appBar: BarraPanel(
+        title: const Text('Nuevo evento'),
+        actions: const [AccionesPanel()],
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),

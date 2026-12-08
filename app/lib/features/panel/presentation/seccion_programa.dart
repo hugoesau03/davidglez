@@ -144,35 +144,32 @@ class _DialogoMomentoState extends State<_DialogoMomento> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Nuevo momento'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          OutlinedButton.icon(
-            onPressed: () async {
-              final h = await showTimePicker(
-                context: context,
-                initialTime: _hora,
-              );
-              if (h != null) setState(() => _hora = h);
-            },
-            icon: const Icon(Icons.schedule),
-            label: Text(horaDeMinutos(_hora.hour * 60 + _hora.minute)),
-          ),
-          TextField(
-            controller: _titulo,
-            autofocus: true,
-            decoration: const InputDecoration(labelText: 'Qué sucede'),
-            onChanged: (_) => setState(() {}),
-          ),
-          TextField(
-            controller: _notas,
-            decoration: const InputDecoration(labelText: 'Notas (opcional)'),
-          ),
-        ],
-      ),
-      actions: [
+    return DialogoAether(
+      titulo: const Text('Nuevo momento'),
+      contenido: [
+        OutlinedButton.icon(
+          onPressed: () async {
+            final h = await showTimePicker(
+              context: context,
+              initialTime: _hora,
+            );
+            if (h != null) setState(() => _hora = h);
+          },
+          icon: const Icon(Icons.schedule),
+          label: Text(horaDeMinutos(_hora.hour * 60 + _hora.minute)),
+        ),
+        TextField(
+          controller: _titulo,
+          autofocus: true,
+          decoration: const InputDecoration(labelText: 'Qué sucede'),
+          onChanged: (_) => setState(() {}),
+        ),
+        TextField(
+          controller: _notas,
+          decoration: const InputDecoration(labelText: 'Notas (opcional)'),
+        ),
+      ],
+      acciones: [
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: const Text('Cancelar'),

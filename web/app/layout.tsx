@@ -15,7 +15,7 @@ const cursiva = Petit_Formal_Script({
 
 export const metadata: Metadata = {
   title: "Aether Eventos",
-  description: "Cotiza tu evento",
+  description: "Planeación de eventos",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -13,7 +13,10 @@ fields:
   customDomain: String?
 
   ### Marca (tenant_branding), ver CLAUDE.md sección 10.
+  ### Logo para fondos oscuros (menú del panel, encabezado de la página web).
   logoUrl: String?
+  ### Logo para fondos claros; nulo usa [logoUrl].
+  logoOnLightUrl: String?
   primaryColor: String?
   secondaryColor: String?
 
@@ -47,10 +50,20 @@ fields:
   ### Pagina web: texto de presentacion, portada, resenas y galeria.
   siteAbout: String?
   siteHeroImageUrl: String?
+  ### Video de fondo de la portada, sin sonido y ligero.
+  siteHeroVideoUrl: String?
+  ### Video con sonido y controles, en su propia seccion.
+  siteReelUrl: String?
   siteAboutImageUrl: String?
   siteBannerImageUrl: String?
   siteReviews: List<ResenaSitio>?
   siteGallery: List<FotoGaleria>?
+  ### Tipos de celebracion con foto (el nombre va en eventLabel).
+  siteCelebrations: List<FotoGaleria>?
+  ### Forma de trabajar del planeador, paso a paso.
+  siteProcess: List<PasoSitio>?
+  ### Lo que distingue al planeador (titulo y texto).
+  siteValues: List<PasoSitio>?
   ### Eventos que acepta por dia antes de marcar la fecha como ocupada.
   siteMaxEventsPerDay: int, default=1
   ### Link al aviso de privacidad del planeador (LFPDPPP).

@@ -14,7 +14,11 @@ fields:
   field: QuoteField?, relation(field=fieldId)
 
   name: String
+  ### Portada: siempre es la primera de [photoUrls].
   photoUrl: String?
+  ### Todas las fotos de la opción, en orden; la primera es la portada.
+  ### Nulo en opciones guardadas antes de admitir varias fotos.
+  photoUrls: List<String>?
 
   ### Centavos.
   price: int
@@ -31,6 +35,9 @@ fields:
 
   ### Tope para campos de tipo `cantidad`.
   maxQuantity: int?
+  ### Se incluye obligatoriamente cuando se ofrece en la cotización.
+  acceptsBudget: bool, default=false
+  requiredInQuote: bool, default=false
   active: bool, default=true
 
   createdAt: DateTime, default=now

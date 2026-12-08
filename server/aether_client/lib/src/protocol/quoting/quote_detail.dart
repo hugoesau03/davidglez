@@ -23,12 +23,14 @@ abstract class QuoteDetail
     required this.quote,
     required this.lines,
     required this.costsHidden,
+    this.optionPhotos,
   });
 
   factory QuoteDetail({
     required _izdj3vb4.Quote quote,
     required List<_ivyd71sy.QuoteLine> lines,
     required bool costsHidden,
+    Map<String, List<String>>? optionPhotos,
   }) = _QuoteDetailImpl;
 
   factory QuoteDetail.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -42,6 +44,11 @@ abstract class QuoteDetail
       costsHidden: _isc.BoolJsonExtension.fromJson(
         jsonSerialization['costsHidden'],
       ),
+      optionPhotos: jsonSerialization['optionPhotos'] == null
+          ? null
+          : _i4vlbx5d.Protocol().deserialize<Map<String, List<String>>>(
+              jsonSerialization['optionPhotos'],
+            ),
     );
   }
 
@@ -53,6 +60,9 @@ abstract class QuoteDetail
   /// verlos (coordinadores y cliente, ver CLAUDE.md secciones 4 y 13).
   bool costsHidden;
 
+  /// Fotos de cada producto elegido (id → fotos, la portada primero).
+  Map<String, List<String>>? optionPhotos;
+
   /// Returns a shallow copy of this [QuoteDetail]
   /// with some or all fields replaced by the given arguments.
   @_isc.useResult
@@ -60,6 +70,7 @@ abstract class QuoteDetail
     _izdj3vb4.Quote? quote,
     List<_ivyd71sy.QuoteLine>? lines,
     bool? costsHidden,
+    Map<String, List<String>>? optionPhotos,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -68,6 +79,8 @@ abstract class QuoteDetail
       'quote': quote.toJson(),
       'lines': lines.toJson(valueToJson: (v) => v.toJson()),
       'costsHidden': costsHidden,
+      if (optionPhotos != null)
+        'optionPhotos': optionPhotos?.toJson(valueToJson: (v) => v.toJson()),
     };
   }
 
@@ -78,6 +91,8 @@ abstract class QuoteDetail
       'quote': quote.toJsonForProtocol(),
       'lines': lines.toJson(valueToJson: (v) => v.toJsonForProtocol()),
       'costsHidden': costsHidden,
+      if (optionPhotos != null)
+        'optionPhotos': optionPhotos?.toJson(valueToJson: (v) => v.toJson()),
     };
   }
 
@@ -87,15 +102,19 @@ abstract class QuoteDetail
   }
 }
 
+class _Undefined {}
+
 class _QuoteDetailImpl extends QuoteDetail {
   _QuoteDetailImpl({
     required _izdj3vb4.Quote quote,
     required List<_ivyd71sy.QuoteLine> lines,
     required bool costsHidden,
+    Map<String, List<String>>? optionPhotos,
   }) : super._(
          quote: quote,
          lines: lines,
          costsHidden: costsHidden,
+         optionPhotos: optionPhotos,
        );
 
   /// Returns a shallow copy of this [QuoteDetail]
@@ -106,11 +125,23 @@ class _QuoteDetailImpl extends QuoteDetail {
     _izdj3vb4.Quote? quote,
     List<_ivyd71sy.QuoteLine>? lines,
     bool? costsHidden,
+    Object? optionPhotos = _Undefined,
   }) {
     return QuoteDetail(
       quote: quote ?? this.quote.copyWith(),
       lines: lines ?? this.lines.map((e0) => e0.copyWith()).toList(),
       costsHidden: costsHidden ?? this.costsHidden,
+      optionPhotos: optionPhotos is Map<String, List<String>>?
+          ? optionPhotos
+          : this.optionPhotos?.map(
+              (
+                key0,
+                value0,
+              ) => MapEntry(
+                key0,
+                value0.map((e1) => e1).toList(),
+              ),
+            ),
     );
   }
 }

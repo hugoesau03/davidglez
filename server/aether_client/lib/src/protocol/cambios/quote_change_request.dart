@@ -29,6 +29,7 @@ abstract class QuoteChangeRequest
     required this.proposal,
     required this.description,
     required this.total,
+    this.budgetLabels,
     _i2cg6ts7.EstadoCambio? status,
     this.resolvedByUserId,
     this.resolvedAt,
@@ -48,6 +49,7 @@ abstract class QuoteChangeRequest
     required String proposal,
     required String description,
     required int total,
+    Map<String, String>? budgetLabels,
     _i2cg6ts7.EstadoCambio? status,
     _isc.UuidValue? resolvedByUserId,
     DateTime? resolvedAt,
@@ -80,6 +82,11 @@ abstract class QuoteChangeRequest
       proposal: jsonSerialization['proposal'] as String,
       description: jsonSerialization['description'] as String,
       total: jsonSerialization['total'] as int,
+      budgetLabels: jsonSerialization['budgetLabels'] == null
+          ? null
+          : _i4vlbx5d.Protocol().deserialize<Map<String, String>>(
+              jsonSerialization['budgetLabels'],
+            ),
       status: jsonSerialization['status'] == null
           ? null
           : _i2cg6ts7.EstadoCambio.fromJson(
@@ -129,6 +136,8 @@ abstract class QuoteChangeRequest
   /// Total oficial calculado por el servidor al recibirla, en centavos.
   int total;
 
+  Map<String, String>? budgetLabels;
+
   _i2cg6ts7.EstadoCambio status;
 
   _isc.UuidValue? resolvedByUserId;
@@ -154,6 +163,7 @@ abstract class QuoteChangeRequest
     String? proposal,
     String? description,
     int? total,
+    Map<String, String>? budgetLabels,
     _i2cg6ts7.EstadoCambio? status,
     _isc.UuidValue? resolvedByUserId,
     DateTime? resolvedAt,
@@ -173,6 +183,7 @@ abstract class QuoteChangeRequest
       'proposal': proposal,
       'description': description,
       'total': total,
+      if (budgetLabels != null) 'budgetLabels': budgetLabels?.toJson(),
       'status': status.toJson(),
       if (resolvedByUserId != null)
         'resolvedByUserId': resolvedByUserId?.toJson(),
@@ -195,6 +206,7 @@ abstract class QuoteChangeRequest
       'proposal': proposal,
       'description': description,
       'total': total,
+      if (budgetLabels != null) 'budgetLabels': budgetLabels?.toJson(),
       'status': status.toJson(),
       if (resolvedByUserId != null)
         'resolvedByUserId': resolvedByUserId?.toJson(),
@@ -223,6 +235,7 @@ class _QuoteChangeRequestImpl extends QuoteChangeRequest {
     required String proposal,
     required String description,
     required int total,
+    Map<String, String>? budgetLabels,
     _i2cg6ts7.EstadoCambio? status,
     _isc.UuidValue? resolvedByUserId,
     DateTime? resolvedAt,
@@ -238,6 +251,7 @@ class _QuoteChangeRequestImpl extends QuoteChangeRequest {
          proposal: proposal,
          description: description,
          total: total,
+         budgetLabels: budgetLabels,
          status: status,
          resolvedByUserId: resolvedByUserId,
          resolvedAt: resolvedAt,
@@ -259,6 +273,7 @@ class _QuoteChangeRequestImpl extends QuoteChangeRequest {
     String? proposal,
     String? description,
     int? total,
+    Object? budgetLabels = _Undefined,
     _i2cg6ts7.EstadoCambio? status,
     Object? resolvedByUserId = _Undefined,
     Object? resolvedAt = _Undefined,
@@ -275,6 +290,17 @@ class _QuoteChangeRequestImpl extends QuoteChangeRequest {
       proposal: proposal ?? this.proposal,
       description: description ?? this.description,
       total: total ?? this.total,
+      budgetLabels: budgetLabels is Map<String, String>?
+          ? budgetLabels
+          : this.budgetLabels?.map(
+              (
+                key0,
+                value0,
+              ) => MapEntry(
+                key0,
+                value0,
+              ),
+            ),
       status: status ?? this.status,
       resolvedByUserId: resolvedByUserId is _isc.UuidValue?
           ? resolvedByUserId

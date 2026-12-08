@@ -14,6 +14,7 @@
 import 'package:aether_server/src/generated/protocol.dart' as _ioikxmwd;
 import 'package:serverpod/serverpod.dart' as _is;
 import '../tenants/tenant.dart' as _ieya62zs;
+import '../users/permisos_usuario.dart' as _ikju1q4k;
 import '../users/role.dart' as _il2z27yj;
 
 /// Usuario del sistema: equipo del planeador o super admin de Aether.
@@ -34,6 +35,7 @@ abstract class AppUser
     required this.name,
     required this.role,
     bool? active,
+    this.permissions,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) : active = active ?? true,
@@ -49,6 +51,7 @@ abstract class AppUser
     required String name,
     required _il2z27yj.Role role,
     bool? active,
+    _ikju1q4k.PermisosUsuario? permissions,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) = _AppUserImpl;
@@ -77,6 +80,11 @@ abstract class AppUser
       active: jsonSerialization['active'] == null
           ? null
           : _is.BoolJsonExtension.fromJson(jsonSerialization['active']),
+      permissions: jsonSerialization['permissions'] == null
+          ? null
+          : _ioikxmwd.Protocol().deserialize<_ikju1q4k.PermisosUsuario>(
+              jsonSerialization['permissions'],
+            ),
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _is.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -111,6 +119,9 @@ abstract class AppUser
   /// Falso = sin acceso, sin borrar su historial.
   bool active;
 
+  /// Solo para el rol coordinador ("Usuario"); nulo = permisos por omisión.
+  _ikju1q4k.PermisosUsuario? permissions;
+
   DateTime createdAt;
 
   DateTime updatedAt;
@@ -130,6 +141,7 @@ abstract class AppUser
     String? name,
     _il2z27yj.Role? role,
     bool? active,
+    _ikju1q4k.PermisosUsuario? permissions,
     DateTime? createdAt,
     DateTime? updatedAt,
   });
@@ -145,6 +157,7 @@ abstract class AppUser
       'name': name,
       'role': role.toJson(),
       'active': active,
+      if (permissions != null) 'permissions': permissions?.toJson(),
       'createdAt': createdAt.toJson(),
       'updatedAt': updatedAt.toJson(),
     };
@@ -162,6 +175,7 @@ abstract class AppUser
       'name': name,
       'role': role.toJson(),
       'active': active,
+      if (permissions != null) 'permissions': permissions?.toJsonForProtocol(),
       'createdAt': createdAt.toJson(),
       'updatedAt': updatedAt.toJson(),
     };
@@ -207,6 +221,7 @@ class _AppUserImpl extends AppUser {
     required String name,
     required _il2z27yj.Role role,
     bool? active,
+    _ikju1q4k.PermisosUsuario? permissions,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) : super._(
@@ -218,6 +233,7 @@ class _AppUserImpl extends AppUser {
          name: name,
          role: role,
          active: active,
+         permissions: permissions,
          createdAt: createdAt,
          updatedAt: updatedAt,
        );
@@ -235,6 +251,7 @@ class _AppUserImpl extends AppUser {
     String? name,
     _il2z27yj.Role? role,
     bool? active,
+    Object? permissions = _Undefined,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -247,6 +264,9 @@ class _AppUserImpl extends AppUser {
       name: name ?? this.name,
       role: role ?? this.role,
       active: active ?? this.active,
+      permissions: permissions is _ikju1q4k.PermisosUsuario?
+          ? permissions
+          : this.permissions?.copyWith(),
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -288,6 +308,12 @@ class AppUserUpdateTable extends _is.UpdateTable<AppUserTable> {
 
   _is.ColumnValue<bool, bool> active(bool value) => _is.ColumnValue(
     table.active,
+    value,
+  );
+
+  _is.ColumnValue<_ikju1q4k.PermisosUsuario, _ikju1q4k.PermisosUsuario>
+  permissions(_ikju1q4k.PermisosUsuario? value) => _is.ColumnValue(
+    table.permissions,
     value,
   );
 
@@ -333,6 +359,10 @@ class AppUserTable extends _is.Table<_is.UuidValue?> {
       this,
       hasDefault: true,
     );
+    permissions = _is.ColumnSerializable<_ikju1q4k.PermisosUsuario>(
+      'permissions',
+      this,
+    );
     createdAt = _is.ColumnDateTime(
       'createdAt',
       this,
@@ -365,6 +395,9 @@ class AppUserTable extends _is.Table<_is.UuidValue?> {
   /// Falso = sin acceso, sin borrar su historial.
   late final _is.ColumnBool active;
 
+  /// Solo para el rol coordinador ("Usuario"); nulo = permisos por omisión.
+  late final _is.ColumnSerializable<_ikju1q4k.PermisosUsuario> permissions;
+
   late final _is.ColumnDateTime createdAt;
 
   late final _is.ColumnDateTime updatedAt;
@@ -391,6 +424,7 @@ class AppUserTable extends _is.Table<_is.UuidValue?> {
     name,
     role,
     active,
+    permissions,
     createdAt,
     updatedAt,
   ];

@@ -93,6 +93,59 @@ void main() {
     );
 
     test(
+      'when an admin saves a logo then the portal, registration and panel use it',
+      () async {
+        final session = sessionBuilder.build();
+        final e = await Escenario.sembrar(session, 'marca-logo');
+        final admin = como(sessionBuilder, e.admin);
+        const logo = 'https://cdn.aether.mx/tenants/x/logo/abc.png';
+
+        await endpoints.marca.guardar(
+          admin,
+          MarcaTenant(
+            name: 'Aurora',
+            subdomain: '',
+            logoUrl: ' $logo ',
+            logoOnLightUrl: '$logo?claro',
+          ),
+        );
+
+        expect((await endpoints.marca.obtener(admin)).logoUrl, logo);
+        expect(
+          (await endpoints.marca.obtener(admin)).logoOnLightUrl,
+          '$logo?claro',
+        );
+        expect(
+          (await endpoints.registro.marca(
+            sessionBuilder,
+            e.tenant.subdomain,
+          )).logoUrl,
+          logo,
+        );
+        // El coordinador ve la marca en su menú aunque no pueda editarla.
+        expect(
+          (await endpoints.marca.paraPanel(
+            como(sessionBuilder, e.coordinador),
+          )).logoUrl,
+          logo,
+        );
+
+        await endpoints.marca.guardar(
+          admin,
+          MarcaTenant(name: 'Aurora', subdomain: '', logoUrl: ''),
+        );
+        expect((await endpoints.marca.obtener(admin)).logoUrl, isNull);
+        await expectLater(
+          () => endpoints.marca.guardar(
+            admin,
+            MarcaTenant(name: 'Aurora', subdomain: '', logoUrl: 'logo.png'),
+          ),
+          _lanza('invalid_request'),
+        );
+      },
+    );
+
+    test(
       'when admins of two tenants save then each keeps its own brand',
       () async {
         final session = sessionBuilder.build();

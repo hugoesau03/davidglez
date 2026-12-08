@@ -12,16 +12,28 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:aether_server/src/generated/agenda/cita_info.dart' as _i9mbxfyt;
+import 'package:aether_server/src/generated/agenda/closed_day.dart'
+    as _iyh54vqy;
 import 'package:aether_server/src/generated/announcements/announcement.dart'
     as _iw1uxxv4;
+import 'package:aether_server/src/generated/cambios/extra_evento.dart'
+    as _iqggi6nq;
 import 'package:aether_server/src/generated/cambios/quote_change_request.dart'
     as _ihaznoi7;
 import 'package:aether_server/src/generated/clients/cliente_resumen.dart'
     as _idno51sr;
 import 'package:aether_server/src/generated/events/event_summary.dart'
     as _iu6rzzj2;
+import 'package:aether_server/src/generated/events/event_type.dart'
+    as _iakki583;
+import 'package:aether_server/src/generated/guests/cambio_mapa.dart'
+    as _i5m95b25;
+import 'package:aether_server/src/generated/guests/elemento_mapa.dart'
+    as _ibnemvs9;
 import 'package:aether_server/src/generated/guests/invitado_info.dart'
     as _i9fd2d08;
+import 'package:aether_server/src/generated/guests/mesa_evento.dart'
+    as _i1aw0bd6;
 import 'package:aether_server/src/generated/guests/nuevo_invitado.dart'
     as _it44btv3;
 import 'package:aether_server/src/generated/historial/movimiento_historial.dart'
@@ -32,8 +44,12 @@ import 'package:aether_server/src/generated/inventory/disponibilidad_articulo.da
     as _im1195pv;
 import 'package:aether_server/src/generated/modulos/event_module.dart'
     as _ir537jf2;
+import 'package:aether_server/src/generated/notificaciones/notificacion.dart'
+    as _iia9dohj;
 import 'package:aether_server/src/generated/programa/program_item.dart'
     as _icjoqf28;
+import 'package:aether_server/src/generated/quoting/categoria_completa.dart'
+    as _iuq5ojrk;
 import 'package:aether_server/src/generated/quoting/pricing_rule.dart'
     as _i6ry6aim;
 import 'package:aether_server/src/generated/quoting/quote_detail.dart'
@@ -42,6 +58,8 @@ import 'package:aether_server/src/generated/quoting/quote_form.dart'
     as _i3hv0ip0;
 import 'package:aether_server/src/generated/quoting/quote_result_adjustment.dart'
     as _ik7fwjnb;
+import 'package:aether_server/src/generated/quoting/seleccion_campo.dart'
+    as _i0glycqr;
 import 'package:aether_server/src/generated/registro/categoria_publica.dart'
     as _ir6x94oc;
 import 'package:aether_server/src/generated/rentabilidad/rentabilidad_categoria.dart'
@@ -49,6 +67,8 @@ import 'package:aether_server/src/generated/rentabilidad/rentabilidad_categoria.
 import 'package:aether_server/src/generated/rentabilidad/rentabilidad_evento.dart'
     as _i8aq2b9j;
 import 'package:aether_server/src/generated/tasks/event_task.dart' as _isjyrsny;
+import 'package:aether_server/src/generated/tenants/planeador_resumen.dart'
+    as _is2t4ajg;
 import 'package:aether_server/src/generated/users/app_user.dart' as _i380hysa;
 import 'package:serverpod/protocol.dart' as _isp;
 import 'package:serverpod/serverpod.dart' as _is;
@@ -58,16 +78,21 @@ import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _iais;
 import 'agenda/appointment.dart' as _ijfqxsd8;
 import 'agenda/cita_info.dart' as _itjjiqwa;
+import 'agenda/closed_day.dart' as _ifq9xnpy;
 import 'agenda/confirmacion_cita.dart' as _iimxu4rq;
 import 'agenda/estado_cita.dart' as _ic5d8yma;
 import 'agenda/tipo_cita.dart' as _i92wt79w;
 import 'announcements/announcement.dart' as _inas0diz;
 import 'announcements/portal_aviso.dart' as _ihg11vp8;
+import 'archivos/foto_por_subir.dart' as _iicnzyhk;
 import 'audit/audit_log.dart' as _irpmza1e;
 import 'branding/marca_tenant.dart' as _indhdyzv;
 import 'cambios/estado_cambio.dart' as _iz4pjrdb;
+import 'cambios/estado_extra.dart' as _intanm33;
+import 'cambios/extra_evento.dart' as _idtk9yjt;
 import 'cambios/portal_cambio.dart' as _ibi39pti;
 import 'cambios/quote_change_request.dart' as _igs70vd3;
+import 'clients/cliente_detalle.dart' as _i7alzqbf;
 import 'clients/cliente_resumen.dart' as _ifjmp15z;
 import 'clients/event_client.dart' as _iq85vlc4;
 import 'common/aether_exception.dart' as _ivercdij;
@@ -75,13 +100,17 @@ import 'events/estado_evento.dart' as _ics8ijw6;
 import 'events/event.dart' as _iq09ghc5;
 import 'events/event_detail.dart' as _indy3di7;
 import 'events/event_summary.dart' as _i41vm8xm;
+import 'events/event_type.dart' as _iqh42odg;
 import 'events/nuevo_evento.dart' as _ibq7acxb;
 import 'greetings/greeting.dart' as _izw8z7ou;
+import 'guests/cambio_mapa.dart' as _ivx5ebpd;
+import 'guests/elemento_mapa.dart' as _i3s4ob97;
 import 'guests/estado_rsvp.dart' as _ime5cv55;
 import 'guests/guest.dart' as _inxh79pp;
 import 'guests/guest_checkin.dart' as _ikmfi55a;
 import 'guests/invitacion.dart' as _i3ym8aza;
 import 'guests/invitado_info.dart' as _ikyfrqoi;
+import 'guests/mesa_evento.dart' as _izto0zyp;
 import 'guests/nuevo_invitado.dart' as _is7s3ymu;
 import 'guests/resultado_checkin.dart' as _ipxz3fnn;
 import 'historial/movimiento_historial.dart' as _itydsmhs;
@@ -92,6 +121,7 @@ import 'inventory/inventory_reservation.dart' as _imhf6f1m;
 import 'modulos/event_module.dart' as _i4rxixl0;
 import 'modulos/modulo_portal.dart' as _iu631wkh;
 import 'modulos/portal_modulo.dart' as _i1cpljdb;
+import 'notificaciones/notificacion.dart' as _ihhspwg9;
 import 'pagos/estado_pago.dart' as _ieh7k6ww;
 import 'pagos/event_payment.dart' as _iekxjly3;
 import 'pagos/portal_pago.dart' as _iaq5my6s;
@@ -103,6 +133,7 @@ import 'programa/portal_programa.dart' as _i6bn16bk;
 import 'programa/program_item.dart' as _inl9f9x4;
 import 'quoting/campo_completo.dart' as _iaukd4dh;
 import 'quoting/categoria_completa.dart' as _idg6cbvu;
+import 'quoting/cotizacion_del_evento.dart' as _i3ol8swc;
 import 'quoting/estado_cotizacion.dart' as _ivyaz6rr;
 import 'quoting/formulario_completo.dart' as _inil32ic;
 import 'quoting/pricing_rule.dart' as _i8bif7g3;
@@ -119,6 +150,7 @@ import 'quoting/quote_result_adjustment.dart' as _iw6fjhvf;
 import 'quoting/quote_result_group.dart' as _ijxh9enp;
 import 'quoting/quote_result_line.dart' as _ig7idhnw;
 import 'quoting/rol_campo.dart' as _i3xhhcnk;
+import 'quoting/seleccion_campo.dart' as _i0c8axp1;
 import 'quoting/tipo_campo.dart' as _i16okwy3;
 import 'quoting/tipo_pricing_rule.dart' as _ibknuez2;
 import 'quoting/unidad_cobro.dart' as _irft92tb;
@@ -127,6 +159,7 @@ import 'registro/opcion_publica.dart' as _iqbj11m2;
 import 'registro/registro_info.dart' as _ixbsb5ow;
 import 'registro/registro_prospecto.dart' as _itzvd3du;
 import 'registro/sitio_publico.dart' as _iyrb2u8u;
+import 'registro/tipo_evento_publico.dart' as _iv5q0x8t;
 import 'rentabilidad/costos_evento.dart' as _im77vymh;
 import 'rentabilidad/event_cost.dart' as _ih0olfkz;
 import 'rentabilidad/rentabilidad_categoria.dart' as _isrrizqd;
@@ -138,24 +171,32 @@ import 'tasks/portal_tarea.dart' as _iqyf0d7h;
 import 'tenants/ajustes_tenant.dart' as _ixa2j5f1;
 import 'tenants/faq_item.dart' as _ip9d2j10;
 import 'tenants/foto_galeria.dart' as _iz8on7vb;
+import 'tenants/paso_sitio.dart' as _i6phs3wa;
+import 'tenants/planeador_resumen.dart' as _iyfvcdpf;
 import 'tenants/resena_sitio.dart' as _iyr3mkbb;
 import 'tenants/tenant.dart' as _ioi3f3z7;
 import 'users/app_user.dart' as _iczy18ft;
+import 'users/permisos_usuario.dart' as _ife0g4h7;
 import 'users/role.dart' as _ii2q487v;
 import 'whatsapp/estado_mensaje.dart' as _ielje5t8;
 import 'whatsapp/whatsapp_message.dart' as _ia7484zq;
 export 'agenda/appointment.dart';
 export 'agenda/cita_info.dart';
+export 'agenda/closed_day.dart';
 export 'agenda/confirmacion_cita.dart';
 export 'agenda/estado_cita.dart';
 export 'agenda/tipo_cita.dart';
 export 'announcements/announcement.dart';
 export 'announcements/portal_aviso.dart';
+export 'archivos/foto_por_subir.dart';
 export 'audit/audit_log.dart';
 export 'branding/marca_tenant.dart';
 export 'cambios/estado_cambio.dart';
+export 'cambios/estado_extra.dart';
+export 'cambios/extra_evento.dart';
 export 'cambios/portal_cambio.dart';
 export 'cambios/quote_change_request.dart';
+export 'clients/cliente_detalle.dart';
 export 'clients/cliente_resumen.dart';
 export 'clients/event_client.dart';
 export 'common/aether_exception.dart';
@@ -163,13 +204,17 @@ export 'events/estado_evento.dart';
 export 'events/event.dart';
 export 'events/event_detail.dart';
 export 'events/event_summary.dart';
+export 'events/event_type.dart';
 export 'events/nuevo_evento.dart';
 export 'greetings/greeting.dart';
+export 'guests/cambio_mapa.dart';
+export 'guests/elemento_mapa.dart';
 export 'guests/estado_rsvp.dart';
 export 'guests/guest.dart';
 export 'guests/guest_checkin.dart';
 export 'guests/invitacion.dart';
 export 'guests/invitado_info.dart';
+export 'guests/mesa_evento.dart';
 export 'guests/nuevo_invitado.dart';
 export 'guests/resultado_checkin.dart';
 export 'historial/movimiento_historial.dart';
@@ -180,6 +225,7 @@ export 'inventory/inventory_reservation.dart';
 export 'modulos/event_module.dart';
 export 'modulos/modulo_portal.dart';
 export 'modulos/portal_modulo.dart';
+export 'notificaciones/notificacion.dart';
 export 'pagos/estado_pago.dart';
 export 'pagos/event_payment.dart';
 export 'pagos/portal_pago.dart';
@@ -191,6 +237,7 @@ export 'programa/portal_programa.dart';
 export 'programa/program_item.dart';
 export 'quoting/campo_completo.dart';
 export 'quoting/categoria_completa.dart';
+export 'quoting/cotizacion_del_evento.dart';
 export 'quoting/estado_cotizacion.dart';
 export 'quoting/formulario_completo.dart';
 export 'quoting/pricing_rule.dart';
@@ -207,6 +254,7 @@ export 'quoting/quote_result_adjustment.dart';
 export 'quoting/quote_result_group.dart';
 export 'quoting/quote_result_line.dart';
 export 'quoting/rol_campo.dart';
+export 'quoting/seleccion_campo.dart';
 export 'quoting/tipo_campo.dart';
 export 'quoting/tipo_pricing_rule.dart';
 export 'quoting/unidad_cobro.dart';
@@ -215,6 +263,7 @@ export 'registro/opcion_publica.dart';
 export 'registro/registro_info.dart';
 export 'registro/registro_prospecto.dart';
 export 'registro/sitio_publico.dart';
+export 'registro/tipo_evento_publico.dart';
 export 'rentabilidad/costos_evento.dart';
 export 'rentabilidad/event_cost.dart';
 export 'rentabilidad/rentabilidad_categoria.dart';
@@ -226,9 +275,12 @@ export 'tasks/portal_tarea.dart';
 export 'tenants/ajustes_tenant.dart';
 export 'tenants/faq_item.dart';
 export 'tenants/foto_galeria.dart';
+export 'tenants/paso_sitio.dart';
+export 'tenants/planeador_resumen.dart';
 export 'tenants/resena_sitio.dart';
 export 'tenants/tenant.dart';
 export 'users/app_user.dart';
+export 'users/permisos_usuario.dart';
 export 'users/role.dart';
 export 'whatsapp/estado_mensaje.dart';
 export 'whatsapp/whatsapp_message.dart';
@@ -393,6 +445,12 @@ class Protocol extends _is.DatabaseSerializationManager {
           isNullable: false,
           dartType: 'bool',
           columnDefault: 'true',
+        ),
+        _isp.ColumnDefinition(
+          name: 'permissions',
+          columnType: _isp.ColumnType.json,
+          isNullable: true,
+          dartType: 'protocol:PermisosUsuario?',
         ),
         _isp.ColumnDefinition(
           name: 'createdAt',
@@ -694,6 +752,175 @@ class Protocol extends _is.DatabaseSerializationManager {
       managed: true,
     ),
     _isp.TableDefinition(
+      name: 'closed_day',
+      dartName: 'ClosedDay',
+      schema: 'public',
+      module: 'aether',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isp.ColumnDefinition(
+          name: 'tenantId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'date',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+        ),
+        _isp.ColumnDefinition(
+          name: 'note',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'closedByUserId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: true,
+          dartType: 'UuidValue?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+        _isp.ColumnDefinition(
+          name: 'updatedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'closed_day_fk_0',
+          columns: ['tenantId'],
+          referenceTable: 'tenant',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'closed_day_tenant_date_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'tenantId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'date',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'elemento_mapa',
+      dartName: 'ElementoMapa',
+      schema: 'public',
+      module: 'aether',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isp.ColumnDefinition(
+          name: 'tenantId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'eventId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'shape',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'label',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'x',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: false,
+          dartType: 'double',
+        ),
+        _isp.ColumnDefinition(
+          name: 'y',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: false,
+          dartType: 'double',
+        ),
+        _isp.ColumnDefinition(
+          name: 'width',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: false,
+          dartType: 'double',
+        ),
+        _isp.ColumnDefinition(
+          name: 'height',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: false,
+          dartType: 'double',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'elemento_mapa_evento_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'tenantId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'eventId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
       name: 'event',
       dartName: 'Event',
       schema: 'public',
@@ -784,6 +1011,24 @@ class Protocol extends _is.DatabaseSerializationManager {
           columnType: _isp.ColumnType.uuid,
           isNullable: true,
           dartType: 'UuidValue?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'quoteItems',
+          columnType: _isp.ColumnType.json,
+          isNullable: true,
+          dartType: 'List<protocol:SeleccionCampo>?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'quoteGuestsMin',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: true,
+          dartType: 'int?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'quoteGuestsMax',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: true,
+          dartType: 'int?',
         ),
         _isp.ColumnDefinition(
           name: 'portalTokenHash',
@@ -1383,6 +1628,209 @@ class Protocol extends _is.DatabaseSerializationManager {
       managed: true,
     ),
     _isp.TableDefinition(
+      name: 'event_type',
+      dartName: 'EventType',
+      schema: 'public',
+      module: 'aether',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isp.ColumnDefinition(
+          name: 'tenantId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'key',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'name',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'color',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'active',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'true',
+        ),
+        _isp.ColumnDefinition(
+          name: 'sortOrder',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '0',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+        _isp.ColumnDefinition(
+          name: 'updatedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'event_type_fk_0',
+          columns: ['tenantId'],
+          referenceTable: 'tenant',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'event_type_clave_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'tenantId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'key',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'extra_evento',
+      dartName: 'ExtraEvento',
+      schema: 'public',
+      module: 'aether',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isp.ColumnDefinition(
+          name: 'tenantId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'eventId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'service',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'detail',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'inspirationPhotos',
+          columnType: _isp.ColumnType.json,
+          isNullable: true,
+          dartType: 'List<String>?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'budget',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: true,
+          dartType: 'int?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'amount',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: true,
+          dartType: 'int?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'status',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'protocol:EstadoExtra',
+        ),
+        _isp.ColumnDefinition(
+          name: 'revision',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '1',
+        ),
+        _isp.ColumnDefinition(
+          name: 'history',
+          columnType: _isp.ColumnType.json,
+          isNullable: false,
+          dartType: 'List<String>',
+        ),
+        _isp.ColumnDefinition(
+          name: 'updatedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'extra_evento_event_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'tenantId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'eventId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
       name: 'guest',
       dartName: 'Guest',
       schema: 'public',
@@ -1437,6 +1885,37 @@ class Protocol extends _is.DatabaseSerializationManager {
           columnType: _isp.ColumnType.text,
           isNullable: true,
           dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'personalMessage',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'openedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'lastOpenedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'openCount',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '0',
+        ),
+        _isp.ColumnDefinition(
+          name: 'respondedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
         ),
         _isp.ColumnDefinition(
           name: 'rsvp',
@@ -1641,6 +2120,12 @@ class Protocol extends _is.DatabaseSerializationManager {
           dartType: 'String?',
         ),
         _isp.ColumnDefinition(
+          name: 'photoUrl',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
           name: 'total',
           columnType: _isp.ColumnType.bigint,
           isNullable: false,
@@ -1825,6 +2310,231 @@ class Protocol extends _is.DatabaseSerializationManager {
           ],
           type: 'btree',
           isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'mesa_evento',
+      dartName: 'MesaEvento',
+      schema: 'public',
+      module: 'aether',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isp.ColumnDefinition(
+          name: 'tenantId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'eventId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'label',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'capacity',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '10',
+        ),
+        _isp.ColumnDefinition(
+          name: 'x',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: false,
+          dartType: 'double',
+          columnDefault: '40.0',
+        ),
+        _isp.ColumnDefinition(
+          name: 'y',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: false,
+          dartType: 'double',
+          columnDefault: '40.0',
+        ),
+        _isp.ColumnDefinition(
+          name: 'shape',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+          columnDefault: '\'redonda\'',
+        ),
+        _isp.ColumnDefinition(
+          name: 'width',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: false,
+          dartType: 'double',
+          columnDefault: '170.0',
+        ),
+        _isp.ColumnDefinition(
+          name: 'height',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: false,
+          dartType: 'double',
+          columnDefault: '160.0',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'mesa_evento_label_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'tenantId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'eventId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'label',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'notificacion',
+      dartName: 'Notificacion',
+      schema: 'public',
+      module: 'aether',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isp.ColumnDefinition(
+          name: 'tenantId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'userId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'eventId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: true,
+          dartType: 'UuidValue?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'kind',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'title',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'body',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'dedupeKey',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'readAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'pushedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'notificacion_fk_0',
+          columns: ['tenantId'],
+          referenceTable: 'tenant',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'notificacion_usuario_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'userId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'createdAt',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+        _isp.IndexDefinition(
+          indexName: 'notificacion_clave_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'userId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'dedupeKey',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
           isPrimary: false,
         ),
       ],
@@ -2066,8 +2776,8 @@ class Protocol extends _is.DatabaseSerializationManager {
         _isp.ColumnDefinition(
           name: 'formId',
           columnType: _isp.ColumnType.uuid,
-          isNullable: false,
-          dartType: 'UuidValue',
+          isNullable: true,
+          dartType: 'UuidValue?',
         ),
         _isp.ColumnDefinition(
           name: 'version',
@@ -2123,6 +2833,30 @@ class Protocol extends _is.DatabaseSerializationManager {
           columnType: _isp.ColumnType.json,
           isNullable: false,
           dartType: 'Map<String,Map<String,int>>',
+        ),
+        _isp.ColumnDefinition(
+          name: 'customizationNotes',
+          columnType: _isp.ColumnType.json,
+          isNullable: true,
+          dartType: 'Map<String,String>?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'inspirationPhotos',
+          columnType: _isp.ColumnType.json,
+          isNullable: true,
+          dartType: 'Map<String,List<String>>?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'customerBudgets',
+          columnType: _isp.ColumnType.json,
+          isNullable: true,
+          dartType: 'Map<String,int>?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'offeredAmounts',
+          columnType: _isp.ColumnType.json,
+          isNullable: true,
+          dartType: 'Map<String,int>?',
         ),
         _isp.ColumnDefinition(
           name: 'ivaIncluido',
@@ -2286,8 +3020,8 @@ class Protocol extends _is.DatabaseSerializationManager {
         _isp.ColumnDefinition(
           name: 'formId',
           columnType: _isp.ColumnType.uuid,
-          isNullable: false,
-          dartType: 'UuidValue',
+          isNullable: true,
+          dartType: 'UuidValue?',
         ),
         _isp.ColumnDefinition(
           name: 'name',
@@ -2397,6 +3131,12 @@ class Protocol extends _is.DatabaseSerializationManager {
           columnType: _isp.ColumnType.bigint,
           isNullable: false,
           dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'budgetLabels',
+          columnType: _isp.ColumnType.json,
+          isNullable: true,
+          dartType: 'Map<String,String>?',
         ),
         _isp.ColumnDefinition(
           name: 'status',
@@ -2632,6 +3372,12 @@ class Protocol extends _is.DatabaseSerializationManager {
           columnDefault: '1',
         ),
         _isp.ColumnDefinition(
+          name: 'items',
+          columnType: _isp.ColumnType.json,
+          isNullable: true,
+          dartType: 'List<protocol:SeleccionCampo>?',
+        ),
+        _isp.ColumnDefinition(
           name: 'version',
           columnType: _isp.ColumnType.bigint,
           isNullable: false,
@@ -2842,6 +3588,12 @@ class Protocol extends _is.DatabaseSerializationManager {
           dartType: 'String?',
         ),
         _isp.ColumnDefinition(
+          name: 'photoUrls',
+          columnType: _isp.ColumnType.json,
+          isNullable: true,
+          dartType: 'List<String>?',
+        ),
+        _isp.ColumnDefinition(
           name: 'price',
           columnType: _isp.ColumnType.bigint,
           isNullable: false,
@@ -2877,6 +3629,20 @@ class Protocol extends _is.DatabaseSerializationManager {
           columnType: _isp.ColumnType.bigint,
           isNullable: true,
           dartType: 'int?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'acceptsBudget',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'false',
+        ),
+        _isp.ColumnDefinition(
+          name: 'requiredInQuote',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'false',
         ),
         _isp.ColumnDefinition(
           name: 'active',
@@ -2958,6 +3724,12 @@ class Protocol extends _is.DatabaseSerializationManager {
         ),
         _isp.ColumnDefinition(
           name: 'logoUrl',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'logoOnLightUrl',
           columnType: _isp.ColumnType.text,
           isNullable: true,
           dartType: 'String?',
@@ -3092,6 +3864,18 @@ class Protocol extends _is.DatabaseSerializationManager {
           dartType: 'String?',
         ),
         _isp.ColumnDefinition(
+          name: 'siteHeroVideoUrl',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'siteReelUrl',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
           name: 'siteAboutImageUrl',
           columnType: _isp.ColumnType.text,
           isNullable: true,
@@ -3114,6 +3898,24 @@ class Protocol extends _is.DatabaseSerializationManager {
           columnType: _isp.ColumnType.json,
           isNullable: true,
           dartType: 'List<protocol:FotoGaleria>?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'siteCelebrations',
+          columnType: _isp.ColumnType.json,
+          isNullable: true,
+          dartType: 'List<protocol:FotoGaleria>?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'siteProcess',
+          columnType: _isp.ColumnType.json,
+          isNullable: true,
+          dartType: 'List<protocol:PasoSitio>?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'siteValues',
+          columnType: _isp.ColumnType.json,
+          isNullable: true,
+          dartType: 'List<protocol:PasoSitio>?',
         ),
         _isp.ColumnDefinition(
           name: 'siteMaxEventsPerDay',
@@ -3343,6 +4145,9 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _itjjiqwa.CitaInfo) {
       return _itjjiqwa.CitaInfo.fromJson(data) as T;
     }
+    if (t == _ifq9xnpy.ClosedDay) {
+      return _ifq9xnpy.ClosedDay.fromJson(data) as T;
+    }
     if (t == _iimxu4rq.ConfirmacionCita) {
       return _iimxu4rq.ConfirmacionCita.fromJson(data) as T;
     }
@@ -3358,6 +4163,9 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _ihg11vp8.PortalAviso) {
       return _ihg11vp8.PortalAviso.fromJson(data) as T;
     }
+    if (t == _iicnzyhk.FotoPorSubir) {
+      return _iicnzyhk.FotoPorSubir.fromJson(data) as T;
+    }
     if (t == _irpmza1e.AuditLog) {
       return _irpmza1e.AuditLog.fromJson(data) as T;
     }
@@ -3367,11 +4175,20 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _iz4pjrdb.EstadoCambio) {
       return _iz4pjrdb.EstadoCambio.fromJson(data) as T;
     }
+    if (t == _intanm33.EstadoExtra) {
+      return _intanm33.EstadoExtra.fromJson(data) as T;
+    }
+    if (t == _idtk9yjt.ExtraEvento) {
+      return _idtk9yjt.ExtraEvento.fromJson(data) as T;
+    }
     if (t == _ibi39pti.PortalCambio) {
       return _ibi39pti.PortalCambio.fromJson(data) as T;
     }
     if (t == _igs70vd3.QuoteChangeRequest) {
       return _igs70vd3.QuoteChangeRequest.fromJson(data) as T;
+    }
+    if (t == _i7alzqbf.ClienteDetalle) {
+      return _i7alzqbf.ClienteDetalle.fromJson(data) as T;
     }
     if (t == _ifjmp15z.ClienteResumen) {
       return _ifjmp15z.ClienteResumen.fromJson(data) as T;
@@ -3394,11 +4211,20 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _i41vm8xm.EventSummary) {
       return _i41vm8xm.EventSummary.fromJson(data) as T;
     }
+    if (t == _iqh42odg.EventType) {
+      return _iqh42odg.EventType.fromJson(data) as T;
+    }
     if (t == _ibq7acxb.NuevoEvento) {
       return _ibq7acxb.NuevoEvento.fromJson(data) as T;
     }
     if (t == _izw8z7ou.Greeting) {
       return _izw8z7ou.Greeting.fromJson(data) as T;
+    }
+    if (t == _ivx5ebpd.CambioMapa) {
+      return _ivx5ebpd.CambioMapa.fromJson(data) as T;
+    }
+    if (t == _i3s4ob97.ElementoMapa) {
+      return _i3s4ob97.ElementoMapa.fromJson(data) as T;
     }
     if (t == _ime5cv55.EstadoRsvp) {
       return _ime5cv55.EstadoRsvp.fromJson(data) as T;
@@ -3414,6 +4240,9 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (t == _ikyfrqoi.InvitadoInfo) {
       return _ikyfrqoi.InvitadoInfo.fromJson(data) as T;
+    }
+    if (t == _izto0zyp.MesaEvento) {
+      return _izto0zyp.MesaEvento.fromJson(data) as T;
     }
     if (t == _is7s3ymu.NuevoInvitado) {
       return _is7s3ymu.NuevoInvitado.fromJson(data) as T;
@@ -3444,6 +4273,9 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (t == _i1cpljdb.PortalModulo) {
       return _i1cpljdb.PortalModulo.fromJson(data) as T;
+    }
+    if (t == _ihhspwg9.Notificacion) {
+      return _ihhspwg9.Notificacion.fromJson(data) as T;
     }
     if (t == _ieh7k6ww.EstadoPago) {
       return _ieh7k6ww.EstadoPago.fromJson(data) as T;
@@ -3477,6 +4309,9 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (t == _idg6cbvu.CategoriaCompleta) {
       return _idg6cbvu.CategoriaCompleta.fromJson(data) as T;
+    }
+    if (t == _i3ol8swc.CotizacionDelEvento) {
+      return _i3ol8swc.CotizacionDelEvento.fromJson(data) as T;
     }
     if (t == _ivyaz6rr.EstadoCotizacion) {
       return _ivyaz6rr.EstadoCotizacion.fromJson(data) as T;
@@ -3526,6 +4361,9 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _i3xhhcnk.RolCampo) {
       return _i3xhhcnk.RolCampo.fromJson(data) as T;
     }
+    if (t == _i0c8axp1.SeleccionCampo) {
+      return _i0c8axp1.SeleccionCampo.fromJson(data) as T;
+    }
     if (t == _i16okwy3.TipoCampo) {
       return _i16okwy3.TipoCampo.fromJson(data) as T;
     }
@@ -3549,6 +4387,9 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (t == _iyrb2u8u.SitioPublico) {
       return _iyrb2u8u.SitioPublico.fromJson(data) as T;
+    }
+    if (t == _iv5q0x8t.TipoEventoPublico) {
+      return _iv5q0x8t.TipoEventoPublico.fromJson(data) as T;
     }
     if (t == _im77vymh.CostosEvento) {
       return _im77vymh.CostosEvento.fromJson(data) as T;
@@ -3583,6 +4424,12 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _iz8on7vb.FotoGaleria) {
       return _iz8on7vb.FotoGaleria.fromJson(data) as T;
     }
+    if (t == _i6phs3wa.PasoSitio) {
+      return _i6phs3wa.PasoSitio.fromJson(data) as T;
+    }
+    if (t == _iyfvcdpf.PlaneadorResumen) {
+      return _iyfvcdpf.PlaneadorResumen.fromJson(data) as T;
+    }
     if (t == _iyr3mkbb.ResenaSitio) {
       return _iyr3mkbb.ResenaSitio.fromJson(data) as T;
     }
@@ -3591,6 +4438,9 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (t == _iczy18ft.AppUser) {
       return _iczy18ft.AppUser.fromJson(data) as T;
+    }
+    if (t == _ife0g4h7.PermisosUsuario) {
+      return _ife0g4h7.PermisosUsuario.fromJson(data) as T;
     }
     if (t == _ii2q487v.Role) {
       return _ii2q487v.Role.fromJson(data) as T;
@@ -3606,6 +4456,9 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (t == _is.getType<_itjjiqwa.CitaInfo?>()) {
       return (data != null ? _itjjiqwa.CitaInfo.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ifq9xnpy.ClosedDay?>()) {
+      return (data != null ? _ifq9xnpy.ClosedDay.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_iimxu4rq.ConfirmacionCita?>()) {
       return (data != null ? _iimxu4rq.ConfirmacionCita.fromJson(data) : null)
@@ -3623,6 +4476,9 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _is.getType<_ihg11vp8.PortalAviso?>()) {
       return (data != null ? _ihg11vp8.PortalAviso.fromJson(data) : null) as T;
     }
+    if (t == _is.getType<_iicnzyhk.FotoPorSubir?>()) {
+      return (data != null ? _iicnzyhk.FotoPorSubir.fromJson(data) : null) as T;
+    }
     if (t == _is.getType<_irpmza1e.AuditLog?>()) {
       return (data != null ? _irpmza1e.AuditLog.fromJson(data) : null) as T;
     }
@@ -3632,11 +4488,21 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _is.getType<_iz4pjrdb.EstadoCambio?>()) {
       return (data != null ? _iz4pjrdb.EstadoCambio.fromJson(data) : null) as T;
     }
+    if (t == _is.getType<_intanm33.EstadoExtra?>()) {
+      return (data != null ? _intanm33.EstadoExtra.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_idtk9yjt.ExtraEvento?>()) {
+      return (data != null ? _idtk9yjt.ExtraEvento.fromJson(data) : null) as T;
+    }
     if (t == _is.getType<_ibi39pti.PortalCambio?>()) {
       return (data != null ? _ibi39pti.PortalCambio.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_igs70vd3.QuoteChangeRequest?>()) {
       return (data != null ? _igs70vd3.QuoteChangeRequest.fromJson(data) : null)
+          as T;
+    }
+    if (t == _is.getType<_i7alzqbf.ClienteDetalle?>()) {
+      return (data != null ? _i7alzqbf.ClienteDetalle.fromJson(data) : null)
           as T;
     }
     if (t == _is.getType<_ifjmp15z.ClienteResumen?>()) {
@@ -3662,11 +4528,20 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _is.getType<_i41vm8xm.EventSummary?>()) {
       return (data != null ? _i41vm8xm.EventSummary.fromJson(data) : null) as T;
     }
+    if (t == _is.getType<_iqh42odg.EventType?>()) {
+      return (data != null ? _iqh42odg.EventType.fromJson(data) : null) as T;
+    }
     if (t == _is.getType<_ibq7acxb.NuevoEvento?>()) {
       return (data != null ? _ibq7acxb.NuevoEvento.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_izw8z7ou.Greeting?>()) {
       return (data != null ? _izw8z7ou.Greeting.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ivx5ebpd.CambioMapa?>()) {
+      return (data != null ? _ivx5ebpd.CambioMapa.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_i3s4ob97.ElementoMapa?>()) {
+      return (data != null ? _i3s4ob97.ElementoMapa.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_ime5cv55.EstadoRsvp?>()) {
       return (data != null ? _ime5cv55.EstadoRsvp.fromJson(data) : null) as T;
@@ -3682,6 +4557,9 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (t == _is.getType<_ikyfrqoi.InvitadoInfo?>()) {
       return (data != null ? _ikyfrqoi.InvitadoInfo.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_izto0zyp.MesaEvento?>()) {
+      return (data != null ? _izto0zyp.MesaEvento.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_is7s3ymu.NuevoInvitado?>()) {
       return (data != null ? _is7s3ymu.NuevoInvitado.fromJson(data) : null)
@@ -3726,6 +4604,9 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _is.getType<_i1cpljdb.PortalModulo?>()) {
       return (data != null ? _i1cpljdb.PortalModulo.fromJson(data) : null) as T;
     }
+    if (t == _is.getType<_ihhspwg9.Notificacion?>()) {
+      return (data != null ? _ihhspwg9.Notificacion.fromJson(data) : null) as T;
+    }
     if (t == _is.getType<_ieh7k6ww.EstadoPago?>()) {
       return (data != null ? _ieh7k6ww.EstadoPago.fromJson(data) : null) as T;
     }
@@ -3760,6 +4641,12 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (t == _is.getType<_idg6cbvu.CategoriaCompleta?>()) {
       return (data != null ? _idg6cbvu.CategoriaCompleta.fromJson(data) : null)
+          as T;
+    }
+    if (t == _is.getType<_i3ol8swc.CotizacionDelEvento?>()) {
+      return (data != null
+              ? _i3ol8swc.CotizacionDelEvento.fromJson(data)
+              : null)
           as T;
     }
     if (t == _is.getType<_ivyaz6rr.EstadoCotizacion?>()) {
@@ -3821,6 +4708,10 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _is.getType<_i3xhhcnk.RolCampo?>()) {
       return (data != null ? _i3xhhcnk.RolCampo.fromJson(data) : null) as T;
     }
+    if (t == _is.getType<_i0c8axp1.SeleccionCampo?>()) {
+      return (data != null ? _i0c8axp1.SeleccionCampo.fromJson(data) : null)
+          as T;
+    }
     if (t == _is.getType<_i16okwy3.TipoCampo?>()) {
       return (data != null ? _i16okwy3.TipoCampo.fromJson(data) : null) as T;
     }
@@ -3848,6 +4739,10 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (t == _is.getType<_iyrb2u8u.SitioPublico?>()) {
       return (data != null ? _iyrb2u8u.SitioPublico.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_iv5q0x8t.TipoEventoPublico?>()) {
+      return (data != null ? _iv5q0x8t.TipoEventoPublico.fromJson(data) : null)
+          as T;
     }
     if (t == _is.getType<_im77vymh.CostosEvento?>()) {
       return (data != null ? _im77vymh.CostosEvento.fromJson(data) : null) as T;
@@ -3889,6 +4784,13 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _is.getType<_iz8on7vb.FotoGaleria?>()) {
       return (data != null ? _iz8on7vb.FotoGaleria.fromJson(data) : null) as T;
     }
+    if (t == _is.getType<_i6phs3wa.PasoSitio?>()) {
+      return (data != null ? _i6phs3wa.PasoSitio.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_iyfvcdpf.PlaneadorResumen?>()) {
+      return (data != null ? _iyfvcdpf.PlaneadorResumen.fromJson(data) : null)
+          as T;
+    }
     if (t == _is.getType<_iyr3mkbb.ResenaSitio?>()) {
       return (data != null ? _iyr3mkbb.ResenaSitio.fromJson(data) : null) as T;
     }
@@ -3897,6 +4799,10 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (t == _is.getType<_iczy18ft.AppUser?>()) {
       return (data != null ? _iczy18ft.AppUser.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ife0g4h7.PermisosUsuario?>()) {
+      return (data != null ? _ife0g4h7.PermisosUsuario.fromJson(data) : null)
+          as T;
     }
     if (t == _is.getType<_ii2q487v.Role?>()) {
       return (data != null ? _ii2q487v.Role.fromJson(data) : null) as T;
@@ -3918,6 +4824,59 @@ class Protocol extends _is.DatabaseSerializationManager {
               : null)
           as T;
     }
+    if (t == List<_is.UuidValue>) {
+      return (data as List).map((e) => deserialize<_is.UuidValue>(e)).toList()
+          as T;
+    }
+    if (t == _is.getType<List<_is.UuidValue>?>()) {
+      return (data != null
+              ? (data as List)
+                    .map((e) => deserialize<_is.UuidValue>(e))
+                    .toList()
+              : null)
+          as T;
+    }
+    if (t == Map<String, String>) {
+      return (data as Map).map(
+            (k, v) => MapEntry(deserialize<String>(k), deserialize<String>(v)),
+          )
+          as T;
+    }
+    if (t == _is.getType<Map<String, String>?>()) {
+      return (data != null
+              ? (data as Map).map(
+                  (k, v) =>
+                      MapEntry(deserialize<String>(k), deserialize<String>(v)),
+                )
+              : null)
+          as T;
+    }
+    if (t == List<_i41vm8xm.EventSummary>) {
+      return (data as List)
+              .map((e) => deserialize<_i41vm8xm.EventSummary>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_ijfqxsd8.Appointment>) {
+      return (data as List)
+              .map((e) => deserialize<_ijfqxsd8.Appointment>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i0c8axp1.SeleccionCampo>) {
+      return (data as List)
+              .map((e) => deserialize<_i0c8axp1.SeleccionCampo>(e))
+              .toList()
+          as T;
+    }
+    if (t == _is.getType<List<_i0c8axp1.SeleccionCampo>?>()) {
+      return (data != null
+              ? (data as List)
+                    .map((e) => deserialize<_i0c8axp1.SeleccionCampo>(e))
+                    .toList()
+              : null)
+          as T;
+    }
     if (t == List<_i6bn16bk.PortalPrograma>) {
       return (data as List)
               .map((e) => deserialize<_i6bn16bk.PortalPrograma>(e))
@@ -3928,6 +4887,20 @@ class Protocol extends _is.DatabaseSerializationManager {
       return (data as List)
               .map((e) => deserialize<_iekxjly3.EventPayment>(e))
               .toList()
+          as T;
+    }
+    if (t == List<_idtk9yjt.ExtraEvento>) {
+      return (data as List)
+              .map((e) => deserialize<_idtk9yjt.ExtraEvento>(e))
+              .toList()
+          as T;
+    }
+    if (t == _is.getType<List<_idtk9yjt.ExtraEvento>?>()) {
+      return (data != null
+              ? (data as List)
+                    .map((e) => deserialize<_idtk9yjt.ExtraEvento>(e))
+                    .toList()
+              : null)
           as T;
     }
     if (t == List<_ihg11vp8.PortalAviso>) {
@@ -3954,10 +4927,39 @@ class Protocol extends _is.DatabaseSerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_iom3rwv9.PortalCita>) {
+      return (data as List)
+              .map((e) => deserialize<_iom3rwv9.PortalCita>(e))
+              .toList()
+          as T;
+    }
+    if (t == _is.getType<List<_iom3rwv9.PortalCita>?>()) {
+      return (data != null
+              ? (data as List)
+                    .map((e) => deserialize<_iom3rwv9.PortalCita>(e))
+                    .toList()
+              : null)
+          as T;
+    }
     if (t == List<_ikdmxwmj.QuoteOption>) {
       return (data as List)
               .map((e) => deserialize<_ikdmxwmj.QuoteOption>(e))
               .toList()
+          as T;
+    }
+    if (t == Map<String, int>) {
+      return (data as Map).map(
+            (k, v) => MapEntry(deserialize<String>(k), deserialize<int>(v)),
+          )
+          as T;
+    }
+    if (t == _is.getType<Map<String, int>?>()) {
+      return (data != null
+              ? (data as Map).map(
+                  (k, v) =>
+                      MapEntry(deserialize<String>(k), deserialize<int>(v)),
+                )
+              : null)
           as T;
     }
     if (t == List<_iaukd4dh.CampoCompleto>) {
@@ -3979,10 +4981,6 @@ class Protocol extends _is.DatabaseSerializationManager {
       return (data != null
               ? (data as List).map((e) => deserialize<int>(e)).toList()
               : null)
-          as T;
-    }
-    if (t == List<_is.UuidValue>) {
-      return (data as List).map((e) => deserialize<_is.UuidValue>(e)).toList()
           as T;
     }
     if (t == Map<String, _is.UuidValue>) {
@@ -4010,10 +5008,22 @@ class Protocol extends _is.DatabaseSerializationManager {
           )
           as T;
     }
-    if (t == Map<String, int>) {
+    if (t == Map<String, List<String>>) {
       return (data as Map).map(
-            (k, v) => MapEntry(deserialize<String>(k), deserialize<int>(v)),
+            (k, v) =>
+                MapEntry(deserialize<String>(k), deserialize<List<String>>(v)),
           )
+          as T;
+    }
+    if (t == _is.getType<Map<String, List<String>>?>()) {
+      return (data != null
+              ? (data as Map).map(
+                  (k, v) => MapEntry(
+                    deserialize<String>(k),
+                    deserialize<List<String>>(v),
+                  ),
+                )
+              : null)
           as T;
     }
     if (t == List<_iw6fjhvf.QuoteResultAdjustment>) {
@@ -4054,6 +5064,20 @@ class Protocol extends _is.DatabaseSerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_iv5q0x8t.TipoEventoPublico>) {
+      return (data as List)
+              .map((e) => deserialize<_iv5q0x8t.TipoEventoPublico>(e))
+              .toList()
+          as T;
+    }
+    if (t == _is.getType<List<_iv5q0x8t.TipoEventoPublico>?>()) {
+      return (data != null
+              ? (data as List)
+                    .map((e) => deserialize<_iv5q0x8t.TipoEventoPublico>(e))
+                    .toList()
+              : null)
+          as T;
+    }
     if (t == List<_ip9d2j10.FaqItem>) {
       return (data as List)
               .map((e) => deserialize<_ip9d2j10.FaqItem>(e))
@@ -4069,6 +5093,12 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == List<_iz8on7vb.FotoGaleria>) {
       return (data as List)
               .map((e) => deserialize<_iz8on7vb.FotoGaleria>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i6phs3wa.PasoSitio>) {
+      return (data as List)
+              .map((e) => deserialize<_i6phs3wa.PasoSitio>(e))
               .toList()
           as T;
     }
@@ -4100,6 +5130,14 @@ class Protocol extends _is.DatabaseSerializationManager {
               : null)
           as T;
     }
+    if (t == _is.getType<List<_i6phs3wa.PasoSitio>?>()) {
+      return (data != null
+              ? (data as List)
+                    .map((e) => deserialize<_i6phs3wa.PasoSitio>(e))
+                    .toList()
+              : null)
+          as T;
+    }
     if (t == _is.getType<List<_ip9d2j10.FaqItem>?>()) {
       return (data != null
               ? (data as List)
@@ -4114,16 +5152,52 @@ class Protocol extends _is.DatabaseSerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_iyh54vqy.ClosedDay>) {
+      return (data as List)
+              .map((e) => deserialize<_iyh54vqy.ClosedDay>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_iw1uxxv4.Announcement>) {
       return (data as List)
               .map((e) => deserialize<_iw1uxxv4.Announcement>(e))
               .toList()
           as T;
     }
+    if (t == List<_iqggi6nq.ExtraEvento>) {
+      return (data as List)
+              .map((e) => deserialize<_iqggi6nq.ExtraEvento>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<String>) {
+      return (data as List).map((e) => deserialize<String>(e)).toList() as T;
+    }
+    if (t == _is.getType<List<String>?>()) {
+      return (data != null
+              ? (data as List).map((e) => deserialize<String>(e)).toList()
+              : null)
+          as T;
+    }
     if (t == List<_ihaznoi7.QuoteChangeRequest>) {
       return (data as List)
               .map((e) => deserialize<_ihaznoi7.QuoteChangeRequest>(e))
               .toList()
+          as T;
+    }
+    if (t == Map<String, int>) {
+      return (data as Map).map(
+            (k, v) => MapEntry(deserialize<String>(k), deserialize<int>(v)),
+          )
+          as T;
+    }
+    if (t == _is.getType<Map<String, int>?>()) {
+      return (data != null
+              ? (data as Map).map(
+                  (k, v) =>
+                      MapEntry(deserialize<String>(k), deserialize<int>(v)),
+                )
+              : null)
           as T;
     }
     if (t == List<_idno51sr.ClienteResumen>) {
@@ -4138,6 +5212,16 @@ class Protocol extends _is.DatabaseSerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_iakki583.EventType>) {
+      return (data as List)
+              .map((e) => deserialize<_iakki583.EventType>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_is.UuidValue>) {
+      return (data as List).map((e) => deserialize<_is.UuidValue>(e)).toList()
+          as T;
+    }
     if (t == List<_i9fd2d08.InvitadoInfo>) {
       return (data as List)
               .map((e) => deserialize<_i9fd2d08.InvitadoInfo>(e))
@@ -4147,6 +5231,24 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == List<_it44btv3.NuevoInvitado>) {
       return (data as List)
               .map((e) => deserialize<_it44btv3.NuevoInvitado>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i1aw0bd6.MesaEvento>) {
+      return (data as List)
+              .map((e) => deserialize<_i1aw0bd6.MesaEvento>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i5m95b25.CambioMapa>) {
+      return (data as List)
+              .map((e) => deserialize<_i5m95b25.CambioMapa>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_ibnemvs9.ElementoMapa>) {
+      return (data as List)
+              .map((e) => deserialize<_ibnemvs9.ElementoMapa>(e))
               .toList()
           as T;
     }
@@ -4174,8 +5276,11 @@ class Protocol extends _is.DatabaseSerializationManager {
               .toList()
           as T;
     }
-    if (t == List<String>) {
-      return (data as List).map((e) => deserialize<String>(e)).toList() as T;
+    if (t == List<_iia9dohj.Notificacion>) {
+      return (data as List)
+              .map((e) => deserialize<_iia9dohj.Notificacion>(e))
+              .toList()
+          as T;
     }
     if (t == List<_icjoqf28.ProgramItem>) {
       return (data as List)
@@ -4186,6 +5291,18 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == List<_i3hv0ip0.QuoteForm>) {
       return (data as List)
               .map((e) => deserialize<_i3hv0ip0.QuoteForm>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_iuq5ojrk.CategoriaCompleta>) {
+      return (data as List)
+              .map((e) => deserialize<_iuq5ojrk.CategoriaCompleta>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i0glycqr.SeleccionCampo>) {
+      return (data as List)
+              .map((e) => deserialize<_i0glycqr.SeleccionCampo>(e))
               .toList()
           as T;
     }
@@ -4234,6 +5351,12 @@ class Protocol extends _is.DatabaseSerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_is2t4ajg.PlaneadorResumen>) {
+      return (data as List)
+              .map((e) => deserialize<_is2t4ajg.PlaneadorResumen>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_i380hysa.AppUser>) {
       return (data as List)
               .map((e) => deserialize<_i380hysa.AppUser>(e))
@@ -4256,16 +5379,21 @@ class Protocol extends _is.DatabaseSerializationManager {
     return switch (type) {
       _ijfqxsd8.Appointment => 'Appointment',
       _itjjiqwa.CitaInfo => 'CitaInfo',
+      _ifq9xnpy.ClosedDay => 'ClosedDay',
       _iimxu4rq.ConfirmacionCita => 'ConfirmacionCita',
       _ic5d8yma.EstadoCita => 'EstadoCita',
       _i92wt79w.TipoCita => 'TipoCita',
       _inas0diz.Announcement => 'Announcement',
       _ihg11vp8.PortalAviso => 'PortalAviso',
+      _iicnzyhk.FotoPorSubir => 'FotoPorSubir',
       _irpmza1e.AuditLog => 'AuditLog',
       _indhdyzv.MarcaTenant => 'MarcaTenant',
       _iz4pjrdb.EstadoCambio => 'EstadoCambio',
+      _intanm33.EstadoExtra => 'EstadoExtra',
+      _idtk9yjt.ExtraEvento => 'ExtraEvento',
       _ibi39pti.PortalCambio => 'PortalCambio',
       _igs70vd3.QuoteChangeRequest => 'QuoteChangeRequest',
+      _i7alzqbf.ClienteDetalle => 'ClienteDetalle',
       _ifjmp15z.ClienteResumen => 'ClienteResumen',
       _iq85vlc4.EventClient => 'EventClient',
       _ivercdij.AetherException => 'AetherException',
@@ -4273,13 +5401,17 @@ class Protocol extends _is.DatabaseSerializationManager {
       _iq09ghc5.Event => 'Event',
       _indy3di7.EventDetail => 'EventDetail',
       _i41vm8xm.EventSummary => 'EventSummary',
+      _iqh42odg.EventType => 'EventType',
       _ibq7acxb.NuevoEvento => 'NuevoEvento',
       _izw8z7ou.Greeting => 'Greeting',
+      _ivx5ebpd.CambioMapa => 'CambioMapa',
+      _i3s4ob97.ElementoMapa => 'ElementoMapa',
       _ime5cv55.EstadoRsvp => 'EstadoRsvp',
       _inxh79pp.Guest => 'Guest',
       _ikmfi55a.GuestCheckin => 'GuestCheckin',
       _i3ym8aza.Invitacion => 'Invitacion',
       _ikyfrqoi.InvitadoInfo => 'InvitadoInfo',
+      _izto0zyp.MesaEvento => 'MesaEvento',
       _is7s3ymu.NuevoInvitado => 'NuevoInvitado',
       _ipxz3fnn.ResultadoCheckin => 'ResultadoCheckin',
       _itydsmhs.MovimientoHistorial => 'MovimientoHistorial',
@@ -4290,6 +5422,7 @@ class Protocol extends _is.DatabaseSerializationManager {
       _i4rxixl0.EventModule => 'EventModule',
       _iu631wkh.ModuloPortal => 'ModuloPortal',
       _i1cpljdb.PortalModulo => 'PortalModulo',
+      _ihhspwg9.Notificacion => 'Notificacion',
       _ieh7k6ww.EstadoPago => 'EstadoPago',
       _iekxjly3.EventPayment => 'EventPayment',
       _iaq5my6s.PortalPago => 'PortalPago',
@@ -4301,6 +5434,7 @@ class Protocol extends _is.DatabaseSerializationManager {
       _inl9f9x4.ProgramItem => 'ProgramItem',
       _iaukd4dh.CampoCompleto => 'CampoCompleto',
       _idg6cbvu.CategoriaCompleta => 'CategoriaCompleta',
+      _i3ol8swc.CotizacionDelEvento => 'CotizacionDelEvento',
       _ivyaz6rr.EstadoCotizacion => 'EstadoCotizacion',
       _inil32ic.FormularioCompleto => 'FormularioCompleto',
       _i8bif7g3.PricingRule => 'PricingRule',
@@ -4317,6 +5451,7 @@ class Protocol extends _is.DatabaseSerializationManager {
       _ijxh9enp.QuoteResultGroup => 'QuoteResultGroup',
       _ig7idhnw.QuoteResultLine => 'QuoteResultLine',
       _i3xhhcnk.RolCampo => 'RolCampo',
+      _i0c8axp1.SeleccionCampo => 'SeleccionCampo',
       _i16okwy3.TipoCampo => 'TipoCampo',
       _ibknuez2.TipoPricingRule => 'TipoPricingRule',
       _irft92tb.UnidadCobro => 'UnidadCobro',
@@ -4325,6 +5460,7 @@ class Protocol extends _is.DatabaseSerializationManager {
       _ixbsb5ow.RegistroInfo => 'RegistroInfo',
       _itzvd3du.RegistroProspecto => 'RegistroProspecto',
       _iyrb2u8u.SitioPublico => 'SitioPublico',
+      _iv5q0x8t.TipoEventoPublico => 'TipoEventoPublico',
       _im77vymh.CostosEvento => 'CostosEvento',
       _ih0olfkz.EventCost => 'EventCost',
       _isrrizqd.RentabilidadCategoria => 'RentabilidadCategoria',
@@ -4336,9 +5472,12 @@ class Protocol extends _is.DatabaseSerializationManager {
       _ixa2j5f1.AjustesTenant => 'AjustesTenant',
       _ip9d2j10.FaqItem => 'FaqItem',
       _iz8on7vb.FotoGaleria => 'FotoGaleria',
+      _i6phs3wa.PasoSitio => 'PasoSitio',
+      _iyfvcdpf.PlaneadorResumen => 'PlaneadorResumen',
       _iyr3mkbb.ResenaSitio => 'ResenaSitio',
       _ioi3f3z7.Tenant => 'Tenant',
       _iczy18ft.AppUser => 'AppUser',
+      _ife0g4h7.PermisosUsuario => 'PermisosUsuario',
       _ii2q487v.Role => 'Role',
       _ielje5t8.EstadoMensaje => 'EstadoMensaje',
       _ia7484zq.WhatsappMessage => 'WhatsappMessage',
@@ -4360,6 +5499,8 @@ class Protocol extends _is.DatabaseSerializationManager {
         return 'Appointment';
       case _itjjiqwa.CitaInfo():
         return 'CitaInfo';
+      case _ifq9xnpy.ClosedDay():
+        return 'ClosedDay';
       case _iimxu4rq.ConfirmacionCita():
         return 'ConfirmacionCita';
       case _ic5d8yma.EstadoCita():
@@ -4370,16 +5511,24 @@ class Protocol extends _is.DatabaseSerializationManager {
         return 'Announcement';
       case _ihg11vp8.PortalAviso():
         return 'PortalAviso';
+      case _iicnzyhk.FotoPorSubir():
+        return 'FotoPorSubir';
       case _irpmza1e.AuditLog():
         return 'AuditLog';
       case _indhdyzv.MarcaTenant():
         return 'MarcaTenant';
       case _iz4pjrdb.EstadoCambio():
         return 'EstadoCambio';
+      case _intanm33.EstadoExtra():
+        return 'EstadoExtra';
+      case _idtk9yjt.ExtraEvento():
+        return 'ExtraEvento';
       case _ibi39pti.PortalCambio():
         return 'PortalCambio';
       case _igs70vd3.QuoteChangeRequest():
         return 'QuoteChangeRequest';
+      case _i7alzqbf.ClienteDetalle():
+        return 'ClienteDetalle';
       case _ifjmp15z.ClienteResumen():
         return 'ClienteResumen';
       case _iq85vlc4.EventClient():
@@ -4394,10 +5543,16 @@ class Protocol extends _is.DatabaseSerializationManager {
         return 'EventDetail';
       case _i41vm8xm.EventSummary():
         return 'EventSummary';
+      case _iqh42odg.EventType():
+        return 'EventType';
       case _ibq7acxb.NuevoEvento():
         return 'NuevoEvento';
       case _izw8z7ou.Greeting():
         return 'Greeting';
+      case _ivx5ebpd.CambioMapa():
+        return 'CambioMapa';
+      case _i3s4ob97.ElementoMapa():
+        return 'ElementoMapa';
       case _ime5cv55.EstadoRsvp():
         return 'EstadoRsvp';
       case _inxh79pp.Guest():
@@ -4408,6 +5563,8 @@ class Protocol extends _is.DatabaseSerializationManager {
         return 'Invitacion';
       case _ikyfrqoi.InvitadoInfo():
         return 'InvitadoInfo';
+      case _izto0zyp.MesaEvento():
+        return 'MesaEvento';
       case _is7s3ymu.NuevoInvitado():
         return 'NuevoInvitado';
       case _ipxz3fnn.ResultadoCheckin():
@@ -4428,6 +5585,8 @@ class Protocol extends _is.DatabaseSerializationManager {
         return 'ModuloPortal';
       case _i1cpljdb.PortalModulo():
         return 'PortalModulo';
+      case _ihhspwg9.Notificacion():
+        return 'Notificacion';
       case _ieh7k6ww.EstadoPago():
         return 'EstadoPago';
       case _iekxjly3.EventPayment():
@@ -4450,6 +5609,8 @@ class Protocol extends _is.DatabaseSerializationManager {
         return 'CampoCompleto';
       case _idg6cbvu.CategoriaCompleta():
         return 'CategoriaCompleta';
+      case _i3ol8swc.CotizacionDelEvento():
+        return 'CotizacionDelEvento';
       case _ivyaz6rr.EstadoCotizacion():
         return 'EstadoCotizacion';
       case _inil32ic.FormularioCompleto():
@@ -4482,6 +5643,8 @@ class Protocol extends _is.DatabaseSerializationManager {
         return 'QuoteResultLine';
       case _i3xhhcnk.RolCampo():
         return 'RolCampo';
+      case _i0c8axp1.SeleccionCampo():
+        return 'SeleccionCampo';
       case _i16okwy3.TipoCampo():
         return 'TipoCampo';
       case _ibknuez2.TipoPricingRule():
@@ -4498,6 +5661,8 @@ class Protocol extends _is.DatabaseSerializationManager {
         return 'RegistroProspecto';
       case _iyrb2u8u.SitioPublico():
         return 'SitioPublico';
+      case _iv5q0x8t.TipoEventoPublico():
+        return 'TipoEventoPublico';
       case _im77vymh.CostosEvento():
         return 'CostosEvento';
       case _ih0olfkz.EventCost():
@@ -4520,12 +5685,18 @@ class Protocol extends _is.DatabaseSerializationManager {
         return 'FaqItem';
       case _iz8on7vb.FotoGaleria():
         return 'FotoGaleria';
+      case _i6phs3wa.PasoSitio():
+        return 'PasoSitio';
+      case _iyfvcdpf.PlaneadorResumen():
+        return 'PlaneadorResumen';
       case _iyr3mkbb.ResenaSitio():
         return 'ResenaSitio';
       case _ioi3f3z7.Tenant():
         return 'Tenant';
       case _iczy18ft.AppUser():
         return 'AppUser';
+      case _ife0g4h7.PermisosUsuario():
+        return 'PermisosUsuario';
       case _ii2q487v.Role():
         return 'Role';
       case _ielje5t8.EstadoMensaje():
@@ -4564,6 +5735,9 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (dataClassName == 'CitaInfo') {
       return deserialize<_itjjiqwa.CitaInfo>(data['data']);
     }
+    if (dataClassName == 'ClosedDay') {
+      return deserialize<_ifq9xnpy.ClosedDay>(data['data']);
+    }
     if (dataClassName == 'ConfirmacionCita') {
       return deserialize<_iimxu4rq.ConfirmacionCita>(data['data']);
     }
@@ -4579,6 +5753,9 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (dataClassName == 'PortalAviso') {
       return deserialize<_ihg11vp8.PortalAviso>(data['data']);
     }
+    if (dataClassName == 'FotoPorSubir') {
+      return deserialize<_iicnzyhk.FotoPorSubir>(data['data']);
+    }
     if (dataClassName == 'AuditLog') {
       return deserialize<_irpmza1e.AuditLog>(data['data']);
     }
@@ -4588,11 +5765,20 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (dataClassName == 'EstadoCambio') {
       return deserialize<_iz4pjrdb.EstadoCambio>(data['data']);
     }
+    if (dataClassName == 'EstadoExtra') {
+      return deserialize<_intanm33.EstadoExtra>(data['data']);
+    }
+    if (dataClassName == 'ExtraEvento') {
+      return deserialize<_idtk9yjt.ExtraEvento>(data['data']);
+    }
     if (dataClassName == 'PortalCambio') {
       return deserialize<_ibi39pti.PortalCambio>(data['data']);
     }
     if (dataClassName == 'QuoteChangeRequest') {
       return deserialize<_igs70vd3.QuoteChangeRequest>(data['data']);
+    }
+    if (dataClassName == 'ClienteDetalle') {
+      return deserialize<_i7alzqbf.ClienteDetalle>(data['data']);
     }
     if (dataClassName == 'ClienteResumen') {
       return deserialize<_ifjmp15z.ClienteResumen>(data['data']);
@@ -4615,11 +5801,20 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (dataClassName == 'EventSummary') {
       return deserialize<_i41vm8xm.EventSummary>(data['data']);
     }
+    if (dataClassName == 'EventType') {
+      return deserialize<_iqh42odg.EventType>(data['data']);
+    }
     if (dataClassName == 'NuevoEvento') {
       return deserialize<_ibq7acxb.NuevoEvento>(data['data']);
     }
     if (dataClassName == 'Greeting') {
       return deserialize<_izw8z7ou.Greeting>(data['data']);
+    }
+    if (dataClassName == 'CambioMapa') {
+      return deserialize<_ivx5ebpd.CambioMapa>(data['data']);
+    }
+    if (dataClassName == 'ElementoMapa') {
+      return deserialize<_i3s4ob97.ElementoMapa>(data['data']);
     }
     if (dataClassName == 'EstadoRsvp') {
       return deserialize<_ime5cv55.EstadoRsvp>(data['data']);
@@ -4635,6 +5830,9 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (dataClassName == 'InvitadoInfo') {
       return deserialize<_ikyfrqoi.InvitadoInfo>(data['data']);
+    }
+    if (dataClassName == 'MesaEvento') {
+      return deserialize<_izto0zyp.MesaEvento>(data['data']);
     }
     if (dataClassName == 'NuevoInvitado') {
       return deserialize<_is7s3ymu.NuevoInvitado>(data['data']);
@@ -4665,6 +5863,9 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (dataClassName == 'PortalModulo') {
       return deserialize<_i1cpljdb.PortalModulo>(data['data']);
+    }
+    if (dataClassName == 'Notificacion') {
+      return deserialize<_ihhspwg9.Notificacion>(data['data']);
     }
     if (dataClassName == 'EstadoPago') {
       return deserialize<_ieh7k6ww.EstadoPago>(data['data']);
@@ -4698,6 +5899,9 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (dataClassName == 'CategoriaCompleta') {
       return deserialize<_idg6cbvu.CategoriaCompleta>(data['data']);
+    }
+    if (dataClassName == 'CotizacionDelEvento') {
+      return deserialize<_i3ol8swc.CotizacionDelEvento>(data['data']);
     }
     if (dataClassName == 'EstadoCotizacion') {
       return deserialize<_ivyaz6rr.EstadoCotizacion>(data['data']);
@@ -4747,6 +5951,9 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (dataClassName == 'RolCampo') {
       return deserialize<_i3xhhcnk.RolCampo>(data['data']);
     }
+    if (dataClassName == 'SeleccionCampo') {
+      return deserialize<_i0c8axp1.SeleccionCampo>(data['data']);
+    }
     if (dataClassName == 'TipoCampo') {
       return deserialize<_i16okwy3.TipoCampo>(data['data']);
     }
@@ -4770,6 +5977,9 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (dataClassName == 'SitioPublico') {
       return deserialize<_iyrb2u8u.SitioPublico>(data['data']);
+    }
+    if (dataClassName == 'TipoEventoPublico') {
+      return deserialize<_iv5q0x8t.TipoEventoPublico>(data['data']);
     }
     if (dataClassName == 'CostosEvento') {
       return deserialize<_im77vymh.CostosEvento>(data['data']);
@@ -4804,6 +6014,12 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (dataClassName == 'FotoGaleria') {
       return deserialize<_iz8on7vb.FotoGaleria>(data['data']);
     }
+    if (dataClassName == 'PasoSitio') {
+      return deserialize<_i6phs3wa.PasoSitio>(data['data']);
+    }
+    if (dataClassName == 'PlaneadorResumen') {
+      return deserialize<_iyfvcdpf.PlaneadorResumen>(data['data']);
+    }
     if (dataClassName == 'ResenaSitio') {
       return deserialize<_iyr3mkbb.ResenaSitio>(data['data']);
     }
@@ -4812,6 +6028,9 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (dataClassName == 'AppUser') {
       return deserialize<_iczy18ft.AppUser>(data['data']);
+    }
+    if (dataClassName == 'PermisosUsuario') {
+      return deserialize<_ife0g4h7.PermisosUsuario>(data['data']);
     }
     if (dataClassName == 'Role') {
       return deserialize<_ii2q487v.Role>(data['data']);
@@ -4865,26 +6084,38 @@ class Protocol extends _is.DatabaseSerializationManager {
     switch (t) {
       case _ijfqxsd8.Appointment:
         return _ijfqxsd8.Appointment.t;
+      case _ifq9xnpy.ClosedDay:
+        return _ifq9xnpy.ClosedDay.t;
       case _inas0diz.Announcement:
         return _inas0diz.Announcement.t;
       case _irpmza1e.AuditLog:
         return _irpmza1e.AuditLog.t;
+      case _idtk9yjt.ExtraEvento:
+        return _idtk9yjt.ExtraEvento.t;
       case _igs70vd3.QuoteChangeRequest:
         return _igs70vd3.QuoteChangeRequest.t;
       case _iq85vlc4.EventClient:
         return _iq85vlc4.EventClient.t;
       case _iq09ghc5.Event:
         return _iq09ghc5.Event.t;
+      case _iqh42odg.EventType:
+        return _iqh42odg.EventType.t;
+      case _i3s4ob97.ElementoMapa:
+        return _i3s4ob97.ElementoMapa.t;
       case _inxh79pp.Guest:
         return _inxh79pp.Guest.t;
       case _ikmfi55a.GuestCheckin:
         return _ikmfi55a.GuestCheckin.t;
+      case _izto0zyp.MesaEvento:
+        return _izto0zyp.MesaEvento.t;
       case _iiy2iszd.InventoryItem:
         return _iiy2iszd.InventoryItem.t;
       case _imhf6f1m.InventoryReservation:
         return _imhf6f1m.InventoryReservation.t;
       case _i4rxixl0.EventModule:
         return _i4rxixl0.EventModule.t;
+      case _ihhspwg9.Notificacion:
+        return _ihhspwg9.Notificacion.t;
       case _iekxjly3.EventPayment:
         return _iekxjly3.EventPayment.t;
       case _inl9f9x4.ProgramItem:

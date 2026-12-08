@@ -5,6 +5,8 @@ import '../audit/auditoria.dart';
 import '../auth/contexto.dart';
 import '../events/eventos.dart';
 import '../generated/protocol.dart';
+import '../events/tipos_evento.dart';
+import '../notificaciones/notificar.dart';
 import '../programa/programa_endpoint.dart' show ordenarPrograma;
 import 'invitados.dart';
 import 'invitados_servicio.dart';
@@ -16,9 +18,17 @@ Guest invitadoNuevo(
   String name,
   String? phone,
   int seats,
-  String? table,
-) {
+  String? table, [
+  String? personalMessage,
+]) {
   final nombre = name.trim();
+  final mensaje = personalMessage?.trim() ?? '';
+  if (mensaje.length > 500) {
+    throw AetherException(
+      code: 'invalid_request',
+      message: 'El texto para $nombre admite hasta 500 letras.',
+    );
+  }
   if (nombre.isEmpty) {
     throw AetherException(
       code: 'invalid_request',
@@ -47,6 +57,7 @@ Guest invitadoNuevo(
     phone: telefono,
     seatsAssigned: seats,
     tableLabel: (table?.trim().isEmpty ?? true) ? null : table!.trim(),
+    personalMessage: mensaje.isEmpty ? null : mensaje,
   );
 }
 
@@ -94,8 +105,9 @@ class InvitadosEndpoint extends Endpoint {
     String name,
     String? phone,
     int seats,
-    String? tableLabel,
-  ) async {
+    String? tableLabel, [
+    String? personalMessage,
+  ]) async {
     final ctx = await requerirEquipo(session);
     final evento = await _eventoDelInvitado(session, ctx, guestId);
     return actualizarInvitadoDelEvento(
@@ -107,6 +119,7 @@ class InvitadosEndpoint extends Endpoint {
       seats,
       tableLabel,
       Actor.equipo(ctx.userId),
+      personalMessage: personalMessage,
     );
   }
 
@@ -196,14 +209,21 @@ class RsvpEndpoint extends Endpoint {
     return Invitacion(
       guestName: g.name,
       tenantName: tenant?.name ?? '',
+      tenantSubdomain: tenant?.subdomain,
+      logoUrl: tenant?.logoUrl,
+      logoOnLightUrl: tenant?.logoOnLightUrl,
+      secondaryColor: tenant?.secondaryColor,
+      heroImageUrl: tenant?.siteHeroImageUrl,
       primaryColor: tenant?.primaryColor,
       eventType: evento!.type,
+      eventTypeName: await nombreDeTipo(session, g.tenantId, evento.type),
       date: evento.date,
       place: evento.place,
       seatsAssigned: g.seatsAssigned,
       rsvp: g.rsvp,
       seatsConfirmed: g.seatsConfirmed,
       tableLabel: g.tableLabel,
+      personalMessage: g.personalMessage,
       message: evento.inviteMessage,
       dressCode: evento.inviteDressCode,
       giftLinks: evento.inviteGiftLinks ?? const [],
@@ -222,6 +242,22 @@ class RsvpEndpoint extends Endpoint {
           ),
       ],
       token: token,
+    );
+  }
+
+  /// La página de la invitación avisa que el invitado la abrió (desde el
+  /// navegador, no al generar la vista previa de WhatsApp): guarda la primera
+  /// y la última vez y cuántas veces.
+  Future<void> marcarAbierta(Session session, String token) async {
+    final g = await _invitado(session, token);
+    final ahora = DateTime.now().toUtc();
+    await Guest.db.updateRow(
+      session,
+      g.copyWith(
+        openedAt: g.openedAt ?? ahora,
+        lastOpenedAt: ahora,
+        openCount: g.openCount + 1,
+      ),
     );
   }
 
@@ -245,6 +281,7 @@ class RsvpEndpoint extends Endpoint {
         session,
         g.copyWith(
           rsvp: asistira ? EstadoRsvp.confirmado : EstadoRsvp.noAsistira,
+          respondedAt: DateTime.now().toUtc(),
           seatsConfirmed: asistira ? personas : 0,
           updatedAt: DateTime.now().toUtc(),
         ),
@@ -265,6 +302,18 @@ class RsvpEndpoint extends Endpoint {
         transaction: tx,
       );
     });
+    await notificar(
+      session,
+      tenantId: g.tenantId,
+      eventId: g.eventId,
+      tipo: 'invitado_rsvp',
+      titulo: asistira
+          ? '${g.name} confirmó su asistencia'
+          : '${g.name} no podrá asistir',
+      cuerpo: asistira
+          ? (personas == 1 ? '1 persona' : '$personas personas')
+          : 'Avisó por su invitación.',
+    );
     return invitacion(session, token);
   }
 }
@@ -277,6 +326,7 @@ class CheckinEndpoint extends Endpoint {
   /// Lista para descargar antes del evento y validar sin señal.
   Future<List<InvitadoInfo>> lista(Session session, UuidValue eventId) async {
     final ctx = await requerirEquipo(session);
+    ctx.exigir(ctx.tieneSeccion('checkin'));
     await eventoOperable(session, ctx, eventId);
     return infoDeInvitados(session, ctx.tenantId, eventId);
   }
@@ -288,8 +338,9 @@ class CheckinEndpoint extends Endpoint {
     int personas,
   ) async {
     final ctx = await requerirEquipo(session);
+    ctx.exigir(ctx.tieneSeccion('checkin'));
     await eventoOperable(session, ctx, eventId);
-    final id = idDeTokenDeInvitado(session, token);
+    final id = idDeTokenDeInvitado(session, dom.tokenDeQrInvitado(token));
     final g = id == null
         ? null
         : await Guest.db.findFirstRow(

@@ -1,0 +1,35 @@
+### Aviso para una persona del equipo (campana del panel). Se crea una fila
+### por destinatario: cada quien la lee a su tiempo.
+class: Notificacion
+table: notificacion
+
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  tenantId: UuidValue
+  tenant: Tenant?, relation(field=tenantId)
+
+  userId: UuidValue
+  ### Evento al que lleva al tocarla (opcional).
+  eventId: UuidValue?
+
+  ### nuevo_prospecto, cambio_cliente, cotizacion_aceptada,
+  ### cotizacion_rechazada, cita_confirmada, cita_reagendar, invitado_rsvp,
+  ### pago_vencido.
+  kind: String
+  title: String
+  body: String
+  ### Evita repetir el mismo aviso a la misma persona (p. ej. un pago vencido).
+  dedupeKey: String?
+  readAt: DateTime?
+  ### Cuándo se mandó al celular; nulo = pendiente o sin push configurado.
+  pushedAt: DateTime?
+
+  createdAt: DateTime, default=now
+
+indexes:
+  notificacion_usuario_idx:
+    fields: userId, createdAt
+  notificacion_clave_idx:
+    fields: userId, dedupeKey
+    unique: true

@@ -45,3 +45,8 @@ web/.env*.local
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Caché de PowerShell que se genera en la raíz
+/Microsoft/
+# Original del reel (más de 100 MB); la página usa reel.mp4
+/web/public/img/video/Reel WP HD 1.mp4

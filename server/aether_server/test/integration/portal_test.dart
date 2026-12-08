@@ -41,6 +41,7 @@ void main() {
         );
         expect(antes.tenantName, e.tenant.name);
         expect(antes.quote, isNull);
+        expect(antes.announcements, isEmpty);
 
         final borrador = await endpoints.quote.crear(
           admin,
@@ -63,6 +64,16 @@ void main() {
         expect(despues.quote!.quote.estimatedCost, 0);
         expect(despues.quote!.lines.single.unitCost, 0);
         expect(despues.quote!.quote.total, isPositive);
+        final aviso = despues.announcements.single;
+        expect(aviso.title, 'Nueva cotización');
+        expect(aviso.body, contains('versión ${borrador.quote.version}'));
+        expect(aviso.unread, isTrue);
+        await endpoints.portal.marcarAvisosLeidos(sessionBuilder, link.token);
+        final leido = await endpoints.portal.miEvento(
+          sessionBuilder,
+          link.token,
+        );
+        expect(leido.announcements.single.unread, isFalse);
       },
     );
 
@@ -248,24 +259,29 @@ void main() {
       },
     );
 
-    test('when the event has no form then the portal says so', () async {
-      final session = sessionBuilder.build();
-      final e = await Escenario.sembrar(session, 'sin-form');
-      await Event.db.updateRow(
-        session,
-        e.evento.copyWith(quoteFormId: null),
-      );
-      final link = await endpoints.equipo.generarLinkPortal(
-        como(sessionBuilder, e.admin),
-        e.evento.id!,
-      );
+    test(
+      'when the event has no template then the portal opens empty',
+      () async {
+        final session = sessionBuilder.build();
+        final e = await Escenario.sembrar(session, 'sin-form');
+        await Event.db.updateRow(
+          session,
+          e.evento.copyWith(quoteFormId: null),
+        );
+        final link = await endpoints.equipo.generarLinkPortal(
+          como(sessionBuilder, e.admin),
+          e.evento.id!,
+        );
 
-      await expectLater(
-        () => endpoints.portal.formulario(sessionBuilder, link.token),
-        throwsA(
-          isA<AetherException>().having((x) => x.code, 'code', 'no_form'),
-        ),
-      );
-    });
+        // La plantilla solo facilita importar: sin ella no hay nada que
+        // elegir hasta que el planeador arme la cotización del evento.
+        final formulario = await endpoints.portal.formulario(
+          sessionBuilder,
+          link.token,
+        );
+        expect(formulario.categories, isEmpty);
+        expect(formulario.form.id, isNull);
+      },
+    );
   });
 }

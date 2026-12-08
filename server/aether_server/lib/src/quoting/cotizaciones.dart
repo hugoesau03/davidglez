@@ -4,6 +4,8 @@ import 'package:serverpod/serverpod.dart';
 
 import '../audit/auditoria.dart';
 import '../generated/protocol.dart';
+import 'formulario_arbol.dart';
+import 'fotos_opcion.dart';
 
 /// Reglas de negocio de cotizaciones, compartidas por el panel del equipo
 /// (QuoteEndpoint) y el portal del cliente (PortalEndpoint). Ver CLAUDE.md
@@ -14,6 +16,12 @@ import '../generated/protocol.dart';
 /// `packages/cotizador`; nunca confía en un total del cliente (principio 3).
 class Cotizaciones {
   const Cotizaciones();
+
+  Future<T> _transaccion<T>(
+    Session session,
+    Transaction? tx,
+    Future<T> Function(Transaction) operacion,
+  ) => tx == null ? session.db.transaction(operacion) : operacion(tx);
 
   /// Precio en vivo, sin guardar nada.
   Future<QuoteResult> calcular(
@@ -33,16 +41,14 @@ class Cotizaciones {
     QuoteCalculationRequest request, {
     bool permitirAjustesManuales = false,
   }) {
-    if (evento.quoteFormId != null && evento.quoteFormId != request.formId) {
-      throw AetherException(
-        code: 'invalid_request',
-        message: 'El evento usa otro formulario de cotización.',
-      );
-    }
     // Los ajustes manuales solo los pone el planeador, nunca el cliente.
     return request.copyWith(
+      eventId: evento.id,
+      formId: evento.quoteFormId,
       eventDate: evento.date,
       eventType: evento.type,
+      offeredAmounts: permitirAjustesManuales ? request.offeredAmounts : null,
+      ivaIncluido: permitirAjustesManuales ? request.ivaIncluido : null,
       manualAdjustments: permitirAjustesManuales
           ? request.manualAdjustments
           : null,
@@ -54,6 +60,7 @@ class Cotizaciones {
     Session session,
     Event evento,
     QuoteCalculationRequest request, {
+    Transaction? transaction,
     required Actor actor,
     required bool veCostos,
   }) async {
@@ -71,7 +78,13 @@ class Cotizaciones {
       solicitud,
     );
 
-    return session.db.transaction((tx) async {
+    return _transaccion(session, transaction, (tx) async {
+      await Event.db.findById(
+        session,
+        evento.id!,
+        transaction: tx,
+        lockMode: LockMode.forUpdate,
+      );
       final ultima = await Quote.db.findFirstRow(
         session,
         where: (t) =>
@@ -95,6 +108,10 @@ class Cotizaciones {
             singleAnswers: solicitud.singleAnswers,
             multipleAnswers: solicitud.multipleAnswers,
             quantityAnswers: solicitud.quantityAnswers,
+            customizationNotes: solicitud.customizationNotes,
+            inspirationPhotos: solicitud.inspirationPhotos,
+            customerBudgets: solicitud.customerBudgets,
+            offeredAmounts: solicitud.offeredAmounts,
             ivaIncluido: ivaIncluido,
             manualAdjustments: solicitud.manualAdjustments,
             adjustments: const [],
@@ -142,12 +159,19 @@ class Cotizaciones {
     Session session,
     UuidValue tenantId,
     UuidValue quoteId, {
+    Transaction? transaction,
     required Actor actor,
     required bool veCostos,
+    bool avisarCliente = false,
   }) async {
-    return session.db.transaction((tx) async {
+    return _transaccion(session, transaction, (tx) async {
       final quote = await _bloquear(session, tenantId, quoteId, tx);
-      _validarTransicion(quote.status, EstadoCotizacion.enviada);
+      if (quote.status != EstadoCotizacion.borrador) {
+        throw AetherException(
+          code: 'invalid_transition',
+          message: 'Solo se puede enviar una cotización en borrador.',
+        );
+      }
 
       final (cotizacion, _) = await _cotizar(
         session,
@@ -155,6 +179,16 @@ class Cotizaciones {
         _solicitudDe(quote),
       );
 
+      for (final linea in cotizacion.lineas.where((l) => l.pidePresupuesto)) {
+        final precio = quote.offeredAmounts?[linea.opcionId];
+        if (precio == null || precio <= 0 || precio > 2147483647) {
+          throw AetherException(
+            code: 'invalid_request',
+            message:
+                'Indica el precio de la oferta para ${linea.opcionNombre}.',
+          );
+        }
+      }
       await QuoteLine.db.deleteWhere(
         session,
         where: (t) => t.quoteId.equals(quote.id!) & t.tenantId.equals(tenantId),
@@ -176,6 +210,23 @@ class Cotizaciones {
         _lineasDe(enviada, cotizacion),
         transaction: tx,
       );
+      if (avisarCliente) {
+        await Announcement.db.insertRow(
+          session,
+          Announcement(
+            tenantId: tenantId,
+            eventId: enviada.eventId,
+            title: 'Nueva cotización',
+            body:
+                'Tu planeador te envió la versión ${enviada.version}. '
+                'Puedes revisarla en la sección Cotización de tu portal.',
+            createdByUserId: actor.userId,
+            createdAt: ahora,
+            updatedAt: ahora,
+          ),
+          transaction: tx,
+        );
+      }
 
       await registrarAuditoria(
         session,
@@ -193,6 +244,7 @@ class Cotizaciones {
         session,
         where: (t) => t.id.equals(quote.eventId) & t.tenantId.equals(tenantId),
         transaction: tx,
+        lockMode: LockMode.forUpdate,
       );
       if (evento != null && evento.status == EstadoEvento.prospecto) {
         await Event.db.updateRow(
@@ -220,9 +272,8 @@ class Cotizaciones {
     });
   }
 
-  /// `enviada → aceptada` o `enviada → rechazada`. No recalcula: los precios
-  /// ya se congelaron al enviar. Con [eventId], la cotización además debe
-  /// pertenecer a ese evento (lo usa el portal del cliente).
+  /// Cambia el estado sin recalcular los precios que se congelaron al enviar.
+  /// Con [eventId], la cotización debe pertenecer al evento del portal.
   Future<QuoteDetail> resolver(
     Session session,
     UuidValue tenantId,
@@ -234,7 +285,8 @@ class Cotizaciones {
   }) async {
     assert(
       nuevoEstado == EstadoCotizacion.aceptada ||
-          nuevoEstado == EstadoCotizacion.rechazada,
+          nuevoEstado == EstadoCotizacion.rechazada ||
+          nuevoEstado == EstadoCotizacion.enviada,
     );
     return session.db.transaction((tx) async {
       final quote = await _bloquear(session, tenantId, quoteId, tx);
@@ -245,12 +297,60 @@ class Cotizaciones {
         );
       }
       _validarTransicion(quote.status, nuevoEstado);
+      final reapertura = nuevoEstado == EstadoCotizacion.enviada;
+      if (reapertura && quote.status == EstadoCotizacion.borrador) {
+        throw AetherException(
+          code: 'invalid_transition',
+          message: 'Solo se puede reabrir una cotización vencida o rechazada.',
+        );
+      }
 
       final ahora = DateTime.now().toUtc();
+      if (nuevoEstado == EstadoCotizacion.aceptada) {
+        final posterior = await Quote.db.findFirstRow(
+          session,
+          where: (t) =>
+              t.tenantId.equals(tenantId) &
+              t.eventId.equals(quote.eventId) &
+              (t.version > quote.version) &
+              t.status.inSet({
+                EstadoCotizacion.enviada,
+                EstadoCotizacion.aceptada,
+              }),
+          transaction: tx,
+        );
+        if (posterior != null) {
+          throw AetherException(
+            code: 'invalid_transition',
+            message: 'Revisa la versión más reciente antes de aceptar.',
+          );
+        }
+        final solicitudes = await QuoteChangeRequest.db.find(
+          session,
+          where: (t) =>
+              t.tenantId.equals(tenantId) &
+              t.eventId.equals(quote.eventId) &
+              t.status.equals(EstadoCambio.pendiente),
+          transaction: tx,
+        );
+        for (final solicitud in solicitudes) {
+          await QuoteChangeRequest.db.updateRow(
+            session,
+            solicitud.copyWith(
+              status: EstadoCambio.reemplazado,
+              resolvedAt: ahora,
+              updatedAt: ahora,
+            ),
+            transaction: tx,
+          );
+        }
+      }
+      if (reapertura) await _reactivarEvento(session, quote, actor, ahora, tx);
       final actualizada = await Quote.db.updateRow(
         session,
         quote.copyWith(
           status: nuevoEstado,
+          sentAt: reapertura ? ahora : quote.sentAt,
           acceptedAt: nuevoEstado == EstadoCotizacion.aceptada
               ? ahora
               : quote.acceptedAt,
@@ -265,7 +365,7 @@ class Cotizaciones {
         actor: actor,
         entity: 'quote',
         entityId: quote.id!,
-        action: 'status_change',
+        action: reapertura ? 'reopen' : 'status_change',
         before: {'status': quote.status.name},
         after: {'status': actualizada.status.name},
         transaction: tx,
@@ -281,6 +381,58 @@ class Cotizaciones {
         veCostos,
       );
     });
+  }
+
+  Future<void> _reactivarEvento(
+    Session session,
+    Quote quote,
+    Actor actor,
+    DateTime ahora,
+    Transaction tx,
+  ) async {
+    final evento = await Event.db.findFirstRow(
+      session,
+      where: (t) =>
+          t.id.equals(quote.eventId) & t.tenantId.equals(quote.tenantId),
+      transaction: tx,
+      lockMode: LockMode.forUpdate,
+    );
+    final posteriores = await Quote.db.count(
+      session,
+      where: (t) =>
+          t.eventId.equals(quote.eventId) &
+          t.tenantId.equals(quote.tenantId) &
+          (t.version > quote.version) &
+          t.status.inSet({EstadoCotizacion.enviada, EstadoCotizacion.aceptada}),
+      transaction: tx,
+    );
+    if (posteriores > 0) {
+      throw AetherException(
+        code: 'invalid_transition',
+        message: 'Ya hay una versión posterior disponible para el cliente.',
+      );
+    }
+    if (evento == null ||
+        (evento.status != EstadoEvento.perdido &&
+            evento.status != EstadoEvento.prospecto)) {
+      return;
+    }
+    await Event.db.updateRow(
+      session,
+      evento.copyWith(status: EstadoEvento.cotizado, updatedAt: ahora),
+      transaction: tx,
+    );
+    await registrarAuditoria(
+      session,
+      tenantId: quote.tenantId,
+      actor: actor,
+      entity: 'event',
+      entityId: evento.id!,
+      action: 'status_change',
+      before: {'status': evento.status.name},
+      after: {'status': EstadoEvento.cotizado.name},
+      transaction: tx,
+    );
   }
 
   /// Última versión enviada o aceptada del evento, para el portal.
@@ -300,7 +452,12 @@ class Cotizaciones {
           t.quoteId.equals(quote.id!) & t.tenantId.equals(evento.tenantId),
     );
     return ocultarCostos(
-      QuoteDetail(quote: quote, lines: lineas, costsHidden: false),
+      QuoteDetail(
+        quote: quote,
+        lines: lineas,
+        costsHidden: false,
+        optionPhotos: await fotosDeLineas(session, evento.tenantId, lineas),
+      ),
       false,
     );
   }
@@ -315,6 +472,7 @@ class Cotizaciones {
         for (final l in detalle.lines) l.copyWith(unitCost: 0, totalCost: 0),
       ],
       costsHidden: true,
+      optionPhotos: detalle.optionPhotos,
     );
   }
 
@@ -342,10 +500,24 @@ class Cotizaciones {
       );
     }
 
-    final form = await QuoteForm.db.findFirstRow(
-      session,
-      where: (t) => t.id.equals(request.formId) & t.tenantId.equals(tenantId),
-    );
+    // Con evento: su plantilla o, si no tiene, los valores base. Sin evento
+    // ("Probar como cliente"): la plantilla pedida.
+    final eventoId = request.eventId;
+    final evento = eventoId == null
+        ? null
+        : await Event.db.findFirstRow(
+            session,
+            where: (t) => t.id.equals(eventoId) & t.tenantId.equals(tenantId),
+          );
+    final formId = request.formId;
+    final form = evento != null
+        ? await formularioDelEvento(session, evento)
+        : formId == null
+        ? null
+        : await QuoteForm.db.findFirstRow(
+            session,
+            where: (t) => t.id.equals(formId) & t.tenantId.equals(tenantId),
+          );
     if (form == null) {
       throw AetherException(
         code: 'not_found',
@@ -360,7 +532,12 @@ class Cotizaciones {
       );
     }
 
-    final categorias = await _cargarCategorias(session, tenantId, form.id!);
+    // Lo que el planeador armó para el evento (o la plantilla).
+    final categorias = await _cargarCategorias(
+      session,
+      form,
+      evento == null ? null : await seleccionDelEvento(session, evento, form),
+    );
     _validarMaximos(categorias, request);
 
     final reglasDb = await PricingRule.db.find(
@@ -372,7 +549,7 @@ class Cotizaciones {
     final ivaIncluido = request.ivaIncluido ?? tenant.ivaIncluido;
     final cotizacion = cot.cotizar(
       formulario: cot.FormularioCotizacion(
-        id: form.id!.toString(),
+        id: form.id?.toString() ?? 'evento',
         invitados: cot.CampoInvitados(
           etiqueta: form.guestsLabel,
           minimo: form.guestsMin,
@@ -386,6 +563,7 @@ class Cotizaciones {
       tipoEvento: request.eventType,
       reglas: reglasDb.map(_aReglaCotizador).toList(),
       ivaIncluido: ivaIncluido,
+      importesOfertados: request.offeredAmounts ?? const {},
       ajustesManuales: [
         for (final a
             in request.manualAdjustments ?? const <QuoteResultAdjustment>[])
@@ -429,7 +607,6 @@ class Cotizaciones {
       session,
       where: (t) => t.id.equals(quoteId) & t.tenantId.equals(tenantId),
       transaction: tx,
-      lockMode: LockMode.forUpdate,
     );
     if (quote == null) {
       throw AetherException(
@@ -437,7 +614,18 @@ class Cotizaciones {
         message: 'La cotización no existe.',
       );
     }
-    return quote;
+    await Event.db.findById(
+      session,
+      quote.eventId,
+      transaction: tx,
+      lockMode: LockMode.forUpdate,
+    );
+    return (await Quote.db.findById(
+      session,
+      quoteId,
+      transaction: tx,
+      lockMode: LockMode.forUpdate,
+    ))!;
   }
 
   void _validarTransicion(EstadoCotizacion desde, EstadoCotizacion hacia) {
@@ -463,6 +651,10 @@ class Cotizaciones {
     singleAnswers: quote.singleAnswers,
     multipleAnswers: quote.multipleAnswers,
     quantityAnswers: quote.quantityAnswers,
+    customizationNotes: quote.customizationNotes,
+    inspirationPhotos: quote.inspirationPhotos,
+    customerBudgets: quote.customerBudgets,
+    offeredAmounts: quote.offeredAmounts,
     ivaIncluido: quote.ivaIncluido,
     manualAdjustments: quote.manualAdjustments,
   );
@@ -511,58 +703,39 @@ class Cotizaciones {
     'total': q.total,
   };
 
+  /// Las categorías del motor a partir de la plantilla (catálogo + lo que
+  /// eligió el planeador, con lo fijo ya respondido).
   Future<List<cot.CategoriaCotizacion>> _cargarCategorias(
     Session session,
-    UuidValue tenantId,
-    UuidValue formId,
+    QuoteForm form,
+    List<SeleccionCampo>? items,
   ) async {
-    final categoriasDb = await QuoteCategory.db.find(
+    final arbol = await construirFormularioCompleto(
       session,
-      where: (t) =>
-          t.formId.equals(formId) &
-          t.tenantId.equals(tenantId) &
-          t.active.equals(true),
-      orderBy: (t) => t.orderIndex,
+      form,
+      items: items,
     );
-
-    final categorias = <cot.CategoriaCotizacion>[];
-    for (final categoria in categoriasDb) {
-      final camposDb = await QuoteField.db.find(
-        session,
-        where: (t) =>
-            t.categoryId.equals(categoria.id!) & t.tenantId.equals(tenantId),
-        orderBy: (t) => t.orderIndex,
-      );
-
-      final campos = <cot.CampoCotizacion>[];
-      for (final campo in camposDb) {
-        final opcionesDb = await QuoteOption.db.find(
-          session,
-          where: (t) =>
-              t.fieldId.equals(campo.id!) & t.tenantId.equals(tenantId),
-        );
-        campos.add(
-          cot.CampoCotizacion(
-            id: campo.id!.toString(),
-            etiqueta: campo.label,
-            tipo: _aTipoCampoCotizador(campo.type),
-            rol: _aRolCampoCotizador(campo.role),
-            orden: campo.orderIndex,
-            opciones: opcionesDb.map(_aOpcionCotizador).toList(),
+    return [
+      for (final c in arbol.categories)
+        if (c.category.active)
+          cot.CategoriaCotizacion(
+            id: c.category.id!.toString(),
+            nombre: c.category.name,
+            orden: c.category.orderIndex,
+            campos: [
+              for (final f in c.fields)
+                cot.CampoCotizacion(
+                  id: f.field.id!.toString(),
+                  etiqueta: f.field.label,
+                  tipo: _aTipoCampoCotizador(f.field.type),
+                  rol: _aRolCampoCotizador(f.field.role),
+                  orden: f.field.orderIndex,
+                  opciones: f.options.map(_aOpcionCotizador).toList(),
+                  fijo: respuestaFija(f),
+                ),
+            ],
           ),
-        );
-      }
-
-      categorias.add(
-        cot.CategoriaCotizacion(
-          id: categoria.id!.toString(),
-          nombre: categoria.name,
-          orden: categoria.orderIndex,
-          campos: campos,
-        ),
-      );
-    }
-    return categorias;
+    ];
   }
 
   cot.RespuestasCotizacion _construirRespuestas(
@@ -595,6 +768,8 @@ class Cotizaciones {
         capacidad: opcion.capacity,
         inventoryItemId: opcion.inventoryItemId?.toString(),
         maximo: opcion.maxQuantity,
+        obligatoria: opcion.requiredInQuote,
+        pidePresupuesto: opcion.acceptsBudget,
         activo: opcion.active,
       );
 
@@ -615,6 +790,7 @@ class Cotizaciones {
     lines: [
       for (final l in c.lineas)
         QuoteResultLine(
+          acceptsBudget: l.pidePresupuesto,
           categoryId: UuidValue.fromString(l.categoriaId),
           categoryName: l.categoriaNombre,
           fieldId: UuidValue.fromString(l.campoId),
@@ -692,4 +868,45 @@ class Cotizaciones {
         TipoPricingRule.descuentoFijo => cot.TipoPricingRule.descuentoFijo,
         TipoPricingRule.minimoCompra => cot.TipoPricingRule.minimoCompra,
       };
+}
+
+/// La respuesta fija de un campo para el motor, o nulo si el cliente elige.
+Object? respuestaFija(CampoCompleto f) {
+  if (f.fixedSingle != null) return f.fixedSingle.toString();
+  if (f.fixedMultiple != null) {
+    return [for (final id in f.fixedMultiple!) id.toString()];
+  }
+  if (f.fixedQuantities != null) return Map<String, int>.of(f.fixedQuantities!);
+  return null;
+}
+
+/// Si el evento ya tiene una cotización aceptada (habilita Invitados en el
+/// portal del cliente).
+Future<bool> tieneCotizacionAceptada(Session session, Event evento) async =>
+    await Quote.db.count(
+      session,
+      where: (t) =>
+          t.eventId.equals(evento.id!) &
+          t.tenantId.equals(evento.tenantId) &
+          t.status.equals(EstadoCotizacion.aceptada),
+    ) >
+    0;
+
+/// Fotos de los productos de unas líneas de cotización (id → fotos), incluso
+/// de los que ya se desactivaron en el catálogo.
+Future<Map<String, List<String>>> fotosDeLineas(
+  Session session,
+  UuidValue tenantId,
+  Iterable<QuoteLine> lineas,
+) async {
+  final ids = {for (final l in lineas) l.optionId};
+  if (ids.isEmpty) return const {};
+  final opciones = await QuoteOption.db.find(
+    session,
+    where: (t) => t.id.inSet(ids) & t.tenantId.equals(tenantId),
+  );
+  return {
+    for (final o in opciones)
+      if (fotosDeOpcion(o).isNotEmpty) o.id!.toString(): fotosDeOpcion(o),
+  };
 }

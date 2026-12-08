@@ -1,0 +1,6 @@
+### Paso de la forma de trabajar del planeador en su pagina web.
+class: PasoSitio
+
+fields:
+  title: String
+  text: String

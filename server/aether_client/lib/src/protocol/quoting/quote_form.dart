@@ -12,6 +12,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:aether_client/src/protocol/protocol.dart' as _i4vlbx5d;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+import '../quoting/seleccion_campo.dart' as _i5u3f52g;
 import '../tenants/tenant.dart' as _ieya62zs;
 
 /// Formulario de cotización, asignado a uno o varios tipos de evento.
@@ -28,6 +29,7 @@ abstract class QuoteForm
     int? guestsMin,
     int? guestsMax,
     int? guestsStep,
+    this.items,
     int? version,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -49,6 +51,7 @@ abstract class QuoteForm
     int? guestsMin,
     int? guestsMax,
     int? guestsStep,
+    List<_i5u3f52g.SeleccionCampo>? items,
     int? version,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -77,6 +80,11 @@ abstract class QuoteForm
       guestsMin: jsonSerialization['guestsMin'] as int?,
       guestsMax: jsonSerialization['guestsMax'] as int?,
       guestsStep: jsonSerialization['guestsStep'] as int?,
+      items: jsonSerialization['items'] == null
+          ? null
+          : _i4vlbx5d.Protocol().deserialize<List<_i5u3f52g.SeleccionCampo>>(
+              jsonSerialization['items'],
+            ),
       version: jsonSerialization['version'] as int?,
       createdAt: jsonSerialization['createdAt'] == null
           ? null
@@ -110,6 +118,10 @@ abstract class QuoteForm
 
   int guestsStep;
 
+  /// Plantilla: qué toma del catálogo y qué va fijo. Nulo en los formularios
+  /// anteriores al catálogo: usan todas sus categorías y el cliente elige.
+  List<_i5u3f52g.SeleccionCampo>? items;
+
   int version;
 
   DateTime createdAt;
@@ -129,6 +141,7 @@ abstract class QuoteForm
     int? guestsMin,
     int? guestsMax,
     int? guestsStep,
+    List<_i5u3f52g.SeleccionCampo>? items,
     int? version,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -146,6 +159,7 @@ abstract class QuoteForm
       'guestsMin': guestsMin,
       'guestsMax': guestsMax,
       'guestsStep': guestsStep,
+      if (items != null) 'items': items?.toJson(valueToJson: (v) => v.toJson()),
       'version': version,
       'createdAt': createdAt.toJson(),
       'updatedAt': updatedAt.toJson(),
@@ -165,6 +179,8 @@ abstract class QuoteForm
       'guestsMin': guestsMin,
       'guestsMax': guestsMax,
       'guestsStep': guestsStep,
+      if (items != null)
+        'items': items?.toJson(valueToJson: (v) => v.toJsonForProtocol()),
       'version': version,
       'createdAt': createdAt.toJson(),
       'updatedAt': updatedAt.toJson(),
@@ -190,6 +206,7 @@ class _QuoteFormImpl extends QuoteForm {
     int? guestsMin,
     int? guestsMax,
     int? guestsStep,
+    List<_i5u3f52g.SeleccionCampo>? items,
     int? version,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -203,6 +220,7 @@ class _QuoteFormImpl extends QuoteForm {
          guestsMin: guestsMin,
          guestsMax: guestsMax,
          guestsStep: guestsStep,
+         items: items,
          version: version,
          createdAt: createdAt,
          updatedAt: updatedAt,
@@ -222,6 +240,7 @@ class _QuoteFormImpl extends QuoteForm {
     int? guestsMin,
     int? guestsMax,
     int? guestsStep,
+    Object? items = _Undefined,
     int? version,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -238,6 +257,9 @@ class _QuoteFormImpl extends QuoteForm {
       guestsMin: guestsMin ?? this.guestsMin,
       guestsMax: guestsMax ?? this.guestsMax,
       guestsStep: guestsStep ?? this.guestsStep,
+      items: items is List<_i5u3f52g.SeleccionCampo>?
+          ? items
+          : this.items?.map((e0) => e0.copyWith()).toList(),
       version: version ?? this.version,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,

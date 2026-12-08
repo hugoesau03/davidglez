@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
 
+import '../../panel/presentation/acciones_panel.dart';
 import '../../panel/data/panel_providers.dart';
 import '../../panel/presentation/etiquetas_evento.dart';
 
@@ -34,13 +35,16 @@ class ElegirEventoScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final eventos = ref.watch(eventosProvider);
+    // Fuera del marco del panel: carga los nombres de los tipos aquí.
+    ref.watch(tiposEventoProvider);
     return Scaffold(
-      appBar: AppBar(
+      appBar: BarraPanel(
         leading: BackButton(onPressed: () => context.go('/panel')),
         title: const Text('Check-in · Elige el evento'),
+        actions: const [AccionesPanel()],
       ),
       body: eventos.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const ListaEsqueleto(),
         error: (_, _) => Center(
           child: EstadoError(
             mensaje: 'No pudimos cargar los eventos.',
@@ -67,6 +71,7 @@ class ElegirEventoScreen extends ConsumerWidget {
             children: [
               for (final e in lista)
                 Card(
+                  margin: const EdgeInsets.only(bottom: 10),
                   child: ListTile(
                     leading: const Icon(Icons.qr_code_scanner),
                     title: Text(

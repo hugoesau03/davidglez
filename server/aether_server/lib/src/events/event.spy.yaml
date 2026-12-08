@@ -33,6 +33,13 @@ fields:
 
   quoteFormId: UuidValue?
   quoteForm: QuoteForm?, relation(field=quoteFormId)
+  ### Cotización armada para este evento: productos del catálogo, lo fijo
+  ### y los precios especiales. Nulo = usa la plantilla de su tipo de evento.
+  quoteItems: List<SeleccionCampo>?
+  ### Rango de invitados de la cotización de este evento; nulo = el de su
+  ### plantilla (o 1 a 5000 si no tiene).
+  quoteGuestsMin: int?
+  quoteGuestsMax: int?
 
   ### HMAC del token del link del portal; el token en claro solo existe en el
   ### link que comparte el planeador. Generar uno nuevo revoca el anterior.

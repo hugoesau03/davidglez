@@ -54,6 +54,20 @@ String textoDiasParaEvento(int dias) => switch (dias) {
   _ => 'Hace ${-dias} días',
 };
 
+/// Hora en formato de 12 horas, como "5:00 pm" (ver especificación UX).
+String formatoHora(int hora, int minuto) {
+  final h = hora % 12 == 0 ? 12 : hora % 12;
+  return '$h:${minuto.toString().padLeft(2, '0')} ${hora < 12 ? 'am' : 'pm'}';
+}
+
+/// Duración como "30 min", "1 h" o "1 h 30 min".
+String formatoDuracion(int minutos) {
+  final h = minutos ~/ 60;
+  final m = minutos % 60;
+  if (h == 0) return '$m min';
+  return m == 0 ? '$h h' : '$h h $m min';
+}
+
 /// La fecha elegida por una persona (año/mes/día locales) como medianoche UTC,
 /// que es como viajan las fechas de evento al servidor.
 DateTime fechaParaServidor(DateTime elegida) =>

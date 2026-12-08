@@ -163,32 +163,27 @@ class _DialogoCostoState extends State<_DialogoCosto> {
     final centavos = dom.centavosDeTexto(_monto.text);
     final valido =
         _concepto.text.trim().isNotEmpty && centavos != null && centavos > 0;
-    return AlertDialog(
-      title: const Text('Nuevo costo'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(
-            controller: _concepto,
-            autofocus: true,
-            decoration: const InputDecoration(labelText: 'Concepto'),
-            onChanged: (_) => setState(() {}),
-          ),
-          TextField(
-            controller: _proveedor,
-            decoration: const InputDecoration(
-              labelText: 'Proveedor (opcional)',
-            ),
-          ),
-          TextField(
-            controller: _monto,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(labelText: 'Monto sin IVA (MXN)'),
-            onChanged: (_) => setState(() {}),
-          ),
-        ],
-      ),
-      actions: [
+    return DialogoAether(
+      titulo: const Text('Nuevo costo'),
+      contenido: [
+        TextField(
+          controller: _concepto,
+          autofocus: true,
+          decoration: const InputDecoration(labelText: 'Concepto'),
+          onChanged: (_) => setState(() {}),
+        ),
+        TextField(
+          controller: _proveedor,
+          decoration: const InputDecoration(labelText: 'Proveedor (opcional)'),
+        ),
+        TextField(
+          controller: _monto,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: const InputDecoration(labelText: 'Monto sin IVA (MXN)'),
+          onChanged: (_) => setState(() {}),
+        ),
+      ],
+      acciones: [
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: const Text('Cancelar'),

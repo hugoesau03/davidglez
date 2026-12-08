@@ -84,6 +84,7 @@ FormularioCotizacion _formulario() => FormularioCotizacion(
 );
 
 void main() {
+  group('productos fijos del planeador', _pruebasFijos);
   final formulario = _formulario();
   final sabado = DateTime(2026, 11, 7); // sábado
   final domingo = DateTime(2026, 11, 8);
@@ -431,5 +432,162 @@ void main() {
       expect(b.total, a.total);
       expect(b.ajustes, isEmpty);
     });
+  });
+}
+
+void _pruebasFijos() {
+  const silla = OpcionCotizacion(
+    id: 'silla',
+    nombre: 'Silla Tiffany',
+    precio: 5000,
+    costo: 2000,
+    unidad: UnidadCobro.invitado,
+  );
+  const otraSilla = OpcionCotizacion(
+    id: 'silla_otra',
+    nombre: 'Silla plegable',
+    precio: 1000,
+    costo: 500,
+    unidad: UnidadCobro.invitado,
+  );
+  const lounge = OpcionCotizacion(
+    id: 'lounge',
+    nombre: 'Sala lounge',
+    precio: 300000,
+    costo: 100000,
+    unidad: UnidadCobro.pieza,
+  );
+  FormularioCotizacion formulario({
+    Object? fijoSilla,
+    Object? fijoLounge,
+    bool loungeObligatorio = false,
+    TipoCampo tipoLounge = TipoCampo.cantidad,
+  }) => FormularioCotizacion(
+    id: 'f',
+    invitados: const CampoInvitados(
+      etiqueta: 'Invitados',
+      minimo: 1,
+      maximo: 500,
+      paso: 1,
+    ),
+    categorias: [
+      CategoriaCotizacion(
+        id: 'mobiliario',
+        nombre: 'Mobiliario',
+        campos: [
+          CampoCotizacion(
+            id: 'sillas',
+            etiqueta: 'Sillas',
+            tipo: TipoCampo.unica,
+            opciones: const [silla, otraSilla],
+            fijo: fijoSilla,
+          ),
+          CampoCotizacion(
+            id: 'salas',
+            etiqueta: 'Salas',
+            tipo: tipoLounge,
+            opciones: [
+              OpcionCotizacion(
+                id: lounge.id,
+                nombre: lounge.nombre,
+                precio: lounge.precio,
+                costo: lounge.costo,
+                unidad: lounge.unidad,
+                obligatoria: loungeObligatorio,
+              ),
+            ],
+            fijo: fijoLounge,
+          ),
+        ],
+      ),
+    ],
+  );
+  Cotizacion calcular(
+    FormularioCotizacion f, {
+    Set<String> categorias = const {},
+    Map<String, Object> porCampo = const {},
+  }) => cotizar(
+    formulario: f,
+    respuestas: RespuestasCotizacion(
+      invitados: 100,
+      categoriasSeleccionadas: categorias,
+      porCampo: porCampo,
+    ),
+    fechaEvento: DateTime.utc(2027, 3, 3),
+    tipoEvento: 'boda',
+    reglas: const [],
+    ivaIncluido: false,
+  );
+
+  test('lo fijo se cotiza aunque el cliente no elija la categoría', () {
+    final c = calcular(formulario(fijoSilla: 'silla'));
+    expect(c.lineas.single.opcionId, 'silla');
+    expect(c.subtotal, 5000 * 100);
+  });
+
+  test('el cliente no puede cambiar lo fijo', () {
+    final c = calcular(
+      formulario(fijoSilla: 'silla'),
+      categorias: {'mobiliario'},
+      porCampo: {'sillas': 'silla_otra'},
+    );
+    expect(c.lineas.map((l) => l.opcionId), ['silla']);
+  });
+
+  test('con la categoría sin elegir solo cuenta lo fijo', () {
+    final c = calcular(
+      formulario(fijoSilla: 'silla'),
+      porCampo: {
+        'salas': {'lounge': 2},
+      },
+    );
+    expect(c.lineas.map((l) => l.opcionId), ['silla']);
+  });
+
+  test('si elige la categoría suma lo fijo y lo que eligió', () {
+    final c = calcular(
+      formulario(fijoSilla: 'silla'),
+      categorias: {'mobiliario'},
+      porCampo: {
+        'salas': {'lounge': 2},
+      },
+    );
+    expect(c.lineas.map((l) => l.opcionId), ['silla', 'lounge']);
+    expect(c.subtotal, 5000 * 100 + 300000 * 2);
+  });
+
+  test('una cantidad fija usa la que puso el planeador', () {
+    final c = calcular(
+      formulario(fijoLounge: {'lounge': 3}),
+      categorias: {'mobiliario'},
+      porCampo: {
+        'salas': {'lounge': 1},
+      },
+    );
+    expect(c.lineas.single.cantidad, 3);
+  });
+
+  test('una cantidad obligatoria incluye al menos una unidad', () {
+    final f = formulario(loungeObligatorio: true);
+    expect(calcular(f).lineas.single.cantidad, 1);
+    for (final (elegida, esperada) in [(0, 1), (3, 3)]) {
+      final c = calcular(
+        f,
+        categorias: {'mobiliario'},
+        porCampo: {
+          'salas': {'lounge': elegida},
+        },
+      );
+      expect(c.lineas.single.cantidad, esperada);
+    }
+  });
+
+  test('un producto obligatorio de selección múltiple no se puede omitir', () {
+    final c = calcular(
+      formulario(loungeObligatorio: true, tipoLounge: TipoCampo.multiple),
+      categorias: {'mobiliario'},
+      porCampo: {'salas': <String>[]},
+    );
+    expect(c.lineas.single.opcionId, 'lounge');
   });
 }

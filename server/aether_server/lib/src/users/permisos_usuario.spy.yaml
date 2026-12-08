@@ -1,0 +1,23 @@
+### Lo que puede hacer un usuario (rol coordinador, "Usuario" en la app) de
+### un planeador. El admin del planeador puede todo y no usa esto. Nulo en un
+### usuario = los permisos por omisión (ver `permisosPorOmision`).
+class: PermisosUsuario
+
+fields:
+  ### Secciones del panel: eventos, agenda, clientes, checkin, formularios,
+  ### inventario, rentabilidad.
+  secciones: List<String>
+  ### Tipos de evento que ve (boda, xv_anos…); nulo = todos.
+  tiposEvento: List<String>?
+  ### Falso = solo los eventos que tiene asignados.
+  todosLosEventos: bool
+  ### Precios, totales, pagos y costos.
+  verDinero: bool
+  ### Dar de alta eventos y editar sus datos y los de sus clientes.
+  editarEventos: bool
+  ### Crear y enviar cotizaciones, y aprobar cambios del cliente.
+  enviarCotizaciones: bool
+  ### Plan de pagos, registrar pagos y recordatorios (exige ver dinero).
+  registrarPagos: bool
+  ### Agendar, mover y cambiar citas.
+  agendarCitas: bool

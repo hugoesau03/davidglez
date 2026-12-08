@@ -1,0 +1,6 @@
+class: CambioMapa
+fields:
+  id: UuidValue
+  createdAt: DateTime
+  author: String
+  description: String

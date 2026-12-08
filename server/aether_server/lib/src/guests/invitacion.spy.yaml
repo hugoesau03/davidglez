@@ -4,14 +4,25 @@ class: Invitacion
 fields:
   guestName: String
   tenantName: String
+  ### Subdominio del planeador: la página web solo la muestra en su sitio.
+  tenantSubdomain: String?
+  logoUrl: String?
+  logoOnLightUrl: String?
+  secondaryColor: String?
+  ### Foto de portada de la página del planeador.
+  heroImageUrl: String?
   primaryColor: String?
   eventType: String
+  ### Nombre del tipo como lo llama el planeador, p. ej. "Boda".
+  eventTypeName: String?
   date: DateTime
   place: String?
   seatsAssigned: int
   rsvp: EstadoRsvp
   seatsConfirmed: int?
   tableLabel: String?
+  ### Lo que el cliente le escribió solo a este invitado.
+  personalMessage: String?
   ### Mensaje, código de vestimenta y mesa de regalos que eligió el cliente.
   message: String?
   dressCode: String?

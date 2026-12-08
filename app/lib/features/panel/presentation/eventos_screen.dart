@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
 
+import 'acciones_panel.dart';
+import '../../../shared/permisos.dart';
 import '../../../shared/exportar_excel.dart';
 import '../data/panel_providers.dart';
 import 'calendario_eventos.dart';
@@ -27,7 +29,7 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
 
   Future<void> _exportar(List<EventSummary> visibles) async {
     final mensajes = ScaffoldMessenger.of(context);
-    final conMontos = ref.read(yoProvider).value?.role == Role.adminPlaneador;
+    final conMontos = ref.read(yoProvider).value.veDinero;
     await compartirExcelDeCsv(
       csv: csvDeEventos(visibles, conMontos: conMontos),
       nombreArchivo: 'eventos',
@@ -53,7 +55,7 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
         ) ??
         const <CitaInfo>[];
     return Scaffold(
-      appBar: AppBar(
+      appBar: BarraPanel(
         title: const Text('Eventos'),
         actions: [
           IconButton(
@@ -79,10 +81,10 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
             onPressed: () => setState(() => _calendario = !_calendario),
             icon: Icon(_calendario ? Icons.view_list : Icons.calendar_month),
           ),
+          const AccionesPanel(),
         ],
       ),
-      floatingActionButton:
-          ref.watch(yoProvider).value?.role == Role.adminPlaneador
+      floatingActionButton: ref.watch(yoProvider).value.puedeEditarEventos
           ? FloatingActionButton.extended(
               onPressed: () => context.go('/panel/eventos/nuevo'),
               icon: const Icon(Icons.add),
@@ -99,7 +101,7 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
                 for (var i = 0; i < 4; i++)
                   const Padding(
                     padding: EdgeInsets.only(bottom: 8),
-                    child: Esqueleto(alto: 68, radio: 16),
+                    child: TarjetaEsqueleto(alto: 68),
                   ),
               ],
             ),
@@ -117,8 +119,7 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
                 tipo: _tipo,
                 coordinadorId: _coordinador,
               );
-              final admin =
-                  ref.watch(yoProvider).value?.role == Role.adminPlaneador;
+              final admin = ref.watch(yoProvider).value.veDinero;
               final tipos = {for (final e in lista) e.type}.toList()..sort();
               final coordinadores = {
                 for (final e in lista)
@@ -136,6 +137,7 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Wrap(
                       spacing: 12,
+                      runSpacing: 8,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         DropdownButton<String?>(

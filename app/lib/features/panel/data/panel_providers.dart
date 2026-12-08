@@ -1,7 +1,11 @@
 import 'package:aether_client/aether_client.dart';
+import 'package:dominio/dominio.dart' as dom;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../shared/servidor.dart';
+
+import '../presentation/etiquetas_evento.dart' show recordarTiposEvento;
+import '../../../shared/en_vivo.dart';
 
 /// Quién usa el panel: nombre para el saludo y rol para el menú.
 final yoProvider = FutureProvider<AppUser>((ref) => client.equipo.yo());
@@ -21,6 +25,35 @@ final clientesProvider = FutureProvider.autoDispose
           client.clientes.listar(busqueda.isEmpty ? null : busqueda),
     );
 
+final clienteProvider = FutureProvider.autoDispose
+    .family<ClienteDetalle, UuidValue>(
+      (ref, id) => client.clientes.detalle(id),
+    );
+
+/// Guarda nombre, teléfono y correo del cliente; los tests lo reemplazan.
+final guardarClienteProvider =
+    Provider<
+      Future<ClienteDetalle> Function(
+        UuidValue id,
+        String nombre,
+        String? telefono,
+        String? correo,
+      )
+    >(
+      (ref) => (id, nombre, telefono, correo) async {
+        final perfil = await client.clientes.actualizar(
+          id,
+          nombre,
+          telefono,
+          correo,
+        );
+        ref.invalidate(clienteProvider(id));
+        ref.invalidate(clientesProvider);
+        ref.invalidate(eventosProvider);
+        return perfil;
+      },
+    );
+
 /// Alta manual de un evento; los tests lo reemplazan por uno falso.
 final crearEventoProvider =
     Provider<Future<EventSummary> Function(NuevoEvento)>(
@@ -32,7 +65,10 @@ final crearEventoProvider =
     );
 
 final eventoDetalleProvider = FutureProvider.autoDispose
-    .family<EventDetail, UuidValue>((ref, id) => client.eventos.detalle(id));
+    .family<EventDetail, UuidValue>((ref, id) {
+      refrescarEnVivo(ref);
+      return client.eventos.detalle(id);
+    });
 
 /// Genera el link del portal del cliente (revoca el anterior).
 final generarLinkPortalProvider =
@@ -112,12 +148,18 @@ final marcaProvider = FutureProvider.autoDispose<MarcaTenant>(
   (ref) => client.marca.obtener(),
 );
 
+/// Nombre y logo del planeador para el menú del panel (todo el equipo).
+final marcaPanelProvider = FutureProvider<MarcaTenant>(
+  (ref) => client.marca.paraPanel(),
+);
+
 /// Guarda la marca del planeador; los tests lo reemplazan por uno falso.
 final guardarMarcaProvider =
     Provider<Future<MarcaTenant> Function(MarcaTenant)>(
       (ref) => (marca) async {
         final guardada = await client.marca.guardar(marca);
         ref.invalidate(marcaProvider);
+        ref.invalidate(marcaPanelProvider);
         return guardada;
       },
     );
@@ -125,6 +167,17 @@ final guardarMarcaProvider =
 final formulariosProvider = FutureProvider.autoDispose<List<QuoteForm>>(
   (ref) => client.formularios.listar(),
 );
+
+/// Todo el catálogo del planeador (categorías, campos y productos).
+final catalogoProvider = FutureProvider.autoDispose<List<CategoriaCompleta>>(
+  (ref) => client.formularios.catalogo(),
+);
+
+/// Qué toma cada plantilla del catálogo y qué va fijo.
+final seleccionProvider = FutureProvider.autoDispose
+    .family<List<SeleccionCampo>, UuidValue>(
+      (ref, id) => client.formularios.seleccion(id),
+    );
 
 final formularioProvider = FutureProvider.autoDispose
     .family<FormularioCompleto, UuidValue>(
@@ -141,7 +194,8 @@ final crearFormularioProvider =
       },
     );
 
-/// Operaciones del editor (P14). Todas recargan el formulario abierto.
+/// Operaciones del catálogo y de las plantillas (P14). Todas recargan lo
+/// abierto.
 class EditorFormulario {
   EditorFormulario(this._ref);
 
@@ -150,6 +204,16 @@ class EditorFormulario {
   void _recargar() {
     _ref.invalidate(formularioProvider);
     _ref.invalidate(formulariosProvider);
+    _ref.invalidate(catalogoProvider);
+    _ref.invalidate(seleccionProvider);
+  }
+
+  Future<void> guardarSeleccion(
+    UuidValue formId,
+    List<SeleccionCampo> items,
+  ) async {
+    await client.formularios.guardarSeleccion(formId, items);
+    _recargar();
   }
 
   Future<void> guardarFormulario(QuoteForm form) async {
@@ -183,10 +247,18 @@ final editorFormularioProvider = Provider<EditorFormulario>(
   EditorFormulario.new,
 );
 
+final extrasEventoProvider = FutureProvider.autoDispose
+    .family<List<ExtraEvento>, UuidValue>((ref, id) {
+      refrescarEnVivo(ref);
+      return client.cambios.extras(id);
+    });
+
 final cambiosPendientesProvider = FutureProvider.autoDispose
-    .family<List<QuoteChangeRequest>, UuidValue>(
-      (ref, eventoId) => client.cambios.pendientes(eventoId),
-    );
+    .family<List<QuoteChangeRequest>, UuidValue>((ref, eventoId) {
+      // Lo que manda el cliente aparece sin recargar.
+      refrescarEnVivo(ref);
+      return client.cambios.pendientes(eventoId);
+    });
 
 /// Aprueba (crea y envía una nueva versión) o rechaza la propuesta del
 /// cliente. Los tests lo reemplazan por uno falso.
@@ -197,7 +269,18 @@ class ResolverCambios {
 
   Future<void> aprobar(UuidValue eventoId, UuidValue cambioId) async {
     await client.cambios.aprobar(cambioId);
+    _ref.invalidate(cotizacionesProvider(eventoId));
     _ref.invalidate(cambiosPendientesProvider(eventoId));
+  }
+
+  Future<void> enviarConPrecios(
+    UuidValue eventoId,
+    UuidValue cambioId,
+    Map<String, int> precios,
+  ) async {
+    await client.cambios.aprobar(cambioId, precios: precios);
+    _ref.invalidate(cambiosPendientesProvider(eventoId));
+    _ref.invalidate(cotizacionesProvider(eventoId));
   }
 
   Future<void> rechazar(UuidValue eventoId, UuidValue cambioId) async {
@@ -255,10 +338,59 @@ class GestionPagos {
 
 final gestionPagosProvider = Provider<GestionPagos>(GestionPagos.new);
 
-final cotizacionesProvider = FutureProvider.autoDispose
-    .family<List<QuoteDetail>, UuidValue>(
-      (ref, eventoId) => client.quote.delEvento(eventoId),
+/// Qué se cotiza en el evento (lo armado para él o su plantilla).
+final armadoEventoProvider = FutureProvider.autoDispose
+    .family<CotizacionDelEvento, UuidValue>(
+      (ref, eventoId) => client.quote.armadoDelEvento(eventoId),
     );
+
+/// Productos activos del catálogo para armar la cotización del evento.
+final catalogoEventoProvider = FutureProvider.autoDispose
+    .family<List<CategoriaCompleta>, UuidValue>(
+      (ref, eventoId) => client.quote.catalogoDelEvento(eventoId),
+    );
+
+/// Guardar lo que se cotiza en un evento o volver a su plantilla. Los tests
+/// lo reemplazan por uno falso.
+class GestionArmado {
+  GestionArmado(this._ref);
+
+  final Ref _ref;
+
+  Future<void> guardar(UuidValue eventoId, List<SeleccionCampo> items) async {
+    await client.quote.guardarArmadoDelEvento(eventoId, items);
+    _ref.invalidate(armadoEventoProvider(eventoId));
+  }
+
+  Future<void> usarPlantilla(UuidValue eventoId) async {
+    await client.quote.usarPlantilla(eventoId);
+    _ref.invalidate(armadoEventoProvider(eventoId));
+  }
+
+  Future<void> guardarInvitados(UuidValue eventoId, int min, int max) async {
+    await client.quote.guardarInvitadosDelEvento(eventoId, min, max);
+    _ref.invalidate(armadoEventoProvider(eventoId));
+  }
+
+  Future<void> importar(UuidValue eventoId, UuidValue formId) async {
+    await client.quote.importarPlantilla(eventoId, formId);
+    _ref.invalidate(armadoEventoProvider(eventoId));
+  }
+}
+
+/// Plantillas que se pueden importar a la cotización de un evento.
+final plantillasEventoProvider = FutureProvider.autoDispose
+    .family<List<QuoteForm>, UuidValue>(
+      (ref, eventoId) => client.quote.plantillasDelEvento(eventoId),
+    );
+
+final gestionArmadoProvider = Provider<GestionArmado>(GestionArmado.new);
+
+final cotizacionesProvider = FutureProvider.autoDispose
+    .family<List<QuoteDetail>, UuidValue>((ref, eventoId) {
+      refrescarEnVivo(ref);
+      return client.quote.delEvento(eventoId);
+    });
 
 /// Envía una versión en borrador o registra que el cliente aceptó o rechazó
 /// fuera del portal. Refresca cotizaciones y el expediente (la etapa puede
@@ -270,6 +402,11 @@ class GestionCotizaciones {
 
   Future<void> enviar(UuidValue eventoId, UuidValue quoteId) async {
     await client.quote.enviar(quoteId);
+    _refrescar(eventoId);
+  }
+
+  Future<void> reabrir(UuidValue eventoId, UuidValue quoteId) async {
+    await client.quote.reabrir(quoteId);
     _refrescar(eventoId);
   }
 
@@ -321,6 +458,36 @@ final citasProvider = FutureProvider.autoDispose
     .family<List<CitaInfo>, RangoAgenda>(
       (ref, r) => client.citas.listar(r.desde.toUtc(), r.hasta.toUtc()),
     );
+
+/// Días cerrados a mano por el planeador en el mes de [mes] (primer día).
+final diasCerradosProvider = FutureProvider.autoDispose
+    .family<List<ClosedDay>, DateTime>(
+      (ref, mes) => client.diasCerrados.listar(
+        dom.fechaParaServidor(mes),
+        dom.fechaParaServidor(DateTime(mes.year, mes.month + 1, 0)),
+      ),
+    );
+
+/// Cierra o abre un día de la agenda; los tests lo reemplazan.
+class GestionDiasCerrados {
+  GestionDiasCerrados(this._ref);
+
+  final Ref _ref;
+
+  Future<void> cerrar(DateTime dia, String? nota) async {
+    await client.diasCerrados.cerrar(dom.fechaParaServidor(dia), nota);
+    _ref.invalidate(diasCerradosProvider);
+  }
+
+  Future<void> abrir(DateTime dia) async {
+    await client.diasCerrados.abrir(dom.fechaParaServidor(dia));
+    _ref.invalidate(diasCerradosProvider);
+  }
+}
+
+final gestionDiasCerradosProvider = Provider<GestionDiasCerrados>(
+  GestionDiasCerrados.new,
+);
 
 class GestionCitas {
   GestionCitas(this._ref);
@@ -384,10 +551,28 @@ final inventarioProvider = FutureProvider.autoDispose
 
 final guardarArticuloProvider =
     Provider<
-      Future<void> Function(UuidValue?, String, String?, int, int, int, bool)
+      Future<void> Function(
+        UuidValue?,
+        String,
+        String?,
+        int,
+        int,
+        int,
+        bool,
+        String?,
+      )
     >(
       (ref) =>
-          (id, nombre, categoria, total, costo, mantenimiento, activo) async {
+          (
+            id,
+            nombre,
+            categoria,
+            total,
+            costo,
+            mantenimiento,
+            activo,
+            foto,
+          ) async {
             await client.inventario.guardar(
               id,
               nombre,
@@ -396,6 +581,7 @@ final guardarArticuloProvider =
               costo,
               mantenimiento,
               activo,
+              foto,
             );
             ref.invalidate(inventarioProvider);
           },
@@ -422,14 +608,16 @@ class GestionInvitados {
     String nombre,
     String? telefono,
     int lugares,
-    String? mesa,
-  ) async {
+    String? mesa, [
+    String? mensaje,
+  ]) async {
     await client.invitados.actualizar(
       invitadoId,
       nombre,
       telefono,
       lugares,
       mesa,
+      mensaje,
     );
     _ref.invalidate(invitadosProvider(eventoId));
   }
@@ -542,6 +730,11 @@ class GestionEquipo {
     _ref.invalidate(equipoProvider);
   }
 
+  Future<void> cambiarPermisos(UuidValue id, PermisosUsuario permisos) async {
+    await client.equipo.cambiarPermisos(id, permisos);
+    _ref.invalidate(equipoProvider);
+  }
+
   Future<void> activar(UuidValue id, bool activo) async {
     if (activo) {
       await client.equipo.reactivar(id);
@@ -575,6 +768,14 @@ final guardarModuloProvider =
 final ajustesProvider = FutureProvider.autoDispose<AjustesTenant>(
   (ref) => client.ajustes.obtener(),
 );
+
+final guardarTelefonoPlaneadorProvider =
+    Provider<Future<void> Function(String?)>(
+      (ref) => (telefono) async {
+        await client.ajustes.guardarTelefono(telefono);
+        ref.invalidate(ajustesProvider);
+      },
+    );
 
 final guardarAjustesProvider = Provider<Future<void> Function(AjustesTenant)>(
   (ref) => (a) async {
@@ -673,3 +874,42 @@ final actualizarEventoProvider =
             ref.invalidate(eventosProvider);
           },
     );
+
+/// Tipos de evento del planeador (activos e inactivos), en su orden. Al
+/// cargarse quedan guardados para nombrarlos en toda la app.
+final tiposEventoProvider = FutureProvider<List<EventType>>((ref) async {
+  final tipos = await client.tiposEvento.listar();
+  recordarTiposEvento(tipos);
+  return tipos;
+});
+
+/// Acciones de Configuración → Tipos de evento (solo el admin).
+class GestionTiposEvento {
+  GestionTiposEvento(this._ref);
+
+  final Ref _ref;
+
+  Future<void> _y(Future<Object?> accion) async {
+    await accion;
+    _ref.invalidate(tiposEventoProvider);
+    await _ref.read(tiposEventoProvider.future);
+  }
+
+  Future<void> crear(String nombre) => _y(client.tiposEvento.crear(nombre));
+
+  Future<void> cambiarColor(UuidValue id, String color) =>
+      _y(client.tiposEvento.cambiarColor(id, color));
+
+  Future<void> renombrar(UuidValue id, String nombre) =>
+      _y(client.tiposEvento.renombrar(id, nombre));
+
+  Future<void> cambiarActivo(UuidValue id, bool activo) =>
+      _y(client.tiposEvento.cambiarActivo(id, activo));
+
+  Future<void> ordenar(List<UuidValue> ids) =>
+      _y(client.tiposEvento.ordenar(ids));
+}
+
+final gestionTiposEventoProvider = Provider<GestionTiposEvento>(
+  GestionTiposEvento.new,
+);

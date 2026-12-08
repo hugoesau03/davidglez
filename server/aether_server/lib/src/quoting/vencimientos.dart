@@ -32,8 +32,19 @@ Future<int> vencerCotizaciones(Session session, DateTime ahora) async {
         q,
   ];
   var vencidas = 0;
-  for (final q in viejas) {
-    await session.db.transaction((tx) async {
+  for (final anterior in viejas) {
+    final vencida = await session.db.transaction((tx) async {
+      final q = await Quote.db.findFirstRow(
+        session,
+        where: (t) => t.id.equals(anterior.id!),
+        transaction: tx,
+        lockMode: LockMode.forUpdate,
+      );
+      if (q == null ||
+          q.status != EstadoCotizacion.enviada ||
+          q.sentAt != anterior.sentAt) {
+        return false;
+      }
       await Quote.db.updateRow(
         session,
         q.copyWith(
@@ -58,8 +69,9 @@ Future<int> vencerCotizaciones(Session session, DateTime ahora) async {
         session,
         where: (t) => t.id.equals(q.eventId) & t.tenantId.equals(q.tenantId),
         transaction: tx,
+        lockMode: LockMode.forUpdate,
       );
-      if (evento == null || evento.status != EstadoEvento.cotizado) return;
+      if (evento == null || evento.status != EstadoEvento.cotizado) return true;
       final vigentes = await Quote.db.count(
         session,
         where: (t) =>
@@ -71,7 +83,7 @@ Future<int> vencerCotizaciones(Session session, DateTime ahora) async {
             }),
         transaction: tx,
       );
-      if (vigentes > 0) return;
+      if (vigentes > 0) return true;
       await Event.db.updateRow(
         session,
         evento.copyWith(
@@ -91,8 +103,9 @@ Future<int> vencerCotizaciones(Session session, DateTime ahora) async {
         after: {'status': 'perdido', 'reason': 'Cotización vencida'},
         transaction: tx,
       );
+      return true;
     });
-    vencidas++;
+    if (vencida) vencidas++;
   }
   return vencidas;
 }

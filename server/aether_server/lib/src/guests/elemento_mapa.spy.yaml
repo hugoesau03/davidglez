@@ -1,0 +1,15 @@
+class: ElementoMapa
+table: elemento_mapa
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  tenantId: UuidValue
+  eventId: UuidValue
+  shape: String
+  label: String
+  x: double
+  y: double
+  width: double
+  height: double
+indexes:
+  elemento_mapa_evento_idx:
+    fields: tenantId, eventId

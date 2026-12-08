@@ -2,6 +2,7 @@ import 'package:dominio/dominio.dart' as dom;
 import 'package:serverpod/serverpod.dart';
 
 import '../audit/auditoria.dart';
+import '../cambios/extras.dart';
 import '../auth/contexto.dart';
 import '../events/eventos.dart';
 import '../generated/protocol.dart';
@@ -50,11 +51,15 @@ class PagosEndpoint extends Endpoint {
   @override
   bool get requireLogin => true;
 
-  Future<ContextoEquipo> _admin(Session session) =>
-      requerirEquipo(session, roles: {Role.adminPlaneador});
+  /// Ver pagos exige ver dinero; [cambiar], además, registrar pagos.
+  Future<ContextoEquipo> _admin(Session session, {bool cambiar = true}) async {
+    final ctx = await requerirEquipo(session);
+    ctx.exigir(ctx.veDinero && (!cambiar || ctx.permisos.registrarPagos));
+    return ctx;
+  }
 
   Future<ResumenPagos> resumen(Session session, UuidValue eventId) async {
-    final ctx = await _admin(session);
+    final ctx = await _admin(session, cambiar: false);
     await eventoOperable(session, ctx, eventId);
     return _resumen(session, ctx, eventId);
   }
@@ -104,36 +109,36 @@ class PagosEndpoint extends Endpoint {
   ) async {
     final ctx = await _admin(session);
     final evento = await eventoOperable(session, ctx, eventId);
-    final existentes = await EventPayment.db.count(
-      session,
-      where: (t) => t.eventId.equals(eventId) & t.tenantId.equals(ctx.tenantId),
-    );
-    if (existentes > 0) {
-      throw _invalida('Este evento ya tiene un plan de pagos.');
-    }
-    final quotes = await Quote.db.find(
-      session,
-      where: (t) =>
-          t.eventId.equals(eventId) &
-          t.tenantId.equals(ctx.tenantId) &
-          t.status.inSet({EstadoCotizacion.aceptada, EstadoCotizacion.enviada}),
-      orderByList: (t) => [t.version.desc()],
-    );
-    if (quotes.isEmpty) {
-      throw _invalida('Primero envía una cotización para repartir el total.');
-    }
-    final quote = quotes.firstWhere(
-      (q) => q.status == EstadoCotizacion.aceptada,
-      orElse: () => quotes.first,
-    );
-    final tenant = (await Tenant.db.findById(session, ctx.tenantId))!;
-    final partes = repartirPlanDePagos(
-      total: quote.total,
-      porcentajes: tenant.paymentPlanTemplate ?? planDePagosBase,
-      hoy: DateTime.now().toUtc(),
-      fechaEvento: evento.date,
-    );
     await session.db.transaction((tx) async {
+      await bloquearEventoFinanciero(session, evento, tx);
+      final existentes = await EventPayment.db.count(
+        session,
+        transaction: tx,
+        where: (t) =>
+            t.eventId.equals(eventId) & t.tenantId.equals(ctx.tenantId),
+      );
+      if (existentes > 0) {
+        throw _invalida('Este evento ya tiene un plan de pagos.');
+      }
+      final quote = await ultimaBaseAceptada(session, evento, tx: tx);
+      if (quote == null) {
+        throw _invalida('Primero acepta la cotización para repartir el total.');
+      }
+      final extras = await listarExtras(session, evento, tx: tx);
+      final total = extras
+          .where((e) => e.status == EstadoExtra.aceptado)
+          .fold(quote.total, (suma, e) => suma + e.amount!);
+      final tenant = (await Tenant.db.findById(
+        session,
+        ctx.tenantId,
+        transaction: tx,
+      ))!;
+      final partes = repartirPlanDePagos(
+        total: total,
+        porcentajes: tenant.paymentPlanTemplate ?? planDePagosBase,
+        hoy: DateTime.now().toUtc(),
+        fechaEvento: evento.date,
+      );
       for (var i = 0; i < partes.length; i++) {
         final concepto = partes.length == 1
             ? 'Pago único'

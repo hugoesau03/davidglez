@@ -21,11 +21,17 @@ abstract class CampoCompleto
   CampoCompleto._({
     required this.field,
     required this.options,
+    this.fixedSingle,
+    this.fixedMultiple,
+    this.fixedQuantities,
   });
 
   factory CampoCompleto({
     required _if3xhdwb.QuoteField field,
     required List<_id55ebsw.QuoteOption> options,
+    _isc.UuidValue? fixedSingle,
+    List<_isc.UuidValue>? fixedMultiple,
+    Map<String, int>? fixedQuantities,
   }) = _CampoCompletoImpl;
 
   factory CampoCompleto.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -36,6 +42,21 @@ abstract class CampoCompleto
       options: _i4vlbx5d.Protocol().deserialize<List<_id55ebsw.QuoteOption>>(
         jsonSerialization['options'],
       ),
+      fixedSingle: jsonSerialization['fixedSingle'] == null
+          ? null
+          : _isc.UuidValueJsonExtension.fromJson(
+              jsonSerialization['fixedSingle'],
+            ),
+      fixedMultiple: jsonSerialization['fixedMultiple'] == null
+          ? null
+          : _i4vlbx5d.Protocol().deserialize<List<_isc.UuidValue>>(
+              jsonSerialization['fixedMultiple'],
+            ),
+      fixedQuantities: jsonSerialization['fixedQuantities'] == null
+          ? null
+          : _i4vlbx5d.Protocol().deserialize<Map<String, int>>(
+              jsonSerialization['fixedQuantities'],
+            ),
     );
   }
 
@@ -43,12 +64,23 @@ abstract class CampoCompleto
 
   List<_id55ebsw.QuoteOption> options;
 
+  /// Respuesta fija del planeador (ver [SeleccionCampo]); nulo = el cliente
+  /// elige.
+  _isc.UuidValue? fixedSingle;
+
+  List<_isc.UuidValue>? fixedMultiple;
+
+  Map<String, int>? fixedQuantities;
+
   /// Returns a shallow copy of this [CampoCompleto]
   /// with some or all fields replaced by the given arguments.
   @_isc.useResult
   CampoCompleto copyWith({
     _if3xhdwb.QuoteField? field,
     List<_id55ebsw.QuoteOption>? options,
+    _isc.UuidValue? fixedSingle,
+    List<_isc.UuidValue>? fixedMultiple,
+    Map<String, int>? fixedQuantities,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -56,6 +88,10 @@ abstract class CampoCompleto
       '__className__': 'CampoCompleto',
       'field': field.toJson(),
       'options': options.toJson(valueToJson: (v) => v.toJson()),
+      if (fixedSingle != null) 'fixedSingle': fixedSingle?.toJson(),
+      if (fixedMultiple != null)
+        'fixedMultiple': fixedMultiple?.toJson(valueToJson: (v) => v.toJson()),
+      if (fixedQuantities != null) 'fixedQuantities': fixedQuantities?.toJson(),
     };
   }
 
@@ -65,6 +101,10 @@ abstract class CampoCompleto
       '__className__': 'CampoCompleto',
       'field': field.toJsonForProtocol(),
       'options': options.toJson(valueToJson: (v) => v.toJsonForProtocol()),
+      if (fixedSingle != null) 'fixedSingle': fixedSingle?.toJson(),
+      if (fixedMultiple != null)
+        'fixedMultiple': fixedMultiple?.toJson(valueToJson: (v) => v.toJson()),
+      if (fixedQuantities != null) 'fixedQuantities': fixedQuantities?.toJson(),
     };
   }
 
@@ -74,13 +114,21 @@ abstract class CampoCompleto
   }
 }
 
+class _Undefined {}
+
 class _CampoCompletoImpl extends CampoCompleto {
   _CampoCompletoImpl({
     required _if3xhdwb.QuoteField field,
     required List<_id55ebsw.QuoteOption> options,
+    _isc.UuidValue? fixedSingle,
+    List<_isc.UuidValue>? fixedMultiple,
+    Map<String, int>? fixedQuantities,
   }) : super._(
          field: field,
          options: options,
+         fixedSingle: fixedSingle,
+         fixedMultiple: fixedMultiple,
+         fixedQuantities: fixedQuantities,
        );
 
   /// Returns a shallow copy of this [CampoCompleto]
@@ -90,10 +138,30 @@ class _CampoCompletoImpl extends CampoCompleto {
   CampoCompleto copyWith({
     _if3xhdwb.QuoteField? field,
     List<_id55ebsw.QuoteOption>? options,
+    Object? fixedSingle = _Undefined,
+    Object? fixedMultiple = _Undefined,
+    Object? fixedQuantities = _Undefined,
   }) {
     return CampoCompleto(
       field: field ?? this.field.copyWith(),
       options: options ?? this.options.map((e0) => e0.copyWith()).toList(),
+      fixedSingle: fixedSingle is _isc.UuidValue?
+          ? fixedSingle
+          : this.fixedSingle,
+      fixedMultiple: fixedMultiple is List<_isc.UuidValue>?
+          ? fixedMultiple
+          : this.fixedMultiple?.map((e0) => e0).toList(),
+      fixedQuantities: fixedQuantities is Map<String, int>?
+          ? fixedQuantities
+          : this.fixedQuantities?.map(
+              (
+                key0,
+                value0,
+              ) => MapEntry(
+                key0,
+                value0,
+              ),
+            ),
     );
   }
 }

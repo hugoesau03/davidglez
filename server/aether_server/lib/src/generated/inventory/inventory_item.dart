@@ -25,6 +25,7 @@ abstract class InventoryItem
     this.tenant,
     required this.name,
     this.category,
+    this.photoUrl,
     required this.total,
     int? cost,
     int? inMaintenance,
@@ -43,6 +44,7 @@ abstract class InventoryItem
     _ieya62zs.Tenant? tenant,
     required String name,
     String? category,
+    String? photoUrl,
     required int total,
     int? cost,
     int? inMaintenance,
@@ -66,6 +68,7 @@ abstract class InventoryItem
             ),
       name: jsonSerialization['name'] as String,
       category: jsonSerialization['category'] as String?,
+      photoUrl: jsonSerialization['photoUrl'] as String?,
       total: jsonSerialization['total'] as int,
       cost: jsonSerialization['cost'] as int?,
       inMaintenance: jsonSerialization['inMaintenance'] as int?,
@@ -96,6 +99,9 @@ abstract class InventoryItem
 
   String? category;
 
+  /// Foto del artículo (link público).
+  String? photoUrl;
+
   /// Piezas que posee el planeador.
   int total;
 
@@ -123,6 +129,7 @@ abstract class InventoryItem
     _ieya62zs.Tenant? tenant,
     String? name,
     String? category,
+    String? photoUrl,
     int? total,
     int? cost,
     int? inMaintenance,
@@ -139,6 +146,7 @@ abstract class InventoryItem
       if (tenant != null) 'tenant': tenant?.toJson(),
       'name': name,
       if (category != null) 'category': category,
+      if (photoUrl != null) 'photoUrl': photoUrl,
       'total': total,
       'cost': cost,
       'inMaintenance': inMaintenance,
@@ -157,6 +165,7 @@ abstract class InventoryItem
       if (tenant != null) 'tenant': tenant?.toJsonForProtocol(),
       'name': name,
       if (category != null) 'category': category,
+      if (photoUrl != null) 'photoUrl': photoUrl,
       'total': total,
       'cost': cost,
       'inMaintenance': inMaintenance,
@@ -203,6 +212,7 @@ class _InventoryItemImpl extends InventoryItem {
     _ieya62zs.Tenant? tenant,
     required String name,
     String? category,
+    String? photoUrl,
     required int total,
     int? cost,
     int? inMaintenance,
@@ -215,6 +225,7 @@ class _InventoryItemImpl extends InventoryItem {
          tenant: tenant,
          name: name,
          category: category,
+         photoUrl: photoUrl,
          total: total,
          cost: cost,
          inMaintenance: inMaintenance,
@@ -233,6 +244,7 @@ class _InventoryItemImpl extends InventoryItem {
     Object? tenant = _Undefined,
     String? name,
     Object? category = _Undefined,
+    Object? photoUrl = _Undefined,
     int? total,
     int? cost,
     int? inMaintenance,
@@ -246,6 +258,7 @@ class _InventoryItemImpl extends InventoryItem {
       tenant: tenant is _ieya62zs.Tenant? ? tenant : this.tenant?.copyWith(),
       name: name ?? this.name,
       category: category is String? ? category : this.category,
+      photoUrl: photoUrl is String? ? photoUrl : this.photoUrl,
       total: total ?? this.total,
       cost: cost ?? this.cost,
       inMaintenance: inMaintenance ?? this.inMaintenance,
@@ -272,6 +285,11 @@ class InventoryItemUpdateTable extends _is.UpdateTable<InventoryItemTable> {
 
   _is.ColumnValue<String, String> category(String? value) => _is.ColumnValue(
     table.category,
+    value,
+  );
+
+  _is.ColumnValue<String, String> photoUrl(String? value) => _is.ColumnValue(
+    table.photoUrl,
     value,
   );
 
@@ -324,6 +342,10 @@ class InventoryItemTable extends _is.Table<_is.UuidValue?> {
       'category',
       this,
     );
+    photoUrl = _is.ColumnString(
+      'photoUrl',
+      this,
+    );
     total = _is.ColumnInt(
       'total',
       this,
@@ -365,6 +387,9 @@ class InventoryItemTable extends _is.Table<_is.UuidValue?> {
 
   late final _is.ColumnString category;
 
+  /// Foto del artículo (link público).
+  late final _is.ColumnString photoUrl;
+
   /// Piezas que posee el planeador.
   late final _is.ColumnInt total;
 
@@ -399,6 +424,7 @@ class InventoryItemTable extends _is.Table<_is.UuidValue?> {
     tenantId,
     name,
     category,
+    photoUrl,
     total,
     cost,
     inMaintenance,

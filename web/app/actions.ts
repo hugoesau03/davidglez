@@ -1,6 +1,5 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import {
   enviarLinkDelPortal,
   ErrorApi,
@@ -18,6 +17,9 @@ export type EstadoRegistro = {
   /** Campo con el problema, para mostrar el error junto a él. */
   campo?: string;
   valores?: ValoresRegistro;
+  /** Registro recibido: el prospecto ya está en el panel del planeador. */
+  ok?: boolean;
+  nombre?: string;
 };
 export type EstadoLink = { error?: string; ok?: boolean };
 
@@ -66,24 +68,8 @@ export async function ocupadasDelMes(
   }
 }
 
-/** W4: aviso en vivo al elegir la fecha; nulo si no se pudo revisar. */
-export async function revisarFecha(fecha: string): Promise<boolean | null> {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return null;
-  try {
-    return await fechaOcupada(await resolverTenant(), `${fecha}T00:00:00.000Z`);
-  } catch {
-    return null;
-  }
-}
-
-const TIPOS = [
-  "boda",
-  "xv_anos",
-  "bautizo",
-  "primera_comunion",
-  "empresarial",
-  "renta",
-];
+/** Forma de una clave de tipo; el servidor revisa que sea del planeador. */
+const CLAVE_TIPO = /^[a-z0-9_]{1,60}$/;
 
 function texto(datos: FormData, campo: string) {
   const valor = datos.get(campo);
@@ -91,8 +77,8 @@ function texto(datos: FormData, campo: string) {
 }
 
 /**
- * Valida lo mínimo, revisa que la fecha esté libre, crea el prospecto en el
- * servidor y lleva al visitante a su portal, directo al cotizador.
+ * Valida lo mínimo, revisa que la fecha esté libre y crea el prospecto en el
+ * servidor. El planeador lo ve en su panel, lo contacta y genera su portal.
  */
 export async function enviarRegistro(
   _anterior: EstadoRegistro,
@@ -129,18 +115,17 @@ export async function enviarRegistro(
   if (telefono.length !== 10) {
     return falla("phone", "Tu WhatsApp debe tener 10 dígitos.");
   }
-  if (!TIPOS.includes(tipo)) return falla("type", "Elige el tipo de evento.");
+  if (!CLAVE_TIPO.test(tipo)) return falla("type", "Elige el tipo de evento.");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
-    return falla("date", "Elige la fecha de tu evento.");
+    return falla("date", "Elige tu fecha en el calendario.");
   }
   const fechaUtc = `${fecha}T00:00:00.000Z`;
 
-  let token: string;
   try {
     if (await fechaOcupada(tenant, fechaUtc)) {
       return falla("date", "Esa fecha ya está ocupada. Elige otra, por favor.");
     }
-    const enlace = await registrar(tenant, {
+    await registrar(tenant, {
       name: nombre,
       phone: telefono,
       email: texto(datos, "email") || undefined,
@@ -152,7 +137,6 @@ export async function enviarRegistro(
       categories: categorias.length > 0 ? categorias : undefined,
       source: texto(datos, "source") || undefined,
     });
-    token = enlace.token;
   } catch (e) {
     return {
       valores,
@@ -162,6 +146,5 @@ export async function enviarRegistro(
           : "No pudimos enviar tu registro. Revisa tu conexión e intenta de nuevo; tus datos siguen aquí.",
     };
   }
-  const app = process.env.APP_URL ?? "http://localhost:5000";
-  redirect(`${app}/mi-evento/${encodeURIComponent(token)}/cotizar`);
+  return { ok: true, nombre };
 }

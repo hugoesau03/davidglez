@@ -24,6 +24,8 @@ fields:
   role: Role
   ### Falso = sin acceso, sin borrar su historial.
   active: bool, default=true
+  ### Solo para el rol coordinador ("Usuario"); nulo = permisos por omisión.
+  permissions: PermisosUsuario?
 
   createdAt: DateTime, default=now
   updatedAt: DateTime, default=now

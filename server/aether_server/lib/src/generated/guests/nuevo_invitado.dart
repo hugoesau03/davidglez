@@ -20,6 +20,7 @@ abstract class NuevoInvitado
     this.phone,
     required this.seats,
     this.tableLabel,
+    this.personalMessage,
   });
 
   factory NuevoInvitado({
@@ -27,6 +28,7 @@ abstract class NuevoInvitado
     String? phone,
     required int seats,
     String? tableLabel,
+    String? personalMessage,
   }) = _NuevoInvitadoImpl;
 
   factory NuevoInvitado.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -35,6 +37,7 @@ abstract class NuevoInvitado
       phone: jsonSerialization['phone'] as String?,
       seats: jsonSerialization['seats'] as int,
       tableLabel: jsonSerialization['tableLabel'] as String?,
+      personalMessage: jsonSerialization['personalMessage'] as String?,
     );
   }
 
@@ -46,6 +49,9 @@ abstract class NuevoInvitado
 
   String? tableLabel;
 
+  /// Texto personal para su invitación (opcional).
+  String? personalMessage;
+
   /// Returns a shallow copy of this [NuevoInvitado]
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
@@ -54,6 +60,7 @@ abstract class NuevoInvitado
     String? phone,
     int? seats,
     String? tableLabel,
+    String? personalMessage,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -63,6 +70,7 @@ abstract class NuevoInvitado
       if (phone != null) 'phone': phone,
       'seats': seats,
       if (tableLabel != null) 'tableLabel': tableLabel,
+      if (personalMessage != null) 'personalMessage': personalMessage,
     };
   }
 
@@ -74,6 +82,7 @@ abstract class NuevoInvitado
       if (phone != null) 'phone': phone,
       'seats': seats,
       if (tableLabel != null) 'tableLabel': tableLabel,
+      if (personalMessage != null) 'personalMessage': personalMessage,
     };
   }
 
@@ -91,11 +100,13 @@ class _NuevoInvitadoImpl extends NuevoInvitado {
     String? phone,
     required int seats,
     String? tableLabel,
+    String? personalMessage,
   }) : super._(
          name: name,
          phone: phone,
          seats: seats,
          tableLabel: tableLabel,
+         personalMessage: personalMessage,
        );
 
   /// Returns a shallow copy of this [NuevoInvitado]
@@ -107,12 +118,16 @@ class _NuevoInvitadoImpl extends NuevoInvitado {
     Object? phone = _Undefined,
     int? seats,
     Object? tableLabel = _Undefined,
+    Object? personalMessage = _Undefined,
   }) {
     return NuevoInvitado(
       name: name ?? this.name,
       phone: phone is String? ? phone : this.phone,
       seats: seats ?? this.seats,
       tableLabel: tableLabel is String? ? tableLabel : this.tableLabel,
+      personalMessage: personalMessage is String?
+          ? personalMessage
+          : this.personalMessage,
     );
   }
 }

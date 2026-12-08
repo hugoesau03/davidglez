@@ -11,6 +11,7 @@ fields:
   optionName: String
   unit: UnidadCobro
   quantity: int
+  acceptsBudget: bool, default=false
 
   ### Centavos.
   unitPrice: int

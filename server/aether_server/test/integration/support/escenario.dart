@@ -124,6 +124,23 @@ class Escenario {
       );
 }
 
+/// Deja al evento con una cotización aceptada (habilita Invitados en el
+/// portal del cliente).
+Future<void> aceptarCotizacion(
+  TestSessionBuilder builder,
+  TestEndpoints endpoints,
+  Escenario e,
+) async {
+  final admin = como(builder, e.admin);
+  final borrador = await endpoints.quote.crear(
+    admin,
+    e.evento.id!,
+    e.solicitud(),
+  );
+  await endpoints.quote.enviar(admin, borrador.quote.id!);
+  await endpoints.quote.aceptar(admin, borrador.quote.id!);
+}
+
 /// La sesión de [usuario], como si hubiera iniciado sesión.
 TestSessionBuilder como(TestSessionBuilder builder, AppUser usuario) =>
     builder.copyWith(

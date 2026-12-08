@@ -85,6 +85,55 @@ void main() {
   });
 
   withServerpod('Given tenant settings', (sessionBuilder, endpoints) {
+    test('publica el teléfono del planeador en su sitio y portal', () async {
+      final e = await Escenario.sembrar(
+        sessionBuilder.build(),
+        'telefono-planeador',
+      );
+      final admin = como(sessionBuilder, e.admin);
+      final link = await endpoints.equipo.generarLinkPortal(
+        admin,
+        e.evento.id!,
+      );
+      await expectLater(
+        endpoints.ajustes.guardarTelefono(admin, 'abc123'),
+        _lanza('invalid_request'),
+      );
+      final ajustes = await endpoints.ajustes.guardarTelefono(
+        admin,
+        '55 9876-5432',
+      );
+      expect(ajustes.sitePhone, '+525598765432');
+      expect(
+        (await endpoints.registro.sitio(
+          sessionBuilder,
+          e.tenant.subdomain,
+        )).phone,
+        ajustes.sitePhone,
+      );
+      expect(
+        (await endpoints.portal.miEvento(
+          sessionBuilder,
+          link.token,
+        )).contactPhone,
+        ajustes.sitePhone,
+      );
+      await endpoints.ajustes.guardarTelefono(admin, null);
+      expect(
+        (await endpoints.registro.sitio(
+          sessionBuilder,
+          e.tenant.subdomain,
+        )).phone,
+        isNull,
+      );
+      expect(
+        (await endpoints.portal.miEvento(
+          sessionBuilder,
+          link.token,
+        )).contactPhone,
+        isNull,
+      );
+    });
     test('when the admin saves then defaults become their values', () async {
       final e = await Escenario.sembrar(sessionBuilder.build(), 'ajustes');
       final admin = como(sessionBuilder, e.admin);
@@ -206,6 +255,11 @@ void main() {
         );
         final enviada = await endpoints.quote.enviar(admin, borrador.quote.id!);
 
+        await expectLater(
+          () => endpoints.pagos.generarPlanBase(admin, e.evento.id!),
+          _lanza('invalid_request'),
+        );
+        await endpoints.quote.aceptar(admin, enviada.quote.id!);
         final plan = await endpoints.pagos.generarPlanBase(admin, e.evento.id!);
 
         expect(plan.payments, hasLength(3));

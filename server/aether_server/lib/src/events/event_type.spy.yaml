@@ -1,0 +1,29 @@
+### Tipo de evento del planeador (Boda, XV años…). Cada planeador agrega,
+### renombra, ordena y desactiva los suyos en Configuración → Tipos de evento.
+### Los eventos, formularios, reglas y permisos guardan la clave [key], que
+### nunca cambia; el nombre sí se puede editar.
+class: EventType
+table: event_type
+
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  tenantId: UuidValue
+  tenant: Tenant?, relation(field=tenantId)
+
+  ### Clave estable, p. ej. "boda" o "baby_shower".
+  key: String
+  name: String
+  color: String?
+  ### Inactivo: deja de ofrecerse para eventos nuevos, pero los que ya lo
+  ### usan lo conservan. No se borra físicamente.
+  active: bool, default=true
+  sortOrder: int, default=0
+
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+
+indexes:
+  event_type_clave_idx:
+    fields: tenantId, key
+    unique: true

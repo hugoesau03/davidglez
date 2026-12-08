@@ -15,6 +15,8 @@ import 'package:aether_server/src/generated/agenda/estado_cita.dart'
 import 'package:aether_server/src/generated/agenda/tipo_cita.dart' as _i5vtzjqw;
 import 'package:aether_server/src/generated/branding/marca_tenant.dart'
     as _is4psour;
+import 'package:aether_server/src/generated/cambios/estado_extra.dart'
+    as _ihx5t4ba;
 import 'package:aether_server/src/generated/events/estado_evento.dart'
     as _id1ioi0p;
 import 'package:aether_server/src/generated/events/nuevo_evento.dart'
@@ -38,10 +40,14 @@ import 'package:aether_server/src/generated/quoting/quote_option.dart'
     as _izx40fma;
 import 'package:aether_server/src/generated/quoting/quote_result_adjustment.dart'
     as _ik7fwjnb;
+import 'package:aether_server/src/generated/quoting/seleccion_campo.dart'
+    as _i0glycqr;
 import 'package:aether_server/src/generated/registro/registro_prospecto.dart'
     as _igi34755;
 import 'package:aether_server/src/generated/tenants/ajustes_tenant.dart'
     as _ismx7nf2;
+import 'package:aether_server/src/generated/users/permisos_usuario.dart'
+    as _ipstdisr;
 import 'package:aether_server/src/generated/users/role.dart' as _itrtqemb;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
@@ -49,18 +55,23 @@ import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
 import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _iais;
 import '../agenda/citas_endpoint.dart' as _iz10jkdg;
+import '../agenda/dias_cerrados_endpoint.dart' as _i1c5rb9a;
 import '../announcements/avisos_endpoint.dart' as _ijte99fn;
+import '../archivos/fotos_endpoint.dart' as _ic8ygc69;
 import '../auth/auth_endpoints.dart' as _iv2b7hcx;
 import '../branding/marca_endpoint.dart' as _ihdpdos9;
 import '../cambios/cambios_endpoint.dart' as _im3fm1ta;
 import '../clients/clientes_endpoint.dart' as _i51p46jk;
 import '../dev/dev_endpoint.dart' as _ifx9z153;
 import '../events/eventos_endpoint.dart' as _i2ft9i3g;
+import '../events/tipos_evento_endpoint.dart' as _i8w6ma0n;
 import '../greetings/greeting_endpoint.dart' as _il624ik7;
 import '../guests/invitados_endpoint.dart' as _iwlefjkk;
+import '../guests/mesas_endpoint.dart' as _iag4a80u;
 import '../historial/historial_endpoint.dart' as _iqar2xqd;
 import '../inventory/inventario_endpoint.dart' as _ifrk7ecz;
 import '../modulos/modulos_endpoint.dart' as _iytdy7ca;
+import '../notificaciones/notificaciones_endpoint.dart' as _idhgq11h;
 import '../pagos/pagos_endpoint.dart' as _iydou7lv;
 import '../portal/portal_endpoint.dart' as _iten501y;
 import '../programa/programa_endpoint.dart' as _izih3kk2;
@@ -86,10 +97,22 @@ class Endpoints extends _is.EndpointDispatch {
           'citas',
           null,
         ),
+      'diasCerrados': _i1c5rb9a.DiasCerradosEndpoint()
+        ..initialize(
+          server,
+          'diasCerrados',
+          null,
+        ),
       'avisos': _ijte99fn.AvisosEndpoint()
         ..initialize(
           server,
           'avisos',
+          null,
+        ),
+      'fotos': _ic8ygc69.FotosEndpoint()
+        ..initialize(
+          server,
+          'fotos',
           null,
         ),
       'emailIdp': _iv2b7hcx.EmailIdpEndpoint()
@@ -140,6 +163,12 @@ class Endpoints extends _is.EndpointDispatch {
           'eventos',
           null,
         ),
+      'tiposEvento': _i8w6ma0n.TiposEventoEndpoint()
+        ..initialize(
+          server,
+          'tiposEvento',
+          null,
+        ),
       'greeting': _il624ik7.GreetingEndpoint()
         ..initialize(
           server,
@@ -164,6 +193,12 @@ class Endpoints extends _is.EndpointDispatch {
           'checkin',
           null,
         ),
+      'mesas': _iag4a80u.MesasEndpoint()
+        ..initialize(
+          server,
+          'mesas',
+          null,
+        ),
       'historial': _iqar2xqd.HistorialEndpoint()
         ..initialize(
           server,
@@ -180,6 +215,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'modulos',
+          null,
+        ),
+      'notificaciones': _idhgq11h.NotificacionesEndpoint()
+        ..initialize(
+          server,
+          'notificaciones',
           null,
         ),
       'pagos': _iydou7lv.PagosEndpoint()
@@ -445,6 +486,84 @@ class Endpoints extends _is.EndpointDispatch {
         ),
       },
     );
+    connectors['diasCerrados'] = _is.EndpointConnector(
+      name: 'diasCerrados',
+      endpoint: endpoints['diasCerrados']!,
+      methodConnectors: {
+        'listar': _is.MethodConnector(
+          name: 'listar',
+          params: {
+            'desde': _is.ParameterDescription(
+              name: 'desde',
+              type: _is.getType<DateTime>(),
+              nullable: false,
+            ),
+            'hasta': _is.ParameterDescription(
+              name: 'hasta',
+              type: _is.getType<DateTime>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['diasCerrados'] as _i1c5rb9a.DiasCerradosEndpoint)
+                      .listar(
+                        session,
+                        params['desde'],
+                        params['hasta'],
+                      ),
+        ),
+        'cerrar': _is.MethodConnector(
+          name: 'cerrar',
+          params: {
+            'fecha': _is.ParameterDescription(
+              name: 'fecha',
+              type: _is.getType<DateTime>(),
+              nullable: false,
+            ),
+            'nota': _is.ParameterDescription(
+              name: 'nota',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['diasCerrados'] as _i1c5rb9a.DiasCerradosEndpoint)
+                      .cerrar(
+                        session,
+                        params['fecha'],
+                        params['nota'],
+                      ),
+        ),
+        'abrir': _is.MethodConnector(
+          name: 'abrir',
+          params: {
+            'fecha': _is.ParameterDescription(
+              name: 'fecha',
+              type: _is.getType<DateTime>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['diasCerrados'] as _i1c5rb9a.DiasCerradosEndpoint)
+                      .abrir(
+                        session,
+                        params['fecha'],
+                      ),
+        ),
+      },
+    );
     connectors['avisos'] = _is.EndpointConnector(
       name: 'avisos',
       endpoint: endpoints['avisos']!,
@@ -516,6 +635,62 @@ class Endpoints extends _is.EndpointDispatch {
                   (endpoints['avisos'] as _ijte99fn.AvisosEndpoint).eliminar(
                     session,
                     params['announcementId'],
+                  ),
+        ),
+      },
+    );
+    connectors['fotos'] = _is.EndpointConnector(
+      name: 'fotos',
+      endpoint: endpoints['fotos']!,
+      methodConnectors: {
+        'prepararSubida': _is.MethodConnector(
+          name: 'prepararSubida',
+          params: {
+            'nombre': _is.ParameterDescription(
+              name: 'nombre',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'bytes': _is.ParameterDescription(
+              name: 'bytes',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'uso': _is.ParameterDescription(
+              name: 'uso',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['fotos'] as _ic8ygc69.FotosEndpoint)
+                  .prepararSubida(
+                    session,
+                    params['nombre'],
+                    params['bytes'],
+                    params['uso'],
+                  ),
+        ),
+        'confirmarSubida': _is.MethodConnector(
+          name: 'confirmarSubida',
+          params: {
+            'path': _is.ParameterDescription(
+              name: 'path',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['fotos'] as _ic8ygc69.FotosEndpoint)
+                  .confirmarSubida(
+                    session,
+                    params['path'],
                   ),
         ),
       },
@@ -812,6 +987,16 @@ class Endpoints extends _is.EndpointDispatch {
               ) async => (endpoints['marca'] as _ihdpdos9.MarcaEndpoint)
                   .obtener(session),
         ),
+        'paraPanel': _is.MethodConnector(
+          name: 'paraPanel',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['marca'] as _ihdpdos9.MarcaEndpoint)
+                  .paraPanel(session),
+        ),
         'guardar': _is.MethodConnector(
           name: 'guardar',
           params: {
@@ -837,6 +1022,86 @@ class Endpoints extends _is.EndpointDispatch {
       name: 'cambios',
       endpoint: endpoints['cambios']!,
       methodConnectors: {
+        'extras': _is.MethodConnector(
+          name: 'extras',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['cambios'] as _im3fm1ta.CambiosEndpoint).extras(
+                    session,
+                    params['eventId'],
+                  ),
+        ),
+        'cambiarExtra': _is.MethodConnector(
+          name: 'cambiarExtra',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'id': _is.ParameterDescription(
+              name: 'id',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'revision': _is.ParameterDescription(
+              name: 'revision',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'accion': _is.ParameterDescription(
+              name: 'accion',
+              type: _is.getType<_ihx5t4ba.EstadoExtra>(),
+              nullable: false,
+            ),
+            'servicio': _is.ParameterDescription(
+              name: 'servicio',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'detalle': _is.ParameterDescription(
+              name: 'detalle',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'importe': _is.ParameterDescription(
+              name: 'importe',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+            'fotos': _is.ParameterDescription(
+              name: 'fotos',
+              type: _is.getType<List<String>?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['cambios'] as _im3fm1ta.CambiosEndpoint)
+                  .cambiarExtra(
+                    session,
+                    params['eventId'],
+                    params['id'],
+                    params['revision'],
+                    params['accion'],
+                    params['servicio'],
+                    params['detalle'],
+                    params['importe'],
+                    fotos: params['fotos'],
+                  ),
+        ),
         'pendientes': _is.MethodConnector(
           name: 'pendientes',
           params: {
@@ -864,6 +1129,11 @@ class Endpoints extends _is.EndpointDispatch {
               type: _is.getType<_is.UuidValue>(),
               nullable: false,
             ),
+            'precios': _is.ParameterDescription(
+              name: 'precios',
+              type: _is.getType<Map<String, int>?>(),
+              nullable: true,
+            ),
           },
           call:
               (
@@ -873,6 +1143,7 @@ class Endpoints extends _is.EndpointDispatch {
                   (endpoints['cambios'] as _im3fm1ta.CambiosEndpoint).aprobar(
                     session,
                     params['changeId'],
+                    precios: params['precios'],
                   ),
         ),
         'rechazar': _is.MethodConnector(
@@ -919,6 +1190,62 @@ class Endpoints extends _is.EndpointDispatch {
                     params['busqueda'],
                   ),
         ),
+        'detalle': _is.MethodConnector(
+          name: 'detalle',
+          params: {
+            'clientId': _is.ParameterDescription(
+              name: 'clientId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['clientes'] as _i51p46jk.ClientesEndpoint).detalle(
+                    session,
+                    params['clientId'],
+                  ),
+        ),
+        'actualizar': _is.MethodConnector(
+          name: 'actualizar',
+          params: {
+            'clientId': _is.ParameterDescription(
+              name: 'clientId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'name': _is.ParameterDescription(
+              name: 'name',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'phone': _is.ParameterDescription(
+              name: 'phone',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'email': _is.ParameterDescription(
+              name: 'email',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['clientes'] as _i51p46jk.ClientesEndpoint)
+                  .actualizar(
+                    session,
+                    params['clientId'],
+                    params['name'],
+                    params['phone'],
+                    params['email'],
+                  ),
+        ),
       },
     );
     connectors['dev'] = _is.EndpointConnector(
@@ -934,6 +1261,16 @@ class Endpoints extends _is.EndpointDispatch {
                 Map<String, dynamic> params,
               ) async => (endpoints['dev'] as _ifx9z153.DevEndpoint)
                   .entrarComoDemo(session),
+        ),
+        'entrarComoSuperAdmin': _is.MethodConnector(
+          name: 'entrarComoSuperAdmin',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['dev'] as _ifx9z153.DevEndpoint)
+                  .entrarComoSuperAdmin(session),
         ),
         'entrarComoClienteDemo': _is.MethodConnector(
           name: 'entrarComoClienteDemo',
@@ -1087,6 +1424,141 @@ class Endpoints extends _is.EndpointDispatch {
         ),
       },
     );
+    connectors['tiposEvento'] = _is.EndpointConnector(
+      name: 'tiposEvento',
+      endpoint: endpoints['tiposEvento']!,
+      methodConnectors: {
+        'listar': _is.MethodConnector(
+          name: 'listar',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['tiposEvento'] as _i8w6ma0n.TiposEventoEndpoint)
+                      .listar(session),
+        ),
+        'crear': _is.MethodConnector(
+          name: 'crear',
+          params: {
+            'nombre': _is.ParameterDescription(
+              name: 'nombre',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['tiposEvento'] as _i8w6ma0n.TiposEventoEndpoint)
+                      .crear(
+                        session,
+                        params['nombre'],
+                      ),
+        ),
+        'renombrar': _is.MethodConnector(
+          name: 'renombrar',
+          params: {
+            'id': _is.ParameterDescription(
+              name: 'id',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'nombre': _is.ParameterDescription(
+              name: 'nombre',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['tiposEvento'] as _i8w6ma0n.TiposEventoEndpoint)
+                      .renombrar(
+                        session,
+                        params['id'],
+                        params['nombre'],
+                      ),
+        ),
+        'cambiarColor': _is.MethodConnector(
+          name: 'cambiarColor',
+          params: {
+            'id': _is.ParameterDescription(
+              name: 'id',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'color': _is.ParameterDescription(
+              name: 'color',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['tiposEvento'] as _i8w6ma0n.TiposEventoEndpoint)
+                      .cambiarColor(
+                        session,
+                        params['id'],
+                        params['color'],
+                      ),
+        ),
+        'cambiarActivo': _is.MethodConnector(
+          name: 'cambiarActivo',
+          params: {
+            'id': _is.ParameterDescription(
+              name: 'id',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'activo': _is.ParameterDescription(
+              name: 'activo',
+              type: _is.getType<bool>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['tiposEvento'] as _i8w6ma0n.TiposEventoEndpoint)
+                      .cambiarActivo(
+                        session,
+                        params['id'],
+                        params['activo'],
+                      ),
+        ),
+        'ordenar': _is.MethodConnector(
+          name: 'ordenar',
+          params: {
+            'ids': _is.ParameterDescription(
+              name: 'ids',
+              type: _is.getType<List<_is.UuidValue>>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['tiposEvento'] as _i8w6ma0n.TiposEventoEndpoint)
+                      .ordenar(
+                        session,
+                        params['ids'],
+                      ),
+        ),
+      },
+    );
     connectors['greeting'] = _is.EndpointConnector(
       name: 'greeting',
       endpoint: endpoints['greeting']!,
@@ -1207,6 +1679,11 @@ class Endpoints extends _is.EndpointDispatch {
               type: _is.getType<String?>(),
               nullable: true,
             ),
+            'personalMessage': _is.ParameterDescription(
+              name: 'personalMessage',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
           },
           call:
               (
@@ -1220,6 +1697,7 @@ class Endpoints extends _is.EndpointDispatch {
                     params['phone'],
                     params['seats'],
                     params['tableLabel'],
+                    params['personalMessage'],
                   ),
         ),
         'recordarPendientes': _is.MethodConnector(
@@ -1281,6 +1759,25 @@ class Endpoints extends _is.EndpointDispatch {
                 Map<String, dynamic> params,
               ) async =>
                   (endpoints['rsvp'] as _iwlefjkk.RsvpEndpoint).invitacion(
+                    session,
+                    params['token'],
+                  ),
+        ),
+        'marcarAbierta': _is.MethodConnector(
+          name: 'marcarAbierta',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['rsvp'] as _iwlefjkk.RsvpEndpoint).marcarAbierta(
                     session,
                     params['token'],
                   ),
@@ -1370,6 +1867,277 @@ class Endpoints extends _is.EndpointDispatch {
                     params['eventId'],
                     params['token'],
                     params['personas'],
+                  ),
+        ),
+      },
+    );
+    connectors['mesas'] = _is.EndpointConnector(
+      name: 'mesas',
+      endpoint: endpoints['mesas']!,
+      methodConnectors: {
+        'listar': _is.MethodConnector(
+          name: 'listar',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['mesas'] as _iag4a80u.MesasEndpoint).listar(
+                session,
+                params['eventId'],
+              ),
+        ),
+        'historial': _is.MethodConnector(
+          name: 'historial',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['mesas'] as _iag4a80u.MesasEndpoint).historial(
+                    session,
+                    params['eventId'],
+                  ),
+        ),
+        'guardar': _is.MethodConnector(
+          name: 'guardar',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'id': _is.ParameterDescription(
+              name: 'id',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'label': _is.ParameterDescription(
+              name: 'label',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'capacity': _is.ParameterDescription(
+              name: 'capacity',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'x': _is.ParameterDescription(
+              name: 'x',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'y': _is.ParameterDescription(
+              name: 'y',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'shape': _is.ParameterDescription(
+              name: 'shape',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'width': _is.ParameterDescription(
+              name: 'width',
+              type: _is.getType<double?>(),
+              nullable: true,
+            ),
+            'height': _is.ParameterDescription(
+              name: 'height',
+              type: _is.getType<double?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['mesas'] as _iag4a80u.MesasEndpoint).guardar(
+                    session,
+                    params['eventId'],
+                    params['id'],
+                    params['label'],
+                    params['capacity'],
+                    params['x'],
+                    params['y'],
+                    shape: params['shape'],
+                    width: params['width'],
+                    height: params['height'],
+                  ),
+        ),
+        'asignar': _is.MethodConnector(
+          name: 'asignar',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'guestId': _is.ParameterDescription(
+              name: 'guestId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'mesaId': _is.ParameterDescription(
+              name: 'mesaId',
+              type: _is.getType<_is.UuidValue?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['mesas'] as _iag4a80u.MesasEndpoint).asignar(
+                    session,
+                    params['eventId'],
+                    params['guestId'],
+                    params['mesaId'],
+                  ),
+        ),
+        'elementos': _is.MethodConnector(
+          name: 'elementos',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['mesas'] as _iag4a80u.MesasEndpoint).elementos(
+                    session,
+                    params['eventId'],
+                  ),
+        ),
+        'guardarElemento': _is.MethodConnector(
+          name: 'guardarElemento',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'id': _is.ParameterDescription(
+              name: 'id',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'shape': _is.ParameterDescription(
+              name: 'shape',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'label': _is.ParameterDescription(
+              name: 'label',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'x': _is.ParameterDescription(
+              name: 'x',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'y': _is.ParameterDescription(
+              name: 'y',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'width': _is.ParameterDescription(
+              name: 'width',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'height': _is.ParameterDescription(
+              name: 'height',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['mesas'] as _iag4a80u.MesasEndpoint)
+                  .guardarElemento(
+                    session,
+                    params['eventId'],
+                    params['id'],
+                    params['shape'],
+                    params['label'],
+                    params['x'],
+                    params['y'],
+                    params['width'],
+                    params['height'],
+                  ),
+        ),
+        'eliminarElemento': _is.MethodConnector(
+          name: 'eliminarElemento',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'id': _is.ParameterDescription(
+              name: 'id',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['mesas'] as _iag4a80u.MesasEndpoint)
+                  .eliminarElemento(
+                    session,
+                    params['eventId'],
+                    params['id'],
+                  ),
+        ),
+        'eliminar': _is.MethodConnector(
+          name: 'eliminar',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'mesaId': _is.ParameterDescription(
+              name: 'mesaId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['mesas'] as _iag4a80u.MesasEndpoint).eliminar(
+                    session,
+                    params['eventId'],
+                    params['mesaId'],
                   ),
         ),
       },
@@ -1525,6 +2293,11 @@ class Endpoints extends _is.EndpointDispatch {
               type: _is.getType<bool>(),
               nullable: false,
             ),
+            'photoUrl': _is.ParameterDescription(
+              name: 'photoUrl',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
           },
           call:
               (
@@ -1541,6 +2314,7 @@ class Endpoints extends _is.EndpointDispatch {
                         params['cost'],
                         params['inMaintenance'],
                         params['active'],
+                        params['photoUrl'],
                       ),
         ),
       },
@@ -1604,6 +2378,69 @@ class Endpoints extends _is.EndpointDispatch {
                     params['active'],
                     params['closesAt'],
                   ),
+        ),
+      },
+    );
+    connectors['notificaciones'] = _is.EndpointConnector(
+      name: 'notificaciones',
+      endpoint: endpoints['notificaciones']!,
+      methodConnectors: {
+        'listar': _is.MethodConnector(
+          name: 'listar',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['notificaciones']
+                          as _idhgq11h.NotificacionesEndpoint)
+                      .listar(session),
+        ),
+        'noLeidas': _is.MethodConnector(
+          name: 'noLeidas',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['notificaciones']
+                          as _idhgq11h.NotificacionesEndpoint)
+                      .noLeidas(session),
+        ),
+        'marcarLeida': _is.MethodConnector(
+          name: 'marcarLeida',
+          params: {
+            'id': _is.ParameterDescription(
+              name: 'id',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['notificaciones']
+                          as _idhgq11h.NotificacionesEndpoint)
+                      .marcarLeida(
+                        session,
+                        params['id'],
+                      ),
+        ),
+        'marcarTodas': _is.MethodConnector(
+          name: 'marcarTodas',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['notificaciones']
+                          as _idhgq11h.NotificacionesEndpoint)
+                      .marcarTodas(session),
         ),
       },
     );
@@ -1874,6 +2711,123 @@ class Endpoints extends _is.EndpointDispatch {
                     params['request'],
                   ),
         ),
+        'prepararFotoInspiracion': _is.MethodConnector(
+          name: 'prepararFotoInspiracion',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'nombre': _is.ParameterDescription(
+              name: 'nombre',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'bytes': _is.ParameterDescription(
+              name: 'bytes',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['portal'] as _iten501y.PortalEndpoint)
+                  .prepararFotoInspiracion(
+                    session,
+                    params['token'],
+                    params['nombre'],
+                    params['bytes'],
+                  ),
+        ),
+        'confirmarFotoInspiracion': _is.MethodConnector(
+          name: 'confirmarFotoInspiracion',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'path': _is.ParameterDescription(
+              name: 'path',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['portal'] as _iten501y.PortalEndpoint)
+                  .confirmarFotoInspiracion(
+                    session,
+                    params['token'],
+                    params['path'],
+                  ),
+        ),
+        'cambiarExtra': _is.MethodConnector(
+          name: 'cambiarExtra',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'id': _is.ParameterDescription(
+              name: 'id',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'revision': _is.ParameterDescription(
+              name: 'revision',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'accion': _is.ParameterDescription(
+              name: 'accion',
+              type: _is.getType<_ihx5t4ba.EstadoExtra>(),
+              nullable: false,
+            ),
+            'servicio': _is.ParameterDescription(
+              name: 'servicio',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'detalle': _is.ParameterDescription(
+              name: 'detalle',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'presupuesto': _is.ParameterDescription(
+              name: 'presupuesto',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+            'fotos': _is.ParameterDescription(
+              name: 'fotos',
+              type: _is.getType<List<String>?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['portal'] as _iten501y.PortalEndpoint)
+                  .cambiarExtra(
+                    session,
+                    params['token'],
+                    params['id'],
+                    params['revision'],
+                    params['accion'],
+                    params['servicio'],
+                    params['detalle'],
+                    params['presupuesto'],
+                    fotos: params['fotos'],
+                  ),
+        ),
         'calcular': _is.MethodConnector(
           name: 'calcular',
           params: {
@@ -1993,6 +2947,272 @@ class Endpoints extends _is.EndpointDispatch {
                     params['nuevos'],
                   ),
         ),
+        'historialMesas': _is.MethodConnector(
+          name: 'historialMesas',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['portal'] as _iten501y.PortalEndpoint)
+                  .historialMesas(
+                    session,
+                    params['token'],
+                  ),
+        ),
+        'mesas': _is.MethodConnector(
+          name: 'mesas',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['portal'] as _iten501y.PortalEndpoint).mesas(
+                    session,
+                    params['token'],
+                  ),
+        ),
+        'guardarMesa': _is.MethodConnector(
+          name: 'guardarMesa',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'id': _is.ParameterDescription(
+              name: 'id',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'label': _is.ParameterDescription(
+              name: 'label',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'capacity': _is.ParameterDescription(
+              name: 'capacity',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'x': _is.ParameterDescription(
+              name: 'x',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'y': _is.ParameterDescription(
+              name: 'y',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'shape': _is.ParameterDescription(
+              name: 'shape',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'width': _is.ParameterDescription(
+              name: 'width',
+              type: _is.getType<double?>(),
+              nullable: true,
+            ),
+            'height': _is.ParameterDescription(
+              name: 'height',
+              type: _is.getType<double?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['portal'] as _iten501y.PortalEndpoint).guardarMesa(
+                    session,
+                    params['token'],
+                    params['id'],
+                    params['label'],
+                    params['capacity'],
+                    params['x'],
+                    params['y'],
+                    shape: params['shape'],
+                    width: params['width'],
+                    height: params['height'],
+                  ),
+        ),
+        'eliminarMesa': _is.MethodConnector(
+          name: 'eliminarMesa',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'id': _is.ParameterDescription(
+              name: 'id',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['portal'] as _iten501y.PortalEndpoint)
+                  .eliminarMesa(
+                    session,
+                    params['token'],
+                    params['id'],
+                  ),
+        ),
+        'elementosMapa': _is.MethodConnector(
+          name: 'elementosMapa',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['portal'] as _iten501y.PortalEndpoint)
+                  .elementosMapa(
+                    session,
+                    params['token'],
+                  ),
+        ),
+        'guardarElementoMapaPortal': _is.MethodConnector(
+          name: 'guardarElementoMapaPortal',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'id': _is.ParameterDescription(
+              name: 'id',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'shape': _is.ParameterDescription(
+              name: 'shape',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'label': _is.ParameterDescription(
+              name: 'label',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'x': _is.ParameterDescription(
+              name: 'x',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'y': _is.ParameterDescription(
+              name: 'y',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'width': _is.ParameterDescription(
+              name: 'width',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'height': _is.ParameterDescription(
+              name: 'height',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['portal'] as _iten501y.PortalEndpoint)
+                  .guardarElementoMapaPortal(
+                    session,
+                    params['token'],
+                    params['id'],
+                    params['shape'],
+                    params['label'],
+                    params['x'],
+                    params['y'],
+                    params['width'],
+                    params['height'],
+                  ),
+        ),
+        'eliminarElementoMapaPortal': _is.MethodConnector(
+          name: 'eliminarElementoMapaPortal',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'id': _is.ParameterDescription(
+              name: 'id',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['portal'] as _iten501y.PortalEndpoint)
+                  .eliminarElementoMapaPortal(
+                    session,
+                    params['token'],
+                    params['id'],
+                  ),
+        ),
+        'asignarMesa': _is.MethodConnector(
+          name: 'asignarMesa',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'guestId': _is.ParameterDescription(
+              name: 'guestId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'mesaId': _is.ParameterDescription(
+              name: 'mesaId',
+              type: _is.getType<_is.UuidValue?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['portal'] as _iten501y.PortalEndpoint).asignarMesa(
+                    session,
+                    params['token'],
+                    params['guestId'],
+                    params['mesaId'],
+                  ),
+        ),
         'actualizarInvitado': _is.MethodConnector(
           name: 'actualizarInvitado',
           params: {
@@ -2026,6 +3246,11 @@ class Endpoints extends _is.EndpointDispatch {
               type: _is.getType<String?>(),
               nullable: true,
             ),
+            'personalMessage': _is.ParameterDescription(
+              name: 'personalMessage',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
           },
           call:
               (
@@ -2040,6 +3265,7 @@ class Endpoints extends _is.EndpointDispatch {
                     params['phone'],
                     params['seats'],
                     params['tableLabel'],
+                    params['personalMessage'],
                   ),
         ),
         'eliminarInvitado': _is.MethodConnector(
@@ -2260,6 +3486,63 @@ class Endpoints extends _is.EndpointDispatch {
                         params['formId'],
                       ),
         ),
+        'catalogo': _is.MethodConnector(
+          name: 'catalogo',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['formularios'] as _ijd8igof.FormulariosEndpoint)
+                      .catalogo(session),
+        ),
+        'seleccion': _is.MethodConnector(
+          name: 'seleccion',
+          params: {
+            'formId': _is.ParameterDescription(
+              name: 'formId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['formularios'] as _ijd8igof.FormulariosEndpoint)
+                      .seleccion(
+                        session,
+                        params['formId'],
+                      ),
+        ),
+        'guardarSeleccion': _is.MethodConnector(
+          name: 'guardarSeleccion',
+          params: {
+            'formId': _is.ParameterDescription(
+              name: 'formId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'items': _is.ParameterDescription(
+              name: 'items',
+              type: _is.getType<List<_i0glycqr.SeleccionCampo>>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['formularios'] as _ijd8igof.FormulariosEndpoint)
+                      .guardarSeleccion(
+                        session,
+                        params['formId'],
+                        params['items'],
+                      ),
+        ),
         'crear': _is.MethodConnector(
           name: 'crear',
           params: {
@@ -2411,6 +3694,163 @@ class Endpoints extends _is.EndpointDispatch {
                     params['request'],
                   ),
         ),
+        'armadoDelEvento': _is.MethodConnector(
+          name: 'armadoDelEvento',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['quote'] as _iekrs4o0.QuoteEndpoint)
+                  .armadoDelEvento(
+                    session,
+                    params['eventId'],
+                  ),
+        ),
+        'catalogoDelEvento': _is.MethodConnector(
+          name: 'catalogoDelEvento',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['quote'] as _iekrs4o0.QuoteEndpoint)
+                  .catalogoDelEvento(
+                    session,
+                    params['eventId'],
+                  ),
+        ),
+        'guardarArmadoDelEvento': _is.MethodConnector(
+          name: 'guardarArmadoDelEvento',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'items': _is.ParameterDescription(
+              name: 'items',
+              type: _is.getType<List<_i0glycqr.SeleccionCampo>>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['quote'] as _iekrs4o0.QuoteEndpoint)
+                  .guardarArmadoDelEvento(
+                    session,
+                    params['eventId'],
+                    params['items'],
+                  ),
+        ),
+        'guardarInvitadosDelEvento': _is.MethodConnector(
+          name: 'guardarInvitadosDelEvento',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'minimo': _is.ParameterDescription(
+              name: 'minimo',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'maximo': _is.ParameterDescription(
+              name: 'maximo',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['quote'] as _iekrs4o0.QuoteEndpoint)
+                  .guardarInvitadosDelEvento(
+                    session,
+                    params['eventId'],
+                    params['minimo'],
+                    params['maximo'],
+                  ),
+        ),
+        'plantillasDelEvento': _is.MethodConnector(
+          name: 'plantillasDelEvento',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['quote'] as _iekrs4o0.QuoteEndpoint)
+                  .plantillasDelEvento(
+                    session,
+                    params['eventId'],
+                  ),
+        ),
+        'importarPlantilla': _is.MethodConnector(
+          name: 'importarPlantilla',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'formId': _is.ParameterDescription(
+              name: 'formId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['quote'] as _iekrs4o0.QuoteEndpoint)
+                  .importarPlantilla(
+                    session,
+                    params['eventId'],
+                    params['formId'],
+                  ),
+        ),
+        'usarPlantilla': _is.MethodConnector(
+          name: 'usarPlantilla',
+          params: {
+            'eventId': _is.ParameterDescription(
+              name: 'eventId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['quote'] as _iekrs4o0.QuoteEndpoint).usarPlantilla(
+                    session,
+                    params['eventId'],
+                  ),
+        ),
         'delEvento': _is.MethodConnector(
           name: 'delEvento',
           params: {
@@ -2550,6 +3990,25 @@ class Endpoints extends _is.EndpointDispatch {
                 Map<String, dynamic> params,
               ) async =>
                   (endpoints['quote'] as _iekrs4o0.QuoteEndpoint).rechazar(
+                    session,
+                    params['quoteId'],
+                  ),
+        ),
+        'reabrir': _is.MethodConnector(
+          name: 'reabrir',
+          params: {
+            'quoteId': _is.ParameterDescription(
+              name: 'quoteId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['quote'] as _iekrs4o0.QuoteEndpoint).reabrir(
                     session,
                     params['quoteId'],
                   ),
@@ -3028,6 +4487,25 @@ class Endpoints extends _is.EndpointDispatch {
               ) async => (endpoints['ajustes'] as _i0hene3j.AjustesEndpoint)
                   .obtener(session),
         ),
+        'guardarTelefono': _is.MethodConnector(
+          name: 'guardarTelefono',
+          params: {
+            'telefono': _is.ParameterDescription(
+              name: 'telefono',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['ajustes'] as _i0hene3j.AjustesEndpoint)
+                  .guardarTelefono(
+                    session,
+                    params['telefono'],
+                  ),
+        ),
         'guardar': _is.MethodConnector(
           name: 'guardar',
           params: {
@@ -3053,6 +4531,101 @@ class Endpoints extends _is.EndpointDispatch {
       name: 'tenantAdmin',
       endpoint: endpoints['tenantAdmin']!,
       methodConnectors: {
+        'listarPlaneadores': _is.MethodConnector(
+          name: 'listarPlaneadores',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['tenantAdmin'] as _i5h0u35m.TenantAdminEndpoint)
+                      .listarPlaneadores(session),
+        ),
+        'usuariosDe': _is.MethodConnector(
+          name: 'usuariosDe',
+          params: {
+            'tenantId': _is.ParameterDescription(
+              name: 'tenantId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['tenantAdmin'] as _i5h0u35m.TenantAdminEndpoint)
+                      .usuariosDe(
+                        session,
+                        params['tenantId'],
+                      ),
+        ),
+        'invitarUsuario': _is.MethodConnector(
+          name: 'invitarUsuario',
+          params: {
+            'tenantId': _is.ParameterDescription(
+              name: 'tenantId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'email': _is.ParameterDescription(
+              name: 'email',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'nombre': _is.ParameterDescription(
+              name: 'nombre',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'rol': _is.ParameterDescription(
+              name: 'rol',
+              type: _is.getType<_itrtqemb.Role>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['tenantAdmin'] as _i5h0u35m.TenantAdminEndpoint)
+                      .invitarUsuario(
+                        session,
+                        params['tenantId'],
+                        params['email'],
+                        params['nombre'],
+                        params['rol'],
+                      ),
+        ),
+        'cambiarAcceso': _is.MethodConnector(
+          name: 'cambiarAcceso',
+          params: {
+            'appUserId': _is.ParameterDescription(
+              name: 'appUserId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'activo': _is.ParameterDescription(
+              name: 'activo',
+              type: _is.getType<bool>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['tenantAdmin'] as _i5h0u35m.TenantAdminEndpoint)
+                      .cambiarAcceso(
+                        session,
+                        params['appUserId'],
+                        params['activo'],
+                      ),
+        ),
         'crearTenant': _is.MethodConnector(
           name: 'crearTenant',
           params: {
@@ -3209,6 +4782,31 @@ class Endpoints extends _is.EndpointDispatch {
                   (endpoints['equipo'] as _iuli17l9.EquipoEndpoint).desactivar(
                     session,
                     params['appUserId'],
+                  ),
+        ),
+        'cambiarPermisos': _is.MethodConnector(
+          name: 'cambiarPermisos',
+          params: {
+            'appUserId': _is.ParameterDescription(
+              name: 'appUserId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'permisos': _is.ParameterDescription(
+              name: 'permisos',
+              type: _is.getType<_ipstdisr.PermisosUsuario>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['equipo'] as _iuli17l9.EquipoEndpoint)
+                  .cambiarPermisos(
+                    session,
+                    params['appUserId'],
+                    params['permisos'],
                   ),
         ),
         'generarLinkPortal': _is.MethodConnector(

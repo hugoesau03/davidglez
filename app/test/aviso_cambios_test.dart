@@ -63,7 +63,7 @@ void main() {
 
     expect(find.text('El cliente propuso una cotización'), findsOneWidget);
     expect(find.text('120 invitados · Pollo'), findsOneWidget);
-    expect(find.text(r'Nuevo total: $58,000.00'), findsOneWidget);
+    expect(find.text(r'Estimado: $58,000.00'), findsOneWidget);
   });
 
   testWidgets('Aprobar y Rechazar llaman al servidor con el cambio', (
@@ -75,7 +75,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Aprobar'));
+    await tester.tap(find.text('Enviar oferta al cliente'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Rechazar'));
     await tester.pumpAndSettle();

@@ -20,6 +20,9 @@ Widget _app(Future<PortalLink> Function(UuidValue) generar) => ProviderScope(
           type: 'boda',
           date: DateTime.utc(2026, 12, 12),
           status: EstadoEvento.confirmado,
+          clientId: UuidValue.fromString(
+            '01a1662e-18a6-7d46-ab6f-34358e4a0999',
+          ),
           clientName: 'Ana López',
           clientPhone: '5512345678',
         ),

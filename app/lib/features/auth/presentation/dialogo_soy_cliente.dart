@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ui/ui.dart';
 
 /// El token del portal a partir de lo que pegó el cliente: el link completo
 /// (`.../mi-evento/<token>`, con o sin más ruta) o el token solo. Nulo si no
@@ -49,32 +50,24 @@ class _DialogoSoyClienteState extends State<DialogoSoyCliente> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Entrar como cliente'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Pega el link que tu planeador te mandó por WhatsApp. No necesitas '
-            'contraseña. Si no lo encuentras, pídele uno nuevo.',
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _link,
-            autofocus: true,
-            decoration: InputDecoration(
-              labelText: 'Tu link',
-              errorText: _error,
-            ),
-            onChanged: (_) {
-              if (_error != null) setState(() => _error = null);
-            },
-            onSubmitted: (_) => _entrar(),
-          ),
-        ],
-      ),
-      actions: [
+    return DialogoAether(
+      titulo: const Text('Entrar como cliente'),
+      contenido: [
+        const Text(
+          'Pega el link que tu planeador te mandó por WhatsApp. No necesitas '
+          'contraseña. Si no lo encuentras, pídele uno nuevo.',
+        ),
+        TextField(
+          controller: _link,
+          autofocus: true,
+          decoration: InputDecoration(labelText: 'Tu link', errorText: _error),
+          onChanged: (_) {
+            if (_error != null) setState(() => _error = null);
+          },
+          onSubmitted: (_) => _entrar(),
+        ),
+      ],
+      acciones: [
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: const Text('Cancelar'),

@@ -29,6 +29,145 @@ class FondoAether extends StatelessWidget {
   );
 }
 
+/// [FondoPanel] detrás de una pantalla: el fondo del Scaffold y de la barra
+/// de arriba quedan transparentes para que se vea (la barra se rellena al
+/// desplazar el contenido debajo de ella). Lo usan el panel y el portal.
+class ConFondoPanel extends StatelessWidget {
+  const ConFondoPanel({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final fondo = tema.scaffoldBackgroundColor;
+    return FondoPanel(
+      child: Theme(
+        data: tema.copyWith(
+          scaffoldBackgroundColor: Colors.transparent,
+          appBarTheme: tema.appBarTheme.copyWith(
+            backgroundColor: WidgetStateColor.resolveWith(
+              (estados) => estados.contains(WidgetState.scrolledUnder)
+                  ? fondo.withValues(alpha: 0.95)
+                  : Colors.transparent,
+            ),
+          ),
+        ),
+        child: child,
+      ),
+    );
+  }
+}
+
+/// Fondo del panel, de la misma familia que el del login: ondas suaves sobre
+/// el color de fondo del tema y una cinta dorada en la esquina inferior. Sin
+/// las esquinas negras del login, para que los títulos y listas se lean
+/// siempre. Se adapta a modo claro y oscuro.
+class FondoPanel extends StatelessWidget {
+  const FondoPanel({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    return CustomPaint(
+      painter: _PintorPanel(
+        base: tema.scaffoldBackgroundColor,
+        oscuro: tema.brightness == Brightness.dark,
+      ),
+      child: SizedBox.expand(child: child),
+    );
+  }
+}
+
+class _PintorPanel extends CustomPainter {
+  const _PintorPanel({required this.base, required this.oscuro});
+
+  final Color base;
+  final bool oscuro;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final d = size.shortestSide;
+    canvas.drawRect(Offset.zero & size, Paint()..color = base);
+
+    final onda = Paint()
+      ..color = Colors.white.withValues(alpha: oscuro ? 0.035 : 0.7);
+    canvas.drawPath(
+      Path()
+        ..moveTo(w * 0.35, 0)
+        ..cubicTo(w * 0.7, h * 0.12, w * 0.55, h * 0.3, w, h * 0.26)
+        ..lineTo(w, 0)
+        ..close(),
+      onda,
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, h * 0.62)
+        ..cubicTo(w * 0.3, h * 0.55, w * 0.45, h * 0.85, w * 0.8, h)
+        ..lineTo(0, h)
+        ..close(),
+      onda,
+    );
+
+    // Cinta dorada fina en la esquina inferior derecha.
+    final cinta = Paint()
+      ..shader = gradienteOroAether.createShader(Offset.zero & size)
+      ..color = Colors.white.withValues(alpha: oscuro ? 0.5 : 0.7);
+    canvas.saveLayer(
+      Offset.zero & size,
+      Paint()..color = Colors.white.withValues(alpha: oscuro ? 0.45 : 0.6),
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(w, h - d * 0.27)
+        ..cubicTo(
+          w - d * 0.1,
+          h - d * 0.15,
+          w - d * 0.2,
+          h - d * 0.1,
+          w - d * 0.3,
+          h - d * 0.07,
+        )
+        ..cubicTo(
+          w - d * 0.34,
+          h - d * 0.05,
+          w - d * 0.37,
+          h - d * 0.02,
+          w - d * 0.39,
+          h,
+        )
+        ..lineTo(w - d * 0.37, h)
+        ..cubicTo(
+          w - d * 0.34,
+          h - d * 0.035,
+          w - d * 0.3,
+          h - d * 0.06,
+          w - d * 0.24,
+          h - d * 0.085,
+        )
+        ..cubicTo(
+          w - d * 0.15,
+          h - d * 0.12,
+          w - d * 0.07,
+          h - d * 0.18,
+          w,
+          h - d * 0.25,
+        )
+        ..close(),
+      cinta,
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_PintorPanel old) =>
+      old.base != base || old.oscuro != oscuro;
+}
+
 class _PintorFondo extends CustomPainter {
   const _PintorFondo();
 

@@ -17,7 +17,9 @@ Invitacion _invitacion({
   List<String> regalos = const [],
   String? mensaje,
   String? vestimenta,
+  String? personal,
 }) => Invitacion(
+  personalMessage: personal,
   guestName: 'Ana López',
   tenantName: 'Eventos Aurora',
   eventType: 'boda',
@@ -48,6 +50,51 @@ Widget _app(
 );
 
 void main() {
+  testWidgets('al recargar la invitación cambian la mesa y el QR', (
+    tester,
+  ) async {
+    var mesa = '4';
+    final container = ProviderContainer(
+      overrides: [
+        invitacionProvider.overrideWith(
+          (ref, token) async => _invitacion(
+            rsvp: EstadoRsvp.confirmado,
+            confirmados: 2,
+            mesa: mesa,
+          ),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(home: InvitadoScreen(token: 'id.firma')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final qr = find.byType(QrImageView);
+    await tester.scrollUntilVisible(qr, 200);
+    expect(tester.widget<QrImageView>(qr).key, const ValueKey('id.firma#mesa=4'));
+
+    mesa = '7';
+    container.invalidate(invitacionProvider('id.firma'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<QrImageView>(qr).key, const ValueKey('id.firma#mesa=7'));
+    expect(find.text('Mesa 7'), findsOneWidget);
+  });
+
+  testWidgets('el texto personal del invitado sale en su invitación', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(_invitacion(personal: 'Ana, sin ti no sería lo mismo')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ana, sin ti no sería lo mismo'), findsOneWidget);
+  });
+
   testWidgets('muestra el evento y los lugares asignados', (tester) async {
     await tester.pumpWidget(_app(_invitacion()));
     await tester.pumpAndSettle();

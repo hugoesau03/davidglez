@@ -22,10 +22,15 @@ fields:
   siteFaq: List<FaqItem>
   siteAbout: String?
   siteHeroImageUrl: String?
+  siteHeroVideoUrl: String?
+  siteReelUrl: String?
   siteAboutImageUrl: String?
   siteBannerImageUrl: String?
   siteReviews: List<ResenaSitio>?
   siteGallery: List<FotoGaleria>?
+  siteCelebrations: List<FotoGaleria>?
+  siteProcess: List<PasoSitio>?
+  siteValues: List<PasoSitio>?
   siteMaxEventsPerDay: int, default=1
   ### Link al aviso de privacidad; solo http o https.
   privacyNoticeUrl: String?

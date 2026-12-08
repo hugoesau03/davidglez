@@ -96,7 +96,11 @@ void main() {
       final local = CheckinLocal(AlmacenMemoria(), 'e1');
       await local.guardarLista([_info('Ana', 'tok-a', lugares: 3)]);
 
-      final a = await local.registrarSinSenal('tok-a', 2, DateTime.utc(2027));
+      final a = await local.registrarSinSenal(
+        'tok-a#mesa=7',
+        2,
+        DateTime.utc(2027),
+      );
       expect(a.status, 'parcial');
       expect(a.message, contains('sin señal'));
       final b = await local.registrarSinSenal('tok-a', 1, DateTime.utc(2027));

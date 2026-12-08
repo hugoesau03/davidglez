@@ -6,3 +6,5 @@ fields:
   phone: String?
   seats: int
   tableLabel: String?
+  ### Texto personal para su invitación (opcional).
+  personalMessage: String?

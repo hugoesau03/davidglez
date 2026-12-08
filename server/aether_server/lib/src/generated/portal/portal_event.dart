@@ -13,6 +13,7 @@
 import 'package:aether_server/src/generated/protocol.dart' as _ioikxmwd;
 import 'package:serverpod/serverpod.dart' as _is;
 import '../announcements/portal_aviso.dart' as _iekiamep;
+import '../cambios/extra_evento.dart' as _ic8aifry;
 import '../cambios/portal_cambio.dart' as _i4ui72lk;
 import '../events/estado_evento.dart' as _iyv6fwux;
 import '../modulos/portal_modulo.dart' as _ix3go2un;
@@ -27,12 +28,16 @@ import '../tasks/portal_tarea.dart' as _ix09i6mc;
 abstract class PortalEvent
     implements _is.SerializableModel, _is.ProtocolSerialization {
   PortalEvent._({
+    this.acceptedBaseTotal,
+    this.extras,
     required this.eventId,
     required this.tenantName,
     this.logoUrl,
+    this.logoOnLightUrl,
     this.primaryColor,
     this.secondaryColor,
     required this.eventType,
+    this.eventTypeName,
     required this.date,
     this.place,
     required this.status,
@@ -47,19 +52,26 @@ abstract class PortalEvent
     this.nextAppointment,
     this.depositHint,
     this.guestsQuota,
+    this.guestsEnabled,
+    this.appointments,
     this.contactWhatsapp,
+    this.contactPhone,
     this.inviteMessage,
     this.inviteDressCode,
     required this.inviteGiftLinks,
   });
 
   factory PortalEvent({
+    int? acceptedBaseTotal,
+    List<_ic8aifry.ExtraEvento>? extras,
     required _is.UuidValue eventId,
     required String tenantName,
     String? logoUrl,
+    String? logoOnLightUrl,
     String? primaryColor,
     String? secondaryColor,
     required String eventType,
+    String? eventTypeName,
     required DateTime date,
     String? place,
     required _iyv6fwux.EstadoEvento status,
@@ -74,7 +86,10 @@ abstract class PortalEvent
     _iv834iyp.PortalCita? nextAppointment,
     int? depositHint,
     int? guestsQuota,
+    bool? guestsEnabled,
+    List<_iv834iyp.PortalCita>? appointments,
     String? contactWhatsapp,
+    String? contactPhone,
     String? inviteMessage,
     String? inviteDressCode,
     required List<String> inviteGiftLinks,
@@ -82,14 +97,22 @@ abstract class PortalEvent
 
   factory PortalEvent.fromJson(Map<String, dynamic> jsonSerialization) {
     return PortalEvent(
+      acceptedBaseTotal: jsonSerialization['acceptedBaseTotal'] as int?,
+      extras: jsonSerialization['extras'] == null
+          ? null
+          : _ioikxmwd.Protocol().deserialize<List<_ic8aifry.ExtraEvento>>(
+              jsonSerialization['extras'],
+            ),
       eventId: _is.UuidValueJsonExtension.fromJson(
         jsonSerialization['eventId'],
       ),
       tenantName: jsonSerialization['tenantName'] as String,
       logoUrl: jsonSerialization['logoUrl'] as String?,
+      logoOnLightUrl: jsonSerialization['logoOnLightUrl'] as String?,
       primaryColor: jsonSerialization['primaryColor'] as String?,
       secondaryColor: jsonSerialization['secondaryColor'] as String?,
       eventType: jsonSerialization['eventType'] as String,
+      eventTypeName: jsonSerialization['eventTypeName'] as String?,
       date: _is.DateTimeJsonExtension.fromJson(jsonSerialization['date']),
       place: jsonSerialization['place'] as String?,
       status: _iyv6fwux.EstadoEvento.fromJson(
@@ -133,7 +156,16 @@ abstract class PortalEvent
             ),
       depositHint: jsonSerialization['depositHint'] as int?,
       guestsQuota: jsonSerialization['guestsQuota'] as int?,
+      guestsEnabled: jsonSerialization['guestsEnabled'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['guestsEnabled']),
+      appointments: jsonSerialization['appointments'] == null
+          ? null
+          : _ioikxmwd.Protocol().deserialize<List<_iv834iyp.PortalCita>>(
+              jsonSerialization['appointments'],
+            ),
       contactWhatsapp: jsonSerialization['contactWhatsapp'] as String?,
+      contactPhone: jsonSerialization['contactPhone'] as String?,
       inviteMessage: jsonSerialization['inviteMessage'] as String?,
       inviteDressCode: jsonSerialization['inviteDressCode'] as String?,
       inviteGiftLinks: _ioikxmwd.Protocol().deserialize<List<String>>(
@@ -142,17 +174,27 @@ abstract class PortalEvent
     );
   }
 
+  int? acceptedBaseTotal;
+
+  List<_ic8aifry.ExtraEvento>? extras;
+
   _is.UuidValue eventId;
 
   String tenantName;
 
   String? logoUrl;
 
+  /// Logo para fondos claros; nulo usa [logoUrl].
+  String? logoOnLightUrl;
+
   String? primaryColor;
 
   String? secondaryColor;
 
   String eventType;
+
+  /// Nombre del tipo como lo llama el planeador, p. ej. "Boda".
+  String? eventTypeName;
 
   DateTime date;
 
@@ -193,8 +235,17 @@ abstract class PortalEvent
   /// Lugares totales que puede repartir entre sus invitados; nulo = sin tope.
   int? guestsQuota;
 
+  /// Invitados se habilita hasta que hay una cotización aceptada.
+  bool? guestsEnabled;
+
+  /// Todas sus citas con el planeador (sin canceladas), por fecha.
+  List<_iv834iyp.PortalCita>? appointments;
+
   /// WhatsApp del planeador para escribirle desde el portal.
   String? contactWhatsapp;
+
+  /// Teléfono público del planeador para llamarle desde el portal.
+  String? contactPhone;
 
   /// Lo que el cliente personalizó de la invitación digital.
   String? inviteMessage;
@@ -207,12 +258,16 @@ abstract class PortalEvent
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
   PortalEvent copyWith({
+    int? acceptedBaseTotal,
+    List<_ic8aifry.ExtraEvento>? extras,
     _is.UuidValue? eventId,
     String? tenantName,
     String? logoUrl,
+    String? logoOnLightUrl,
     String? primaryColor,
     String? secondaryColor,
     String? eventType,
+    String? eventTypeName,
     DateTime? date,
     String? place,
     _iyv6fwux.EstadoEvento? status,
@@ -227,7 +282,10 @@ abstract class PortalEvent
     _iv834iyp.PortalCita? nextAppointment,
     int? depositHint,
     int? guestsQuota,
+    bool? guestsEnabled,
+    List<_iv834iyp.PortalCita>? appointments,
     String? contactWhatsapp,
+    String? contactPhone,
     String? inviteMessage,
     String? inviteDressCode,
     List<String>? inviteGiftLinks,
@@ -236,12 +294,17 @@ abstract class PortalEvent
   Map<String, dynamic> toJson() {
     return {
       '__className__': 'PortalEvent',
+      if (acceptedBaseTotal != null) 'acceptedBaseTotal': acceptedBaseTotal,
+      if (extras != null)
+        'extras': extras?.toJson(valueToJson: (v) => v.toJson()),
       'eventId': eventId.toJson(),
       'tenantName': tenantName,
       if (logoUrl != null) 'logoUrl': logoUrl,
+      if (logoOnLightUrl != null) 'logoOnLightUrl': logoOnLightUrl,
       if (primaryColor != null) 'primaryColor': primaryColor,
       if (secondaryColor != null) 'secondaryColor': secondaryColor,
       'eventType': eventType,
+      if (eventTypeName != null) 'eventTypeName': eventTypeName,
       'date': date.toJson(),
       if (place != null) 'place': place,
       'status': status.toJson(),
@@ -256,7 +319,11 @@ abstract class PortalEvent
       if (nextAppointment != null) 'nextAppointment': nextAppointment?.toJson(),
       if (depositHint != null) 'depositHint': depositHint,
       if (guestsQuota != null) 'guestsQuota': guestsQuota,
+      if (guestsEnabled != null) 'guestsEnabled': guestsEnabled,
+      if (appointments != null)
+        'appointments': appointments?.toJson(valueToJson: (v) => v.toJson()),
       if (contactWhatsapp != null) 'contactWhatsapp': contactWhatsapp,
+      if (contactPhone != null) 'contactPhone': contactPhone,
       if (inviteMessage != null) 'inviteMessage': inviteMessage,
       if (inviteDressCode != null) 'inviteDressCode': inviteDressCode,
       'inviteGiftLinks': inviteGiftLinks.toJson(),
@@ -267,12 +334,17 @@ abstract class PortalEvent
   Map<String, dynamic> toJsonForProtocol() {
     return {
       '__className__': 'PortalEvent',
+      if (acceptedBaseTotal != null) 'acceptedBaseTotal': acceptedBaseTotal,
+      if (extras != null)
+        'extras': extras?.toJson(valueToJson: (v) => v.toJsonForProtocol()),
       'eventId': eventId.toJson(),
       'tenantName': tenantName,
       if (logoUrl != null) 'logoUrl': logoUrl,
+      if (logoOnLightUrl != null) 'logoOnLightUrl': logoOnLightUrl,
       if (primaryColor != null) 'primaryColor': primaryColor,
       if (secondaryColor != null) 'secondaryColor': secondaryColor,
       'eventType': eventType,
+      if (eventTypeName != null) 'eventTypeName': eventTypeName,
       'date': date.toJson(),
       if (place != null) 'place': place,
       'status': status.toJson(),
@@ -291,7 +363,13 @@ abstract class PortalEvent
         'nextAppointment': nextAppointment?.toJsonForProtocol(),
       if (depositHint != null) 'depositHint': depositHint,
       if (guestsQuota != null) 'guestsQuota': guestsQuota,
+      if (guestsEnabled != null) 'guestsEnabled': guestsEnabled,
+      if (appointments != null)
+        'appointments': appointments?.toJson(
+          valueToJson: (v) => v.toJsonForProtocol(),
+        ),
       if (contactWhatsapp != null) 'contactWhatsapp': contactWhatsapp,
+      if (contactPhone != null) 'contactPhone': contactPhone,
       if (inviteMessage != null) 'inviteMessage': inviteMessage,
       if (inviteDressCode != null) 'inviteDressCode': inviteDressCode,
       'inviteGiftLinks': inviteGiftLinks.toJson(),
@@ -308,12 +386,16 @@ class _Undefined {}
 
 class _PortalEventImpl extends PortalEvent {
   _PortalEventImpl({
+    int? acceptedBaseTotal,
+    List<_ic8aifry.ExtraEvento>? extras,
     required _is.UuidValue eventId,
     required String tenantName,
     String? logoUrl,
+    String? logoOnLightUrl,
     String? primaryColor,
     String? secondaryColor,
     required String eventType,
+    String? eventTypeName,
     required DateTime date,
     String? place,
     required _iyv6fwux.EstadoEvento status,
@@ -328,17 +410,24 @@ class _PortalEventImpl extends PortalEvent {
     _iv834iyp.PortalCita? nextAppointment,
     int? depositHint,
     int? guestsQuota,
+    bool? guestsEnabled,
+    List<_iv834iyp.PortalCita>? appointments,
     String? contactWhatsapp,
+    String? contactPhone,
     String? inviteMessage,
     String? inviteDressCode,
     required List<String> inviteGiftLinks,
   }) : super._(
+         acceptedBaseTotal: acceptedBaseTotal,
+         extras: extras,
          eventId: eventId,
          tenantName: tenantName,
          logoUrl: logoUrl,
+         logoOnLightUrl: logoOnLightUrl,
          primaryColor: primaryColor,
          secondaryColor: secondaryColor,
          eventType: eventType,
+         eventTypeName: eventTypeName,
          date: date,
          place: place,
          status: status,
@@ -353,7 +442,10 @@ class _PortalEventImpl extends PortalEvent {
          nextAppointment: nextAppointment,
          depositHint: depositHint,
          guestsQuota: guestsQuota,
+         guestsEnabled: guestsEnabled,
+         appointments: appointments,
          contactWhatsapp: contactWhatsapp,
+         contactPhone: contactPhone,
          inviteMessage: inviteMessage,
          inviteDressCode: inviteDressCode,
          inviteGiftLinks: inviteGiftLinks,
@@ -364,12 +456,16 @@ class _PortalEventImpl extends PortalEvent {
   @_is.useResult
   @override
   PortalEvent copyWith({
+    Object? acceptedBaseTotal = _Undefined,
+    Object? extras = _Undefined,
     _is.UuidValue? eventId,
     String? tenantName,
     Object? logoUrl = _Undefined,
+    Object? logoOnLightUrl = _Undefined,
     Object? primaryColor = _Undefined,
     Object? secondaryColor = _Undefined,
     String? eventType,
+    Object? eventTypeName = _Undefined,
     DateTime? date,
     Object? place = _Undefined,
     _iyv6fwux.EstadoEvento? status,
@@ -384,20 +480,35 @@ class _PortalEventImpl extends PortalEvent {
     Object? nextAppointment = _Undefined,
     Object? depositHint = _Undefined,
     Object? guestsQuota = _Undefined,
+    Object? guestsEnabled = _Undefined,
+    Object? appointments = _Undefined,
     Object? contactWhatsapp = _Undefined,
+    Object? contactPhone = _Undefined,
     Object? inviteMessage = _Undefined,
     Object? inviteDressCode = _Undefined,
     List<String>? inviteGiftLinks,
   }) {
     return PortalEvent(
+      acceptedBaseTotal: acceptedBaseTotal is int?
+          ? acceptedBaseTotal
+          : this.acceptedBaseTotal,
+      extras: extras is List<_ic8aifry.ExtraEvento>?
+          ? extras
+          : this.extras?.map((e0) => e0.copyWith()).toList(),
       eventId: eventId ?? this.eventId,
       tenantName: tenantName ?? this.tenantName,
       logoUrl: logoUrl is String? ? logoUrl : this.logoUrl,
+      logoOnLightUrl: logoOnLightUrl is String?
+          ? logoOnLightUrl
+          : this.logoOnLightUrl,
       primaryColor: primaryColor is String? ? primaryColor : this.primaryColor,
       secondaryColor: secondaryColor is String?
           ? secondaryColor
           : this.secondaryColor,
       eventType: eventType ?? this.eventType,
+      eventTypeName: eventTypeName is String?
+          ? eventTypeName
+          : this.eventTypeName,
       date: date ?? this.date,
       place: place is String? ? place : this.place,
       status: status ?? this.status,
@@ -420,9 +531,16 @@ class _PortalEventImpl extends PortalEvent {
           : this.nextAppointment?.copyWith(),
       depositHint: depositHint is int? ? depositHint : this.depositHint,
       guestsQuota: guestsQuota is int? ? guestsQuota : this.guestsQuota,
+      guestsEnabled: guestsEnabled is bool?
+          ? guestsEnabled
+          : this.guestsEnabled,
+      appointments: appointments is List<_iv834iyp.PortalCita>?
+          ? appointments
+          : this.appointments?.map((e0) => e0.copyWith()).toList(),
       contactWhatsapp: contactWhatsapp is String?
           ? contactWhatsapp
           : this.contactWhatsapp,
+      contactPhone: contactPhone is String? ? contactPhone : this.contactPhone,
       inviteMessage: inviteMessage is String?
           ? inviteMessage
           : this.inviteMessage,

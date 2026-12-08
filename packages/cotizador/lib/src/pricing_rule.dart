@@ -55,8 +55,9 @@ class PricingRule {
         !diasSemana!.contains(fechaEvento.weekday)) {
       return false;
     }
-    if (vigenciaInicio != null && fechaEvento.isBefore(vigenciaInicio!))
+    if (vigenciaInicio != null && fechaEvento.isBefore(vigenciaInicio!)) {
       return false;
+    }
     if (vigenciaFin != null && fechaEvento.isAfter(vigenciaFin!)) return false;
     return true;
   }

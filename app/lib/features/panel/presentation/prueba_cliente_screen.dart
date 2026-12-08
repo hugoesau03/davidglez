@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ui/ui.dart';
 
+import 'acciones_panel.dart';
 import '../../../shared/servidor.dart';
 import '../../portal/data/portal_providers.dart';
 import '../../portal/presentation/cotizador_screen.dart';
@@ -24,9 +25,12 @@ class PruebaClienteScreen extends ConsumerWidget {
     final formulario = ref.watch(formularioProvider(formId));
     return formulario.when(
       loading: () =>
-          const Scaffold(body: Center(child: CircularProgressIndicator())),
+          const Scaffold(body: ListaEsqueleto(cantidad: 4, alto: 110)),
       error: (_, _) => Scaffold(
-        appBar: AppBar(title: const Text('Probar como cliente')),
+        appBar: BarraPanel(
+          title: const Text('Probar como cliente'),
+          actions: const [AccionesPanel()],
+        ),
         body: Center(
           child: EstadoError(
             mensaje: 'No pudimos cargar el formulario.',
@@ -65,7 +69,7 @@ class PruebaClienteScreen extends ConsumerWidget {
           ],
           child: CotizadorScreen(
             token: 'vista-previa',
-            rutaVolver: '/panel/formularios/${formId.uuid}',
+            rutaVolver: '/panel/catalogo/${formId.uuid}',
           ),
         );
       },

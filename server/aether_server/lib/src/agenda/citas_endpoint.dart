@@ -134,6 +134,7 @@ class CitasEndpoint extends Endpoint {
     DateTime hasta,
   ) async {
     final ctx = await requerirEquipo(session);
+    ctx.exigir(ctx.tieneSeccion('agenda'));
     var citas = await Appointment.db.find(
       session,
       where: (t) =>
@@ -142,13 +143,8 @@ class CitasEndpoint extends Endpoint {
           (t.startsAt < hasta.toUtc()),
       orderByList: (t) => [t.startsAt.asc()],
     );
-    if (!ctx.veCostos) {
-      final mios = await Event.db.find(
-        session,
-        where: (t) =>
-            t.tenantId.equals(ctx.tenantId) &
-            t.coordinatorUserId.equals(ctx.userId),
-      );
+    if (!ctx.esAdmin) {
+      final mios = await Event.db.find(session, where: ctx.filtroEventos);
       final ids = mios.map((e) => e.id).toSet();
       citas = citas
           .where(
@@ -172,12 +168,14 @@ class CitasEndpoint extends Endpoint {
     UuidValue? responsibleUserId,
   ) async {
     final ctx = await requerirEquipo(session);
+    ctx.exigir(ctx.tieneSeccion('agenda'));
+    ctx.exigir(ctx.permisos.agendarCitas);
     if (eventId != null) await eventoOperable(session, ctx, eventId);
     final titulo = title.trim();
     if (titulo.isEmpty) throw _invalida('Escribe el motivo de la cita.');
     _validarDuracion(durationMinutes);
-    // Un coordinador solo agenda para sí mismo.
-    final responsable = ctx.veCostos
+    // Un usuario solo agenda para sí mismo; el admin, para cualquiera.
+    final responsable = ctx.esAdmin
         ? (responsibleUserId ?? ctx.userId)
         : ctx.userId;
     if (responsable != ctx.userId) {
@@ -239,6 +237,8 @@ class CitasEndpoint extends Endpoint {
     String? place,
   ) async {
     final ctx = await requerirEquipo(session);
+    ctx.exigir(ctx.tieneSeccion('agenda'));
+    ctx.exigir(ctx.permisos.agendarCitas);
     final cita = await _operable(session, ctx, appointmentId);
     _validarDuracion(durationMinutes);
     final movida = cita.copyWith(
@@ -290,6 +290,8 @@ class CitasEndpoint extends Endpoint {
     UuidValue appointmentId,
   ) async {
     final ctx = await requerirEquipo(session);
+    ctx.exigir(ctx.tieneSeccion('agenda'));
+    ctx.exigir(ctx.permisos.agendarCitas);
     final cita = await _operable(session, ctx, appointmentId);
     return session.db.transaction((tx) async {
       final enviado = await encolarAvisoDeCita(
@@ -324,6 +326,8 @@ class CitasEndpoint extends Endpoint {
     EstadoCita status,
   ) async {
     final ctx = await requerirEquipo(session);
+    ctx.exigir(ctx.tieneSeccion('agenda'));
+    ctx.exigir(ctx.permisos.agendarCitas);
     final cita = await _operable(session, ctx, appointmentId);
     if (cita.status == status) return cita;
     return session.db.transaction((tx) async {
@@ -353,6 +357,8 @@ class CitasEndpoint extends Endpoint {
 
   Future<void> eliminar(Session session, UuidValue appointmentId) async {
     final ctx = await requerirEquipo(session);
+    ctx.exigir(ctx.tieneSeccion('agenda'));
+    ctx.exigir(ctx.permisos.agendarCitas);
     final cita = await _operable(session, ctx, appointmentId);
     await session.db.transaction((tx) async {
       await Appointment.db.deleteRow(session, cita, transaction: tx);
@@ -435,7 +441,7 @@ class CitasEndpoint extends Endpoint {
     if (cita == null) {
       throw AetherException(code: 'not_found', message: 'La cita no existe.');
     }
-    if (!ctx.veCostos) {
+    if (!ctx.esAdmin) {
       if (cita.eventId != null) {
         await eventoOperable(session, ctx, cita.eventId!);
       } else if (cita.responsibleUserId != ctx.userId) {

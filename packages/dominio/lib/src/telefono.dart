@@ -4,7 +4,6 @@
 String? normalizarTelefono(String? entrada) {
   if (entrada == null) return null;
   final digitos = entrada.replaceAll(RegExp(r'\D'), '');
-  if (digitos.length == 10) return '+52$digitos';
   if (digitos.length == 12 && digitos.startsWith('52')) return '+$digitos';
   if (digitos.length == 13 && digitos.startsWith('521')) {
     return '+52${digitos.substring(3)}';
@@ -14,7 +13,19 @@ String? normalizarTelefono(String? entrada) {
       digitos.length <= 15) {
     return '+$digitos';
   }
+  if (digitos.length == 10) return '+52$digitos';
   return null;
+}
+
+/// Valida un teléfono de contacto opcional, con espacios y separadores comunes.
+String? validarTelefonoContacto(String? entrada) {
+  final texto = entrada?.trim() ?? '';
+  if (texto.isEmpty) return null;
+  if (RegExp(r'^\+?[0-9 ()\-]+$').hasMatch(texto) &&
+      normalizarTelefono(texto) != null) {
+    return null;
+  }
+  return 'Escribe 10 dígitos o un número con código de país (+).';
 }
 
 /// Link `wa.me` para abrir un chat con [mensaje] ya escrito. Sin teléfono

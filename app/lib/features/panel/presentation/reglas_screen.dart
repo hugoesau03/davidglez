@@ -2,8 +2,10 @@ import 'package:aether_client/aether_client.dart';
 import 'package:dominio/dominio.dart' as dom;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
 
+import 'acciones_panel.dart';
 import '../data/panel_providers.dart';
 
 String etiquetaTipoRegla(TipoPricingRule t) => switch (t) {
@@ -61,14 +63,21 @@ class ReglasScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final reglas = ref.watch(reglasProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Reglas de precio')),
+      appBar: BarraPanel(
+        leading: BackButton(
+          onPressed: () => context.go('/panel/configuracion'),
+        ),
+        title: const Text('Reglas de precio'),
+        actions: const [AccionesPanel()],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _editar(context, ref),
         icon: const Icon(Icons.add),
         label: const Text('Nueva regla'),
       ),
       body: reglas.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () =>
+            const ListaEsqueleto(cantidad: 4, alto: 72, conIcono: false),
         error: (_, _) => Center(
           child: EstadoError(
             mensaje: 'No pudimos cargar las reglas.',
@@ -82,6 +91,7 @@ class ReglasScreen extends ConsumerWidget {
                 children: [
                   for (final r in lista)
                     Card(
+                      margin: const EdgeInsets.only(bottom: 10),
                       child: ListTile(
                         onTap: () => _editar(context, ref, r),
                         title: Text(r.name),
@@ -147,73 +157,62 @@ class _DialogoReglaState extends State<DialogoRegla> {
     final valido =
         _nombre.text.trim().isNotEmpty &&
         (_esPorcentaje ? _porcentaje != null : _monto != null);
-    return AlertDialog(
-      title: Text(widget.regla == null ? 'Nueva regla' : 'Editar regla'),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+    return DialogoAether(
+      titulo: Text(widget.regla == null ? 'Nueva regla' : 'Editar regla'),
+      contenido: [
+        TextField(
+          controller: _nombre,
+          autofocus: true,
+          decoration: const InputDecoration(labelText: 'Nombre'),
+          onChanged: (_) => setState(() {}),
+        ),
+        DropdownButtonFormField<TipoPricingRule>(
+          initialValue: _tipo,
+          decoration: const InputDecoration(labelText: 'Tipo'),
+          items: [
+            for (final t in TipoPricingRule.values)
+              DropdownMenuItem(value: t, child: Text(etiquetaTipoRegla(t))),
+          ],
+          onChanged: (v) => setState(() => _tipo = v ?? _tipo),
+        ),
+        TextField(
+          controller: _valor,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: InputDecoration(
+            labelText: _esPorcentaje ? 'Porcentaje (1 a 100)' : 'Monto (MXN)',
+          ),
+          onChanged: (_) => setState(() {}),
+        ),
+        const Align(
+          alignment: Alignment.centerLeft,
+          child: Text('Días (vacío = todos)'),
+        ),
+        Wrap(
+          spacing: 4,
+          runSpacing: 8,
           children: [
-            TextField(
-              controller: _nombre,
-              autofocus: true,
-              decoration: const InputDecoration(labelText: 'Nombre'),
-              onChanged: (_) => setState(() {}),
-            ),
-            const SizedBox(height: 12),
-            DropdownButtonFormField<TipoPricingRule>(
-              initialValue: _tipo,
-              decoration: const InputDecoration(labelText: 'Tipo'),
-              items: [
-                for (final t in TipoPricingRule.values)
-                  DropdownMenuItem(value: t, child: Text(etiquetaTipoRegla(t))),
-              ],
-              onChanged: (v) => setState(() => _tipo = v ?? _tipo),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _valor,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
+            for (var d = 1; d <= 7; d++)
+              FilterChip(
+                label: Text(_dias[d - 1]),
+                selected: _diasSel.contains(d),
+                onSelected: (v) => setState(() {
+                  if (v) {
+                    _diasSel.add(d);
+                  } else {
+                    _diasSel.remove(d);
+                  }
+                }),
               ),
-              decoration: InputDecoration(
-                labelText: _esPorcentaje
-                    ? 'Porcentaje (1 a 100)'
-                    : 'Monto (MXN)',
-              ),
-              onChanged: (_) => setState(() {}),
-            ),
-            const SizedBox(height: 12),
-            const Align(
-              alignment: Alignment.centerLeft,
-              child: Text('Días (vacío = todos)'),
-            ),
-            Wrap(
-              spacing: 4,
-              children: [
-                for (var d = 1; d <= 7; d++)
-                  FilterChip(
-                    label: Text(_dias[d - 1]),
-                    selected: _diasSel.contains(d),
-                    onSelected: (v) => setState(() {
-                      if (v) {
-                        _diasSel.add(d);
-                      } else {
-                        _diasSel.remove(d);
-                      }
-                    }),
-                  ),
-              ],
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Activa'),
-              value: _activa,
-              onChanged: (v) => setState(() => _activa = v),
-            ),
           ],
         ),
-      ),
-      actions: [
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Activa'),
+          value: _activa,
+          onChanged: (v) => setState(() => _activa = v),
+        ),
+      ],
+      acciones: [
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: const Text('Cancelar'),

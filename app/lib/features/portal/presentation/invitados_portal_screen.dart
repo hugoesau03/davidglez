@@ -9,7 +9,10 @@ import '../../panel/presentation/dialogo_link_portal.dart' show baseDelPortal;
 import '../../panel/presentation/seccion_invitados.dart'
     show DialogoInvitados, DialogoEditarInvitado, csvDeInvitados, etiquetaRsvp;
 import '../../../shared/exportar_excel.dart';
+import '../../panel/presentation/mapa_mesas.dart';
 import '../data/portal_providers.dart';
+import '../../../shared/widgets/contadores_invitados.dart';
+import '../../../shared/sitio.dart' show baseDelSitio;
 
 /// Teléfonos que aparecen en más de una invitación.
 Set<String> telefonosRepetidos(List<InvitadoInfo> lista) {
@@ -125,6 +128,25 @@ class InvitadosPortalContenido extends ConsumerWidget {
     }
   }
 
+  Future<void> _mapa(BuildContext context, WidgetRef ref) async {
+    await _intentar(context, () async {
+      final evento = await ref.read(portalEventoProvider(token).future);
+      if (!context.mounted) return null;
+      await showDialog<void>(
+        context: context,
+        builder: (_) => Dialog.fullscreen(
+          child: MapaMesas(
+            eventoId: evento.eventId,
+            token: token,
+            soloLectura: soloLectura,
+          ),
+        ),
+      );
+      ref.invalidate(portalInvitadosProvider(token));
+      return null;
+    }, 'No pudimos abrir el mapa de mesas.');
+  }
+
   Future<void> _agregar(BuildContext context, WidgetRef ref) async {
     final nuevos = await showDialog<List<NuevoInvitado>>(
       context: context,
@@ -142,7 +164,7 @@ class InvitadosPortalContenido extends ConsumerWidget {
     WidgetRef ref,
     InvitadoInfo i,
   ) async {
-    final r = await showDialog<(String, String?, int, String?)>(
+    final r = await showDialog<(String, String?, int, String?, String)>(
       context: context,
       builder: (_) => DialogoEditarInvitado(invitado: i.guest),
     );
@@ -150,7 +172,7 @@ class InvitadosPortalContenido extends ConsumerWidget {
     await _intentar(context, () async {
       await ref
           .read(gestionInvitadosPortalProvider)
-          .actualizar(token, i.guest.id!, r.$1, r.$2, r.$3, r.$4);
+          .actualizar(token, i.guest.id!, r.$1, r.$2, r.$3, r.$4, r.$5);
       return null;
     }, 'No pudimos guardar al invitado.');
   }
@@ -175,7 +197,7 @@ class InvitadosPortalContenido extends ConsumerWidget {
     final gestion = ref.read(gestionInvitadosPortalProvider);
     final tema = Theme.of(context);
     return lista.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const ListaEsqueleto(cantidad: 6, alto: 72),
       error: (_, _) => Center(
         child: EstadoError(
           mensaje: 'No pudimos cargar tus invitados.',
@@ -205,18 +227,7 @@ class InvitadosPortalContenido extends ConsumerWidget {
                       ),
               )
             else
-              Card(
-                child: ListTile(
-                  title: Text(
-                    '${r.invitaciones} invitaciones · ${r.lugares}'
-                    '${cupo == null ? '' : ' de $cupo'} lugares',
-                  ),
-                  subtitle: Text(
-                    '${r.confirmados} personas confirmadas · '
-                    '${r.noAsisten} no asistirán · ${r.sinRespuesta} sin respuesta',
-                  ),
-                ),
-              ),
+              ContadoresInvitados(lista: invitados, cupo: cupo),
             if (cupo != null && r.lugares > cupo!)
               Card(
                 color: tema.colorScheme.errorContainer,
@@ -236,51 +247,101 @@ class InvitadosPortalContenido extends ConsumerWidget {
                   title: Text('Hay teléfonos repetidos en tu lista.'),
                 ),
               ),
-            const SizedBox(height: 12),
-            if (!soloLectura)
-              // Sin invitados no hay a quién enviar ni recordar.
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  if (invitados.isNotEmpty)
-                    FilledButton.icon(
-                      onPressed: () => _agregar(context, ref),
-                      icon: const Icon(Icons.add),
-                      label: const Text('Agregar invitados'),
+            const SizedBox(height: 20),
+            LayoutBuilder(
+              builder: (context, espacio) {
+                final escritorio = espacio.maxWidth >= 760;
+                final anchoAccion = escritorio
+                    ? (espacio.maxWidth - 24) / 3
+                    : espacio.maxWidth;
+                final anchoEnvio = escritorio
+                    ? (espacio.maxWidth - 12) / 2
+                    : espacio.maxWidth;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 12,
+                      children: [
+                        if (!soloLectura && invitados.isNotEmpty)
+                          SizedBox(
+                            width: anchoAccion,
+                            child: FilledButton.icon(
+                              onPressed: () => _agregar(context, ref),
+                              icon: const Icon(Icons.add),
+                              label: const Text('Agregar invitados'),
+                            ),
+                          ),
+                        SizedBox(
+                          width: anchoAccion,
+                          child: OutlinedButton.icon(
+                            onPressed: () => _mapa(context, ref),
+                            icon: const Icon(Icons.table_restaurant_outlined),
+                            label: const Text('Mapa de mesas'),
+                          ),
+                        ),
+                        if (!soloLectura)
+                          SizedBox(
+                            width: anchoAccion,
+                            child: OutlinedButton.icon(
+                              onPressed: () => _personalizar(context, ref),
+                              icon: const Icon(Icons.palette_outlined),
+                              label: const Text('Personalizar invitación'),
+                            ),
+                          ),
+                      ],
                     ),
-                  OutlinedButton.icon(
-                    onPressed: () => _personalizar(context, ref),
-                    icon: const Icon(Icons.palette_outlined),
-                    label: const Text('Personalizar invitación'),
-                  ),
-                  if (invitados.isNotEmpty) ...[
-                    OutlinedButton.icon(
-                      onPressed: () => _intentar(context, () async {
-                        final n = await gestion.enviarInvitaciones(token);
-                        return n == 0
-                            ? 'No hay invitaciones nuevas por enviar.'
-                            : '$n invitaciones en camino por WhatsApp.';
-                      }, 'No pudimos enviar las invitaciones.'),
-                      icon: const Icon(Icons.send),
-                      label: const Text('Enviar confirmaciones'),
-                    ),
-                    OutlinedButton.icon(
-                      onPressed: () => _intentar(context, () async {
-                        final n = await gestion.recordarPendientes(token);
-                        return n == 0
-                            ? 'Todos ya respondieron.'
-                            : '$n recordatorios en camino por WhatsApp.';
-                      }, 'No pudimos enviar los recordatorios.'),
-                      icon: const Icon(Icons.notifications_none),
-                      label: const Text('Recordar a quienes no responden'),
-                    ),
+                    if (!soloLectura && invitados.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 12,
+                        children: [
+                          SizedBox(
+                            width: anchoEnvio,
+                            child: OutlinedButton.icon(
+                              onPressed: () => _intentar(context, () async {
+                                final n = await gestion.enviarInvitaciones(
+                                  token,
+                                );
+                                return n == 0
+                                    ? 'No hay invitaciones nuevas por enviar.'
+                                    : '$n invitaciones en camino por WhatsApp.';
+                              }, 'No pudimos enviar las invitaciones.'),
+                              icon: const Icon(Icons.send),
+                              label: const Text('Enviar confirmaciones'),
+                            ),
+                          ),
+                          SizedBox(
+                            width: anchoEnvio,
+                            child: OutlinedButton.icon(
+                              onPressed: () => _intentar(context, () async {
+                                final n = await gestion.recordarPendientes(
+                                  token,
+                                );
+                                return n == 0
+                                    ? 'Todos ya respondieron.'
+                                    : '$n recordatorios en camino por WhatsApp.';
+                              }, 'No pudimos enviar los recordatorios.'),
+                              icon: const Icon(Icons.notifications_none),
+                              label: const Text(
+                                'Recordar a quienes no responden',
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ],
-                ],
-              ),
-            const SizedBox(height: 8),
+                );
+              },
+            ),
+            const SizedBox(height: 20),
             for (final i in invitados)
               Card(
+                margin: const EdgeInsets.only(bottom: 10),
                 child: ListTile(
                   onTap: soloLectura ? null : () => _editar(context, ref, i),
                   title: Text(i.guest.name),
@@ -288,8 +349,10 @@ class InvitadosPortalContenido extends ConsumerWidget {
                     '${etiquetaRsvp(i.guest.rsvp)} · '
                     '${i.guest.seatsAssigned} lugares'
                     '${i.guest.tableLabel == null ? '' : ' · Mesa ${i.guest.tableLabel}'}'
-                    '${repetidos.contains(i.guest.phone) ? ' · Teléfono repetido' : ''}',
+                    '${repetidos.contains(i.guest.phone) ? ' · Teléfono repetido' : ''}'
+                    '\n${seguimientoInvitacion(i.guest)}',
                   ),
+                  isThreeLine: true,
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -300,7 +363,7 @@ class InvitadosPortalContenido extends ConsumerWidget {
                           await Clipboard.setData(
                             ClipboardData(
                               text:
-                                  '${base ?? baseDelPortal()}/invitado/${i.token}',
+                                  '${base ?? baseDelSitio()}/invitacion/${i.token}',
                             ),
                           );
                           mensajes.showSnackBar(
@@ -428,44 +491,37 @@ class _DialogoPersonalizarInvitacionState
         regalos.error == null &&
         _mensaje.text.length <= 500 &&
         _vestimenta.text.length <= 80;
-    return AlertDialog(
-      title: const Text('Personalizar invitación'),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: _mensaje,
-              minLines: 2,
-              maxLines: 5,
-              maxLength: 500,
-              decoration: const InputDecoration(
-                labelText: 'Mensaje para tus invitados',
-              ),
-              onChanged: (_) => setState(() {}),
-            ),
-            TextField(
-              controller: _vestimenta,
-              maxLength: 80,
-              decoration: const InputDecoration(
-                labelText: 'Código de vestimenta',
-              ),
-              onChanged: (_) => setState(() {}),
-            ),
-            TextField(
-              controller: _regalos,
-              minLines: 2,
-              maxLines: 4,
-              decoration: InputDecoration(
-                labelText: 'Mesa de regalos (un link por línea)',
-                errorText: regalos.error,
-              ),
-              onChanged: (_) => setState(() {}),
-            ),
-          ],
+    return DialogoAether(
+      titulo: const Text('Personalizar invitación'),
+      contenido: [
+        TextField(
+          controller: _mensaje,
+          minLines: 2,
+          maxLines: 5,
+          maxLength: 500,
+          decoration: const InputDecoration(
+            labelText: 'Mensaje para tus invitados',
+          ),
+          onChanged: (_) => setState(() {}),
         ),
-      ),
-      actions: [
+        TextField(
+          controller: _vestimenta,
+          maxLength: 80,
+          decoration: const InputDecoration(labelText: 'Código de vestimenta'),
+          onChanged: (_) => setState(() {}),
+        ),
+        TextField(
+          controller: _regalos,
+          minLines: 2,
+          maxLines: 4,
+          decoration: InputDecoration(
+            labelText: 'Mesa de regalos (un link por línea)',
+            errorText: regalos.error,
+          ),
+          onChanged: (_) => setState(() {}),
+        ),
+      ],
+      acciones: [
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: const Text('Cancelar'),

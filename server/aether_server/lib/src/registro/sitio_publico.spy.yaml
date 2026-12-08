@@ -16,9 +16,18 @@ fields:
   faq: List<FaqItem>
   about: String?
   heroImageUrl: String?
+  heroVideoUrl: String?
+  reelUrl: String?
   aboutImageUrl: String?
   bannerImageUrl: String?
   reviews: List<ResenaSitio>
   gallery: List<FotoGaleria>
+  celebrations: List<FotoGaleria>
+  process: List<PasoSitio>
+  values: List<PasoSitio>
   ### Tipos de evento que organiza, segun sus formularios.
   eventTypes: List<String>
+  ### Nombre de cada tipo (clave → nombre), incluso los inactivos.
+  eventTypeNames: Map<String, String>?
+  ### Tipos activos para el formulario de registro, en el orden del planeador.
+  eventTypeOptions: List<TipoEventoPublico>?

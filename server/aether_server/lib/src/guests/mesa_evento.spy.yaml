@@ -1,0 +1,17 @@
+class: MesaEvento
+table: mesa_evento
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  tenantId: UuidValue
+  eventId: UuidValue
+  label: String
+  capacity: int, default=10
+  x: double, default=40.0
+  y: double, default=40.0
+  shape: String, default='redonda'
+  width: double, default=170.0
+  height: double, default=160.0
+indexes:
+  mesa_evento_label_idx:
+    fields: tenantId, eventId, label
+    unique: true

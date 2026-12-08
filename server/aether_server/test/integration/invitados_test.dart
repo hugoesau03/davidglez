@@ -97,6 +97,92 @@ void main() {
     });
 
     test(
+      'when a guest has a personal text then it shows on their invitation and can be changed',
+      () async {
+        final e = await Escenario.sembrar(sessionBuilder.build(), 'inv-texto');
+        final admin = como(sessionBuilder, e.admin);
+        final lista = await endpoints.invitados.agregar(admin, e.evento.id!, [
+          NuevoInvitado(
+            name: 'Tía Rosa',
+            seats: 2,
+            personalMessage: ' Tía, no puedes faltar. ',
+          ),
+        ]);
+        final rosa = lista.single;
+        expect(rosa.guest.personalMessage, 'Tía, no puedes faltar.');
+        final abierta = await endpoints.rsvp.invitacion(
+          sessionBuilder,
+          rosa.token,
+        );
+        expect(abierta.personalMessage, 'Tía, no puedes faltar.');
+
+        // Sin mandarlo se conserva; vacío lo quita.
+        final igual = await endpoints.invitados.actualizar(
+          admin,
+          rosa.guest.id!,
+          'Tía Rosa',
+          null,
+          3,
+          null,
+        );
+        expect(igual.guest.personalMessage, 'Tía, no puedes faltar.');
+        final sin = await endpoints.invitados.actualizar(
+          admin,
+          rosa.guest.id!,
+          'Tía Rosa',
+          null,
+          3,
+          null,
+          '',
+        );
+        expect(sin.guest.personalMessage, isNull);
+
+        await expectLater(
+          () => endpoints.invitados.agregar(admin, e.evento.id!, [
+            NuevoInvitado(name: 'Largo', seats: 1, personalMessage: 'x' * 501),
+          ]),
+          _lanza('invalid_request'),
+        );
+      },
+    );
+
+    test(
+      'when the guest opens the web invitation and answers then both moments are saved',
+      () async {
+        final e = await Escenario.sembrar(sessionBuilder.build(), 'inv-web');
+        final lista = await cargar(e, e.admin);
+        final token = lista.first.token;
+
+        // Abrirla (vista previa de WhatsApp) no cuenta: solo marcarAbierta.
+        final vista = await endpoints.rsvp.invitacion(sessionBuilder, token);
+        expect(vista.tenantSubdomain, e.tenant.subdomain);
+        var g = await Guest.db.findById(
+          sessionBuilder.build(),
+          lista.first.guest.id!,
+        );
+        expect(g!.openCount, 0);
+
+        await endpoints.rsvp.marcarAbierta(sessionBuilder, token);
+        await endpoints.rsvp.marcarAbierta(sessionBuilder, token);
+        g = await Guest.db.findById(sessionBuilder.build(), g.id!);
+        expect(g!.openCount, 2);
+        expect(g.openedAt, isNotNull);
+        expect(g.lastOpenedAt!.isBefore(g.openedAt!), isFalse);
+        expect(g.respondedAt, isNull);
+
+        await endpoints.rsvp.responder(sessionBuilder, token, true, 1);
+        g = await Guest.db.findById(sessionBuilder.build(), g.id!);
+        expect(g!.respondedAt, isNotNull);
+        expect(g.rsvp, EstadoRsvp.confirmado);
+
+        await expectLater(
+          () => endpoints.rsvp.marcarAbierta(sessionBuilder, 'basura'),
+          _lanza('invalid_link'),
+        );
+      },
+    );
+
+    test(
       'when the guest answers by link then the planner sees the RSVP',
       () async {
         final e = await Escenario.sembrar(sessionBuilder.build(), 'inv-rsvp');
@@ -217,6 +303,8 @@ void main() {
         final session = sessionBuilder.build();
         final a = await Escenario.sembrar(session, 'inv-portal-a');
         final b = await Escenario.sembrar(session, 'inv-portal-b');
+        await aceptarCotizacion(sessionBuilder, endpoints, a);
+        await aceptarCotizacion(sessionBuilder, endpoints, b);
         final linkA = await endpoints.equipo.generarLinkPortal(
           como(sessionBuilder, a.admin),
           a.evento.id!,

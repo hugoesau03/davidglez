@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'sin_red.dart';
+
 final _id = UuidValue.fromString('01a1662e-18a6-7d46-ab6f-34358e4a0337');
 
 PricingRule _sabado() => PricingRule(
@@ -21,6 +23,7 @@ Widget _app(
   Future<void> Function(PricingRule)? guardar,
 ]) => ProviderScope(
   overrides: [
+    ...sinRedPanel,
     reglasProvider.overrideWith((ref) async => lista),
     if (guardar != null) guardarReglaProvider.overrideWithValue(guardar),
   ],

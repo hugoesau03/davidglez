@@ -2,10 +2,14 @@ import 'package:aether_client/aether_client.dart';
 import 'package:dominio/dominio.dart' as dom;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
 
-import '../../../shared/compartir_pdf.dart';
+import '../../../shared/permisos.dart';
+import '../../../shared/servidor.dart';
+import '../../../shared/widgets/extras_cotizacion.dart';
 import '../data/panel_providers.dart';
+import 'aviso_cambios.dart';
 import 'comparar_cotizaciones.dart';
 import 'dialogo_ajustes.dart';
 
@@ -42,7 +46,15 @@ class SeccionCotizaciones extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cotizaciones = ref.watch(cotizacionesProvider(eventoId));
+    final base = datoSiCargo(cotizaciones)
+        ?.where((d) => d.quote.status == EstadoCotizacion.aceptada)
+        .map((d) => d.quote)
+        .fold<Quote?>(
+          null,
+          (a, b) => a == null || b.version > a.version ? b : a,
+        );
     final gestion = ref.read(gestionCotizacionesProvider);
+    final puedeCotizar = ref.watch(yoProvider).asData?.value.puedeCotizar;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(8),
@@ -51,7 +63,9 @@ class SeccionCotizaciones extends ConsumerWidget {
           children: [
             EncabezadoTarjeta(
               'Cotización',
-              accion: (datoSiCargo(cotizaciones)?.isNotEmpty ?? false)
+              accion:
+                  base == null &&
+                      (datoSiCargo(cotizaciones)?.isNotEmpty ?? false)
                   ? TextButton.icon(
                       onPressed: () async {
                         final ajustes = await showDialog<List<AjusteManual>>(
@@ -71,6 +85,15 @@ class SeccionCotizaciones extends ConsumerWidget {
                     )
                   : null,
               secundarias: [
+                // Productos, fijos y precios especiales de este evento.
+                if (puedeCotizar ?? false)
+                  TextButton.icon(
+                    onPressed: () => context.go(
+                      '/panel/eventos/${eventoId.uuid}/cotizacion',
+                    ),
+                    icon: const Icon(Icons.checklist_rtl),
+                    label: const Text('Qué se cotiza'),
+                  ),
                 if ((datoSiCargo(cotizaciones)?.length ?? 0) >= 2)
                   TextButton.icon(
                     onPressed: () => showDialog<void>(
@@ -84,6 +107,47 @@ class SeccionCotizaciones extends ConsumerWidget {
                   ),
               ],
             ),
+            if (puedeCotizar ?? false) _CierreCotizacion(eventoId: eventoId),
+            // Lo que propuso el cliente, para aprobar o rechazar aquí mismo.
+            AvisoCambios(eventoId: eventoId),
+            ref
+                .watch(extrasEventoProvider(eventoId))
+                .when(
+                  loading: () => const LinearProgressIndicator(),
+                  error: (_, _) => TextButton(
+                    onPressed: () =>
+                        ref.invalidate(extrasEventoProvider(eventoId)),
+                    child: const Text('Reintentar cargar extras'),
+                  ),
+                  data: (extras) => ExtrasCotizacion(
+                    base: base?.total,
+                    extras: extras,
+                    equipo: true,
+                    guardar: puedeCotizar != true
+                        ? null
+                        : (
+                            id,
+                            revision,
+                            accion,
+                            nombre,
+                            detalle,
+                            monto,
+                            fotos,
+                          ) async {
+                            await client.cambios.cambiarExtra(
+                              eventoId,
+                              id,
+                              revision,
+                              accion,
+                              nombre,
+                              detalle,
+                              monto,
+                              fotos: fotos,
+                            );
+                            ref.invalidate(extrasEventoProvider(eventoId));
+                          },
+                  ),
+                ),
             cotizaciones.when(
               loading: () => const Padding(
                 padding: EdgeInsets.all(16),
@@ -102,129 +166,142 @@ class SeccionCotizaciones extends ConsumerWidget {
                   : Column(
                       children: [
                         for (final d in lista)
-                          ExpansionTile(
+                          ListTile(
+                            // Cada versión se abre en su pantalla, con lo
+                            // elegido, las fotos y sus acciones.
+                            onTap: () => context.go(
+                              '/panel/eventos/${eventoId.uuid}'
+                              '/cotizaciones/${d.quote.id!.uuid}',
+                            ),
                             title: Text(
                               'Versión ${d.quote.version} · '
                               '${etiquetaEstadoCotizacion(d.quote.status)}',
                             ),
                             subtitle: Text(
                               '${d.quote.guests} invitados · '
-                              '${dom.formatoMxn(d.quote.total)}',
+                              '${d.lines.length} '
+                              '${d.lines.length == 1 ? 'producto' : 'productos'}'
+                              ' · ${dom.formatoMxn(d.quote.total)}',
                             ),
-                            childrenPadding: const EdgeInsets.fromLTRB(
-                              16,
-                              0,
-                              16,
-                              12,
-                            ),
-                            expandedCrossAxisAlignment:
-                                CrossAxisAlignment.start,
-                            children: [
-                              for (final l in d.lines)
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                        l.quantity > 1
-                                            ? '${l.optionName} × ${l.quantity}'
-                                            : l.optionName,
-                                      ),
-                                    ),
-                                    Text(dom.formatoMxn(l.amount)),
-                                  ],
-                                ),
-                              const SizedBox(height: 8),
-                              Wrap(
-                                spacing: 8,
-                                children: [
-                                  OutlinedButton.icon(
-                                    onPressed: () => compartirPdfCotizacion(
-                                      planeador:
-                                          ref.read(marcaProvider).value?.name ??
-                                          'Cotización',
-                                      tipoEvento: d.quote.eventType,
-                                      fechaEvento: d.quote.eventDate,
-                                      detalle: d,
-                                    ),
-                                    icon: const Icon(Icons.picture_as_pdf),
-                                    label: const Text('PDF'),
-                                  ),
-                                  if (d.quote.status ==
-                                          EstadoCotizacion.enviada ||
-                                      d.quote.status ==
-                                          EstadoCotizacion.aceptada)
-                                    OutlinedButton.icon(
-                                      onPressed: () => _intentar(
-                                        context,
-                                        () async {
-                                          await gestion.enviarPorWhatsApp(
-                                            d.quote.id!,
-                                          );
-                                          if (context.mounted) {
-                                            ScaffoldMessenger.of(
-                                              context,
-                                            ).showSnackBar(
-                                              const SnackBar(
-                                                content: Text(
-                                                  'Aviso en la cola de WhatsApp',
-                                                ),
-                                              ),
-                                            );
-                                          }
-                                        },
-                                        'No pudimos avisar por WhatsApp.',
-                                      ),
-                                      icon: const Icon(Icons.send),
-                                      label: const Text('Enviar por WhatsApp'),
-                                    ),
-                                  if (d.quote.status ==
-                                      EstadoCotizacion.borrador)
-                                    FilledButton(
-                                      onPressed: () => _intentar(
-                                        context,
-                                        () => gestion.enviar(
-                                          eventoId,
-                                          d.quote.id!,
-                                        ),
-                                        'No pudimos enviar la cotización.',
-                                      ),
-                                      child: const Text('Enviar al cliente'),
-                                    ),
-                                  if (d.quote.status ==
-                                      EstadoCotizacion.enviada) ...[
-                                    FilledButton(
-                                      onPressed: () => _intentar(
-                                        context,
-                                        () => gestion.resolver(
-                                          eventoId,
-                                          d.quote.id!,
-                                          true,
-                                        ),
-                                        'No pudimos registrar la aceptación.',
-                                      ),
-                                      child: const Text('Marcar aceptada'),
-                                    ),
-                                    OutlinedButton(
-                                      onPressed: () => _intentar(
-                                        context,
-                                        () => gestion.resolver(
-                                          eventoId,
-                                          d.quote.id!,
-                                          false,
-                                        ),
-                                        'No pudimos registrar el rechazo.',
-                                      ),
-                                      child: const Text('Marcar rechazada'),
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            ],
+                            trailing: const Icon(Icons.chevron_right),
                           ),
                       ],
                     ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Cerrar la cotización: el cliente ya no la cambia ni manda propuestas (el
+/// cotizador de su portal queda en solo lectura). Se puede reabrir. Usa la
+/// fecha de cierre del módulo Cotizador.
+class _CierreCotizacion extends ConsumerWidget {
+  const _CierreCotizacion({required this.eventoId});
+
+  final UuidValue eventoId;
+
+  Future<void> _guardar(
+    BuildContext context,
+    WidgetRef ref,
+    EventModule? m,
+    DateTime? cierre,
+    String exito,
+  ) async {
+    final mensajes = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(guardarModuloProvider)(
+        eventoId,
+        ModuloPortal.cotizador,
+        m?.active ?? true,
+        cierre,
+      );
+      mensajes.showSnackBar(SnackBar(content: Text(exito)));
+    } on AetherException catch (e) {
+      mensajes.showSnackBar(SnackBar(content: Text(e.message)));
+    } on Object {
+      mensajes.showSnackBar(
+        const SnackBar(content: Text('No pudimos guardar el cambio.')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final modulos = ref.watch(modulosProvider(eventoId)).asData?.value;
+    if (modulos == null) return const SizedBox.shrink();
+    final m = modulos
+        .where((x) => x.module == ModuloPortal.cotizador)
+        .firstOrNull;
+    final cierre = m?.closesAt;
+    final cerrada = cierre != null && DateTime.now().toUtc().isAfter(cierre);
+    final tema = Theme.of(context);
+
+    if (cerrada) {
+      return Container(
+        width: double.infinity,
+        margin: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+        padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+        decoration: BoxDecoration(
+          color: tema.colorScheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.lock_outline, color: tema.colorScheme.primary),
+            const SizedBox(width: 12),
+            const Expanded(
+              child: Text(
+                'Cotización cerrada: el cliente ya no la cambia ni manda '
+                'propuestas.',
+              ),
+            ),
+            TextButton(
+              onPressed: () => _guardar(
+                context,
+                ref,
+                m,
+                null,
+                'Cotización reabierta: el cliente ya puede cambiarla.',
+              ),
+              child: const Text('Reabrir'),
+            ),
+          ],
+        ),
+      );
+    }
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Padding(
+        padding: const EdgeInsets.only(left: 4, bottom: 4),
+        child: TextButton.icon(
+          onPressed: () async {
+            if (!await confirmarAccion(
+                  context,
+                  titulo: '¿Cerrar la cotización?',
+                  mensaje:
+                      'El cliente la verá, pero ya no podrá cambiarla ni '
+                      'mandar propuestas. La puedes reabrir cuando quieras.',
+                  confirmar: 'Cerrar cotización',
+                ) ||
+                !context.mounted) {
+              return;
+            }
+            // El cierre vale al terminar el día que se guarda: se guarda
+            // ayer para que cierre en este momento.
+            final ayer = DateTime.now().subtract(const Duration(days: 1));
+            await _guardar(
+              context,
+              ref,
+              m,
+              DateTime.utc(ayer.year, ayer.month, ayer.day),
+              'Cotización cerrada.',
+            );
+          },
+          icon: const Icon(Icons.lock_outline),
+          label: const Text('Cerrar cotización'),
         ),
       ),
     );

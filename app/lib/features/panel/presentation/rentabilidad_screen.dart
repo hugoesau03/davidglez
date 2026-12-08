@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
 
+import 'acciones_panel.dart';
+import 'volver_inicio.dart';
 import '../../../shared/exportar_excel.dart';
 import '../data/panel_providers.dart';
 import 'etiquetas_evento.dart';
@@ -113,7 +115,8 @@ class _RentabilidadScreenState extends ConsumerState<RentabilidadScreen> {
     final categorias = datoSiCargo(ref.watch(rentabilidadCategoriasProvider));
     final tema = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(
+      appBar: BarraPanel(
+        leading: VolverAInicio.siHaceFalta(context),
         title: const Text('Rentabilidad'),
         actions: [
           IconButton(
@@ -139,10 +142,11 @@ class _RentabilidadScreenState extends ConsumerState<RentabilidadScreen> {
             },
             icon: const Icon(Icons.file_download_outlined),
           ),
+          const AccionesPanel(),
         ],
       ),
       body: reporte.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const ListaEsqueleto(alto: 96),
         error: (_, _) => Center(
           child: EstadoError(
             mensaje: 'No pudimos cargar el reporte.',
@@ -177,6 +181,7 @@ class _RentabilidadScreenState extends ConsumerState<RentabilidadScreen> {
             children: [
               Wrap(
                 spacing: 8,
+                runSpacing: 8,
                 children: [
                   for (final p in PeriodoRentabilidad.values)
                     ChoiceChip(
@@ -188,6 +193,7 @@ class _RentabilidadScreenState extends ConsumerState<RentabilidadScreen> {
               ),
               const SizedBox(height: 8),
               Card(
+                margin: const EdgeInsets.only(bottom: 16),
                 child: ListTile(
                   title: Text('Ingreso ${dom.formatoMxn(ingreso)}'),
                   subtitle: Text(
@@ -204,6 +210,7 @@ class _RentabilidadScreenState extends ConsumerState<RentabilidadScreen> {
                 ),
               for (final f in filas)
                 Card(
+                  margin: const EdgeInsets.only(bottom: 10),
                   child: ListTile(
                     onTap: () => context.go('/panel/eventos/${f.eventId.uuid}'),
                     title: Text(

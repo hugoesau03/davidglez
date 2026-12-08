@@ -1,10 +1,12 @@
 import 'package:aether_client/aether_client.dart';
+import 'package:dominio/dominio.dart' as dom;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:ui/ui.dart';
 
+import '../../panel/presentation/acciones_panel.dart';
 import '../../panel/data/panel_providers.dart' show datoSiCargo;
 import '../data/checkin_providers.dart';
 
@@ -142,7 +144,8 @@ class _CheckinScreenState extends ConsumerState<CheckinScreen> {
     }
   }
 
-  void _alLeer(String token) {
+  void _alLeer(String qr) {
+    final token = dom.tokenDeQrInvitado(qr);
     // La cámara repite la lectura varias veces por segundo.
     if (token == _ultimoLeido) return;
     _ultimoLeido = token;
@@ -186,9 +189,13 @@ class _CheckinScreenState extends ConsumerState<CheckinScreen> {
     final tema = Theme.of(context);
     final r = _resultado;
     return Scaffold(
-      appBar: AppBar(
-        leading: BackButton(onPressed: () => context.go('/checkin')),
+      appBar: BarraPanel(
+        // El check-in se abre desde el expediente del evento: ahí regresa.
+        leading: BackButton(
+          onPressed: () => context.go('/panel/eventos/${widget.eventoId}'),
+        ),
         title: const Text('Check-in'),
+        actions: const [AccionesPanel()],
       ),
       body: Column(
         children: [
@@ -246,7 +253,7 @@ class _CheckinScreenState extends ConsumerState<CheckinScreen> {
           ),
           Expanded(
             child: lista.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => const ListaEsqueleto(cantidad: 6, alto: 72),
               error: (_, _) => Center(
                 child: EstadoError(
                   mensaje: 'No pudimos cargar la lista.',

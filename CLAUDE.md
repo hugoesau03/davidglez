@@ -46,7 +46,7 @@ Este archivo es la fuente de verdad para desarrollar el proyecto. Léelo complet
 | Datos sin conexión (check-in) | `drift` (SQLite) con sincronización al volver la red |
 | Pruebas | `test` (unitarias), `flutter_test` (widgets), `integration_test` o Patrol (end-to-end) |
 | Observabilidad | Sentry (`sentry_flutter` y en servidor) + logs estructurados + respaldos diarios de Postgres |
-| Hosting | Serverpod Cloud o VPS con Docker (servidor, Postgres, Redis); Flutter Web en Firebase Hosting, Cloudflare Pages o el mismo VPS |
+| Hosting | Serverpod Cloud o VPS con Docker (servidor, Postgres, Redis). Flutter Web se publica **dentro del sitio de cada planeador, en `/app`** (`suempresa.aethereventos.mx/app/...`): `npm run app` en `web/` la compila con `--base-href /app/` y la copia a `web/public/app`, y Next.js la sirve |
 
 Si una decisión de stack cambia, actualiza esta tabla en el mismo PR.
 
@@ -62,7 +62,7 @@ web/                # Página web pública del planeador (Next.js + Tailwind)
 app/                # La ÚNICA app Flutter (web + Android + iOS)
   lib/
     main.dart
-    router.dart     # go_router: /registro/:tenant, /mi-evento/:token, /panel/..., /checkin/:evento
+    router.dart     # go_router: /login, /login/:tenant, /registro/:tenant, /mi-evento/:token, /panel/..., /checkin/:evento (bajo /app en producción)
     features/
       registro/     # Link de registro de prospectos
       panel/        # Tablero, eventos, formularios, agenda, inventario, rentabilidad
@@ -93,7 +93,7 @@ Reglas:
 - Una carpeta por funcionalidad (`features/panel`, `features/portal`…), con capas `data`, `domain` y `presentation`.
 - **Prohibido código por plataforma** salvo que no exista otra forma. Si un paquete no funciona en web o en nativo, búscale reemplazo antes de escribir una versión aparte. Si es inevitable, aíslalo detrás de una interfaz con importación condicional (`if (dart.library.js_interop)`) en `shared/platform/`.
 - Antes de agregar un paquete de pub.dev, verifica que soporte **web, Android e iOS**.
-- La página web (`web/`) **no tiene lógica de negocio**: solo lee datos públicos (marca, categorías y precios "desde", fechas ocupadas, galería) y envía el registro. Los precios de la cotización se calculan siempre en la app y en el servidor.
+- La página web (`web/`) **no tiene lógica de negocio**: solo lee datos públicos (marca, categorías con fotos, fechas ocupadas, galería) y envía el registro. **No muestra precios** (decisión del negocio): el servidor ni siquiera los manda a la página. Los precios de la cotización se calculan siempre en la app y en el servidor.
 - La página web usa los mismos colores y logo de `tenant_branding` que la app, con variables CSS en Tailwind. Sus títulos van en fuente cursiva (decisión del negocio); textos, formularios y botones usan la fuente de la app.
 - Las rutas deben funcionar como links en web (el link del portal y del check-in se abren directo) y como *deep links* en nativo (App Links / Universal Links).
 
@@ -134,7 +134,7 @@ Para iOS se necesita una Mac con Xcode (o un servicio de compilación como Codem
 | --- | --- |
 | Super admin (Aether) | Alta de tenants, planes de suscripción, soporte |
 | Admin del planeador | Todo en su cuenta: formularios, precios, usuarios, cobranza, reportes, rentabilidad |
-| Coordinador | Operar los eventos asignados; no ve costos ni reportes financieros |
+| Usuario (rol `coordinador`) | Lo que el admin le permita en Configuración → Usuarios → Permisos: qué secciones ve, qué tipos de evento, todos los eventos o solo los asignados, si ve dinero (precios, pagos, costos) y qué acciones hace (crear y editar eventos, enviar cotizaciones, registrar pagos, agendar citas). Por omisión: Eventos, Agenda, Clientes y Check-in, solo sus eventos asignados, sin dinero |
 | Cliente | Su portal: cotizador, elecciones, pagos, invitados, avisos, documentos |
 | Colaborador del cliente | Lo que el cliente comparta (p. ej. solo invitados); nunca pagos |
 | Proveedor (fase 3) | Solo lectura de la hoja del evento que le toca |
@@ -142,6 +142,8 @@ Para iOS se necesita una Mac con Xcode (o un servicio de compilación como Codem
 Los permisos se validan en el servidor (en cada endpoint de Serverpod), no solo en la interfaz. Ocultar un botón en la app no es seguridad.
 
 El super admin no pertenece a ningún tenant: en `users`, `tenant_id` es nulo solo para este rol. Los endpoints de super admin viven aparte de los endpoints de tenant y nunca comparten el filtro `tenant_id` con el resto del sistema.
+
+El super admin trabaja en `/admin` del dominio principal: es la misma app, servida ahí sin cambiar la dirección (su login aparece en `/admin` mismo): lista de planeadores con sus cifras, alta de planeadores con su subdominio y su primer admin, y el equipo de cada uno (invitar y dar o quitar acceso). Su cuenta se invita con `AETHER_SUPER_ADMIN_EMAIL` (o `superAdminEmail` en `passwords.yaml`) y entra con ese correo verificado; en desarrollo hay un botón "Super admin".
 
 ---
 
@@ -151,12 +153,12 @@ El super admin no pertenece a ningún tenant: en `users`, `tenant_id` es nulo so
 
 - **Prospecto:** se crea desde la página web, por el link de registro o a mano desde el panel.
 - **Cotizado:** el planeador envía o aprueba una cotización.
-- **Confirmado:** se registra el anticipo. En ese momento se aparta la fecha, se reserva el inventario y se genera el plan de pagos.
+- **Confirmado:** se registra el anticipo. En ese momento se reserva el inventario y se genera el plan de pagos. La fecha no se cierra sola en el calendario público (ver abajo).
 - **En planeación:** se activan los módulos del portal.
 - **Realizado:** pasó la fecha del evento. Se activa la encuesta y se pide reseña.
 - **Perdido:** cotización rechazada o vencida (el sistema la marca sola al vencer); el planeador puede reabrirla.
 
-Solo `Confirmado`, `En planeación` y `Realizado` bloquean su fecha y horario en el calendario público; un planeador puede tener varios eventos confirmados el mismo día, siempre que no se traslapen en horario, lugar o inventario. Cada cambio de estado se registra en `audit_log` y puede disparar notificaciones.
+Ningún evento cierra su fecha automáticamente: **solo el planeador (admin) cierra o abre días a mano desde el calendario de la Agenda** (tabla `closed_day`), y solo esos días salen ocupados en el calendario público. Un planeador puede tener varios eventos confirmados el mismo día, siempre que no se traslapen en horario, lugar o inventario. Cada cambio de estado se registra en `audit_log` y puede disparar notificaciones.
 
 ---
 
@@ -167,12 +169,19 @@ La cotización **no depende de paquetes cerrados**. El admin arma formularios de
 ### Estructura
 
 ```
-Formulario (asignado a uno o varios tipos de evento)
- ├─ Campo de número de invitados (uno por formulario: etiqueta, mínimo, máximo, paso)
+Catálogo del planeador (se captura una sola vez)
  └─ Categorías (Banquete, Mobiliario, Decoración, Música y foto…)
-     └─ Campos
-         └─ Opciones (con foto)
+     └─ Grupos (campos: Sillas, Menú…)
+         └─ Productos o servicios (opciones con foto)
+
+Plantilla (antes "formulario"; asignada a uno o varios tipos de evento)
+ ├─ Campo de número de invitados (etiqueta, mínimo, máximo, paso)
+ └─ Qué toma del catálogo (`quote_forms.items`): por grupo, qué productos
+    ofrece y si van **fijos** (los decide el planeador, siempre se cotizan
+    y el cliente no los cambia) o **a elegir** (el cliente elige entre ellos)
 ```
+
+La sección del panel se llama **Catálogo** (pestañas Productos y Plantillas). Un formulario anterior al catálogo (sin `items`) toma todos los grupos de sus categorías y el cliente elige en todos. La plantilla **solo facilita importar**: un evento no necesita plantilla y se cotiza con lo armado para él (el rango de invitados se pone ahí mismo para el evento, `events.quoteGuestsMin/Max`; si no se pone, vale el de la plantilla o 1 a 5000). En cada evento, **Cotización → Qué se cotiza** arranca con la plantilla de su tipo si la hay (o vacío), tiene **Importar plantilla** para copiar cualquiera (reemplaza lo armado y toma su rango de invitados); el planeador (o quien puede enviar cotizaciones) agrega o quita productos, decide qué va fijo y pone precios especiales solo para ese evento (`events.quoteItems`; nulo = sigue la plantilla). Lo armado aplica a la siguiente versión y al portal del cliente; las cotizaciones ya enviadas no cambian. Quien no ve dinero no ve ni cambia precios. El motor recibe lo fijo en `CampoCotizacion.fijo`.
 
 ### Tipos de campo
 
@@ -235,8 +244,9 @@ Requisitos del motor:
 ### Flujo de cambios del cliente
 
 1. El cliente ajusta su cotización en el portal (borrador local con precio en vivo).
-2. Envía el cambio, que queda como `pendiente` con su descripción legible y el nuevo total.
-3. El planeador aprueba o rechaza desde el panel. Al aprobar se crea una nueva versión de la cotización.
+2. Antes de aceptar la cotización base, el cliente puede revisar su selección y proponer un presupuesto total para los productos habilitados. La última selección enviada reemplaza la anterior.
+3. El planeador indica el importe de los productos por presupuestar y envía la oferta. El cliente revisa el total con sus ajustes e IVA y confirma esa versión.
+4. Después de aceptar la base, cliente y planeador pueden abrir propuestas de extras independientes. Cada una conserva su historial. Los extras aceptados se suman al total confirmado y al plan de pagos.
 4. Estados de la cotización: `borrador → enviada → aceptada | rechazada | vencida`. Al enviarse se congela.
 
 ---
@@ -254,7 +264,7 @@ Tabla `event_modules` (evento, módulo, activo, config JSON, fecha de cierre). E
 | Cotizador por categoría | 2 |
 | Pagos | 2 |
 | Contrato y firma simple | 2 |
-| Invitados y confirmación por WhatsApp | 3 |
+| Invitados y confirmación por WhatsApp (se habilita en el portal hasta que hay una cotización aceptada) | 3 |
 | Programa del día | 3 |
 | Proveedores | 3 |
 | Encuesta y reseña | 3 |
@@ -270,7 +280,7 @@ Secciones:
 - **Tablero:** indicadores (eventos activos, por cobrar, utilidad estimada, prospectos), kanban por etapa y avisos de cambios por aprobar.
 - **Eventos:** lista con búsqueda y filtros por etapa y tipo, vista de calendario mensual (eventos por color de etapa y citas) y alta manual de eventos con envío opcional del link del portal por WhatsApp.
 - **Expediente del evento:** datos, cotización por categoría, plan de pagos, módulos del portal y rentabilidad.
-- **Formularios de cotización:** editor de formularios → categorías → campos → opciones con foto, precio, costo, forma de cobro, capacidad e inventario. Botón "Probar como cliente".
+- **Catálogo:** pestaña Productos (categorías → grupos → productos con foto, precio, costo, forma de cobro, capacidad e inventario) y pestaña Plantillas (por tipo de evento: qué toma del catálogo y qué va fijo o a elegir). Botón "Probar como cliente".
 - **Agenda de citas:** visitas, degustaciones, pruebas y juntas, con confirmación y recordatorio por WhatsApp.
 - **Inventario:** disponibilidad por fecha, faltantes y renta externa.
 - **Rentabilidad:** ingreso sin IVA contra costos por evento, real o estimado, y margen.
@@ -307,6 +317,8 @@ Secciones:
 5. Recordatorios automáticos a quien no responde; al vencer la fecha límite queda como "Sin respuesta".
 6. Estados: `pendiente → enviado → entregado → leído → confirmado | no asistirá | sin respuesta`, más `error de envío` y `no molestar` (BAJA).
 
+**Invitación web:** cada invitado tiene su página en el sitio de su planeador, `<subdominio>/invitacion/<token>` (Next.js, `web/app/invitacion/[token]`), personalizada con su nombre, sus lugares y su texto personal, más fecha, lugar (Maps), calendario, programa, vestimenta y regalos. Si la invitación es para varias personas pregunta cuántas asistirán. Guarda cuándo la abre (primera y última vez, cuántas veces; solo desde el navegador, la vista previa de WhatsApp no cuenta) y cuándo responde (`guests.openedAt`, `lastOpenedAt`, `openCount`, `respondedAt`). Solo se ve en el subdominio de su planeador y no se indexa. Los links de WhatsApp usan `AETHER_SITE_URL` / `siteUrl` (`https://{sub}.aethereventos.mx`). El panel y el portal muestran invitados, confirmados y pendientes, y el seguimiento de cada invitación.
+
 Reglas técnicas: idempotencia por id de mensaje de Meta; la ventana de 24 h solo admite plantillas fuera de ella; tabla `whatsapp_messages` con estados de entrega; link de confirmación web como respaldo, que escribe el mismo estado.
 
 ### Check-in con QR
@@ -321,12 +333,14 @@ Reglas técnicas: idempotencia por id de mensaje de Meta; la ventana de 24 h sol
 
 ### Página web del planeador (Next.js + Tailwind)
 
-Es la puerta de entrada pública: con la marca y el dominio de cada planeador, pensada para aparecer en Google y cargar rápido en celular.
+Es la puerta de entrada pública: con la marca y el dominio de cada planeador, pensada para aparecer en Google y cargar rápido en celular. Vende al planeador y sus eventos, no la herramienta: no explica cómo funciona el sistema (el portal del cliente sí se presenta, como parte del servicio y solo con lo que ya hace) y sus textos transmiten una experiencia, sin repetir la palabra "evento" (decisión del negocio).
 
 - **Stack:** Next.js (App Router) con renderizado en servidor e ISR, Tailwind CSS y TypeScript. Imágenes con `next/image` desde R2. Desplegada en Vercel con dominios propios y SSL automático.
 - **Multi-tenant por dominio:** un `middleware.ts` resuelve el planeador por el host (`suempresa.com` o `suempresa.aethereventos.mx`) y carga su marca.
-- **Páginas:** inicio y servicios, "¿Qué quieres cotizar?" (categorías con fotos y precio "desde"), galería de eventos, disponibilidad de fechas, preguntas frecuentes, contacto y botón "Mi evento" que abre el portal en la app.
-- **Botón "Cotiza tu evento":** muestra el formulario de registro en la propia página (o lleva a `/registro/:tenant` de la app) y, al enviarlo, abre el portal del cliente en el cotizador.
+- **Un subdominio por planeador, con la app en `/app`:** al dar de alta un planeador se le asigna su subdominio. La página vive en la raíz y la app en `/app` del mismo subdominio; la app lee el planeador del host (`DOMINIO_BASE`, igual que `BASE_DOMAIN` de la página), así que su login, el cierre de sesión y los links del portal llevan su marca. `/login/:tenant` queda para entrar desde otro dominio.
+- **Dominio principal:** `aethereventos.mx` (y `www`) muestra la página de Aether, que vende la plataforma a planeadores; un subdominio que no es de ningún planeador muestra "No encontramos esta página". Solo `localhost` en desarrollo cae en el planeador de `DEFAULT_TENANT`. `web/proxy.ts` hace que cada pieza viva solo en su dominio: `/app/...` solo en los subdominios de planeador (en el dominio principal responde 404) y `/admin` solo en el dominio principal.
+- **Páginas:** inicio, sobre el planeador, tipos de celebración, video, servicios (categorías con fotos, sin precios), forma de trabajar, portal del cliente, galería de eventos, disponibilidad de fechas, preguntas frecuentes, contacto y botón "Mi evento" que abre el portal en la app.
+- **Botón principal ("Diseñemos la tuya", "Comenzar" en la barra):** muestra el formulario de registro en la propia página (o lleva a `/registro/:tenant` de la app) y, al enviarlo, crea el prospecto en el panel: la página confirma, y el planeador contacta a la persona y le genera el link de su portal. La fecha se elige en el calendario de la misma sección.
 - **Datos:** lee endpoints públicos de solo lectura de Serverpod (marca, categorías, fechas ocupadas, galería) y uno para crear el registro. La página no guarda datos propios ni calcula precios de cotización.
 - **Contenido editable desde el panel:** `site_settings` (textos de inicio, redes, SEO: título, descripción, imagen para compartir) y `site_pages` (secciones en JSON). Al guardar en el panel se revalida la caché de Next.js.
 - **SEO:** metadatos por planeador, `sitemap.xml`, `robots.txt`, datos estructurados `LocalBusiness`/`EventVenue` y etiquetas Open Graph.
@@ -365,9 +379,10 @@ Todas las tablas llevan `id` (UUID), `tenant_id`, `created_at`, `updated_at`.
 | `users` | rol, tenant |
 | `clients` | nombre, teléfono, correo, origen |
 | `events` | tipo, fecha, lugar, estado, coordinador, `quote_form_id`, token del portal |
+| `event_type` | clave estable, nombre, activo, orden; cada planeador los edita en Configuración → Tipos de evento (empieza con los seis tipos base). Un tipo usado no se borra: se desactiva |
 | `event_modules` | módulo, activo, config, fecha de cierre |
-| `quote_forms` | nombre, tipos de evento, configuración de invitados, versión |
-| `quote_categories` | formulario, nombre, orden, imagen |
+| `quote_forms` | plantilla: nombre, tipos de evento, configuración de invitados, `items` (qué toma del catálogo y qué va fijo), versión |
+| `quote_categories` | categoría del catálogo del planeador: nombre, orden, imagen; `formId` solo en las anteriores al catálogo |
 | `quote_fields` | categoría, tipo (`unica`/`multiple`/`cantidad`), etiqueta, rol, orden |
 | `quote_options` | campo, nombre, foto, precio, costo, unidad, capacidad, máximo, `inventory_item_id`, activo |
 | `pricing_rules` | tipo, condición, valor, vigencia, orden |
@@ -494,9 +509,10 @@ Una tarea está terminada cuando:
 
 - **Modelo:** SaaS. Aether es dueño de la plataforma y la vende por suscripción a planeadores. Este primer planeador es **cliente fundador**: condiciones especiales (precio preferencial, prioridad en roadmap) definidas en contrato, pero paga como cliente SaaS, no como dueño del software.
 - **Propiedad:** Aether es dueño del código. Cada tenant es dueño de sus propios datos (clientes, eventos, cotizaciones, invitados) y puede exportarlos o pedir su borrado.
-- **Eventos por día:** un planeador puede tener **varios eventos el mismo día**. El calendario y el inventario bloquean por evento (fecha + traslape de horas), no por día completo. Ver nota en sección 5 y en `inventory_reservations` (sección 9).
+- **Eventos por día:** un planeador puede tener **varios eventos el mismo día**. El inventario bloquea por evento (fecha + traslape de horas), no por día completo.
+- **Días cerrados:** los días del calendario público no se cierran solos al confirmar eventos; solo el planeador los cierra o abre a mano desde el calendario de la Agenda. Ver nota en sección 5 y en `inventory_reservations` (sección 9).
 - **Facturación (CFDI):** no se activa para el primer cliente por ahora. Se mantiene como lo describe la sección 12: opcional por tenant, vía Facturama o FacturAPI, cuando algún tenant la necesite.
 - **Hosting:** el costo de infraestructura (servidor, Postgres, Redis, R2) va incluido en el precio de la suscripción; no se cobra aparte.
-- **Acceso del equipo:** admin y coordinadores entran con correo y contraseña o con Google (módulo `serverpod_auth_idp`). Solo entra quien fue invitado: el admin crea la invitación con el correo, y el primer inicio de sesión con ese correo verificado la vincula. El tenant y el rol salen siempre de la sesión, nunca de los parámetros. Los coordinadores solo operan sus eventos asignados y reciben los costos en 0.
+- **Acceso del equipo:** admin y coordinadores entran con correo y contraseña o con Google (módulo `serverpod_auth_idp`). Solo entra quien fue invitado: el admin crea la invitación con el correo, y el primer inicio de sesión con ese correo verificado la vincula. El tenant y el rol salen siempre de la sesión, nunca de los parámetros. Los permisos de cada usuario se guardan en `app_user.permissions` y el servidor los revisa en cada endpoint (`ContextoEquipo` en `auth/contexto.dart`); la configuración del planeador (marca, ajustes, tipos de evento, reglas, equipo, días cerrados) es solo del admin.
 - **Acceso del cliente:** el planeador genera el link del portal y lo comparte. En la base se guarda solo el HMAC del token; el link vence 60 días después de la fecha del evento y generar uno nuevo revoca el anterior.
 - **Publicación en tiendas:** se lanza **solo en Flutter Web** en fase 1 y fase 2. La publicación nativa en App Store / Google Play se evalúa una vez validado el producto (ver sección 10, "App en tiendas"); los trámites de cuenta de desarrollador no bloquean el arranque.

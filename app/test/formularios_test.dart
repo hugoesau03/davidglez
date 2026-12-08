@@ -2,9 +2,12 @@ import 'package:aether_app/features/panel/data/panel_providers.dart';
 import 'package:aether_app/features/panel/presentation/formulario_editor_screen.dart';
 import 'package:aether_app/features/panel/presentation/formularios_screen.dart';
 import 'package:aether_client/aether_client.dart';
+import 'package:dominio/dominio.dart' as dom;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'sin_red.dart';
 import 'package:ui/ui.dart';
 
 final _tenant = UuidValue.fromString('01a1662e-18a6-7d46-ab6f-34358e4a0001');
@@ -63,6 +66,13 @@ class _EditorFalso extends EditorFormulario {
 
   final opciones = <QuoteOption>[];
   QuoteForm? formulario;
+  List<SeleccionCampo>? seleccion;
+
+  @override
+  Future<void> guardarSeleccion(
+    UuidValue formId,
+    List<SeleccionCampo> items,
+  ) async => seleccion = items;
 
   @override
   Future<void> guardarOpcion(QuoteOption opcion) async => opciones.add(opcion);
@@ -74,8 +84,11 @@ class _EditorFalso extends EditorFormulario {
 Widget _app(Widget home, {EditorFormulario Function(Ref)? editor}) =>
     ProviderScope(
       overrides: [
+        ...sinRedPanel,
         formulariosProvider.overrideWith((ref) async => [_form()]),
         formularioProvider.overrideWith((ref, id) async => _completo()),
+        catalogoProvider.overrideWith((ref) async => _completo().categories),
+        seleccionProvider.overrideWith((ref, id) async => <SeleccionCampo>[]),
         if (editor != null) editorFormularioProvider.overrideWith(editor),
       ],
       child: MaterialApp(
@@ -85,20 +98,19 @@ Widget _app(Widget home, {EditorFormulario Function(Ref)? editor}) =>
     );
 
 void main() {
-  testWidgets('la lista muestra cada formulario con sus tipos de evento', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_app(const FormulariosScreen()));
+  group('plantilla', _pruebasPlantilla);
+  testWidgets('las plantillas muestran sus tipos de evento', (tester) async {
+    await tester.pumpWidget(_app(const CatalogoScreen(pestanaInicial: 1)));
     await tester.pumpAndSettle();
 
     expect(find.text('Bodas'), findsOneWidget);
     expect(find.text('Boda, XV años'), findsOneWidget);
   });
 
-  testWidgets('el editor muestra categorías, campos y opciones con precio', (
+  testWidgets('el catálogo muestra categorías, grupos y productos con precio', (
     tester,
   ) async {
-    await tester.pumpWidget(_app(FormularioEditorScreen(formId: _formId)));
+    await tester.pumpWidget(_app(const CatalogoScreen()));
     await tester.pumpAndSettle();
 
     expect(find.text('Banquete'), findsOneWidget);
@@ -114,17 +126,14 @@ void main() {
   ) async {
     late _EditorFalso falso;
     await tester.pumpWidget(
-      _app(
-        FormularioEditorScreen(formId: _formId),
-        editor: (ref) => falso = _EditorFalso(ref),
-      ),
+      _app(const CatalogoScreen(), editor: (ref) => falso = _EditorFalso(ref)),
     );
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Pollo'));
     await tester.pumpAndSettle();
     await tester.enterText(
-      find.widgetWithText(TextField, 'Precio (MXN, sin IVA)'),
+      find.widgetWithText(TextField, 'Precio de venta (MXN, sin IVA)'),
       '1,250.50',
     );
     await tester.pump();
@@ -164,7 +173,7 @@ void main() {
 
     await tester.enterText(find.widgetWithText(TextField, 'Nombre'), 'Res');
     await tester.enterText(
-      find.widgetWithText(TextField, 'Precio (MXN, sin IVA)'),
+      find.widgetWithText(TextField, 'Precio de venta (MXN, sin IVA)'),
       'abc',
     );
     await tester.pump();
@@ -174,6 +183,80 @@ void main() {
           .widget<FilledButton>(find.widgetWithText(FilledButton, 'Guardar'))
           .onPressed,
       isNull,
+    );
+  });
+
+  testWidgets('el margen en % o en pesos calcula el precio de venta', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1000, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      _app(
+        Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showDialog<void>(
+                context: context,
+                builder: (_) => DialogoOpcion(
+                  campo: QuoteField(
+                    id: _campoId,
+                    tenantId: _tenant,
+                    categoryId: _catId,
+                    label: 'Menú',
+                    type: TipoCampo.unica,
+                  ),
+                ),
+              ),
+              child: const Text('abrir'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('abrir'));
+    await tester.pumpAndSettle();
+
+    final precio = find.widgetWithText(
+      TextField,
+      'Precio de venta (MXN, sin IVA)',
+    );
+    String textoPrecio() => tester.widget<TextField>(precio).controller!.text;
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Costo (MXN)'),
+      '200',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Margen (% sobre el costo)'),
+      '30',
+    );
+    await tester.pump();
+    expect(dom.centavosDeTexto(textoPrecio()), 26000);
+    expect(find.textContaining('Ganas'), findsOneWidget);
+
+    // En pesos: costo 200 + 100 de margen.
+    await tester.tap(find.text(r'$'));
+    await tester.pump();
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Margen (MXN)'),
+      '100',
+    );
+    await tester.pump();
+    expect(dom.centavosDeTexto(textoPrecio()), 30000);
+
+    // Y al escribir el precio, se calcula el margen.
+    await tester.enterText(precio, '250');
+    await tester.pump();
+    expect(
+      dom.centavosDeTexto(
+        tester
+            .widget<TextField>(find.widgetWithText(TextField, 'Margen (MXN)'))
+            .controller!
+            .text,
+      ),
+      5000,
     );
   });
 
@@ -239,5 +322,43 @@ void main() {
 
     expect(falso.formulario?.guestsMax, 400);
     expect(falso.formulario?.guestsMin, 50);
+  });
+}
+
+void _pruebasPlantilla() {
+  testWidgets('la plantilla toma un grupo del catálogo y lo deja fijo', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    late _EditorFalso falso;
+    await tester.pumpWidget(
+      _app(
+        FormularioEditorScreen(formId: _formId),
+        editor: (ref) => falso = _EditorFalso(ref),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Sin cambios no se puede guardar.
+    final guardar = find.widgetWithText(FilledButton, 'Guardar plantilla');
+    expect(tester.widget<FilledButton>(guardar).onPressed, isNull);
+
+    await tester.tap(find.widgetWithText(CheckboxListTile, 'Menú'));
+    await tester.pumpAndSettle();
+    expect(find.text('El cliente elige'), findsOneWidget);
+    await tester.tap(find.text('Fijo'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(guardar);
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(guardar).onPressed, isNotNull);
+    await tester.tap(guardar);
+    await tester.pumpAndSettle();
+
+    final s = falso.seleccion!.single;
+    expect(s.fieldId, _campoId);
+    expect(s.fixed, isTrue);
+    expect(s.optionIds, [_opcion().id]);
   });
 }

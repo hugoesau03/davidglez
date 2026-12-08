@@ -4,8 +4,10 @@ import 'package:aether_client/aether_client.dart';
 import 'package:dominio/dominio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
 
+import 'acciones_panel.dart';
 import '../data/panel_providers.dart';
 import 'etiquetas_evento.dart';
 
@@ -39,7 +41,10 @@ class _ClientesScreenState extends ConsumerState<ClientesScreen> {
     final clientes = ref.watch(clientesProvider(_busqueda));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Clientes')),
+      appBar: BarraPanel(
+        title: const Text('Clientes'),
+        actions: const [AccionesPanel()],
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 900),
@@ -64,7 +69,7 @@ class _ClientesScreenState extends ConsumerState<ClientesScreen> {
                       for (var i = 0; i < 5; i++)
                         const Padding(
                           padding: EdgeInsets.only(bottom: 8),
-                          child: Esqueleto(alto: 72, radio: 16),
+                          child: TarjetaEsqueleto(alto: 72),
                         ),
                     ],
                   ),
@@ -141,11 +146,12 @@ class _TarjetaCliente extends StatelessWidget {
 
     return Card(
       child: ListTile(
+        onTap: () => context.go('/panel/clientes/${cliente.id}'),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         leading: CircleAvatar(
           backgroundColor: tema.colorScheme.primary.withValues(alpha: 0.16),
           foregroundColor: tema.colorScheme.primary,
-          child: Text(_iniciales(cliente.name)),
+          child: Text(inicialesCliente(cliente.name)),
         ),
         title: Text(cliente.name),
         subtitle: Column(
@@ -158,7 +164,7 @@ class _TarjetaCliente extends StatelessWidget {
         trailing: cliente.origin == null
             ? null
             : Text(
-                _etiquetaOrigen(cliente.origin!),
+                etiquetaOrigenCliente(cliente.origin!),
                 style: tema.textTheme.labelSmall?.copyWith(
                   color: tema.colorScheme.onSurfaceVariant,
                 ),
@@ -168,7 +174,7 @@ class _TarjetaCliente extends StatelessWidget {
   }
 }
 
-String _iniciales(String nombre) => nombre
+String inicialesCliente(String nombre) => nombre
     .trim()
     .split(RegExp(r'\s+'))
     .where((p) => p.isNotEmpty)
@@ -183,4 +189,4 @@ const _origenes = {
   'demo': 'Demo',
 };
 
-String _etiquetaOrigen(String origen) => _origenes[origen] ?? origen;
+String etiquetaOrigenCliente(String origen) => _origenes[origen] ?? origen;

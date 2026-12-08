@@ -1,3 +1,4 @@
+import 'package:aether_app/features/panel/data/notificaciones_providers.dart';
 import 'package:aether_app/features/panel/data/panel_providers.dart';
 import 'package:aether_app/features/panel/presentation/tablero_screen.dart';
 import 'package:aether_client/aether_client.dart';
@@ -19,6 +20,11 @@ Widget _app(TableroResumen resumen, {List<CitaInfo> citas = const []}) =>
         tableroProvider.overrideWith((ref) async => resumen),
         citasProvider.overrideWith((ref, r) async => citas),
         eventosProvider.overrideWith((ref) async => const []),
+        noLeidasProvider.overrideWith((ref) => Stream.value(3)),
+        tiposEventoProvider.overrideWith((ref) async => <EventType>[]),
+        marcaPanelProvider.overrideWith(
+          (ref) async => MarcaTenant(name: 'Eventos Aurora', subdomain: 'a'),
+        ),
       ],
       child: MaterialApp(
         theme: temaAether(brillo: Brightness.dark, familiaFuente: null),
@@ -147,20 +153,21 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(AccesosPanel), findsOneWidget);
-    for (final s in ['Agenda', 'Check-in', 'Inventario', 'Configuración']) {
+    for (final s in ['Catálogo', 'Inventario', 'Rentabilidad']) {
       expect(
         find.descendant(of: find.byType(AccesosPanel), matching: find.text(s)),
         findsOneWidget,
       );
     }
-    // Las de la barra inferior no se repiten.
-    expect(
-      find.descendant(
-        of: find.byType(AccesosPanel),
-        matching: find.text('Eventos'),
-      ),
-      findsNothing,
-    );
+    // Las de la barra inferior no se repiten, y Configuración va en el
+    // engrane del encabezado.
+    for (final s in ['Eventos', 'Agenda', 'Check-in', 'Configuración']) {
+      expect(
+        find.descendant(of: find.byType(AccesosPanel), matching: find.text(s)),
+        findsNothing,
+      );
+    }
+    expect(find.byTooltip('Configuración'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

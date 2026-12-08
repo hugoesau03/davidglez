@@ -1,0 +1,17 @@
+### Lo que una plantilla (o un evento) toma de un campo del catálogo: qué
+### productos ofrece y si van fijos o el cliente elige.
+class: SeleccionCampo
+
+fields:
+  fieldId: UuidValue
+  ### Productos de ese campo que se ofrecen, en el orden del catálogo.
+  optionIds: List<UuidValue>
+  ### Fijo: lo decide el planeador y el cliente no lo cambia. En un campo de
+  ### opción única va un solo producto; en uno múltiple, todos los ofrecidos;
+  ### en uno de cantidad, las cantidades de [quantities].
+  fixed: bool
+  ### Cantidades fijas por producto (id → cantidad), solo en campos de
+  ### cantidad.
+  quantities: Map<String, int>?
+  ### Precio especial por producto (id → centavos), solo para este evento.
+  prices: Map<String, int>?

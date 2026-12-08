@@ -148,22 +148,18 @@ class _Leyenda extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colores = Theme.of(context).colorScheme;
     return Wrap(
       spacing: 12,
+      runSpacing: 8,
       children: [
-        for (final e in EstadoEvento.values)
+        for (final e in tiposDeEvento)
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                Icons.circle,
-                size: 10,
-                color: colorEstadoEvento(e, colores),
-              ),
+              Icon(Icons.circle, size: 10, color: colorTipoEvento(e)),
               const SizedBox(width: 4),
               Text(
-                etiquetaEstadoEvento(e),
+                etiquetaTipoEvento(e),
                 style: Theme.of(context).textTheme.labelSmall,
               ),
             ],
@@ -274,10 +270,7 @@ class _Celda extends StatelessWidget {
                   margin: const EdgeInsets.only(top: 2),
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   decoration: BoxDecoration(
-                    color: colorEstadoEvento(
-                      e.status,
-                      colores,
-                    ).withValues(alpha: 0.25),
+                    color: colorTipoEvento(e.type).withValues(alpha: 0.25),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
@@ -330,7 +323,6 @@ class _ListaPorDia extends StatelessWidget {
       return const Center(child: Text('Sin eventos este mes.'));
     }
     final dias = {...porDia.keys, ...citasDia.keys}.toList()..sort();
-    final colores = Theme.of(context).colorScheme;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -344,6 +336,7 @@ class _ListaPorDia extends StatelessWidget {
           ),
           for (final c in citasDia[d] ?? const <CitaInfo>[])
             Card(
+              margin: const EdgeInsets.only(bottom: 10),
               child: ListTile(
                 leading: const Icon(Icons.event_note, size: 18),
                 title: Text(
@@ -358,12 +351,13 @@ class _ListaPorDia extends StatelessWidget {
             ),
           for (final e in porDia[d] ?? const <EventSummary>[])
             Card(
+              margin: const EdgeInsets.only(bottom: 10),
               child: ListTile(
                 onTap: () => alAbrirEvento(e),
                 leading: Icon(
                   Icons.circle,
                   size: 12,
-                  color: colorEstadoEvento(e.status, colores),
+                  color: colorTipoEvento(e.type),
                 ),
                 title: Text('${etiquetaTipoEvento(e.type)} · ${e.clientName}'),
                 subtitle: e.place == null ? null : Text(e.place!),

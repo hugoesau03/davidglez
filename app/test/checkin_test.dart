@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'sin_red.dart';
+
 final _id = UuidValue.fromString('01a1662e-18a6-7d46-ab6f-34358e4a0337');
 
 InvitadoInfo _info(String nombre, String token, {int dentro = 0}) =>
@@ -38,6 +40,7 @@ Widget _app(
   void Function(void Function(String))? captura,
 }) => ProviderScope(
   overrides: [
+    ...sinRedPanel,
     listaCheckinProvider.overrideWith((ref, id) async => lista),
     registrarEntradaProvider.overrideWithValue(registrar),
     almacenCheckinProvider.overrideWithValue(AlmacenMemoria()),

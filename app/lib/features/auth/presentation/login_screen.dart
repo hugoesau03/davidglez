@@ -1,9 +1,13 @@
 import 'package:aether_client/aether_client.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
 import 'package:ui/ui.dart';
 
+import '../../../shared/sitio.dart';
+import '../../registro/data/registro_providers.dart';
+import '../../panel/presentation/campo_logo.dart' show LogoPlaneador;
 import '../../../shared/servidor.dart';
 import 'dialogo_soy_cliente.dart';
 import 'login_diseno.dart';
@@ -13,7 +17,15 @@ import 'login_diseno.dart';
 /// El flujo de correo (crear cuenta, código, contraseña) lo maneja el
 /// [EmailAuthController] de Serverpod; aquí solo va el diseño.
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, this.tenant, this.administracion = false});
+
+  /// Login del super admin de Aether (`/admin/entrar`): pide correo y
+  /// contraseña, solo deja pasar al equipo de Aether y regresa a `/admin`.
+  final bool administracion;
+
+  /// Subdominio del planeador cuando se entra por su link propio
+  /// (`/login/:tenant`): el login muestra su logo. Nulo en `/login`.
+  final String? tenant;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -31,7 +43,10 @@ class _LoginScreenState extends State<LoginScreen> {
     super.initState();
     _correo = EmailAuthController(
       client: client,
-      startScreen: EmailFlowScreen.startRegistration,
+      // El equipo de Aether ya tiene cuenta: empieza en correo y contraseña.
+      startScreen: widget.administracion
+          ? EmailFlowScreen.login
+          : EmailFlowScreen.startRegistration,
       onAuthenticated: _confirmarInvitacion,
       onError: (e) => setState(() => _error = mensajeDeErrorLogin(e)),
     )..addListener(_alCambiar);
@@ -68,8 +83,17 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _confirmarInvitacion() async {
     try {
-      await client.equipo.yo();
-      if (mounted) context.go('/panel');
+      final yo = await client.equipo.yo();
+      if (widget.administracion && yo.role != Role.superAdmin) {
+        await client.auth.signOutDevice();
+        setState(
+          () => _error =
+              'Esta cuenta no es del equipo de Aether. Entra desde '
+              'el panel de tu planeador.',
+        );
+        return;
+      }
+      if (mounted) context.go(widget.administracion ? '/admin' : '/panel');
     } on AetherException catch (e) {
       await client.auth.signOutDevice();
       setState(() => _error = e.message);
@@ -102,6 +126,22 @@ class _LoginScreenState extends State<LoginScreen> {
       builder: (_) => const DialogoSoyCliente(),
     );
     if (token != null && mounted) context.go('/mi-evento/$token');
+  }
+
+  /// Atajo de desarrollo: entra como el super admin de Aether.
+  Future<void> _entrarComoSuperAdmin() async {
+    try {
+      await client.auth.updateSignedInUser(
+        await client.dev.entrarComoSuperAdmin(),
+      );
+      if (mounted) context.go('/admin');
+    } on AetherException catch (e) {
+      setState(() => _error = e.message);
+    } catch (_) {
+      setState(
+        () => _error = 'No pudimos conectar con el servidor. Intenta de nuevo.',
+      );
+    }
   }
 
   /// Atajo de desarrollo: abre el portal del primer evento del planeador demo.
@@ -164,10 +204,17 @@ class _LoginScreenState extends State<LoginScreen> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Center(child: IsotipoAether(tamano: 52)),
+          Center(
+            child: LogoLogin(
+              // La administración siempre lleva la marca de Aether.
+              tenant: widget.administracion
+                  ? null
+                  : widget.tenant ?? tenantDelSitio(),
+            ),
+          ),
           const SizedBox(height: 22),
           Text(
-            'Panel del planeador',
+            widget.administracion ? 'Administración' : 'Panel del planeador',
             textAlign: TextAlign.center,
             style: conPeso(
               context,
@@ -229,7 +276,15 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: const Text('Reenviar código'),
               ),
             ),
-          if (conAtajos) ...[
+          if (conAtajos && widget.administracion && entradaDemo) ...[
+            const SeparadorLogin(),
+            BotonSecundarioLogin(
+              texto: 'Super admin (solo desarrollo)',
+              icono: const Icon(Icons.admin_panel_settings_outlined, size: 24),
+              alPresionar: cargando ? null : _entrarComoSuperAdmin,
+            ),
+          ],
+          if (conAtajos && !widget.administracion) ...[
             const SeparadorLogin(),
             BotonSecundarioLogin(
               texto: 'Continuar con Google',
@@ -263,7 +318,7 @@ class _LoginScreenState extends State<LoginScreen> {
           ],
           const SizedBox(height: 24),
           _pie(pantalla),
-          if (conAtajos) ...[
+          if (conAtajos && !widget.administracion) ...[
             const SizedBox(height: 4),
             PieLogin(
               pregunta: '¿Eres cliente? ',
@@ -279,7 +334,10 @@ class _LoginScreenState extends State<LoginScreen> {
   String _subtitulo(EmailFlowScreen p) => switch (p) {
     EmailFlowScreen.startRegistration =>
       'Crea tu cuenta con el\ncorreo de tu invitación',
-    EmailFlowScreen.login => 'Inicia sesión con tu correo',
+    EmailFlowScreen.login =>
+      widget.administracion
+          ? 'Entra con tu cuenta de Aether'
+          : 'Inicia sesión con tu correo',
     EmailFlowScreen.verifyRegistration || EmailFlowScreen.verifyPasswordReset =>
       'Te enviamos un código a ${_correo.emailController.text.trim()}. '
           'Escríbelo aquí.',
@@ -398,4 +456,31 @@ class _LoginScreenState extends State<LoginScreen> {
       alPresionar: () => _correo.navigateTo(EmailFlowScreen.login),
     ),
   };
+}
+
+/// Logo arriba del login: el del planeador si se entró por su link (sobre la
+/// tarjeta blanca va su versión para fondo claro) y el de Aether si no, si
+/// el link no existe o mientras carga.
+class LogoLogin extends ConsumerWidget {
+  const LogoLogin({super.key, required this.tenant});
+
+  final String? tenant;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    const aether = IsotipoAether(tamano: 52);
+    final t = tenant;
+    if (t == null) return aether;
+    final marca = ref.watch(registroInfoProvider(t)).asData?.value;
+    if (marca == null) return aether;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 240, maxHeight: 72),
+      child: LogoPlaneador(
+        logo: marca.logoOnLightUrl ?? marca.logoUrl,
+        nombre: marca.tenantName,
+        colorTexto: ColoresLogin.negro,
+        alto: 72,
+      ),
+    );
+  }
 }

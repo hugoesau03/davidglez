@@ -1,0 +1,12 @@
+### Un planeador en el panel de super admin de Aether.
+class: PlaneadorResumen
+
+fields:
+  tenant: Tenant
+  ### Usuarios del equipo (activos e inactivos).
+  usuarios: int
+  ### Usuarios que ya entraron al menos una vez.
+  usuariosActivos: int
+  eventos: int
+  ### Correo del primer administrador, para contactarlo.
+  correoAdmin: String?

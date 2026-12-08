@@ -1,19 +1,17 @@
 import 'package:aether_client/aether_client.dart';
 import 'package:dominio/dominio.dart' as dom;
 import 'package:flutter/material.dart';
+import 'package:ui/ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../shared/sitio.dart';
 import '../data/panel_providers.dart';
 
 /// Dominio donde vive la app, para armar el link del portal. En web sale de
 /// la dirección actual; en nativo, de `--dart-define=PORTAL_BASE_URL=...`.
-String baseDelPortal() {
-  const configurada = String.fromEnvironment('PORTAL_BASE_URL');
-  if (configurada.isNotEmpty) return configurada;
-  return Uri.base.origin;
-}
+String baseDelPortal() => baseDeLaApp();
 
 /// Genera el link del portal y deja copiarlo o mandarlo por WhatsApp. Un link
 /// nuevo revoca el anterior, así que se pide confirmación antes de generarlo.
@@ -84,19 +82,18 @@ class _DialogoLinkPortalState extends ConsumerState<DialogoLinkPortal> {
   @override
   Widget build(BuildContext context) {
     final link = _link;
-    return AlertDialog(
-      title: const Text('Link del portal'),
-      content: link == null
-          ? Text(
-              'Se generará un link nuevo para ${widget.evento.clientName}. '
-              'El link anterior, si existe, dejará de funcionar.',
-            )
-          : Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [SelectableText(link)],
-            ),
-      actions: [
+    return DialogoAether(
+      titulo: const Text('Link del portal'),
+      contenido: [
+        if (link == null)
+          Text(
+            'Se generará un link nuevo para ${widget.evento.clientName}. '
+            'El link anterior, si existe, dejará de funcionar.',
+          )
+        else
+          SelectableText(link),
+      ],
+      acciones: [
         if (_error != null)
           Text(
             _error!,

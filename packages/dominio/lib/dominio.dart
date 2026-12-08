@@ -7,5 +7,8 @@ export 'src/estado_evento.dart';
 export 'src/fechas.dart';
 export 'src/invitados_csv.dart';
 export 'src/moneda.dart';
+export 'src/pase_invitado.dart';
 export 'src/rol.dart';
+export 'src/sitio.dart';
 export 'src/telefono.dart';
+export 'src/tipos_evento.dart';

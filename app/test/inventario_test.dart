@@ -4,6 +4,8 @@ import 'package:aether_client/aether_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'sin_red.dart';
 import 'package:ui/ui.dart';
 
 final _id = UuidValue.fromString('01a1662e-18a6-7d46-ab6f-34358e4a0337');
@@ -23,10 +25,20 @@ DisponibilidadArticulo _articulo(int reservadas) => DisponibilidadArticulo(
 
 Widget _app(
   List<DisponibilidadArticulo> lista, {
-  Future<void> Function(UuidValue?, String, String?, int, int, int, bool)?
+  Future<void> Function(
+    UuidValue?,
+    String,
+    String?,
+    int,
+    int,
+    int,
+    bool,
+    String?,
+  )?
   guardar,
 }) => ProviderScope(
   overrides: [
+    ...sinRedPanel,
     inventarioProvider.overrideWith((ref, f) async => lista),
     if (guardar != null) guardarArticuloProvider.overrideWithValue(guardar),
   ],
@@ -68,7 +80,7 @@ void main() {
     await tester.pumpWidget(
       _app(
         [],
-        guardar: (id, n, c, t, costo, m, a) async {
+        guardar: (id, n, c, t, costo, m, a, foto) async {
           nombre = n;
           total = t;
         },

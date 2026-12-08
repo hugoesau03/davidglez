@@ -1,0 +1,16 @@
+### Perfil de un cliente en el panel: contacto, sus eventos y sus citas.
+class: ClienteDetalle
+
+fields:
+  id: UuidValue
+  name: String
+  phone: String?
+  email: String?
+  origin: String?
+  utmSource: String?
+  createdAt: DateTime
+  ### Sus eventos, del más próximo al más lejano. Sin montos: el perfil no
+  ### muestra cobranza (quotedTotal y paidAmount van nulos).
+  events: List<EventSummary>
+  ### Citas ligadas a sus eventos, ordenadas por inicio.
+  appointments: List<Appointment>

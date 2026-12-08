@@ -168,3 +168,5 @@ dice con quién se comparten los datos. El texto legal lo aporta cada planeador.
 - Modo oscuro de cada pantalla (el tema ya pasa AA; falta verlo pantalla por
   pantalla).
 - Código: cada sección del expediente define su propio `_intentar`; unificar.
+
+- Página web: enfocada en el negocio (sin 'Cómo funciona'; orden Nosotros, Eventos, Servicios) y animaciones nuevas (título por palabras, revelado de fotos, parallax, barra de avance), todas con respeto a reducir movimiento.

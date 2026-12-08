@@ -3,13 +3,19 @@
 class: PortalEvent
 
 fields:
+  acceptedBaseTotal: int?
+  extras: List<ExtraEvento>?
   eventId: UuidValue
   tenantName: String
   logoUrl: String?
+  ### Logo para fondos claros; nulo usa [logoUrl].
+  logoOnLightUrl: String?
   primaryColor: String?
   secondaryColor: String?
 
   eventType: String
+  ### Nombre del tipo como lo llama el planeador, p. ej. "Boda".
+  eventTypeName: String?
   date: DateTime
   place: String?
   status: EstadoEvento
@@ -36,8 +42,14 @@ fields:
   depositHint: int?
   ### Lugares totales que puede repartir entre sus invitados; nulo = sin tope.
   guestsQuota: int?
+  ### Invitados se habilita hasta que hay una cotización aceptada.
+  guestsEnabled: bool?
+  ### Todas sus citas con el planeador (sin canceladas), por fecha.
+  appointments: List<PortalCita>?
   ### WhatsApp del planeador para escribirle desde el portal.
   contactWhatsapp: String?
+  ### Teléfono público del planeador para llamarle desde el portal.
+  contactPhone: String?
   ### Lo que el cliente personalizó de la invitación digital.
   inviteMessage: String?
   inviteDressCode: String?

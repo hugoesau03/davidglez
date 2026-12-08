@@ -13,9 +13,94 @@ class ContextoEquipo {
   UuidValue get tenantId => usuario.tenantId!;
   UuidValue get userId => usuario.id!;
 
-  /// Los coordinadores no ven costos ni reportes financieros.
-  bool get veCostos => usuario.role == Role.adminPlaneador;
+  /// El admin del planeador puede todo; los demás, lo que digan sus permisos.
+  bool get esAdmin => usuario.role == Role.adminPlaneador;
+
+  PermisosUsuario get permisos =>
+      esAdmin ? permisosDeAdmin : (usuario.permissions ?? permisosPorOmision);
+
+  /// Precios, totales, pagos, costos y reportes financieros.
+  bool get veDinero => esAdmin || permisos.verDinero;
+
+  /// Alias histórico de [veDinero].
+  bool get veCostos => veDinero;
+
+  /// Todos los eventos del planeador, o solo los asignados.
+  bool get veTodosLosEventos => esAdmin || permisos.todosLosEventos;
+
+  /// Ve a todos los clientes (no solo los de sus eventos visibles).
+  bool get veTodosLosClientes =>
+      esAdmin || (permisos.todosLosEventos && permisos.tiposEvento == null);
+
+  bool tieneSeccion(String seccion) =>
+      esAdmin || permisos.secciones.contains(seccion);
+
+  bool puedeVerTipo(String tipo) {
+    final tipos = permisos.tiposEvento;
+    return esAdmin || tipos == null || tipos.contains(tipo);
+  }
+
+  /// ¿Puede ver y operar este evento? Por asignación y por tipo.
+  bool puedeVerEvento(Event e) =>
+      (veTodosLosEventos || e.coordinatorUserId == userId) &&
+      puedeVerTipo(e.type);
+
+  /// Filtro de eventos para listas: tenant, asignación y tipos.
+  Expression<dynamic> filtroEventos(EventTable t) {
+    Expression<dynamic> filtro = t.tenantId.equals(tenantId);
+    if (!veTodosLosEventos) {
+      filtro = filtro & t.coordinatorUserId.equals(userId);
+    }
+    final tipos = permisos.tiposEvento;
+    if (!esAdmin && tipos != null) {
+      filtro = filtro & t.type.inSet(tipos.toSet());
+    }
+    return filtro;
+  }
+
+  /// Corta la petición si no se cumple [permitido].
+  void exigir(bool permitido) {
+    if (!permitido) {
+      throw AetherException(
+        code: 'forbidden',
+        message: 'No tienes permiso para esta acción.',
+      );
+    }
+  }
 }
+
+/// Secciones que se pueden dar a un usuario.
+const seccionesConPermiso = {
+  'eventos',
+  'agenda',
+  'clientes',
+  'checkin',
+  'formularios',
+  'inventario',
+  'rentabilidad',
+};
+
+/// Lo que puede un usuario sin permisos guardados: lo mismo que el
+/// coordinador antes de los permisos (sus eventos asignados, sin dinero).
+final permisosPorOmision = PermisosUsuario(
+  secciones: ['eventos', 'agenda', 'clientes', 'checkin'],
+  todosLosEventos: false,
+  verDinero: false,
+  editarEventos: false,
+  enviarCotizaciones: true,
+  registrarPagos: false,
+  agendarCitas: true,
+);
+
+final permisosDeAdmin = PermisosUsuario(
+  secciones: seccionesConPermiso.toList(),
+  todosLosEventos: true,
+  verDinero: true,
+  editarEventos: true,
+  enviarCotizaciones: true,
+  registrarPagos: true,
+  agendarCitas: true,
+);
 
 const Set<Role> rolesDeEquipo = {Role.adminPlaneador, Role.coordinador};
 

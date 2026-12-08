@@ -59,7 +59,7 @@ void main() {
       );
     });
 
-    test('no permite saltarse el envío ni salir de un estado final', () {
+    test('no permite saltarse el envío ni reabrir una aceptada', () {
       expect(
         puedeCambiarCotizacion(
           EstadoCotizacion.borrador,
@@ -81,13 +81,18 @@ void main() {
         ),
         isFalse,
       );
-      expect(
-        puedeCambiarCotizacion(
-          EstadoCotizacion.vencida,
-          EstadoCotizacion.enviada,
-        ),
-        isFalse,
-      );
+    });
+
+    test('una rechazada o vencida puede volver a enviada', () {
+      for (final estado in [
+        EstadoCotizacion.rechazada,
+        EstadoCotizacion.vencida,
+      ]) {
+        expect(
+          puedeCambiarCotizacion(estado, EstadoCotizacion.enviada),
+          isTrue,
+        );
+      }
     });
   });
 
@@ -139,6 +144,20 @@ void main() {
       expect(textoDiasParaEvento(12), 'En 12 días');
       expect(textoDiasParaEvento(-1), 'Ayer');
       expect(textoDiasParaEvento(-3), 'Hace 3 días');
+    });
+
+    test('la hora va en formato de 12 horas', () {
+      expect(formatoHora(17, 0), '5:00 pm');
+      expect(formatoHora(9, 5), '9:05 am');
+      expect(formatoHora(12, 30), '12:30 pm');
+      expect(formatoHora(0, 15), '12:15 am');
+    });
+
+    test('la duración en horas y minutos', () {
+      expect(formatoDuracion(30), '30 min');
+      expect(formatoDuracion(60), '1 h');
+      expect(formatoDuracion(90), '1 h 30 min');
+      expect(formatoDuracion(180), '3 h');
     });
   });
 
@@ -255,5 +274,35 @@ void main() {
       expect(pesosEditables(1205), '12.05');
       expect(centavosDeTexto(pesosEditables(1205)), 1205);
     });
+  });
+
+  group('subdominio del planeador', () {
+    test('sale del host con el dominio base', () {
+      expect(
+        subdominioDelHost('davidgonzalez.aetherev.com', 'aetherev.com'),
+        'davidgonzalez',
+      );
+      expect(
+        subdominioDelHost('DavidGonzalez.AetherEv.com:443', 'aetherev.com'),
+        'davidgonzalez',
+      );
+      expect(subdominioDelHost('demo.localhost:5000', 'localhost'), 'demo');
+    });
+
+    test('no hay planeador en otros hosts', () {
+      expect(subdominioDelHost('aetherev.com', 'aetherev.com'), isNull);
+      expect(subdominioDelHost('localhost:5000', 'aetherev.com'), isNull);
+      expect(subdominioDelHost('suempresa.com', 'aetherev.com'), isNull);
+      expect(subdominioDelHost('www.aetherev.com', 'aetherev.com'), isNull);
+      expect(subdominioDelHost('a.b.aetherev.com', 'aetherev.com'), isNull);
+      expect(subdominioDelHost('xaetherev.com', 'aetherev.com'), isNull);
+    });
+  });
+
+  test('sugiere el subdominio con el nombre del planeador', () {
+    expect(sugerirSubdominio('David González'), 'davidgonzalez');
+    expect(sugerirSubdominio('Eventos Ñandú & Co.'), 'eventosnanduco');
+    expect(sugerirSubdominio('XV'), isNull);
+    expect(sugerirSubdominio('a' * 50)!.length, 40);
   });
 }

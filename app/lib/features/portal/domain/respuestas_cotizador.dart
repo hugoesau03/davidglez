@@ -13,6 +13,50 @@ class RespuestasCotizador {
     this.cantidad = const {},
   });
 
+  /// Lo que ya mandó (su propuesta en revisión), para seguir desde ahí.
+  factory RespuestasCotizador.desdeSolicitud(QuoteCalculationRequest r) =>
+      RespuestasCotizador._desde(
+        r.guests,
+        r.selectedCategoryIds,
+        r.singleAnswers,
+        r.multipleAnswers,
+        r.quantityAnswers,
+      );
+
+  /// Lo que tiene su cotización actual, para ajustarla desde ahí.
+  factory RespuestasCotizador.desdeCotizacion(Quote q) =>
+      RespuestasCotizador._desde(
+        q.guests,
+        q.selectedCategoryIds,
+        q.singleAnswers,
+        q.multipleAnswers,
+        q.quantityAnswers,
+      );
+
+  factory RespuestasCotizador._desde(
+    int invitados,
+    List<UuidValue> categorias,
+    Map<String, UuidValue> unica,
+    Map<String, List<UuidValue>> multiple,
+    Map<String, Map<String, int>> cantidad,
+  ) => RespuestasCotizador(
+    invitados: invitados,
+    categorias: {...categorias},
+    unica: {
+      for (final e in unica.entries) UuidValue.fromString(e.key): e.value,
+    },
+    multiple: {
+      for (final e in multiple.entries)
+        UuidValue.fromString(e.key): {...e.value},
+    },
+    cantidad: {
+      for (final e in cantidad.entries)
+        UuidValue.fromString(e.key): {
+          for (final o in e.value.entries) UuidValue.fromString(o.key): o.value,
+        },
+    },
+  );
+
   final int invitados;
   final Set<UuidValue> categorias;
 
@@ -73,7 +117,7 @@ class RespuestasCotizador {
       cantidad[campo]?[opcion] ?? 0;
 
   QuoteCalculationRequest aSolicitud({
-    required UuidValue formId,
+    required UuidValue? formId,
     required DateTime fechaEvento,
     required String tipoEvento,
   }) => QuoteCalculationRequest(

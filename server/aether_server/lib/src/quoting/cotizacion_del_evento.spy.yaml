@@ -1,0 +1,15 @@
+### Lo que se cotiza en un evento (P5): sale de la plantilla de su tipo hasta
+### que el planeador lo cambia para ese evento.
+class: CotizacionDelEvento
+
+fields:
+  ### Plantilla del evento; nula si su tipo no tiene plantilla.
+  formId: UuidValue?
+  items: List<SeleccionCampo>
+  ### true = aún sigue la plantilla (no se ha cambiado para este evento).
+  usesTemplate: bool
+  ### Rango de invitados que vale para el evento.
+  guestsMin: int
+  guestsMax: int
+  ### true = el rango lo puso el planeador para este evento.
+  customGuests: bool

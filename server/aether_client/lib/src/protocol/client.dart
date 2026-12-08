@@ -14,17 +14,26 @@ import 'dart:async' as _ida;
 import 'package:aether_client/src/protocol/agenda/appointment.dart'
     as _iizcyipk;
 import 'package:aether_client/src/protocol/agenda/cita_info.dart' as _iey7h4bh;
+import 'package:aether_client/src/protocol/agenda/closed_day.dart' as _i7nbl7o3;
 import 'package:aether_client/src/protocol/agenda/estado_cita.dart'
     as _iwlt3b86;
 import 'package:aether_client/src/protocol/agenda/tipo_cita.dart' as _iqdx59jq;
 import 'package:aether_client/src/protocol/announcements/announcement.dart'
     as _il1fg716;
+import 'package:aether_client/src/protocol/archivos/foto_por_subir.dart'
+    as _iitd8g9z;
 import 'package:aether_client/src/protocol/branding/marca_tenant.dart'
     as _ig7v4npr;
+import 'package:aether_client/src/protocol/cambios/estado_extra.dart'
+    as _i06lfpci;
+import 'package:aether_client/src/protocol/cambios/extra_evento.dart'
+    as _izyhwv98;
 import 'package:aether_client/src/protocol/cambios/portal_cambio.dart'
     as _isih54d8;
 import 'package:aether_client/src/protocol/cambios/quote_change_request.dart'
     as _iw3gl3t4;
+import 'package:aether_client/src/protocol/clients/cliente_detalle.dart'
+    as _irnp0iap;
 import 'package:aether_client/src/protocol/clients/cliente_resumen.dart'
     as _itdv92bm;
 import 'package:aether_client/src/protocol/events/estado_evento.dart'
@@ -33,13 +42,20 @@ import 'package:aether_client/src/protocol/events/event_detail.dart'
     as _ipwrled8;
 import 'package:aether_client/src/protocol/events/event_summary.dart'
     as _ih14735f;
+import 'package:aether_client/src/protocol/events/event_type.dart' as _ijd8uknz;
 import 'package:aether_client/src/protocol/events/nuevo_evento.dart'
     as _ivppy0ii;
 import 'package:aether_client/src/protocol/greetings/greeting.dart'
     as _imeb8z4j;
+import 'package:aether_client/src/protocol/guests/cambio_mapa.dart'
+    as _idi6009p;
+import 'package:aether_client/src/protocol/guests/elemento_mapa.dart'
+    as _i7dbxsfy;
 import 'package:aether_client/src/protocol/guests/invitacion.dart' as _i5s3d0o0;
 import 'package:aether_client/src/protocol/guests/invitado_info.dart'
     as _iw2u6jcj;
+import 'package:aether_client/src/protocol/guests/mesa_evento.dart'
+    as _icpx3cfv;
 import 'package:aether_client/src/protocol/guests/nuevo_invitado.dart'
     as _i1wxf7fx;
 import 'package:aether_client/src/protocol/guests/resultado_checkin.dart'
@@ -56,6 +72,8 @@ import 'package:aether_client/src/protocol/modulos/event_module.dart'
     as _iomqz97e;
 import 'package:aether_client/src/protocol/modulos/modulo_portal.dart'
     as _ii15cooo;
+import 'package:aether_client/src/protocol/notificaciones/notificacion.dart'
+    as _ihsjtg7s;
 import 'package:aether_client/src/protocol/pagos/resumen_pagos.dart'
     as _ivh9d8o5;
 import 'package:aether_client/src/protocol/portal/portal_cita.dart'
@@ -66,6 +84,10 @@ import 'package:aether_client/src/protocol/portal/portal_link.dart'
     as _i2fgo7ie;
 import 'package:aether_client/src/protocol/programa/program_item.dart'
     as _ic40fkjw;
+import 'package:aether_client/src/protocol/quoting/categoria_completa.dart'
+    as _iw8e8doo;
+import 'package:aether_client/src/protocol/quoting/cotizacion_del_evento.dart'
+    as _inl596qi;
 import 'package:aether_client/src/protocol/quoting/formulario_completo.dart'
     as _ikqwps2d;
 import 'package:aether_client/src/protocol/quoting/pricing_rule.dart'
@@ -86,6 +108,8 @@ import 'package:aether_client/src/protocol/quoting/quote_result.dart'
     as _i50v1oq7;
 import 'package:aether_client/src/protocol/quoting/quote_result_adjustment.dart'
     as _i9n0droq;
+import 'package:aether_client/src/protocol/quoting/seleccion_campo.dart'
+    as _i63czlip;
 import 'package:aether_client/src/protocol/registro/categoria_publica.dart'
     as _i3j7p347;
 import 'package:aether_client/src/protocol/registro/registro_info.dart'
@@ -107,8 +131,12 @@ import 'package:aether_client/src/protocol/tablero/tablero_resumen.dart'
 import 'package:aether_client/src/protocol/tasks/event_task.dart' as _icjhlcs3;
 import 'package:aether_client/src/protocol/tenants/ajustes_tenant.dart'
     as _iamme6s3;
+import 'package:aether_client/src/protocol/tenants/planeador_resumen.dart'
+    as _inb8gz3w;
 import 'package:aether_client/src/protocol/tenants/tenant.dart' as _ivairilz;
 import 'package:aether_client/src/protocol/users/app_user.dart' as _ixtuw7mm;
+import 'package:aether_client/src/protocol/users/permisos_usuario.dart'
+    as _i110zp00;
 import 'package:aether_client/src/protocol/users/role.dart' as _i1fubttj;
 import 'package:http/http.dart' as _i85jenna;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
@@ -208,6 +236,50 @@ class EndpointCitas extends _isc.EndpointRef {
       );
 }
 
+/// Días cerrados de la agenda. Solo el planeador (admin) los cierra o abre;
+/// el sistema nunca cierra un día por su cuenta.
+/// {@category Endpoint}
+class EndpointDiasCerrados extends _isc.EndpointRef {
+  EndpointDiasCerrados(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'diasCerrados';
+
+  /// Días cerrados entre [desde] y [hasta], ambos inclusive.
+  _ida.Future<List<_i7nbl7o3.ClosedDay>> listar(
+    DateTime desde,
+    DateTime hasta,
+  ) => caller.callServerEndpoint<List<_i7nbl7o3.ClosedDay>>(
+    'diasCerrados',
+    'listar',
+    {
+      'desde': desde,
+      'hasta': hasta,
+    },
+  );
+
+  /// Cierra el día [fecha] (año/mes/día). Si ya estaba cerrado, actualiza
+  /// la nota.
+  _ida.Future<_i7nbl7o3.ClosedDay> cerrar(
+    DateTime fecha,
+    String? nota,
+  ) => caller.callServerEndpoint<_i7nbl7o3.ClosedDay>(
+    'diasCerrados',
+    'cerrar',
+    {
+      'fecha': fecha,
+      'nota': nota,
+    },
+  );
+
+  /// Vuelve a abrir el día [fecha]. No hace nada si no estaba cerrado.
+  _ida.Future<void> abrir(DateTime fecha) => caller.callServerEndpoint<void>(
+    'diasCerrados',
+    'abrir',
+    {'fecha': fecha},
+  );
+}
+
 /// Avisos que el planeador publica en el portal de un evento (módulo
 /// "Avisos", ver CLAUDE.md sección 7). El coordinador solo los de sus eventos.
 /// {@category Endpoint}
@@ -243,6 +315,43 @@ class EndpointAvisos extends _isc.EndpointRef {
         'avisos',
         'eliminar',
         {'announcementId': announcementId},
+      );
+}
+
+/// Subida de fotos del catálogo (opciones de cotización). La app pide permiso,
+/// sube el archivo directo al almacenamiento público y luego confirma; el
+/// servidor nunca recibe la foto dentro de la petición (ver CLAUDE.md
+/// sección 2: archivos en almacenamiento con URL).
+/// {@category Endpoint}
+class EndpointFotos extends _isc.EndpointRef {
+  EndpointFotos(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'fotos';
+
+  /// Reserva un lugar para la foto [nombre] de [bytes] bytes, dentro de la
+  /// carpeta del tenant. [uso] es "opcion" (catálogo), "logo" (marca) o
+  /// "articulo" (inventario). Cada uso pide su permiso.
+  _ida.Future<_iitd8g9z.FotoPorSubir> prepararSubida(
+    String nombre,
+    int bytes,
+    String uso,
+  ) => caller.callServerEndpoint<_iitd8g9z.FotoPorSubir>(
+    'fotos',
+    'prepararSubida',
+    {
+      'nombre': nombre,
+      'bytes': bytes,
+      'uso': uso,
+    },
+  );
+
+  /// Confirma que la foto en [path] ya se subió y devuelve su link público.
+  _ida.Future<String> confirmarSubida(String path) =>
+      caller.callServerEndpoint<String>(
+        'fotos',
+        'confirmarSubida',
+        {'path': path},
       );
 }
 
@@ -539,6 +648,15 @@ class EndpointMarca extends _isc.EndpointRef {
         {},
       );
 
+  /// Nombre, logo y colores para el menú del panel. Lo ve todo el equipo
+  /// (también el coordinador); solo el admin la edita.
+  _ida.Future<_ig7v4npr.MarcaTenant> paraPanel() =>
+      caller.callServerEndpoint<_ig7v4npr.MarcaTenant>(
+        'marca',
+        'paraPanel',
+        {},
+      );
+
   _ida.Future<_ig7v4npr.MarcaTenant> guardar(_ig7v4npr.MarcaTenant marca) =>
       caller.callServerEndpoint<_ig7v4npr.MarcaTenant>(
         'marca',
@@ -555,6 +673,37 @@ class EndpointCambios extends _isc.EndpointRef {
   @override
   String get name => 'cambios';
 
+  _ida.Future<List<_izyhwv98.ExtraEvento>> extras(_isc.UuidValue eventId) =>
+      caller.callServerEndpoint<List<_izyhwv98.ExtraEvento>>(
+        'cambios',
+        'extras',
+        {'eventId': eventId},
+      );
+
+  _ida.Future<_izyhwv98.ExtraEvento> cambiarExtra(
+    _isc.UuidValue eventId,
+    _isc.UuidValue id,
+    int revision,
+    _i06lfpci.EstadoExtra accion,
+    String servicio,
+    String detalle,
+    int? importe, {
+    List<String>? fotos,
+  }) => caller.callServerEndpoint<_izyhwv98.ExtraEvento>(
+    'cambios',
+    'cambiarExtra',
+    {
+      'eventId': eventId,
+      'id': id,
+      'revision': revision,
+      'accion': accion,
+      'servicio': servicio,
+      'detalle': detalle,
+      'importe': importe,
+      'fotos': fotos,
+    },
+  );
+
   _ida.Future<List<_iw3gl3t4.QuoteChangeRequest>> pendientes(
     _isc.UuidValue eventId,
   ) => caller.callServerEndpoint<List<_iw3gl3t4.QuoteChangeRequest>>(
@@ -565,12 +714,17 @@ class EndpointCambios extends _isc.EndpointRef {
 
   /// Crea una nueva versión de la cotización con lo que propuso el cliente y
   /// la envía, congelando precios al momento de aprobar.
-  _ida.Future<_iphg37d0.QuoteDetail> aprobar(_isc.UuidValue changeId) =>
-      caller.callServerEndpoint<_iphg37d0.QuoteDetail>(
-        'cambios',
-        'aprobar',
-        {'changeId': changeId},
-      );
+  _ida.Future<_iphg37d0.QuoteDetail> aprobar(
+    _isc.UuidValue changeId, {
+    Map<String, int>? precios,
+  }) => caller.callServerEndpoint<_iphg37d0.QuoteDetail>(
+    'cambios',
+    'aprobar',
+    {
+      'changeId': changeId,
+      'precios': precios,
+    },
+  );
 
   _ida.Future<void> rechazar(_isc.UuidValue changeId) =>
       caller.callServerEndpoint<void>(
@@ -597,6 +751,32 @@ class EndpointClientes extends _isc.EndpointRef {
         'listar',
         {'busqueda': busqueda},
       );
+
+  /// Perfil del cliente: contacto, eventos y citas. El coordinador solo ve
+  /// clientes con algún evento asignado a él.
+  _ida.Future<_irnp0iap.ClienteDetalle> detalle(_isc.UuidValue clientId) =>
+      caller.callServerEndpoint<_irnp0iap.ClienteDetalle>(
+        'clientes',
+        'detalle',
+        {'clientId': clientId},
+      );
+
+  /// Edita nombre, teléfono y correo del cliente. Solo el admin.
+  _ida.Future<_irnp0iap.ClienteDetalle> actualizar(
+    _isc.UuidValue clientId,
+    String name,
+    String? phone,
+    String? email,
+  ) => caller.callServerEndpoint<_irnp0iap.ClienteDetalle>(
+    'clientes',
+    'actualizar',
+    {
+      'clientId': clientId,
+      'name': name,
+      'phone': phone,
+      'email': email,
+    },
+  );
 }
 
 /// Atajos solo para desarrollo local. Fuera del modo `development` todo
@@ -613,6 +793,15 @@ class EndpointDev extends _isc.EndpointRef {
       caller.callServerEndpoint<_iacc.AuthSuccess>(
         'dev',
         'entrarComoDemo',
+        {},
+      );
+
+  /// Inicia sesión como el super admin de Aether (sin tenant), creándolo si
+  /// no existe. Para probar el panel de administración.
+  _ida.Future<_iacc.AuthSuccess> entrarComoSuperAdmin() =>
+      caller.callServerEndpoint<_iacc.AuthSuccess>(
+        'dev',
+        'entrarComoSuperAdmin',
         {},
       );
 
@@ -703,6 +892,76 @@ class EndpointEventos extends _isc.EndpointRef {
   );
 }
 
+/// Tipos de evento del planeador. Todo el equipo los lee; solo el admin los
+/// agrega, renombra, ordena o desactiva. El tenant sale de la sesión.
+/// {@category Endpoint}
+class EndpointTiposEvento extends _isc.EndpointRef {
+  EndpointTiposEvento(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'tiposEvento';
+
+  /// Todos, activos e inactivos, en su orden.
+  _ida.Future<List<_ijd8uknz.EventType>> listar() =>
+      caller.callServerEndpoint<List<_ijd8uknz.EventType>>(
+        'tiposEvento',
+        'listar',
+        {},
+      );
+
+  _ida.Future<_ijd8uknz.EventType> crear(String nombre) =>
+      caller.callServerEndpoint<_ijd8uknz.EventType>(
+        'tiposEvento',
+        'crear',
+        {'nombre': nombre},
+      );
+
+  _ida.Future<_ijd8uknz.EventType> renombrar(
+    _isc.UuidValue id,
+    String nombre,
+  ) => caller.callServerEndpoint<_ijd8uknz.EventType>(
+    'tiposEvento',
+    'renombrar',
+    {
+      'id': id,
+      'nombre': nombre,
+    },
+  );
+
+  _ida.Future<_ijd8uknz.EventType> cambiarColor(
+    _isc.UuidValue id,
+    String color,
+  ) => caller.callServerEndpoint<_ijd8uknz.EventType>(
+    'tiposEvento',
+    'cambiarColor',
+    {
+      'id': id,
+      'color': color,
+    },
+  );
+
+  /// Desactivar no borra: los eventos que ya lo usan lo conservan.
+  _ida.Future<_ijd8uknz.EventType> cambiarActivo(
+    _isc.UuidValue id,
+    bool activo,
+  ) => caller.callServerEndpoint<_ijd8uknz.EventType>(
+    'tiposEvento',
+    'cambiarActivo',
+    {
+      'id': id,
+      'activo': activo,
+    },
+  );
+
+  /// Guarda el orden: [ids] debe traer todos los tipos del planeador.
+  _ida.Future<List<_ijd8uknz.EventType>> ordenar(List<_isc.UuidValue> ids) =>
+      caller.callServerEndpoint<List<_ijd8uknz.EventType>>(
+        'tiposEvento',
+        'ordenar',
+        {'ids': ids},
+      );
+}
+
 /// This is an example endpoint that returns a greeting message through
 /// its [hello] method.
 /// {@category Endpoint}
@@ -765,8 +1024,9 @@ class EndpointInvitados extends _isc.EndpointRef {
     String name,
     String? phone,
     int seats,
-    String? tableLabel,
-  ) => caller.callServerEndpoint<_iw2u6jcj.InvitadoInfo>(
+    String? tableLabel, [
+    String? personalMessage,
+  ]) => caller.callServerEndpoint<_iw2u6jcj.InvitadoInfo>(
     'invitados',
     'actualizar',
     {
@@ -775,6 +1035,7 @@ class EndpointInvitados extends _isc.EndpointRef {
       'phone': phone,
       'seats': seats,
       'tableLabel': tableLabel,
+      'personalMessage': personalMessage,
     },
   );
 
@@ -806,6 +1067,16 @@ class EndpointRsvp extends _isc.EndpointRef {
       caller.callServerEndpoint<_i5s3d0o0.Invitacion>(
         'rsvp',
         'invitacion',
+        {'token': token},
+      );
+
+  /// La página de la invitación avisa que el invitado la abrió (desde el
+  /// navegador, no al generar la vista previa de WhatsApp): guarda la primera
+  /// y la última vez y cuántas veces.
+  _ida.Future<void> marcarAbierta(String token) =>
+      caller.callServerEndpoint<void>(
+        'rsvp',
+        'marcarAbierta',
         {'token': token},
       );
 
@@ -853,6 +1124,123 @@ class EndpointCheckin extends _isc.EndpointRef {
       'eventId': eventId,
       'token': token,
       'personas': personas,
+    },
+  );
+}
+
+/// {@category Endpoint}
+class EndpointMesas extends _isc.EndpointRef {
+  EndpointMesas(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'mesas';
+
+  _ida.Future<List<_icpx3cfv.MesaEvento>> listar(_isc.UuidValue eventId) =>
+      caller.callServerEndpoint<List<_icpx3cfv.MesaEvento>>(
+        'mesas',
+        'listar',
+        {'eventId': eventId},
+      );
+
+  _ida.Future<List<_idi6009p.CambioMapa>> historial(_isc.UuidValue eventId) =>
+      caller.callServerEndpoint<List<_idi6009p.CambioMapa>>(
+        'mesas',
+        'historial',
+        {'eventId': eventId},
+      );
+
+  _ida.Future<_icpx3cfv.MesaEvento> guardar(
+    _isc.UuidValue eventId,
+    _isc.UuidValue id,
+    String label,
+    int capacity,
+    double x,
+    double y, {
+    String? shape,
+    double? width,
+    double? height,
+  }) => caller.callServerEndpoint<_icpx3cfv.MesaEvento>(
+    'mesas',
+    'guardar',
+    {
+      'eventId': eventId,
+      'id': id,
+      'label': label,
+      'capacity': capacity,
+      'x': x,
+      'y': y,
+      'shape': shape,
+      'width': width,
+      'height': height,
+    },
+  );
+
+  _ida.Future<void> asignar(
+    _isc.UuidValue eventId,
+    _isc.UuidValue guestId,
+    _isc.UuidValue? mesaId,
+  ) => caller.callServerEndpoint<void>(
+    'mesas',
+    'asignar',
+    {
+      'eventId': eventId,
+      'guestId': guestId,
+      'mesaId': mesaId,
+    },
+  );
+
+  _ida.Future<List<_i7dbxsfy.ElementoMapa>> elementos(_isc.UuidValue eventId) =>
+      caller.callServerEndpoint<List<_i7dbxsfy.ElementoMapa>>(
+        'mesas',
+        'elementos',
+        {'eventId': eventId},
+      );
+
+  _ida.Future<void> guardarElemento(
+    _isc.UuidValue eventId,
+    _isc.UuidValue id,
+    String shape,
+    String label,
+    double x,
+    double y,
+    double width,
+    double height,
+  ) => caller.callServerEndpoint<void>(
+    'mesas',
+    'guardarElemento',
+    {
+      'eventId': eventId,
+      'id': id,
+      'shape': shape,
+      'label': label,
+      'x': x,
+      'y': y,
+      'width': width,
+      'height': height,
+    },
+  );
+
+  _ida.Future<void> eliminarElemento(
+    _isc.UuidValue eventId,
+    _isc.UuidValue id,
+  ) => caller.callServerEndpoint<void>(
+    'mesas',
+    'eliminarElemento',
+    {
+      'eventId': eventId,
+      'id': id,
+    },
+  );
+
+  _ida.Future<void> eliminar(
+    _isc.UuidValue eventId,
+    _isc.UuidValue mesaId,
+  ) => caller.callServerEndpoint<void>(
+    'mesas',
+    'eliminar',
+    {
+      'eventId': eventId,
+      'mesaId': mesaId,
     },
   );
 }
@@ -930,8 +1318,9 @@ class EndpointInventario extends _isc.EndpointRef {
     int total,
     int cost,
     int inMaintenance,
-    bool active,
-  ) => caller.callServerEndpoint<_i9ksm3q3.InventoryItem>(
+    bool active, [
+    String? photoUrl,
+  ]) => caller.callServerEndpoint<_i9ksm3q3.InventoryItem>(
     'inventario',
     'guardar',
     {
@@ -942,6 +1331,7 @@ class EndpointInventario extends _isc.EndpointRef {
       'cost': cost,
       'inMaintenance': inMaintenance,
       'active': active,
+      'photoUrl': photoUrl,
     },
   );
 }
@@ -977,6 +1367,43 @@ class EndpointModulos extends _isc.EndpointRef {
       'active': active,
       'closesAt': closesAt,
     },
+  );
+}
+
+/// La campana del panel: los avisos de quien hace la petición.
+/// {@category Endpoint}
+class EndpointNotificaciones extends _isc.EndpointRef {
+  EndpointNotificaciones(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'notificaciones';
+
+  /// Las más recientes primero.
+  _ida.Future<List<_ihsjtg7s.Notificacion>> listar() =>
+      caller.callServerEndpoint<List<_ihsjtg7s.Notificacion>>(
+        'notificaciones',
+        'listar',
+        {},
+      );
+
+  /// Cuántas no ha leído (el número de la campana).
+  _ida.Future<int> noLeidas() => caller.callServerEndpoint<int>(
+    'notificaciones',
+    'noLeidas',
+    {},
+  );
+
+  _ida.Future<void> marcarLeida(_isc.UuidValue id) =>
+      caller.callServerEndpoint<void>(
+        'notificaciones',
+        'marcarLeida',
+        {'id': id},
+      );
+
+  _ida.Future<void> marcarTodas() => caller.callServerEndpoint<void>(
+    'notificaciones',
+    'marcarTodas',
+    {},
   );
 }
 
@@ -1120,6 +1547,56 @@ class EndpointPortal extends _isc.EndpointRef {
     },
   );
 
+  _ida.Future<_iitd8g9z.FotoPorSubir> prepararFotoInspiracion(
+    String token,
+    String nombre,
+    int bytes,
+  ) => caller.callServerEndpoint<_iitd8g9z.FotoPorSubir>(
+    'portal',
+    'prepararFotoInspiracion',
+    {
+      'token': token,
+      'nombre': nombre,
+      'bytes': bytes,
+    },
+  );
+
+  _ida.Future<String> confirmarFotoInspiracion(
+    String token,
+    String path,
+  ) => caller.callServerEndpoint<String>(
+    'portal',
+    'confirmarFotoInspiracion',
+    {
+      'token': token,
+      'path': path,
+    },
+  );
+
+  _ida.Future<_izyhwv98.ExtraEvento> cambiarExtra(
+    String token,
+    _isc.UuidValue id,
+    int revision,
+    _i06lfpci.EstadoExtra accion,
+    String servicio,
+    String detalle,
+    int? presupuesto, {
+    List<String>? fotos,
+  }) => caller.callServerEndpoint<_izyhwv98.ExtraEvento>(
+    'portal',
+    'cambiarExtra',
+    {
+      'token': token,
+      'id': id,
+      'revision': revision,
+      'accion': accion,
+      'servicio': servicio,
+      'detalle': detalle,
+      'presupuesto': presupuesto,
+      'fotos': fotos,
+    },
+  );
+
   /// Precio en vivo mientras el cliente arma su cotización.
   _ida.Future<_i50v1oq7.QuoteResult> calcular(
     String token,
@@ -1181,6 +1658,115 @@ class EndpointPortal extends _isc.EndpointRef {
     },
   );
 
+  _ida.Future<List<_idi6009p.CambioMapa>> historialMesas(String token) =>
+      caller.callServerEndpoint<List<_idi6009p.CambioMapa>>(
+        'portal',
+        'historialMesas',
+        {'token': token},
+      );
+
+  _ida.Future<List<_icpx3cfv.MesaEvento>> mesas(String token) =>
+      caller.callServerEndpoint<List<_icpx3cfv.MesaEvento>>(
+        'portal',
+        'mesas',
+        {'token': token},
+      );
+
+  _ida.Future<_icpx3cfv.MesaEvento> guardarMesa(
+    String token,
+    _isc.UuidValue id,
+    String label,
+    int capacity,
+    double x,
+    double y, {
+    String? shape,
+    double? width,
+    double? height,
+  }) => caller.callServerEndpoint<_icpx3cfv.MesaEvento>(
+    'portal',
+    'guardarMesa',
+    {
+      'token': token,
+      'id': id,
+      'label': label,
+      'capacity': capacity,
+      'x': x,
+      'y': y,
+      'shape': shape,
+      'width': width,
+      'height': height,
+    },
+  );
+
+  _ida.Future<void> eliminarMesa(
+    String token,
+    _isc.UuidValue id,
+  ) => caller.callServerEndpoint<void>(
+    'portal',
+    'eliminarMesa',
+    {
+      'token': token,
+      'id': id,
+    },
+  );
+
+  _ida.Future<List<_i7dbxsfy.ElementoMapa>> elementosMapa(String token) =>
+      caller.callServerEndpoint<List<_i7dbxsfy.ElementoMapa>>(
+        'portal',
+        'elementosMapa',
+        {'token': token},
+      );
+
+  _ida.Future<void> guardarElementoMapaPortal(
+    String token,
+    _isc.UuidValue id,
+    String shape,
+    String label,
+    double x,
+    double y,
+    double width,
+    double height,
+  ) => caller.callServerEndpoint<void>(
+    'portal',
+    'guardarElementoMapaPortal',
+    {
+      'token': token,
+      'id': id,
+      'shape': shape,
+      'label': label,
+      'x': x,
+      'y': y,
+      'width': width,
+      'height': height,
+    },
+  );
+
+  _ida.Future<void> eliminarElementoMapaPortal(
+    String token,
+    _isc.UuidValue id,
+  ) => caller.callServerEndpoint<void>(
+    'portal',
+    'eliminarElementoMapaPortal',
+    {
+      'token': token,
+      'id': id,
+    },
+  );
+
+  _ida.Future<void> asignarMesa(
+    String token,
+    _isc.UuidValue guestId,
+    _isc.UuidValue? mesaId,
+  ) => caller.callServerEndpoint<void>(
+    'portal',
+    'asignarMesa',
+    {
+      'token': token,
+      'guestId': guestId,
+      'mesaId': mesaId,
+    },
+  );
+
   /// Edita un invitado de su lista (lugares, mesa, teléfono, nombre).
   _ida.Future<List<_iw2u6jcj.InvitadoInfo>> actualizarInvitado(
     String token,
@@ -1188,8 +1774,9 @@ class EndpointPortal extends _isc.EndpointRef {
     String name,
     String? phone,
     int seats,
-    String? tableLabel,
-  ) => caller.callServerEndpoint<List<_iw2u6jcj.InvitadoInfo>>(
+    String? tableLabel, [
+    String? personalMessage,
+  ]) => caller.callServerEndpoint<List<_iw2u6jcj.InvitadoInfo>>(
     'portal',
     'actualizarInvitado',
     {
@@ -1199,6 +1786,7 @@ class EndpointPortal extends _isc.EndpointRef {
       'phone': phone,
       'seats': seats,
       'tableLabel': tableLabel,
+      'personalMessage': personalMessage,
     },
   );
 
@@ -1289,9 +1877,11 @@ class EndpointPrograma extends _isc.EndpointRef {
       );
 }
 
-/// Editor de formularios de cotización (P13/P14, ver CLAUDE.md secciones 6 y
-/// 8). Solo el admin. Las categorías y opciones no se borran: se marcan
-/// inactivas, porque pueden estar en cotizaciones ya enviadas (sección 11).
+/// Catálogo y plantillas de cotización (P13/P14, ver CLAUDE.md secciones 6 y
+/// 8). El catálogo guarda las categorías, campos y productos del planeador una
+/// sola vez; cada plantilla (por tipo de evento) elige qué toma de ahí y qué
+/// va fijo. Las categorías y productos no se borran: se marcan inactivos,
+/// porque pueden estar en cotizaciones ya enviadas (sección 11).
 /// {@category Endpoint}
 class EndpointFormularios extends _isc.EndpointRef {
   EndpointFormularios(_isc.EndpointCaller caller) : super(caller);
@@ -1312,6 +1902,36 @@ class EndpointFormularios extends _isc.EndpointRef {
         'obtener',
         {'formId': formId},
       );
+
+  /// Todo el catálogo, con lo inactivo, para editarlo.
+  _ida.Future<List<_iw8e8doo.CategoriaCompleta>> catalogo() =>
+      caller.callServerEndpoint<List<_iw8e8doo.CategoriaCompleta>>(
+        'formularios',
+        'catalogo',
+        {},
+      );
+
+  /// Qué toma la plantilla del catálogo y qué va fijo.
+  _ida.Future<List<_i63czlip.SeleccionCampo>> seleccion(
+    _isc.UuidValue formId,
+  ) => caller.callServerEndpoint<List<_i63czlip.SeleccionCampo>>(
+    'formularios',
+    'seleccion',
+    {'formId': formId},
+  );
+
+  /// Guarda lo que la plantilla toma del catálogo.
+  _ida.Future<_ihat2iqi.QuoteForm> guardarSeleccion(
+    _isc.UuidValue formId,
+    List<_i63czlip.SeleccionCampo> items,
+  ) => caller.callServerEndpoint<_ihat2iqi.QuoteForm>(
+    'formularios',
+    'guardarSeleccion',
+    {
+      'formId': formId,
+      'items': items,
+    },
+  );
 
   _ida.Future<_ihat2iqi.QuoteForm> crear(
     String name,
@@ -1376,13 +1996,97 @@ class EndpointQuote extends _isc.EndpointRef {
   @override
   String get name => 'quote';
 
-  /// Precio en vivo, sin guardar nada.
+  /// Precio en vivo, sin guardar nada. Con [QuoteCalculationRequest.eventId]
+  /// usa lo que el planeador armó para ese evento.
   _ida.Future<_i50v1oq7.QuoteResult> calcular(
     _ig6cuw8e.QuoteCalculationRequest request,
   ) => caller.callServerEndpoint<_i50v1oq7.QuoteResult>(
     'quote',
     'calcular',
     {'request': request},
+  );
+
+  /// Qué se cotiza en el evento: lo armado para él o su plantilla.
+  _ida.Future<_inl596qi.CotizacionDelEvento> armadoDelEvento(
+    _isc.UuidValue eventId,
+  ) => caller.callServerEndpoint<_inl596qi.CotizacionDelEvento>(
+    'quote',
+    'armadoDelEvento',
+    {'eventId': eventId},
+  );
+
+  /// Productos activos del catálogo para armar la cotización del evento.
+  /// Sin costos; sin precios si el usuario no ve dinero.
+  _ida.Future<List<_iw8e8doo.CategoriaCompleta>> catalogoDelEvento(
+    _isc.UuidValue eventId,
+  ) => caller.callServerEndpoint<List<_iw8e8doo.CategoriaCompleta>>(
+    'quote',
+    'catalogoDelEvento',
+    {'eventId': eventId},
+  );
+
+  /// Guarda lo que se cotiza en este evento (productos, fijos y precios
+  /// especiales). Las cotizaciones ya enviadas no cambian: aplica a la
+  /// siguiente versión y a lo que el cliente arme en su portal.
+  _ida.Future<_inl596qi.CotizacionDelEvento> guardarArmadoDelEvento(
+    _isc.UuidValue eventId,
+    List<_i63czlip.SeleccionCampo> items,
+  ) => caller.callServerEndpoint<_inl596qi.CotizacionDelEvento>(
+    'quote',
+    'guardarArmadoDelEvento',
+    {
+      'eventId': eventId,
+      'items': items,
+    },
+  );
+
+  /// Rango de invitados de la cotización de este evento (el cliente elige
+  /// dentro de él). Manda sobre el de la plantilla.
+  _ida.Future<_inl596qi.CotizacionDelEvento> guardarInvitadosDelEvento(
+    _isc.UuidValue eventId,
+    int minimo,
+    int maximo,
+  ) => caller.callServerEndpoint<_inl596qi.CotizacionDelEvento>(
+    'quote',
+    'guardarInvitadosDelEvento',
+    {
+      'eventId': eventId,
+      'minimo': minimo,
+      'maximo': maximo,
+    },
+  );
+
+  /// Plantillas que se pueden importar a un evento (solo nombre y tipos).
+  _ida.Future<List<_ihat2iqi.QuoteForm>> plantillasDelEvento(
+    _isc.UuidValue eventId,
+  ) => caller.callServerEndpoint<List<_ihat2iqi.QuoteForm>>(
+    'quote',
+    'plantillasDelEvento',
+    {'eventId': eventId},
+  );
+
+  /// Copia al evento lo que trae una plantilla (productos y fijos) y toma
+  /// de ella el rango de invitados. Reemplaza lo armado antes; después se
+  /// edita libremente sin tocar la plantilla.
+  _ida.Future<_inl596qi.CotizacionDelEvento> importarPlantilla(
+    _isc.UuidValue eventId,
+    _isc.UuidValue formId,
+  ) => caller.callServerEndpoint<_inl596qi.CotizacionDelEvento>(
+    'quote',
+    'importarPlantilla',
+    {
+      'eventId': eventId,
+      'formId': formId,
+    },
+  );
+
+  /// Vuelve a usar la plantilla del tipo de evento (descarta lo armado).
+  _ida.Future<_inl596qi.CotizacionDelEvento> usarPlantilla(
+    _isc.UuidValue eventId,
+  ) => caller.callServerEndpoint<_inl596qi.CotizacionDelEvento>(
+    'quote',
+    'usarPlantilla',
+    {'eventId': eventId},
   );
 
   /// Todas las versiones de cotización del evento, la más reciente primero.
@@ -1455,6 +2159,14 @@ class EndpointQuote extends _isc.EndpointRef {
         'rechazar',
         {'quoteId': quoteId},
       );
+
+  /// Renueva la vigencia de una cotización vencida o rechazada.
+  _ida.Future<_iphg37d0.QuoteDetail> reabrir(_isc.UuidValue quoteId) =>
+      caller.callServerEndpoint<_iphg37d0.QuoteDetail>(
+        'quote',
+        'reabrir',
+        {'quoteId': quoteId},
+      );
 }
 
 /// Reglas de precio del planeador: recargos por día o temporada, descuentos
@@ -1500,8 +2212,8 @@ class EndpointRegistro extends _isc.EndpointRef {
         {'tenant': tenant},
       );
 
-  /// Categorías con opciones activas y precio "desde" (sin IVA) para la
-  /// página pública. Nunca expone costos ni opciones inactivas.
+  /// Categorías con sus opciones activas (nombre y fotos) para la página
+  /// pública. Nunca expone precios, costos ni opciones inactivas.
   _ida.Future<List<_i3j7p347.CategoriaPublica>> categorias(String tenant) =>
       caller.callServerEndpoint<List<_i3j7p347.CategoriaPublica>>(
         'registro',
@@ -1509,7 +2221,7 @@ class EndpointRegistro extends _isc.EndpointRef {
         {'tenant': tenant},
       );
 
-  /// ¿Ese día ya llegó al límite de eventos del planeador? Solo informa.
+  /// ¿El planeador cerró ese día en su agenda? Solo informa.
   _ida.Future<bool> fechaOcupada(
     String tenant,
     DateTime fecha,
@@ -1522,8 +2234,9 @@ class EndpointRegistro extends _isc.EndpointRef {
     },
   );
 
-  /// Días ocupados de un rango para el calendario público (W3). Solo fechas:
-  /// nunca nombres ni datos de los eventos.
+  /// Días ocupados de un rango para el calendario público (W3): solo los que
+  /// el planeador cerró a mano en su agenda. Solo fechas: nunca notas ni datos
+  /// de los eventos.
   _ida.Future<List<DateTime>> fechasOcupadas(
     String tenant,
     DateTime desde,
@@ -1729,6 +2442,13 @@ class EndpointAjustes extends _isc.EndpointRef {
         {},
       );
 
+  _ida.Future<_iamme6s3.AjustesTenant> guardarTelefono(String? telefono) =>
+      caller.callServerEndpoint<_iamme6s3.AjustesTenant>(
+        'ajustes',
+        'guardarTelefono',
+        {'telefono': telefono},
+      );
+
   _ida.Future<_iamme6s3.AjustesTenant> guardar(_iamme6s3.AjustesTenant a) =>
       caller.callServerEndpoint<_iamme6s3.AjustesTenant>(
         'ajustes',
@@ -1745,6 +2465,55 @@ class EndpointTenantAdmin extends _isc.EndpointRef {
 
   @override
   String get name => 'tenantAdmin';
+
+  /// Todos los planeadores, del más nuevo al más antiguo, con cuántos
+  /// usuarios y eventos tiene cada uno.
+  _ida.Future<List<_inb8gz3w.PlaneadorResumen>> listarPlaneadores() =>
+      caller.callServerEndpoint<List<_inb8gz3w.PlaneadorResumen>>(
+        'tenantAdmin',
+        'listarPlaneadores',
+        {},
+      );
+
+  /// El equipo de un planeador (activos, invitados y desactivados).
+  _ida.Future<List<_ixtuw7mm.AppUser>> usuariosDe(_isc.UuidValue tenantId) =>
+      caller.callServerEndpoint<List<_ixtuw7mm.AppUser>>(
+        'tenantAdmin',
+        'usuariosDe',
+        {'tenantId': tenantId},
+      );
+
+  /// Invita a alguien al equipo de un planeador (admin o coordinador). Entra
+  /// la primera vez con ese correo verificado.
+  _ida.Future<_ixtuw7mm.AppUser> invitarUsuario(
+    _isc.UuidValue tenantId,
+    String email,
+    String nombre,
+    _i1fubttj.Role rol,
+  ) => caller.callServerEndpoint<_ixtuw7mm.AppUser>(
+    'tenantAdmin',
+    'invitarUsuario',
+    {
+      'tenantId': tenantId,
+      'email': email,
+      'nombre': nombre,
+      'rol': rol,
+    },
+  );
+
+  /// Da o quita el acceso a un usuario de un planeador, sin borrar su
+  /// historial. Nunca toca a otro super admin.
+  _ida.Future<_ixtuw7mm.AppUser> cambiarAcceso(
+    _isc.UuidValue appUserId,
+    bool activo,
+  ) => caller.callServerEndpoint<_ixtuw7mm.AppUser>(
+    'tenantAdmin',
+    'cambiarAcceso',
+    {
+      'appUserId': appUserId,
+      'activo': activo,
+    },
+  );
 
   /// Crea un tenant y la invitación de su primer administrador.
   _ida.Future<_ivairilz.Tenant> crearTenant(
@@ -1834,6 +2603,20 @@ class EndpointEquipo extends _isc.EndpointRef {
         {'appUserId': appUserId},
       );
 
+  /// Lo que puede hacer un usuario (no admin) del equipo: secciones, tipos de
+  /// evento, alcance, dinero y acciones. Solo el admin.
+  _ida.Future<_ixtuw7mm.AppUser> cambiarPermisos(
+    _isc.UuidValue appUserId,
+    _i110zp00.PermisosUsuario permisos,
+  ) => caller.callServerEndpoint<_ixtuw7mm.AppUser>(
+    'equipo',
+    'cambiarPermisos',
+    {
+      'appUserId': appUserId,
+      'permisos': permisos,
+    },
+  );
+
   /// Genera el link del portal del cliente para compartirlo por WhatsApp.
   /// Generar uno nuevo invalida el anterior.
   _ida.Future<_i2fgo7ie.PortalLink> generarLinkPortal(_isc.UuidValue eventId) =>
@@ -1883,7 +2666,9 @@ class Client extends _isc.ServerpodClientShared {
          httpClientOverride: httpClientOverride,
        ) {
     citas = EndpointCitas(this);
+    diasCerrados = EndpointDiasCerrados(this);
     avisos = EndpointAvisos(this);
+    fotos = EndpointFotos(this);
     emailIdp = EndpointEmailIdp(this);
     googleIdp = EndpointGoogleIdp(this);
     jwtRefresh = EndpointJwtRefresh(this);
@@ -1892,13 +2677,16 @@ class Client extends _isc.ServerpodClientShared {
     clientes = EndpointClientes(this);
     dev = EndpointDev(this);
     eventos = EndpointEventos(this);
+    tiposEvento = EndpointTiposEvento(this);
     greeting = EndpointGreeting(this);
     invitados = EndpointInvitados(this);
     rsvp = EndpointRsvp(this);
     checkin = EndpointCheckin(this);
+    mesas = EndpointMesas(this);
     historial = EndpointHistorial(this);
     inventario = EndpointInventario(this);
     modulos = EndpointModulos(this);
+    notificaciones = EndpointNotificaciones(this);
     pagos = EndpointPagos(this);
     portal = EndpointPortal(this);
     programa = EndpointPrograma(this);
@@ -1917,7 +2705,11 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointCitas citas;
 
+  late final EndpointDiasCerrados diasCerrados;
+
   late final EndpointAvisos avisos;
+
+  late final EndpointFotos fotos;
 
   late final EndpointEmailIdp emailIdp;
 
@@ -1935,6 +2727,8 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointEventos eventos;
 
+  late final EndpointTiposEvento tiposEvento;
+
   late final EndpointGreeting greeting;
 
   late final EndpointInvitados invitados;
@@ -1943,11 +2737,15 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointCheckin checkin;
 
+  late final EndpointMesas mesas;
+
   late final EndpointHistorial historial;
 
   late final EndpointInventario inventario;
 
   late final EndpointModulos modulos;
+
+  late final EndpointNotificaciones notificaciones;
 
   late final EndpointPagos pagos;
 
@@ -1980,7 +2778,9 @@ class Client extends _isc.ServerpodClientShared {
   @override
   Map<String, _isc.EndpointRef> get endpointRefLookup => {
     'citas': citas,
+    'diasCerrados': diasCerrados,
     'avisos': avisos,
+    'fotos': fotos,
     'emailIdp': emailIdp,
     'googleIdp': googleIdp,
     'jwtRefresh': jwtRefresh,
@@ -1989,13 +2789,16 @@ class Client extends _isc.ServerpodClientShared {
     'clientes': clientes,
     'dev': dev,
     'eventos': eventos,
+    'tiposEvento': tiposEvento,
     'greeting': greeting,
     'invitados': invitados,
     'rsvp': rsvp,
     'checkin': checkin,
+    'mesas': mesas,
     'historial': historial,
     'inventario': inventario,
     'modulos': modulos,
+    'notificaciones': notificaciones,
     'pagos': pagos,
     'portal': portal,
     'programa': programa,

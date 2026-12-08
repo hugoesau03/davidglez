@@ -4,6 +4,7 @@ import 'package:serverpod/serverpod.dart';
 import '../audit/auditoria.dart';
 import '../auth/contexto.dart';
 import '../generated/protocol.dart';
+import 'tipos_evento.dart';
 import '../inventory/inventario.dart';
 import '../tasks/checklist_base.dart';
 import 'eventos.dart';
@@ -23,14 +24,10 @@ class EventosEndpoint extends Endpoint {
   /// coordinador solo ve los que tiene asignados.
   Future<List<EventSummary>> listar(Session session) async {
     final ctx = await requerirEquipo(session);
-    final soloAsignados = ctx.usuario.role == Role.coordinador;
 
     final eventos = await Event.db.find(
       session,
-      where: (t) => soloAsignados
-          ? t.tenantId.equals(ctx.tenantId) &
-                t.coordinatorUserId.equals(ctx.userId)
-          : t.tenantId.equals(ctx.tenantId),
+      where: ctx.filtroEventos,
       orderBy: (t) => t.date,
       include: Event.include(client: EventClient.include()),
     );
@@ -57,6 +54,16 @@ class EventosEndpoint extends Endpoint {
         }
         if (q.status == EstadoCotizacion.aceptada) aceptadas.add(q.eventId);
         cotizado[q.eventId] = q.total;
+      }
+      for (final extra in await ExtraEvento.db.find(
+        session,
+        where: (t) =>
+            t.tenantId.equals(ctx.tenantId) &
+            t.status.equals(EstadoExtra.aceptado),
+      )) {
+        if (aceptadas.contains(extra.eventId)) {
+          cotizado[extra.eventId] = cotizado[extra.eventId]! + extra.amount!;
+        }
       }
       for (final p in await EventPayment.db.find(
         session,
@@ -97,7 +104,8 @@ class EventosEndpoint extends Endpoint {
   /// Alta manual de un evento (y de su cliente) desde el panel. Solo el admin:
   /// el coordinador opera únicamente eventos ya asignados.
   Future<EventSummary> crear(Session session, NuevoEvento datos) async {
-    final ctx = await requerirEquipo(session, roles: {Role.adminPlaneador});
+    final ctx = await requerirEquipo(session);
+    ctx.exigir(ctx.permisos.editarEventos);
 
     final nombre = datos.clientName.trim();
     final tipo = datos.type.trim();
@@ -107,6 +115,7 @@ class EventosEndpoint extends Endpoint {
         message: 'Faltan el nombre del cliente o el tipo de evento.',
       );
     }
+    await exigirTipoValido(session, ctx.tenantId, tipo);
     if (!_etapasIniciales.contains(datos.status)) {
       throw AetherException(
         code: 'invalid_request',
@@ -214,6 +223,7 @@ class EventosEndpoint extends Endpoint {
       date: evento.date,
       place: evento.place,
       status: evento.status,
+      clientId: evento.clientId,
       clientName: cliente?.name ?? '',
       clientPhone: cliente?.phone,
       clientEmail: cliente?.email,
@@ -238,7 +248,8 @@ class EventosEndpoint extends Endpoint {
     String clientName,
     String? clientPhone,
   ) async {
-    final ctx = await requerirEquipo(session, roles: {Role.adminPlaneador});
+    final ctx = await requerirEquipo(session);
+    ctx.exigir(ctx.permisos.editarEventos);
     final evento = await eventoOperable(session, ctx, eventId);
     final nombre = clientName.trim();
     if (nombre.isEmpty) {

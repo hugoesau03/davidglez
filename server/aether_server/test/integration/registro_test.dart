@@ -160,7 +160,7 @@ void main() {
     );
 
     test(
-      'when the date has a confirmed event then it is reported as taken',
+      'when the planner closed the date then it is reported as taken',
       () async {
         final session = sessionBuilder.build();
         final e = await Escenario.sembrar(session, 'registro-ocupada');
@@ -168,21 +168,22 @@ void main() {
           session,
           e.evento.copyWith(status: EstadoEvento.confirmado),
         );
-
-        expect(
-          await endpoints.registro.fechaOcupada(
-            sessionBuilder,
-            e.tenant.subdomain,
-            e.evento.date,
-          ),
-          isTrue,
+        Future<bool> ocupada(DateTime fecha) => endpoints.registro.fechaOcupada(
+          sessionBuilder,
+          e.tenant.subdomain,
+          fecha,
         );
+
+        // El evento confirmado no cierra la fecha: solo el planeador.
+        expect(await ocupada(e.evento.date), isFalse);
+        await endpoints.diasCerrados.cerrar(
+          como(sessionBuilder, e.admin),
+          e.evento.date,
+          null,
+        );
+        expect(await ocupada(e.evento.date), isTrue);
         expect(
-          await endpoints.registro.fechaOcupada(
-            sessionBuilder,
-            e.tenant.subdomain,
-            e.evento.date.add(const Duration(days: 1)),
-          ),
+          await ocupada(e.evento.date.add(const Duration(days: 1))),
           isFalse,
         );
       },
@@ -265,7 +266,12 @@ void main() {
 
         expect(lista, hasLength(1));
         expect(lista.single.optionCount, 1);
-        expect(lista.single.fromPrice, Escenario.precioMenu);
+        // La página pública no muestra precios: no viajan en la respuesta.
+        expect(lista.single.toJson().containsKey('fromPrice'), isFalse);
+        expect(
+          lista.single.options.single.toJson().containsKey('price'),
+          isFalse,
+        );
         expect(lista.single.examples, isNot(contains('Oculta')));
         await expectLater(
           () => endpoints.registro.categorias(sessionBuilder, 'no-existe'),

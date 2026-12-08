@@ -24,7 +24,7 @@ abstract class QuoteCategory
     this.id,
     required this.tenantId,
     this.tenant,
-    required this.formId,
+    this.formId,
     this.form,
     required this.name,
     int? orderIndex,
@@ -41,7 +41,7 @@ abstract class QuoteCategory
     _isc.UuidValue? id,
     required _isc.UuidValue tenantId,
     _ieya62zs.Tenant? tenant,
-    required _isc.UuidValue formId,
+    _isc.UuidValue? formId,
     _i7nhazzf.QuoteForm? form,
     required String name,
     int? orderIndex,
@@ -64,7 +64,9 @@ abstract class QuoteCategory
           : _i4vlbx5d.Protocol().deserialize<_ieya62zs.Tenant>(
               jsonSerialization['tenant'],
             ),
-      formId: _isc.UuidValueJsonExtension.fromJson(jsonSerialization['formId']),
+      formId: jsonSerialization['formId'] == null
+          ? null
+          : _isc.UuidValueJsonExtension.fromJson(jsonSerialization['formId']),
       form: jsonSerialization['form'] == null
           ? null
           : _i4vlbx5d.Protocol().deserialize<_i7nhazzf.QuoteForm>(
@@ -94,7 +96,9 @@ abstract class QuoteCategory
 
   _ieya62zs.Tenant? tenant;
 
-  _isc.UuidValue formId;
+  /// Formulario de donde vino (antes del catálogo). Las categorías nuevas son
+  /// del catálogo del planeador y no llevan formulario.
+  _isc.UuidValue? formId;
 
   _i7nhazzf.QuoteForm? form;
 
@@ -133,7 +137,7 @@ abstract class QuoteCategory
       if (id != null) 'id': id?.toJson(),
       'tenantId': tenantId.toJson(),
       if (tenant != null) 'tenant': tenant?.toJson(),
-      'formId': formId.toJson(),
+      if (formId != null) 'formId': formId?.toJson(),
       if (form != null) 'form': form?.toJson(),
       'name': name,
       'orderIndex': orderIndex,
@@ -151,7 +155,7 @@ abstract class QuoteCategory
       if (id != null) 'id': id?.toJson(),
       'tenantId': tenantId.toJson(),
       if (tenant != null) 'tenant': tenant?.toJsonForProtocol(),
-      'formId': formId.toJson(),
+      if (formId != null) 'formId': formId?.toJson(),
       if (form != null) 'form': form?.toJsonForProtocol(),
       'name': name,
       'orderIndex': orderIndex,
@@ -175,7 +179,7 @@ class _QuoteCategoryImpl extends QuoteCategory {
     _isc.UuidValue? id,
     required _isc.UuidValue tenantId,
     _ieya62zs.Tenant? tenant,
-    required _isc.UuidValue formId,
+    _isc.UuidValue? formId,
     _i7nhazzf.QuoteForm? form,
     required String name,
     int? orderIndex,
@@ -205,7 +209,7 @@ class _QuoteCategoryImpl extends QuoteCategory {
     Object? id = _Undefined,
     _isc.UuidValue? tenantId,
     Object? tenant = _Undefined,
-    _isc.UuidValue? formId,
+    Object? formId = _Undefined,
     Object? form = _Undefined,
     String? name,
     int? orderIndex,
@@ -218,7 +222,7 @@ class _QuoteCategoryImpl extends QuoteCategory {
       id: id is _isc.UuidValue? ? id : this.id,
       tenantId: tenantId ?? this.tenantId,
       tenant: tenant is _ieya62zs.Tenant? ? tenant : this.tenant?.copyWith(),
-      formId: formId ?? this.formId,
+      formId: formId is _isc.UuidValue? ? formId : this.formId,
       form: form is _i7nhazzf.QuoteForm? ? form : this.form?.copyWith(),
       name: name ?? this.name,
       orderIndex: orderIndex ?? this.orderIndex,

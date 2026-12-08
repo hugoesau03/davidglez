@@ -1,5 +1,6 @@
 import 'package:aether_client/aether_client.dart';
 import 'package:flutter/material.dart';
+import 'package:ui/ui.dart';
 
 /// Datos editables del expediente (P5).
 class DatosEvento {
@@ -66,58 +67,52 @@ class _DialogoEditarEventoState extends State<DialogoEditarEvento> {
             (invitados != null && invitados >= 1 && invitados <= 5000));
     String? texto(TextEditingController c) =>
         c.text.trim().isEmpty ? null : c.text.trim();
-    return AlertDialog(
-      title: const Text('Editar evento'),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: _nombre,
-              decoration: const InputDecoration(labelText: 'Cliente'),
-              onChanged: (_) => setState(() {}),
-            ),
-            TextField(
-              controller: _telefono,
-              keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(labelText: 'WhatsApp'),
-            ),
-            TextField(
-              controller: _lugar,
-              decoration: const InputDecoration(labelText: 'Lugar'),
-            ),
-            TextField(
-              controller: _invitados,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Invitados'),
-              onChanged: (_) => setState(() {}),
-            ),
-            TextField(
-              controller: _notas,
-              minLines: 2,
-              maxLines: 4,
-              decoration: const InputDecoration(labelText: 'Comentarios'),
-            ),
-            if (widget.equipo.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              DropdownButtonFormField<UuidValue?>(
-                initialValue: _coordinador,
-                decoration: const InputDecoration(labelText: 'Coordinador'),
-                items: [
-                  const DropdownMenuItem(
-                    value: null,
-                    child: Text('Sin coordinador'),
-                  ),
-                  for (final u in widget.equipo)
-                    DropdownMenuItem(value: u.id, child: Text(u.name)),
-                ],
-                onChanged: (v) => setState(() => _coordinador = v),
-              ),
-            ],
-          ],
+    return DialogoAether(
+      titulo: const Text('Editar evento'),
+      contenido: [
+        TextField(
+          controller: _nombre,
+          decoration: const InputDecoration(labelText: 'Cliente'),
+          onChanged: (_) => setState(() {}),
         ),
-      ),
-      actions: [
+        TextField(
+          controller: _telefono,
+          keyboardType: TextInputType.phone,
+          decoration: const InputDecoration(labelText: 'WhatsApp'),
+        ),
+        TextField(
+          controller: _lugar,
+          decoration: const InputDecoration(labelText: 'Lugar'),
+        ),
+        TextField(
+          controller: _invitados,
+          keyboardType: TextInputType.number,
+          decoration: const InputDecoration(labelText: 'Invitados'),
+          onChanged: (_) => setState(() {}),
+        ),
+        TextField(
+          controller: _notas,
+          minLines: 2,
+          maxLines: 4,
+          decoration: const InputDecoration(labelText: 'Comentarios'),
+        ),
+        if (widget.equipo.isNotEmpty) ...[
+          DropdownButtonFormField<UuidValue?>(
+            initialValue: _coordinador,
+            decoration: const InputDecoration(labelText: 'Responsable'),
+            items: [
+              const DropdownMenuItem(
+                value: null,
+                child: Text('Sin responsable'),
+              ),
+              for (final u in widget.equipo)
+                DropdownMenuItem(value: u.id, child: Text(u.name)),
+            ],
+            onChanged: (v) => setState(() => _coordinador = v),
+          ),
+        ],
+      ],
+      acciones: [
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: const Text('Cancelar'),

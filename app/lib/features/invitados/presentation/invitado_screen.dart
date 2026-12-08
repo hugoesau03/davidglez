@@ -25,8 +25,10 @@ class InvitadoScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final invitacion = ref.watch(invitacionProvider(token));
     return invitacion.when(
+      skipLoadingOnReload: true,
+      skipError: true,
       loading: () =>
-          const Scaffold(body: Center(child: CircularProgressIndicator())),
+          const Scaffold(body: ListaEsqueleto(cantidad: 4, alto: 110)),
       error: (e, _) => Scaffold(
         body: Center(
           child: Padding(
@@ -117,7 +119,7 @@ class _InvitacionState extends ConsumerState<_Invitacion> {
               Text('Hola, ${i.guestName}', style: tema.textTheme.headlineSmall),
               const SizedBox(height: 8),
               Text(
-                'Te invitamos a ${etiquetaTipoEvento(i.eventType).toLowerCase()}',
+                'Te invitamos a ${(i.eventTypeName ?? etiquetaTipoEvento(i.eventType)).toLowerCase()}',
                 style: tema.textTheme.titleMedium,
               ),
               const SizedBox(height: 4),
@@ -126,6 +128,34 @@ class _InvitacionState extends ConsumerState<_Invitacion> {
                 style: tema.textTheme.titleSmall,
               ),
               const SizedBox(height: 12),
+              // Lo que el anfitrión le escribió solo a este invitado.
+              if (i.personalMessage != null) ...[
+                Card(
+                  color: tema.colorScheme.primaryContainer,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.favorite_outline,
+                          color: tema.colorScheme.primary,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            i.personalMessage!,
+                            style: tema.textTheme.bodyLarge?.copyWith(
+                              fontStyle: FontStyle.italic,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
               Card(
                 child: Column(
                   children: [
@@ -160,6 +190,7 @@ class _InvitacionState extends ConsumerState<_Invitacion> {
               const SizedBox(height: 12),
               Wrap(
                 spacing: 8,
+                runSpacing: 8,
                 children: [
                   for (final link in i.giftLinks)
                     OutlinedButton.icon(
@@ -179,7 +210,7 @@ class _InvitacionState extends ConsumerState<_Invitacion> {
                     onPressed: () => ref.read(abrirUrlProvider)(
                       enlaceDeCalendario(
                         titulo:
-                            '${etiquetaTipoEvento(i.eventType)} · '
+                            '${(i.eventTypeName ?? etiquetaTipoEvento(i.eventType))} · '
                             '${i.tenantName}',
                         fecha: i.date,
                         lugar: i.place,
@@ -301,6 +332,7 @@ class _PaseQr extends StatelessWidget {
     final i = invitacion;
     final tema = Theme.of(context);
     final personas = i.seatsConfirmed ?? i.seatsAssigned;
+    final qr = dom.datosQrInvitado(i.token, i.tableLabel);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -311,14 +343,18 @@ class _PaseQr extends StatelessWidget {
             Container(
               color: Colors.white,
               padding: const EdgeInsets.all(12),
-              child: QrImageView(data: i.token, size: 220),
+              child: QrImageView(
+                key: ValueKey(qr),
+                data: qr,
+                size: 220,
+              ),
             ),
             const SizedBox(height: 12),
             Text(i.guestName, style: tema.textTheme.titleSmall),
             Text(personas == 1 ? '1 persona' : '$personas personas'),
             if (i.tableLabel != null) Text('Mesa ${i.tableLabel}'),
             Text(
-              '${etiquetaTipoEvento(i.eventType)} · '
+              '${(i.eventTypeName ?? etiquetaTipoEvento(i.eventType))} · '
               '${dom.formatoFechaEvento(i.date)}'
               '${i.place == null ? '' : ' · ${i.place}'}',
               textAlign: TextAlign.center,

@@ -4,3 +4,8 @@ class: CampoCompleto
 fields:
   field: QuoteField
   options: List<QuoteOption>
+  ### Respuesta fija del planeador (ver [SeleccionCampo]); nulo = el cliente
+  ### elige.
+  fixedSingle: UuidValue?
+  fixedMultiple: List<UuidValue>?
+  fixedQuantities: Map<String, int>?

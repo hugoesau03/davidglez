@@ -1,19 +1,55 @@
+import 'dart:typed_data';
+import '../../panel/data/fotos_providers.dart';
 import 'package:aether_client/aether_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../shared/servidor.dart';
+import '../../../shared/en_vivo.dart';
 
 /// El evento del cliente según el token de su link. Un token vencido o
 /// revocado llega como `AetherException(invalid_link)`.
 final portalEventoProvider = FutureProvider.autoDispose
-    .family<PortalEvent, String>((ref, token) => client.portal.miEvento(token));
+    .family<PortalEvent, String>((ref, token) {
+      // Lo que aprueba o cambia el planeador aparece sin recargar.
+      refrescarEnVivo(ref);
+      return client.portal.miEvento(token);
+    });
+
+typedef GuardarExtra =
+    Future<void> Function(
+      UuidValue id,
+      int revision,
+      EstadoExtra accion,
+      String servicio,
+      String detalle,
+      int? monto,
+      List<String>? fotos,
+    );
+
+final guardarExtraPortalProvider = Provider.family<GuardarExtra, String>(
+  (ref, token) =>
+      (id, revision, accion, servicio, detalle, monto, fotos) async {
+        await client.portal.cambiarExtra(
+          token,
+          id,
+          revision,
+          accion,
+          servicio,
+          detalle,
+          monto,
+          fotos: fotos,
+        );
+        ref.invalidate(portalEventoProvider(token));
+      },
+);
 
 /// El formulario de cotización del evento, sin costos ni opciones inactivas.
 final portalFormularioProvider = FutureProvider.autoDispose
-    .family<FormularioCompleto, String>(
-      (ref, token) => client.portal.formulario(token),
-    );
+    .family<FormularioCompleto, String>((ref, token) {
+      refrescarEnVivo(ref);
+      return client.portal.formulario(token);
+    });
 
 /// Precio oficial en vivo: lo calcula el servidor con el mismo cotizador que
 /// usará al enviar (ver CLAUDE.md sección 1, principio 3). Los tests lo
@@ -104,8 +140,9 @@ class GestionInvitadosPortal {
     String nombre,
     String? telefono,
     int lugares,
-    String? mesa,
-  ) async {
+    String? mesa, [
+    String? mensaje,
+  ]) async {
     await client.portal.actualizarInvitado(
       token,
       id,
@@ -113,6 +150,7 @@ class GestionInvitadosPortal {
       telefono,
       lugares,
       mesa,
+      mensaje,
     );
     _refrescar(token);
   }
@@ -153,3 +191,16 @@ class GestionInvitadosPortal {
 final gestionInvitadosPortalProvider = Provider<GestionInvitadosPortal>(
   GestionInvitadosPortal.new,
 );
+
+Future<String> subirInspiracion(String token, FotoElegida foto) async {
+  final permiso = await client.portal.prepararFotoInspiracion(
+    token,
+    foto.nombre,
+    foto.bytes.length,
+  );
+  final subida = await FileUploader(
+    permiso.uploadDescription,
+  ).uploadByteData(ByteData.sublistView(foto.bytes));
+  if (!subida) throw const FotoNoSubida();
+  return client.portal.confirmarFotoInspiracion(token, permiso.path);
+}

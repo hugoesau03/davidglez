@@ -190,6 +190,77 @@ class EquipoEndpoint extends Endpoint {
     });
   }
 
+  /// Lo que puede hacer un usuario (no admin) del equipo: secciones, tipos de
+  /// evento, alcance, dinero y acciones. Solo el admin.
+  Future<AppUser> cambiarPermisos(
+    Session session,
+    UuidValue appUserId,
+    PermisosUsuario permisos,
+  ) async {
+    final ctx = await requerirEquipo(session, roles: {Role.adminPlaneador});
+    final usuario = await AppUser.db.findFirstRow(
+      session,
+      where: (t) => t.id.equals(appUserId) & t.tenantId.equals(ctx.tenantId),
+    );
+    if (usuario == null) {
+      throw AetherException(
+        code: 'not_found',
+        message: 'El usuario no existe.',
+      );
+    }
+    if (usuario.role != Role.coordinador) {
+      throw AetherException(
+        code: 'invalid_request',
+        message: 'El administrador siempre puede todo.',
+      );
+    }
+    final secciones = {...permisos.secciones};
+    if (!seccionesConPermiso.containsAll(secciones)) {
+      throw AetherException(
+        code: 'invalid_request',
+        message: 'Hay una sección que no existe.',
+      );
+    }
+    if (permisos.registrarPagos && !permisos.verDinero) {
+      throw AetherException(
+        code: 'invalid_request',
+        message: 'Para registrar pagos tiene que poder ver dinero.',
+      );
+    }
+    final tipos = permisos.tiposEvento;
+    final limpios = permisos.copyWith(
+      secciones: [
+        for (final s in seccionesConPermiso)
+          if (secciones.contains(s)) s,
+      ],
+      // Ningún tipo marcado no significa "todos": se guarda la lista vacía.
+      tiposEvento: tipos == null ? null : {...tipos}.toList(),
+    );
+
+    return session.db.transaction((tx) async {
+      final actualizado = await AppUser.db.updateRow(
+        session,
+        usuario.copyWith(
+          permissions: limpios,
+          updatedAt: DateTime.now().toUtc(),
+        ),
+        transaction: tx,
+      );
+      await registrarAuditoria(
+        session,
+        tenantId: ctx.tenantId,
+        actor: Actor.equipo(ctx.userId),
+        entity: 'app_user',
+        entityId: usuario.id!,
+        action: 'change_permissions',
+        before: (usuario.permissions ?? permisosPorOmision).toJson(),
+        after: limpios.toJson(),
+        transaction: tx,
+      );
+      return actualizado;
+    });
+  }
+
   /// Genera el link del portal del cliente para compartirlo por WhatsApp.
   /// Generar uno nuevo invalida el anterior.
   Future<PortalLink> generarLinkPortal(

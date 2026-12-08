@@ -31,6 +31,8 @@ class OpcionCotizacion {
     this.capacidad,
     this.inventoryItemId,
     this.maximo,
+    this.obligatoria = false,
+    this.pidePresupuesto = false,
     this.activo = true,
   });
 
@@ -50,6 +52,8 @@ class OpcionCotizacion {
 
   /// Tope para campos de tipo [TipoCampo.cantidad].
   final int? maximo;
+  final bool obligatoria;
+  final bool pidePresupuesto;
   final bool activo;
 }
 
@@ -61,6 +65,7 @@ class CampoCotizacion {
     required this.opciones,
     this.rol = RolCampo.ninguno,
     this.orden = 0,
+    this.fijo,
   });
 
   final String id;
@@ -69,6 +74,14 @@ class CampoCotizacion {
   final RolCampo rol;
   final int orden;
   final List<OpcionCotizacion> opciones;
+
+  /// Respuesta que puso el planeador (producto fijo): el cliente no la
+  /// cambia y su categoría siempre se cotiza. Nulo = el cliente elige.
+  /// Misma forma que en [RespuestasCotizacion.porCampo].
+  final Object? fijo;
+
+  Iterable<OpcionCotizacion> get obligatorias =>
+      opciones.where((o) => o.activo && o.obligatoria);
 
   OpcionCotizacion? opcion(String opcionId) {
     for (final opcion in opciones) {

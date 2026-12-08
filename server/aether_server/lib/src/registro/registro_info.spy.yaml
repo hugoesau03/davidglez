@@ -4,6 +4,10 @@ class: RegistroInfo
 fields:
   tenantName: String
   logoUrl: String?
+  ### Logo para fondos claros; nulo usa [logoUrl].
+  logoOnLightUrl: String?
   primaryColor: String?
   secondaryColor: String?
   privacyNoticeUrl: String?
+  ### Tipos de evento activos del planeador, en su orden.
+  eventTypes: List<TipoEventoPublico>?

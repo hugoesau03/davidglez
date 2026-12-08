@@ -1,0 +1,24 @@
+### Día que el planeador cerró a mano desde la agenda. Solo estos días salen
+### ocupados en el calendario público; los eventos ya no cierran fechas solos.
+class: ClosedDay
+table: closed_day
+
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  tenantId: UuidValue
+  tenant: Tenant?, relation(field=tenantId)
+
+  ### Medianoche UTC del día cerrado, como las fechas de evento.
+  date: DateTime
+  ### Motivo interno; nunca se muestra en la página pública.
+  note: String?
+  closedByUserId: UuidValue?
+
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+
+indexes:
+  closed_day_tenant_date_idx:
+    fields: tenantId, date
+    unique: true

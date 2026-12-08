@@ -21,7 +21,6 @@ abstract class CategoriaPublica
     required this.name,
     this.imageUrl,
     required this.optionCount,
-    this.fromPrice,
     required this.examples,
     required this.options,
   });
@@ -30,7 +29,6 @@ abstract class CategoriaPublica
     required String name,
     String? imageUrl,
     required int optionCount,
-    int? fromPrice,
     required List<String> examples,
     required List<_izqowhe4.OpcionPublica> options,
   }) = _CategoriaPublicaImpl;
@@ -40,7 +38,6 @@ abstract class CategoriaPublica
       name: jsonSerialization['name'] as String,
       imageUrl: jsonSerialization['imageUrl'] as String?,
       optionCount: jsonSerialization['optionCount'] as int,
-      fromPrice: jsonSerialization['fromPrice'] as int?,
       examples: _i4vlbx5d.Protocol().deserialize<List<String>>(
         jsonSerialization['examples'],
       ),
@@ -57,9 +54,6 @@ abstract class CategoriaPublica
   /// Opciones activas de la categoría.
   int optionCount;
 
-  /// Precio "desde", antes de IVA, en centavos; nulo si no hay precios.
-  int? fromPrice;
-
   /// Hasta tres nombres de opciones como ejemplo.
   List<String> examples;
 
@@ -72,7 +66,6 @@ abstract class CategoriaPublica
     String? name,
     String? imageUrl,
     int? optionCount,
-    int? fromPrice,
     List<String>? examples,
     List<_izqowhe4.OpcionPublica>? options,
   });
@@ -83,7 +76,6 @@ abstract class CategoriaPublica
       'name': name,
       if (imageUrl != null) 'imageUrl': imageUrl,
       'optionCount': optionCount,
-      if (fromPrice != null) 'fromPrice': fromPrice,
       'examples': examples.toJson(),
       'options': options.toJson(valueToJson: (v) => v.toJson()),
     };
@@ -96,7 +88,6 @@ abstract class CategoriaPublica
       'name': name,
       if (imageUrl != null) 'imageUrl': imageUrl,
       'optionCount': optionCount,
-      if (fromPrice != null) 'fromPrice': fromPrice,
       'examples': examples.toJson(),
       'options': options.toJson(valueToJson: (v) => v.toJsonForProtocol()),
     };
@@ -115,14 +106,12 @@ class _CategoriaPublicaImpl extends CategoriaPublica {
     required String name,
     String? imageUrl,
     required int optionCount,
-    int? fromPrice,
     required List<String> examples,
     required List<_izqowhe4.OpcionPublica> options,
   }) : super._(
          name: name,
          imageUrl: imageUrl,
          optionCount: optionCount,
-         fromPrice: fromPrice,
          examples: examples,
          options: options,
        );
@@ -135,7 +124,6 @@ class _CategoriaPublicaImpl extends CategoriaPublica {
     String? name,
     Object? imageUrl = _Undefined,
     int? optionCount,
-    Object? fromPrice = _Undefined,
     List<String>? examples,
     List<_izqowhe4.OpcionPublica>? options,
   }) {
@@ -143,7 +131,6 @@ class _CategoriaPublicaImpl extends CategoriaPublica {
       name: name ?? this.name,
       imageUrl: imageUrl is String? ? imageUrl : this.imageUrl,
       optionCount: optionCount ?? this.optionCount,
-      fromPrice: fromPrice is int? ? fromPrice : this.fromPrice,
       examples: examples ?? this.examples.map((e0) => e0).toList(),
       options: options ?? this.options.map((e0) => e0.copyWith()).toList(),
     );

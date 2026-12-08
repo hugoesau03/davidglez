@@ -13,6 +13,7 @@
 import 'package:aether_client/src/protocol/protocol.dart' as _i4vlbx5d;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import '../tenants/tenant.dart' as _ieya62zs;
+import '../users/permisos_usuario.dart' as _ikju1q4k;
 import '../users/role.dart' as _il2z27yj;
 
 /// Usuario del sistema: equipo del planeador o super admin de Aether.
@@ -33,6 +34,7 @@ abstract class AppUser
     required this.name,
     required this.role,
     bool? active,
+    this.permissions,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) : active = active ?? true,
@@ -48,6 +50,7 @@ abstract class AppUser
     required String name,
     required _il2z27yj.Role role,
     bool? active,
+    _ikju1q4k.PermisosUsuario? permissions,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) = _AppUserImpl;
@@ -76,6 +79,11 @@ abstract class AppUser
       active: jsonSerialization['active'] == null
           ? null
           : _isc.BoolJsonExtension.fromJson(jsonSerialization['active']),
+      permissions: jsonSerialization['permissions'] == null
+          ? null
+          : _i4vlbx5d.Protocol().deserialize<_ikju1q4k.PermisosUsuario>(
+              jsonSerialization['permissions'],
+            ),
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -108,6 +116,9 @@ abstract class AppUser
   /// Falso = sin acceso, sin borrar su historial.
   bool active;
 
+  /// Solo para el rol coordinador ("Usuario"); nulo = permisos por omisión.
+  _ikju1q4k.PermisosUsuario? permissions;
+
   DateTime createdAt;
 
   DateTime updatedAt;
@@ -124,6 +135,7 @@ abstract class AppUser
     String? name,
     _il2z27yj.Role? role,
     bool? active,
+    _ikju1q4k.PermisosUsuario? permissions,
     DateTime? createdAt,
     DateTime? updatedAt,
   });
@@ -139,6 +151,7 @@ abstract class AppUser
       'name': name,
       'role': role.toJson(),
       'active': active,
+      if (permissions != null) 'permissions': permissions?.toJson(),
       'createdAt': createdAt.toJson(),
       'updatedAt': updatedAt.toJson(),
     };
@@ -156,6 +169,7 @@ abstract class AppUser
       'name': name,
       'role': role.toJson(),
       'active': active,
+      if (permissions != null) 'permissions': permissions?.toJsonForProtocol(),
       'createdAt': createdAt.toJson(),
       'updatedAt': updatedAt.toJson(),
     };
@@ -179,6 +193,7 @@ class _AppUserImpl extends AppUser {
     required String name,
     required _il2z27yj.Role role,
     bool? active,
+    _ikju1q4k.PermisosUsuario? permissions,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) : super._(
@@ -190,6 +205,7 @@ class _AppUserImpl extends AppUser {
          name: name,
          role: role,
          active: active,
+         permissions: permissions,
          createdAt: createdAt,
          updatedAt: updatedAt,
        );
@@ -207,6 +223,7 @@ class _AppUserImpl extends AppUser {
     String? name,
     _il2z27yj.Role? role,
     bool? active,
+    Object? permissions = _Undefined,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -219,6 +236,9 @@ class _AppUserImpl extends AppUser {
       name: name ?? this.name,
       role: role ?? this.role,
       active: active ?? this.active,
+      permissions: permissions is _ikju1q4k.PermisosUsuario?
+          ? permissions
+          : this.permissions?.copyWith(),
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );

@@ -4,7 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ui/ui.dart';
 
+import 'acciones_panel.dart';
+import 'volver_inicio.dart';
 import '../data/panel_providers.dart';
+import 'editor_fotos.dart';
+import '../../../shared/widgets/fotos_opcion.dart';
 
 /// Inventario de mobiliario con disponibilidad por fecha; los faltantes
 /// (disponible negativo) se resaltan.
@@ -55,6 +59,7 @@ class _InventarioScreenState extends ConsumerState<InventarioScreen> {
         datos.costo,
         datos.mantenimiento,
         item?.active ?? true,
+        datos.foto,
       );
     } on AetherException catch (e) {
       mensajes.showSnackBar(SnackBar(content: Text(e.message)));
@@ -129,14 +134,17 @@ class _InventarioScreenState extends ConsumerState<InventarioScreen> {
     final tema = Theme.of(context);
     final eventosFecha = _eventosDeLaFecha();
     return Scaffold(
-      appBar: AppBar(
+      appBar: BarraPanel(
+        leading: VolverAInicio.siHaceFalta(context),
         title: const Text('Inventario'),
+        fecha: false,
         actions: [
           TextButton.icon(
             onPressed: _elegirFecha,
             icon: const Icon(Icons.calendar_today),
             label: Text(dom.formatoFechaEvento(_fecha)),
           ),
+          const AccionesPanel(),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
@@ -145,7 +153,7 @@ class _InventarioScreenState extends ConsumerState<InventarioScreen> {
         label: const Text('Nuevo artículo'),
       ),
       body: lista.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const ListaEsqueleto(),
         error: (_, _) => Center(
           child: EstadoError(
             mensaje: 'No pudimos cargar el inventario.',
@@ -198,8 +206,14 @@ class _InventarioScreenState extends ConsumerState<InventarioScreen> {
                   ],
                   for (final a in articulos)
                     Card(
+                      // Separadas, como las tarjetas de Agenda.
+                      margin: const EdgeInsets.only(bottom: 10),
                       child: ListTile(
                         onTap: () => _editar(a.item),
+                        // Su foto; al tocarla se ve en grande.
+                        leading: MiniaturaFotos.o([
+                          ?a.item.photoUrl,
+                        ], a.item.name),
                         title: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -252,8 +266,11 @@ class _DatosArticulo {
     this.total,
     this.costo,
     this.mantenimiento,
+    this.foto,
   );
 
+  /// Link de su foto; nulo si no tiene.
+  final String? foto;
   final String nombre;
   final String? categoria;
   final int total;
@@ -282,6 +299,10 @@ class _DialogoArticuloState extends State<_DialogoArticulo> {
   late final _costo = TextEditingController(
     text: widget.item == null ? '' : dom.pesosEditables(widget.item!.cost),
   );
+  late List<String> _foto = [?widget.item?.photoUrl];
+
+  /// Mientras sube la foto no se guarda, para no perderla.
+  bool _subiendo = false;
 
   @override
   void dispose() {
@@ -307,48 +328,49 @@ class _DialogoArticuloState extends State<_DialogoArticulo> {
         mant != null &&
         mant >= 0 &&
         mant <= total &&
-        costo != null;
+        costo != null &&
+        !_subiendo;
     InputDecoration d(String t) => InputDecoration(labelText: t);
-    return AlertDialog(
-      title: Text(widget.item == null ? 'Nuevo artículo' : 'Editar artículo'),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: _nombre,
-              autofocus: true,
-              decoration: d('Nombre'),
-              onChanged: (_) => setState(() {}),
-            ),
-            TextField(
-              controller: _categoria,
-              decoration: d('Categoría (opcional)'),
-            ),
-            TextField(
-              controller: _total,
-              keyboardType: TextInputType.number,
-              decoration: d('Piezas en total'),
-              onChanged: (_) => setState(() {}),
-            ),
-            TextField(
-              controller: _mantenimiento,
-              keyboardType: TextInputType.number,
-              decoration: d('En mantenimiento'),
-              onChanged: (_) => setState(() {}),
-            ),
-            TextField(
-              controller: _costo,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              decoration: d('Costo por pieza (MXN)'),
-              onChanged: (_) => setState(() {}),
-            ),
-          ],
+    return DialogoAether(
+      titulo: Text(widget.item == null ? 'Nuevo artículo' : 'Editar artículo'),
+      contenido: [
+        TextField(
+          controller: _nombre,
+          autofocus: true,
+          decoration: d('Nombre'),
+          onChanged: (_) => setState(() {}),
         ),
-      ),
-      actions: [
+        EditorFotos(
+          iniciales: _foto,
+          maximo: 1,
+          deInventario: true,
+          alCambiar: (f) => _foto = f,
+          alSubir: (s) => setState(() => _subiendo = s),
+        ),
+        TextField(
+          controller: _categoria,
+          decoration: d('Categoría (opcional)'),
+        ),
+        TextField(
+          controller: _total,
+          keyboardType: TextInputType.number,
+          decoration: d('Piezas en total'),
+          onChanged: (_) => setState(() {}),
+        ),
+        TextField(
+          controller: _mantenimiento,
+          keyboardType: TextInputType.number,
+          decoration: d('En mantenimiento'),
+          onChanged: (_) => setState(() {}),
+        ),
+        TextField(
+          controller: _costo,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: d('Costo por pieza (MXN)'),
+          onChanged: (_) => setState(() {}),
+        ),
+      ],
+      acciones: [
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: const Text('Cancelar'),
@@ -365,6 +387,7 @@ class _DialogoArticuloState extends State<_DialogoArticulo> {
                     total,
                     costo,
                     mant,
+                    _foto.firstOrNull,
                   ),
                 )
               : null,
@@ -394,7 +417,7 @@ class ListaDeCarga extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.all(16),
       child: carga.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const ListaEsqueleto(cantidad: 4, alto: 64),
         error: (_, _) => const Text('No pudimos cargar la lista.'),
         data: (lista) => Column(
           mainAxisSize: MainAxisSize.min,
@@ -461,44 +484,39 @@ class _DialogoRentaExternaState extends State<DialogoRentaExterna> {
     final centavos = dom.centavosDeTexto(_costo.text);
     final valido =
         piezas != null && piezas > 0 && centavos != null && centavos > 0;
-    return AlertDialog(
-      title: Text('Rentar fuera: ${widget.articulo.item.name}'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (widget.eventos.length > 1)
-            DropdownButtonFormField<UuidValue>(
-              initialValue: _evento,
-              decoration: const InputDecoration(labelText: 'Evento'),
-              items: [
-                for (final e in widget.eventos)
-                  DropdownMenuItem(value: e.id, child: Text(e.clientName)),
-              ],
-              onChanged: (v) => setState(() => _evento = v ?? _evento),
-            ),
-          TextField(
-            controller: _piezas,
-            keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'Piezas a rentar'),
-            onChanged: (_) => setState(() {}),
+    return DialogoAether(
+      titulo: Text('Rentar fuera: ${widget.articulo.item.name}'),
+      contenido: [
+        if (widget.eventos.length > 1)
+          DropdownButtonFormField<UuidValue>(
+            initialValue: _evento,
+            decoration: const InputDecoration(labelText: 'Evento'),
+            items: [
+              for (final e in widget.eventos)
+                DropdownMenuItem(value: e.id, child: Text(e.clientName)),
+            ],
+            onChanged: (v) => setState(() => _evento = v ?? _evento),
           ),
-          TextField(
-            controller: _costo,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(
-              labelText: 'Costo total (MXN, sin IVA)',
-            ),
-            onChanged: (_) => setState(() {}),
+        TextField(
+          controller: _piezas,
+          keyboardType: TextInputType.number,
+          decoration: const InputDecoration(labelText: 'Piezas a rentar'),
+          onChanged: (_) => setState(() {}),
+        ),
+        TextField(
+          controller: _costo,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: const InputDecoration(
+            labelText: 'Costo total (MXN, sin IVA)',
           ),
-          TextField(
-            controller: _proveedor,
-            decoration: const InputDecoration(
-              labelText: 'Proveedor (opcional)',
-            ),
-          ),
-        ],
-      ),
-      actions: [
+          onChanged: (_) => setState(() {}),
+        ),
+        TextField(
+          controller: _proveedor,
+          decoration: const InputDecoration(labelText: 'Proveedor (opcional)'),
+        ),
+      ],
+      acciones: [
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: const Text('Cancelar'),

@@ -17,6 +17,14 @@ fields:
   seatsAssigned: int, default=1
   seatsConfirmed: int?
   tableLabel: String?
+  ### Texto personal que sale en su invitación ("Tía Rosa, te esperamos…").
+  personalMessage: String?
+  ### Seguimiento de la invitación web: cuándo la abrió por primera y última
+  ### vez, cuántas veces, y cuándo respondió.
+  openedAt: DateTime?
+  lastOpenedAt: DateTime?
+  openCount: int, default=0
+  respondedAt: DateTime?
   rsvp: EstadoRsvp, default=pendiente
   ### Pidió no recibir mensajes (BAJA).
   optOut: bool, default=false

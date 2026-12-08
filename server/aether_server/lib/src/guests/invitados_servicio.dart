@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:serverpod/serverpod.dart';
 
 import '../audit/auditoria.dart';
@@ -61,6 +63,7 @@ Future<void> agregarInvitadosAlEvento(
         i.phone,
         i.seats,
         i.tableLabel,
+        i.personalMessage,
       ),
   ];
   final existentes = await Guest.db.find(
@@ -106,8 +109,11 @@ Future<InvitadoInfo> actualizarInvitadoDelEvento(
   String? phone,
   int seats,
   String? tableLabel,
-  Actor actor,
-) async {
+  Actor actor, {
+
+  /// Nulo = no se cambia; vacío = se quita.
+  String? personalMessage,
+}) async {
   final g = await Guest.db.findFirstRow(
     session,
     where: (t) =>
@@ -125,6 +131,7 @@ Future<InvitadoInfo> actualizarInvitadoDelEvento(
     phone,
     seats,
     tableLabel,
+    personalMessage ?? g.personalMessage,
   );
   if (g.seatsConfirmed != null && seats < g.seatsConfirmed!) {
     throw _invalida('Ya confirmó ${g.seatsConfirmed} lugares.');
@@ -151,6 +158,7 @@ Future<InvitadoInfo> actualizarInvitadoDelEvento(
         phone: nuevo.phone,
         seatsAssigned: nuevo.seatsAssigned,
         tableLabel: nuevo.tableLabel,
+        personalMessage: nuevo.personalMessage,
         updatedAt: DateTime.now().toUtc(),
       ),
       transaction: tx,
@@ -162,8 +170,18 @@ Future<InvitadoInfo> actualizarInvitadoDelEvento(
       entity: 'guest',
       entityId: g.id!,
       action: 'update',
-      before: {'seats': g.seatsAssigned, 'table': g.tableLabel},
-      after: {'seats': seats, 'table': nuevo.tableLabel},
+      before: {
+        'eventId': evento.id.toString(),
+        'name': g.name,
+        'seats': g.seatsAssigned,
+        'table': g.tableLabel,
+      },
+      after: {
+        'eventId': evento.id.toString(),
+        'name': nuevo.name,
+        'seats': seats,
+        'table': nuevo.tableLabel,
+      },
       transaction: tx,
     );
   });
@@ -205,7 +223,11 @@ Future<void> eliminarInvitadoDelEvento(
       entity: 'guest',
       entityId: guestId,
       action: 'delete',
-      before: {'name': g.name},
+      before: {
+        'eventId': evento.id.toString(),
+        'name': g.name,
+        'table': g.tableLabel,
+      },
       transaction: tx,
     );
   });
@@ -218,7 +240,7 @@ Future<int> encolarInvitaciones(
   Event evento,
   Actor actor,
 ) async {
-  final base = session.passwords['appBaseUrl'] ?? 'http://localhost:5000';
+  final base = await urlDelSitio(session, evento.tenantId);
   final pendientes = await Guest.db.find(
     session,
     where: (t) =>
@@ -239,7 +261,7 @@ Future<int> encolarInvitaciones(
         parametros: [
           g.name,
           evento.type,
-          '$base/invitado/${tokenDeInvitado(session, g.id!)}',
+          '$base/invitacion/${tokenDeInvitado(session, g.id!)}',
         ],
         guestId: g.id,
         eventId: evento.id,
@@ -271,7 +293,7 @@ Future<int> encolarRecordatorios(
   Event evento,
   Actor actor,
 ) async {
-  final base = session.passwords['appBaseUrl'] ?? 'http://localhost:5000';
+  final base = await urlDelSitio(session, evento.tenantId);
   final sinResponder = await Guest.db.find(
     session,
     where: (t) =>
@@ -292,7 +314,7 @@ Future<int> encolarRecordatorios(
         parametros: [
           g.name,
           evento.type,
-          '$base/invitado/${tokenDeInvitado(session, g.id!)}',
+          '$base/invitacion/${tokenDeInvitado(session, g.id!)}',
         ],
         guestId: g.id,
         eventId: evento.id,
@@ -311,4 +333,17 @@ Future<int> encolarRecordatorios(
     );
   });
   return sinResponder.length;
+}
+
+/// Sitio del planeador en su subdominio (`https://davidgonzalez.aethereventos.mx`),
+/// donde vive la página de cada invitación. Se configura con
+/// `AETHER_SITE_URL` o `siteUrl` en passwords.yaml usando `{sub}` para el
+/// subdominio (en desarrollo, `http://{sub}.localhost:3000`).
+Future<String> urlDelSitio(Session session, UuidValue tenantId) async {
+  final plantilla =
+      Platform.environment['AETHER_SITE_URL'] ??
+      session.passwords['siteUrl'] ??
+      'https://{sub}.aethereventos.mx';
+  final tenant = await Tenant.db.findById(session, tenantId);
+  return plantilla.replaceAll('{sub}', tenant?.subdomain ?? '');
 }

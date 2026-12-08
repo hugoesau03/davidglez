@@ -15,12 +15,9 @@ class TableroEndpoint extends Endpoint {
   /// solo cuenta sus eventos asignados y no recibe montos.
   Future<TableroResumen> resumen(Session session) async {
     final ctx = await requerirEquipo(session);
-    final soloAsignados = ctx.usuario.role == Role.coordinador;
+    final soloAsignados = !ctx.veTodosLosClientes;
 
-    Expression<dynamic> delEquipo(EventTable t) => soloAsignados
-        ? t.tenantId.equals(ctx.tenantId) &
-              t.coordinatorUserId.equals(ctx.userId)
-        : t.tenantId.equals(ctx.tenantId);
+    Expression<dynamic> delEquipo(EventTable t) => ctx.filtroEventos(t);
 
     Future<int> contar(Set<EstadoEvento> estados) => Event.db.count(
       session,
@@ -84,12 +81,7 @@ class TableroEndpoint extends Endpoint {
           t.status.equals(EstadoCambio.pendiente),
     );
     if (!soloAsignados || pendientes.isEmpty) return pendientes.length;
-    final mios = await Event.db.find(
-      session,
-      where: (t) =>
-          t.tenantId.equals(ctx.tenantId) &
-          t.coordinatorUserId.equals(ctx.userId),
-    );
+    final mios = await Event.db.find(session, where: ctx.filtroEventos);
     final ids = mios.map((e) => e.id).toSet();
     return pendientes.where((c) => ids.contains(c.eventId)).length;
   }
@@ -158,7 +150,17 @@ class TableroEndpoint extends Endpoint {
           t.status.equals(EstadoCotizacion.aceptada) &
           (t.acceptedAt >= inicioMes),
     );
-    return aceptadas.fold<int>(0, (suma, q) => suma + q.total);
+    final extras = await ExtraEvento.db.find(
+      session,
+      where: (t) =>
+          t.tenantId.equals(tenantId) &
+          t.status.equals(EstadoExtra.aceptado) &
+          (t.updatedAt >= inicioMes),
+    );
+    return extras.fold<int>(
+      aceptadas.fold<int>(0, (suma, q) => suma + q.total),
+      (suma, e) => suma + e.amount!,
+    );
   }
 
   Future<int?> _invitados(

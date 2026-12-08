@@ -1,17 +1,19 @@
+import 'dart:math' as math;
+
 import 'package:aether_client/aether_client.dart';
 import 'package:dominio/dominio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
 import 'package:ui/ui.dart';
 
-import '../../../shared/servidor.dart';
 import '../data/panel_providers.dart';
 import 'kanban_eventos.dart';
 import 'agenda_screen.dart' show etiquetaTipoCita, horaTexto;
 import 'etiquetas_evento.dart';
+import 'acciones_panel.dart';
 import 'secciones.dart';
+import 'shell_panel.dart' show anchoEscritorio;
 
 /// Tablero del planeador: saludo, indicadores y próximos eventos.
 class TableroScreen extends ConsumerWidget {
@@ -36,11 +38,20 @@ class TableroScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _Encabezado(nombre: yo?.name),
+                    const _Encabezado(),
                     const SizedBox(height: 16),
-                    Text(
-                      yo == null ? 'Hola' : 'Hola, ${_primerNombre(yo.name)}',
-                      style: textos.headlineMedium,
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            yo == null
+                                ? 'Hola'
+                                : 'Hola, ${_primerNombre(yo.name)}',
+                            style: textos.headlineMedium,
+                          ),
+                        ),
+                        const FechaHoy(),
+                      ],
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -52,11 +63,12 @@ class TableroScreen extends ConsumerWidget {
                     const SizedBox(height: 20),
                     // En celular no hay menú lateral: las secciones que no
                     // caben en la barra inferior se abren desde aquí.
-                    if (MediaQuery.sizeOf(context).width < 840) ...[
+                    if (MediaQuery.sizeOf(context).width < anchoEscritorio) ...[
                       AccesosPanel(
-                        secciones: seccionesPara(
-                          yo?.role,
-                        ).skip(seccionesEnBarra).toList(),
+                        secciones: seccionesPara(yo)
+                            .skip(seccionesEnBarra)
+                            .where((s) => s.ruta != '/panel/configuracion')
+                            .toList(),
                       ),
                       const SizedBox(height: 20),
                     ],
@@ -82,35 +94,17 @@ class TableroScreen extends ConsumerWidget {
 }
 
 class _Encabezado extends StatelessWidget {
-  const _Encabezado({required this.nombre});
-
-  final String? nombre;
+  const _Encabezado();
 
   @override
   Widget build(BuildContext context) {
-    final colores = Theme.of(context).colorScheme;
     return Row(
       children: [
-        // En escritorio el logo ya está en el menú lateral.
-        if (MediaQuery.sizeOf(context).width < 840)
-          const IsotipoAether(tamano: 26),
+        // En escritorio el logo está en el menú lateral; si no, va aquí.
+        if (MediaQuery.sizeOf(context).width < anchoEscritorio)
+          const LogoCelular(),
         const Spacer(),
-        PopupMenuButton<void>(
-          tooltip: 'Mi cuenta',
-          offset: const Offset(0, 44),
-          itemBuilder: (_) => [
-            PopupMenuItem(
-              onTap: () => client.auth.signOutDevice(),
-              child: const Text('Cerrar sesión'),
-            ),
-          ],
-          child: CircleAvatar(
-            radius: 18,
-            backgroundColor: colores.primary,
-            foregroundColor: colores.onPrimary,
-            child: Text(_iniciales(nombre ?? '')),
-          ),
-        ),
+        const AccionesPanel(margenFinal: 0),
       ],
     );
   }
@@ -187,7 +181,10 @@ class _Cuadricula extends StatelessWidget {
       builder: (context, medidas) {
         final columnas = medidas.maxWidth >= 720 ? 4 : 2;
         const espacio = 12.0;
-        final ancho = (medidas.maxWidth - espacio * (columnas - 1)) / columnas;
+        final ancho = math.max(
+          0.0,
+          (medidas.maxWidth - espacio * (columnas - 1)) / columnas,
+        );
         return Wrap(
           spacing: espacio,
           runSpacing: espacio,
@@ -329,11 +326,12 @@ class _CargandoTablero extends StatelessWidget {
       children: [
         _Cuadricula(
           hijos: [
-            for (var i = 0; i < 4; i++) const Esqueleto(alto: 84, radio: 14),
+            for (var i = 0; i < 4; i++)
+              const TarjetaEsqueleto(alto: 84, conIcono: false),
           ],
         ),
         const SizedBox(height: 20),
-        const Esqueleto(alto: 200, radio: 16),
+        const TarjetaEsqueleto(alto: 200, lineas: 3),
       ],
     );
   }
@@ -442,9 +440,17 @@ class AccesosPanel extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, medidas) {
         const separacion = 10.0;
-        final columnas = medidas.maxWidth >= 560 ? 4 : 3;
-        final ancho =
-            (medidas.maxWidth - separacion * (columnas - 1)) / columnas;
+        // Con 4 accesos en celular, 2 × 2 en vez de dejar uno solo abajo.
+        final columnas = medidas.maxWidth >= 560
+            ? 4
+            : secciones.length == 4
+            ? 2
+            : 3;
+        // Nunca negativo, aunque el espacio sea mínimo al cambiar de tamaño.
+        final ancho = math.max(
+          0.0,
+          (medidas.maxWidth - separacion * (columnas - 1)) / columnas,
+        );
         return Wrap(
           spacing: separacion,
           runSpacing: separacion,

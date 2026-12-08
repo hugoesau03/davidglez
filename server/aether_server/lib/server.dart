@@ -1,8 +1,11 @@
+import 'dart:io';
+
 import 'package:serverpod_auth_idp_server/core.dart';
 import 'package:serverpod_auth_idp_server/providers/email.dart';
 import 'package:serverpod_auth_idp_server/providers/google.dart';
 import 'package:serverpod_cloud_storage/serverpod_cloud_storage.dart';
 
+import 'src/auth/super_admin.dart';
 import 'src/generated/serverpod.dart';
 
 /// The starting point of the Serverpod server.
@@ -36,6 +39,21 @@ void run(List<String> args) async {
   );
 
   await pod.start();
+
+  // El super admin de Aether se invita con su correo (variable de entorno o
+  // passwords.yaml, nunca en el repo). Entra la primera vez con ese correo
+  // verificado, igual que un usuario invitado.
+  final correoSuperAdmin =
+      Platform.environment['AETHER_SUPER_ADMIN_EMAIL'] ??
+      pod.getPassword('superAdminEmail');
+  if (correoSuperAdmin != null && correoSuperAdmin.trim().isNotEmpty) {
+    final session = await pod.createSession();
+    try {
+      await asegurarSuperAdmin(session, correoSuperAdmin);
+    } finally {
+      await session.close();
+    }
+  }
 
   // Vencimiento diario de cotizaciones. Se cancela y se vuelve a programar en
   // cada arranque para no acumular copias.

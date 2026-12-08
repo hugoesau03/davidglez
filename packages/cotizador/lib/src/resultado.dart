@@ -15,6 +15,7 @@ class LineaCotizacion {
     required this.costoUnitario,
     required this.costoTotal,
     this.inventoryItemId,
+    this.pidePresupuesto = false,
   });
 
   final String categoriaId;
@@ -38,6 +39,7 @@ class LineaCotizacion {
   /// Centavos.
   final int costoTotal;
   final String? inventoryItemId;
+  final bool pidePresupuesto;
 }
 
 class GrupoCategoria {

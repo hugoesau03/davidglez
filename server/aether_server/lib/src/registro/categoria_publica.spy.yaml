@@ -6,8 +6,6 @@ fields:
   imageUrl: String?
   ### Opciones activas de la categoría.
   optionCount: int
-  ### Precio "desde", antes de IVA, en centavos; nulo si no hay precios.
-  fromPrice: int?
   ### Hasta tres nombres de opciones como ejemplo.
   examples: List<String>
   options: List<OpcionPublica>

@@ -1,0 +1,7 @@
+enum: EstadoExtra
+serialized: byName
+values:
+  - solicitado
+  - ofertado
+  - aceptado
+  - rechazado

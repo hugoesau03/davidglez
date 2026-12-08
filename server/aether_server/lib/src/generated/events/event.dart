@@ -16,6 +16,7 @@ import 'package:serverpod/serverpod.dart' as _is;
 import '../clients/event_client.dart' as _i5v0s3mz;
 import '../events/estado_evento.dart' as _iyv6fwux;
 import '../quoting/quote_form.dart' as _i7nhazzf;
+import '../quoting/seleccion_campo.dart' as _i5u3f52g;
 import '../tenants/tenant.dart' as _ieya62zs;
 import '../users/app_user.dart' as _ispn7qta;
 
@@ -41,6 +42,9 @@ abstract class Event
     this.coordinator,
     this.quoteFormId,
     this.quoteForm,
+    this.quoteItems,
+    this.quoteGuestsMin,
+    this.quoteGuestsMax,
     this.portalTokenHash,
     this.portalTokenExpiresAt,
     DateTime? createdAt,
@@ -68,6 +72,9 @@ abstract class Event
     _ispn7qta.AppUser? coordinator,
     _is.UuidValue? quoteFormId,
     _i7nhazzf.QuoteForm? quoteForm,
+    List<_i5u3f52g.SeleccionCampo>? quoteItems,
+    int? quoteGuestsMin,
+    int? quoteGuestsMax,
     String? portalTokenHash,
     DateTime? portalTokenExpiresAt,
     DateTime? createdAt,
@@ -132,6 +139,13 @@ abstract class Event
           : _ioikxmwd.Protocol().deserialize<_i7nhazzf.QuoteForm>(
               jsonSerialization['quoteForm'],
             ),
+      quoteItems: jsonSerialization['quoteItems'] == null
+          ? null
+          : _ioikxmwd.Protocol().deserialize<List<_i5u3f52g.SeleccionCampo>>(
+              jsonSerialization['quoteItems'],
+            ),
+      quoteGuestsMin: jsonSerialization['quoteGuestsMin'] as int?,
+      quoteGuestsMax: jsonSerialization['quoteGuestsMax'] as int?,
       portalTokenHash: jsonSerialization['portalTokenHash'] as String?,
       portalTokenExpiresAt: jsonSerialization['portalTokenExpiresAt'] == null
           ? null
@@ -193,6 +207,16 @@ abstract class Event
 
   _i7nhazzf.QuoteForm? quoteForm;
 
+  /// Cotización armada para este evento: productos del catálogo, lo fijo
+  /// y los precios especiales. Nulo = usa la plantilla de su tipo de evento.
+  List<_i5u3f52g.SeleccionCampo>? quoteItems;
+
+  /// Rango de invitados de la cotización de este evento; nulo = el de su
+  /// plantilla (o 1 a 5000 si no tiene).
+  int? quoteGuestsMin;
+
+  int? quoteGuestsMax;
+
   /// HMAC del token del link del portal; el token en claro solo existe en el
   /// link que comparte el planeador. Generar uno nuevo revoca el anterior.
   String? portalTokenHash;
@@ -228,6 +252,9 @@ abstract class Event
     _ispn7qta.AppUser? coordinator,
     _is.UuidValue? quoteFormId,
     _i7nhazzf.QuoteForm? quoteForm,
+    List<_i5u3f52g.SeleccionCampo>? quoteItems,
+    int? quoteGuestsMin,
+    int? quoteGuestsMax,
     String? portalTokenHash,
     DateTime? portalTokenExpiresAt,
     DateTime? createdAt,
@@ -256,6 +283,10 @@ abstract class Event
       if (coordinator != null) 'coordinator': coordinator?.toJson(),
       if (quoteFormId != null) 'quoteFormId': quoteFormId?.toJson(),
       if (quoteForm != null) 'quoteForm': quoteForm?.toJson(),
+      if (quoteItems != null)
+        'quoteItems': quoteItems?.toJson(valueToJson: (v) => v.toJson()),
+      if (quoteGuestsMin != null) 'quoteGuestsMin': quoteGuestsMin,
+      if (quoteGuestsMax != null) 'quoteGuestsMax': quoteGuestsMax,
       if (portalTokenHash != null) 'portalTokenHash': portalTokenHash,
       if (portalTokenExpiresAt != null)
         'portalTokenExpiresAt': portalTokenExpiresAt?.toJson(),
@@ -287,6 +318,12 @@ abstract class Event
       if (coordinator != null) 'coordinator': coordinator?.toJsonForProtocol(),
       if (quoteFormId != null) 'quoteFormId': quoteFormId?.toJson(),
       if (quoteForm != null) 'quoteForm': quoteForm?.toJsonForProtocol(),
+      if (quoteItems != null)
+        'quoteItems': quoteItems?.toJson(
+          valueToJson: (v) => v.toJsonForProtocol(),
+        ),
+      if (quoteGuestsMin != null) 'quoteGuestsMin': quoteGuestsMin,
+      if (quoteGuestsMax != null) 'quoteGuestsMax': quoteGuestsMax,
       if (portalTokenHash != null) 'portalTokenHash': portalTokenHash,
       if (portalTokenExpiresAt != null)
         'portalTokenExpiresAt': portalTokenExpiresAt?.toJson(),
@@ -355,6 +392,9 @@ class _EventImpl extends Event {
     _ispn7qta.AppUser? coordinator,
     _is.UuidValue? quoteFormId,
     _i7nhazzf.QuoteForm? quoteForm,
+    List<_i5u3f52g.SeleccionCampo>? quoteItems,
+    int? quoteGuestsMin,
+    int? quoteGuestsMax,
     String? portalTokenHash,
     DateTime? portalTokenExpiresAt,
     DateTime? createdAt,
@@ -378,6 +418,9 @@ class _EventImpl extends Event {
          coordinator: coordinator,
          quoteFormId: quoteFormId,
          quoteForm: quoteForm,
+         quoteItems: quoteItems,
+         quoteGuestsMin: quoteGuestsMin,
+         quoteGuestsMax: quoteGuestsMax,
          portalTokenHash: portalTokenHash,
          portalTokenExpiresAt: portalTokenExpiresAt,
          createdAt: createdAt,
@@ -407,6 +450,9 @@ class _EventImpl extends Event {
     Object? coordinator = _Undefined,
     Object? quoteFormId = _Undefined,
     Object? quoteForm = _Undefined,
+    Object? quoteItems = _Undefined,
+    Object? quoteGuestsMin = _Undefined,
+    Object? quoteGuestsMax = _Undefined,
     Object? portalTokenHash = _Undefined,
     Object? portalTokenExpiresAt = _Undefined,
     DateTime? createdAt,
@@ -447,6 +493,15 @@ class _EventImpl extends Event {
       quoteForm: quoteForm is _i7nhazzf.QuoteForm?
           ? quoteForm
           : this.quoteForm?.copyWith(),
+      quoteItems: quoteItems is List<_i5u3f52g.SeleccionCampo>?
+          ? quoteItems
+          : this.quoteItems?.map((e0) => e0.copyWith()).toList(),
+      quoteGuestsMin: quoteGuestsMin is int?
+          ? quoteGuestsMin
+          : this.quoteGuestsMin,
+      quoteGuestsMax: quoteGuestsMax is int?
+          ? quoteGuestsMax
+          : this.quoteGuestsMax,
       portalTokenHash: portalTokenHash is String?
           ? portalTokenHash
           : this.portalTokenHash,
@@ -539,6 +594,25 @@ class EventUpdateTable extends _is.UpdateTable<EventTable> {
     value,
   );
 
+  _is.ColumnValue<
+    List<_i5u3f52g.SeleccionCampo>,
+    List<_i5u3f52g.SeleccionCampo>
+  >
+  quoteItems(List<_i5u3f52g.SeleccionCampo>? value) => _is.ColumnValue(
+    table.quoteItems,
+    value,
+  );
+
+  _is.ColumnValue<int, int> quoteGuestsMin(int? value) => _is.ColumnValue(
+    table.quoteGuestsMin,
+    value,
+  );
+
+  _is.ColumnValue<int, int> quoteGuestsMax(int? value) => _is.ColumnValue(
+    table.quoteGuestsMax,
+    value,
+  );
+
   _is.ColumnValue<String, String> portalTokenHash(String? value) =>
       _is.ColumnValue(
         table.portalTokenHash,
@@ -621,6 +695,18 @@ class EventTable extends _is.Table<_is.UuidValue?> {
       'quoteFormId',
       this,
     );
+    quoteItems = _is.ColumnSerializable<List<_i5u3f52g.SeleccionCampo>>(
+      'quoteItems',
+      this,
+    );
+    quoteGuestsMin = _is.ColumnInt(
+      'quoteGuestsMin',
+      this,
+    );
+    quoteGuestsMax = _is.ColumnInt(
+      'quoteGuestsMax',
+      this,
+    );
     portalTokenHash = _is.ColumnString(
       'portalTokenHash',
       this,
@@ -681,6 +767,16 @@ class EventTable extends _is.Table<_is.UuidValue?> {
   late final _is.ColumnUuid quoteFormId;
 
   _i7nhazzf.QuoteFormTable? _quoteForm;
+
+  /// Cotización armada para este evento: productos del catálogo, lo fijo
+  /// y los precios especiales. Nulo = usa la plantilla de su tipo de evento.
+  late final _is.ColumnSerializable<List<_i5u3f52g.SeleccionCampo>> quoteItems;
+
+  /// Rango de invitados de la cotización de este evento; nulo = el de su
+  /// plantilla (o 1 a 5000 si no tiene).
+  late final _is.ColumnInt quoteGuestsMin;
+
+  late final _is.ColumnInt quoteGuestsMax;
 
   /// HMAC del token del link del portal; el token en claro solo existe en el
   /// link que comparte el planeador. Generar uno nuevo revoca el anterior.
@@ -760,6 +856,9 @@ class EventTable extends _is.Table<_is.UuidValue?> {
     inviteGiftLinks,
     coordinatorUserId,
     quoteFormId,
+    quoteItems,
+    quoteGuestsMin,
+    quoteGuestsMax,
     portalTokenHash,
     portalTokenExpiresAt,
     createdAt,

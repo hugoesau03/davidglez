@@ -1,17 +1,19 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { CategoriaPublica, Marca, Sitio } from "@/lib/api";
 import { variablesDeMarca } from "@/lib/colores";
 import { linkDeRed, urlSegura } from "@/lib/tenant";
 import { Animaciones } from "./animaciones";
+import { PantallaCarga } from "./pantalla-carga";
 import { Encabezado, type EnlaceMenu } from "./encabezado";
-import { IconoFacebook, IconoInstagram, IconoMensaje } from "./iconos";
+import { IconoFacebook, IconoInstagram, IconoWhatsapp } from "./iconos";
 
 /** Link de WhatsApp del planeador con un mensaje listo; nulo si no tiene. */
 export function linkWhatsapp(contenido: Sitio) {
   const numero = contenido.whatsapp?.replace(/\D/g, "");
   if (!numero || numero.length < 10) return undefined;
-  const mensaje = `Hola ${contenido.tenantName}, quiero información para mi evento.`;
+  const mensaje = `Hola ${contenido.tenantName}, me gustaría platicar sobre lo que imagino.`;
   return `https://wa.me/52${numero.slice(-10)}?text=${encodeURIComponent(mensaje)}`;
 }
 
@@ -24,7 +26,6 @@ export const hayContacto = (c: Sitio) =>
 export function Marco({
   datos,
   contenido,
-  lista,
   children,
 }: {
   datos: Marca;
@@ -32,12 +33,13 @@ export function Marco({
   lista: CategoriaPublica[];
   children: ReactNode;
 }) {
+  const logo = urlSegura(datos.logoUrl);
   const enlaces: EnlaceMenu[] = [
-    ...(lista.length > 0 ? [{ href: "/#cotizar", texto: "Qué cotizar" }] : []),
-    ...(contenido.gallery.length > 0
-      ? [{ href: "/#galeria", texto: "Galería" }]
+    ...(contenido.about || contenido.aboutImageUrl
+      ? [{ href: "/#nosotros", texto: "Nosotros" }]
       : []),
-    { href: "/#disponibilidad", texto: "Disponibilidad" },
+    { href: "/#galeria", texto: "Galería" },
+    { href: "/#portal", texto: "Tu portal" },
     ...(contenido.faq.length > 0
       ? [{ href: "/#preguntas", texto: "Preguntas" }]
       : []),
@@ -53,17 +55,27 @@ export function Marco({
       style={variablesDeMarca(datos.primaryColor, datos.secondaryColor)}
       className="flex flex-1 flex-col"
     >
+      <PantallaCarga nombre={datos.tenantName} logoUrl={logo} />
       <Animaciones />
-      <Encabezado
-        nombre={datos.tenantName}
-        logoUrl={urlSegura(datos.logoUrl)}
-        enlaces={enlaces}
-      />
-      <main className="flex-1">{children}</main>
+      <Encabezado nombre={datos.tenantName} logoUrl={logo} enlaces={enlaces} />
+      <main className="flex-1 overflow-x-clip">{children}</main>
       <footer className="border-t border-acento/40 bg-negro text-zinc-300">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-2">
           <div>
-            <p className="font-titulo text-xl text-white">{datos.tenantName}</p>
+            {logo ? (
+              <Image
+                src={logo}
+                alt={datos.tenantName}
+                width={192}
+                height={72}
+                unoptimized
+                className="h-18 w-auto object-contain"
+              />
+            ) : (
+              <p className="font-titulo text-xl text-white">
+                {datos.tenantName}
+              </p>
+            )}
             {contenido.address ? (
               <p className="mt-2 text-sm">{contenido.address}</p>
             ) : null}
@@ -95,7 +107,7 @@ export function Marco({
           <ul className="grid grid-cols-2 content-start gap-x-6 text-sm sm:justify-self-end">
             {[
               ...enlaces,
-              { href: "/#registro", texto: "Cotiza tu evento" },
+              { href: "/#registro", texto: "Comenzar" },
               { href: "/#mi-evento", texto: "Mi evento" },
             ].map((e) => (
               <li key={e.href}>
@@ -137,7 +149,7 @@ export function Marco({
             aria-hidden="true"
             className="absolute inset-0 rounded-full border border-acento motion-safe:animate-onda"
           />
-          <IconoMensaje className="size-6 transition-transform motion-safe:group-hover:scale-110" />
+          <IconoWhatsapp className="size-6 transition-transform motion-safe:group-hover:scale-110" />
         </a>
       ) : null}
     </div>

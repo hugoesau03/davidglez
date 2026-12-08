@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:aether_client/aether_client.dart';
+import 'package:dominio/dominio.dart' as dom;
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Almacenamiento local clave-valor del dispositivo (para trabajar sin señal).
@@ -163,10 +164,11 @@ class CheckinLocal {
   /// Valida contra la lista guardada y, si deja entrar, deja la entrada en
   /// cola para sincronizar. El mensaje avisa que fue sin señal.
   Future<ResultadoCheckin> registrarSinSenal(
-    String token,
+    String qr,
     int personas,
     DateTime ahora,
   ) async {
+    final token = dom.tokenDeQrInvitado(qr);
     final lista = await listaConPendientes();
     final info = lista.where((i) => i.token == token).firstOrNull;
     if (info == null) {

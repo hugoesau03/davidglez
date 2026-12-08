@@ -58,6 +58,9 @@ void main() {
 
         var portal = await endpoints.portal.miEvento(sessionBuilder, token);
         expect(portal.nextAppointment?.id, cita.id);
+        // Su agenda trae todas sus citas, por fecha.
+        expect(portal.appointments?.map((c) => c.id), [cita.id]);
+        expect(portal.appointments?.single.durationMinutes, 60);
 
         final pedida = await endpoints.portal.responderCita(
           sessionBuilder,
@@ -127,6 +130,31 @@ void main() {
         );
         await endpoints.quote.enviar(admin, borrador.quote.id!);
 
+        // Sin cotización aceptada, Invitados no está habilitado.
+        await expectLater(
+          () => endpoints.portal.agregarInvitados(sessionBuilder, token, [
+            NuevoInvitado(name: 'Ana', seats: 1),
+          ]),
+          throwsA(
+            isA<AetherException>().having((x) => x.code, 'code', 'forbidden'),
+          ),
+        );
+        expect(
+          (await endpoints.portal.miEvento(
+            sessionBuilder,
+            token,
+          )).guestsEnabled,
+          isFalse,
+        );
+        await endpoints.quote.aceptar(admin, borrador.quote.id!);
+        expect(
+          (await endpoints.portal.miEvento(
+            sessionBuilder,
+            token,
+          )).guestsEnabled,
+          isTrue,
+        );
+
         final lista = await endpoints.portal.agregarInvitados(
           sessionBuilder,
           token,
@@ -181,6 +209,7 @@ void main() {
       'when a guest opens the invitation then it carries the table and the program',
       () async {
         final (e, token) = await conLink('pc-invitacion');
+        await aceptarCotizacion(sessionBuilder, endpoints, e);
         final admin = como(sessionBuilder, e.admin);
         await endpoints.programa.agregar(
           admin,
@@ -209,6 +238,7 @@ void main() {
       'when the client personalizes the invitation then guests see it and bad links are rejected',
       () async {
         final (e, token) = await conLink('pc-personaliza');
+        await aceptarCotizacion(sessionBuilder, endpoints, e);
         final lista = await endpoints.portal.agregarInvitados(
           sessionBuilder,
           token,

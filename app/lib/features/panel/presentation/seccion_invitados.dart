@@ -6,8 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ui/ui.dart';
 
 import '../../../shared/exportar_excel.dart';
+import 'mapa_mesas.dart';
 import '../data/panel_providers.dart';
 import 'dialogo_link_portal.dart' show baseDelPortal;
+import '../../../shared/widgets/contadores_invitados.dart';
+import '../../../shared/sitio.dart' show baseDelSitio;
 
 String etiquetaRsvp(EstadoRsvp e) => switch (e) {
   EstadoRsvp.pendiente => 'Pendiente',
@@ -98,7 +101,7 @@ class SeccionInvitados extends ConsumerWidget {
     WidgetRef ref,
     InvitadoInfo i,
   ) async {
-    final r = await showDialog<(String, String?, int, String?)>(
+    final r = await showDialog<(String, String?, int, String?, String)>(
       context: context,
       builder: (_) => DialogoEditarInvitado(invitado: i.guest),
     );
@@ -107,7 +110,7 @@ class SeccionInvitados extends ConsumerWidget {
       context,
       () => ref
           .read(gestionInvitadosProvider)
-          .actualizar(eventoId, i.guest.id!, r.$1, r.$2, r.$3, r.$4),
+          .actualizar(eventoId, i.guest.id!, r.$1, r.$2, r.$3, r.$4, r.$5),
       'No pudimos guardar al invitado.',
     );
   }
@@ -154,6 +157,16 @@ class SeccionInvitados extends ConsumerWidget {
               ),
               secundarias: [
                 TextButton.icon(
+                  onPressed: () => showDialog<void>(
+                    context: context,
+                    builder: (_) =>
+                        Dialog.fullscreen(child: MapaMesas(eventoId: eventoId)),
+                  ),
+                  icon: const Icon(Icons.table_restaurant_outlined),
+                  label: const Text('Mapa de mesas'),
+                ),
+
+                TextButton.icon(
                   onPressed: () => _enviar(context, ref),
                   icon: const Icon(Icons.send),
                   label: const Text('Enviar invitaciones'),
@@ -186,23 +199,12 @@ class SeccionInvitados extends ConsumerWidget {
                 if (lista.isEmpty) {
                   return const ListTile(title: Text('Aún no hay invitados.'));
                 }
-                final lugares = lista.fold<int>(
-                  0,
-                  (s, i) => s + i.guest.seatsAssigned,
-                );
-                final confirmados = lista.fold<int>(
-                  0,
-                  (s, i) => s + (i.guest.seatsConfirmed ?? 0),
-                );
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Text(
-                        '${lista.length} invitaciones · $lugares lugares · '
-                        '$confirmados confirmados',
-                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: ContadoresInvitados(lista: lista),
                     ),
                     for (final i in lista)
                       ListTile(
@@ -212,8 +214,10 @@ class SeccionInvitados extends ConsumerWidget {
                           '${etiquetaRsvp(i.guest.rsvp)} · '
                           '${i.guest.seatsConfirmed ?? i.guest.seatsAssigned} '
                           'de ${i.guest.seatsAssigned} lugares'
-                          '${i.guest.tableLabel == null ? '' : ' · Mesa ${i.guest.tableLabel}'}',
+                          '${i.guest.tableLabel == null ? '' : ' · Mesa ${i.guest.tableLabel}'}'
+                          '\n${seguimientoInvitacion(i.guest)}',
                         ),
+                        isThreeLine: true,
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -224,7 +228,7 @@ class SeccionInvitados extends ConsumerWidget {
                                 await Clipboard.setData(
                                   ClipboardData(
                                     text:
-                                        '${base ?? baseDelPortal()}/invitado/${i.token}',
+                                        '${base ?? baseDelSitio()}/invitacion/${i.token}',
                                   ),
                                 );
                                 mensajes.showSnackBar(
@@ -271,8 +275,9 @@ class SeccionInvitados extends ConsumerWidget {
   }
 }
 
-/// Pide filas `nombre, teléfono, lugares, mesa` (una por invitado); sirve para
-/// uno solo o para pegar una lista completa de Excel.
+/// Agregar invitados: un formulario por invitado (nombre, WhatsApp, lugares,
+/// mesa y un texto personal para su invitación) y "Agregar otro" para seguir
+/// sumando. Para listas largas se puede pegar desde Excel.
 class DialogoInvitados extends StatefulWidget {
   const DialogoInvitados({super.key});
 
@@ -280,75 +285,276 @@ class DialogoInvitados extends StatefulWidget {
   State<DialogoInvitados> createState() => _DialogoInvitadosState();
 }
 
+class _FilaInvitado {
+  final nombre = TextEditingController();
+  final telefono = TextEditingController();
+  final lugares = TextEditingController(text: '1');
+  final mesa = TextEditingController();
+  final mensaje = TextEditingController();
+  final foco = FocusNode();
+
+  List<TextEditingController> get campos => [
+    nombre,
+    telefono,
+    lugares,
+    mesa,
+    mensaje,
+  ];
+
+  void dispose() {
+    for (final c in campos) {
+      c.dispose();
+    }
+    foco.dispose();
+  }
+
+  bool get vacia => nombre.text.trim().isEmpty && telefono.text.trim().isEmpty;
+
+  int? get numLugares => int.tryParse(lugares.text.trim());
+
+  bool get valida =>
+      nombre.text.trim().isNotEmpty &&
+      numLugares != null &&
+      numLugares! >= 1 &&
+      numLugares! <= 50;
+
+  NuevoInvitado aNuevo() => NuevoInvitado(
+    name: nombre.text.trim(),
+    phone: telefono.text.trim().isEmpty ? null : telefono.text.trim(),
+    seats: numLugares!,
+    tableLabel: mesa.text.trim().isEmpty ? null : mesa.text.trim(),
+    personalMessage: mensaje.text.trim().isEmpty ? null : mensaje.text.trim(),
+  );
+}
+
 class _DialogoInvitadosState extends State<DialogoInvitados> {
-  final _texto = TextEditingController();
+  final _filas = <_FilaInvitado>[_FilaInvitado()];
+  final _pegado = TextEditingController();
+  bool _pegar = false;
 
   @override
   void dispose() {
-    _texto.dispose();
+    for (final f in _filas) {
+      f.dispose();
+    }
+    _pegado.dispose();
     super.dispose();
   }
 
+  void _otro() {
+    final nueva = _FilaInvitado();
+    setState(() => _filas.add(nueva));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) nueva.foco.requestFocus();
+    });
+  }
+
+  void _quitar(_FilaInvitado f) => setState(() {
+    _filas.remove(f);
+    f.dispose();
+  });
+
   @override
   Widget build(BuildContext context) {
-    final leido = dom.leerInvitadosCsv(_texto.text);
-    final valido = leido.invitados.isNotEmpty && leido.errores.isEmpty;
-    return AlertDialog(
-      title: const Text('Agregar invitados'),
-      content: SizedBox(
-        width: 480,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Una fila por invitación: nombre, teléfono, lugares, mesa. '
-              'Puedes pegar la lista desde Excel.',
+    final tema = Theme.of(context);
+    // Las filas en blanco no cuentan; las que tienen algo deben estar bien.
+    final llenas = [
+      for (final f in _filas)
+        if (!f.vacia) f,
+    ];
+    final leido = dom.leerInvitadosCsv(_pegado.text);
+    final listos = _pegar
+        ? (leido.errores.isEmpty ? leido.invitados.length : 0)
+        : (llenas.isNotEmpty && llenas.every((f) => f.valida)
+              ? llenas.length
+              : 0);
+
+    return DialogoAether(
+      titulo: const Text('Agregar invitados'),
+      ancho: 560,
+      contenido: [
+        if (_pegar) ...[
+          const Text(
+            'Una fila por invitación: nombre, teléfono, lugares, mesa. '
+            'Pégala desde Excel.',
+          ),
+          TextField(
+            controller: _pegado,
+            autofocus: true,
+            minLines: 4,
+            maxLines: 8,
+            decoration: const InputDecoration(
+              hintText: 'Ana López, 55 1234 5678, 4, 3',
+              border: OutlineInputBorder(),
             ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _texto,
-              autofocus: true,
-              minLines: 4,
-              maxLines: 8,
-              decoration: const InputDecoration(
-                hintText: 'Ana López, 55 1234 5678, 4, 3',
-                border: OutlineInputBorder(),
-              ),
-              onChanged: (_) => setState(() {}),
+            onChanged: (_) => setState(() {}),
+          ),
+          for (final e in leido.errores)
+            Text(e, style: TextStyle(color: tema.colorScheme.error)),
+        ] else ...[
+          for (var i = 0; i < _filas.length; i++)
+            _FormularioInvitado(
+              key: ObjectKey(_filas[i]),
+              numero: i + 1,
+              fila: _filas[i],
+              enfocar: i == 0,
+              alCambiar: () => setState(() {}),
+              alQuitar: _filas.length > 1 ? () => _quitar(_filas[i]) : null,
             ),
-            const SizedBox(height: 8),
-            if (leido.errores.isNotEmpty)
-              for (final e in leido.errores)
-                Text(
-                  e,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                )
-            else if (leido.invitados.isNotEmpty)
-              Text('${leido.invitados.length} invitaciones listas'),
-          ],
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              onPressed: _otro,
+              icon: const Icon(Icons.person_add_alt_1),
+              label: const Text('Agregar otro'),
+            ),
+          ),
+        ],
+        TextButton.icon(
+          onPressed: () => setState(() => _pegar = !_pegar),
+          icon: Icon(_pegar ? Icons.edit_note : Icons.content_paste),
+          label: Text(
+            _pegar ? 'Llenar uno por uno' : 'Pegar una lista de Excel',
+          ),
         ),
-      ),
-      actions: [
+      ],
+      acciones: [
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: const Text('Cancelar'),
         ),
         FilledButton(
-          onPressed: valido
-              ? () => Navigator.pop(context, [
-                  for (final i in leido.invitados)
-                    NuevoInvitado(
-                      name: i.nombre,
-                      phone: i.telefono,
-                      seats: i.lugares,
-                      tableLabel: i.mesa,
-                    ),
-                ])
-              : null,
-          child: const Text('Agregar'),
+          onPressed: listos == 0
+              ? null
+              : () => Navigator.pop(
+                  context,
+                  _pegar
+                      ? [
+                          for (final i in leido.invitados)
+                            NuevoInvitado(
+                              name: i.nombre,
+                              phone: i.telefono,
+                              seats: i.lugares,
+                              tableLabel: i.mesa,
+                            ),
+                        ]
+                      : [for (final f in llenas) f.aNuevo()],
+                ),
+          child: Text(listos <= 1 ? 'Agregar' : 'Agregar $listos invitaciones'),
         ),
       ],
+    );
+  }
+}
+
+/// Los datos de un invitado dentro del diálogo.
+class _FormularioInvitado extends StatelessWidget {
+  const _FormularioInvitado({
+    super.key,
+    required this.numero,
+    required this.fila,
+    required this.enfocar,
+    required this.alCambiar,
+    required this.alQuitar,
+  });
+
+  final int numero;
+  final _FilaInvitado fila;
+  final bool enfocar;
+  final VoidCallback alCambiar;
+  final VoidCallback? alQuitar;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final lugares = fila.numLugares;
+    final lugaresMal =
+        fila.lugares.text.trim().isNotEmpty &&
+        (lugares == null || lugares < 1 || lugares > 50);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 8, 8, 16),
+      decoration: BoxDecoration(
+        border: Border.all(color: tema.colorScheme.outlineVariant),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Invitado $numero',
+                  style: tema.textTheme.titleSmall,
+                ),
+              ),
+              if (alQuitar != null)
+                IconButton(
+                  tooltip: 'Quitar invitado $numero',
+                  onPressed: alQuitar,
+                  icon: const Icon(Icons.close),
+                ),
+            ],
+          ),
+          TextField(
+            controller: fila.nombre,
+            focusNode: fila.foco,
+            autofocus: enfocar,
+            textCapitalization: TextCapitalization.words,
+            decoration: const InputDecoration(labelText: 'Nombre'),
+            onChanged: (_) => alCambiar(),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: fila.telefono,
+            keyboardType: TextInputType.phone,
+            decoration: const InputDecoration(
+              labelText: 'WhatsApp (opcional)',
+              hintText: '55 1234 5678',
+            ),
+            onChanged: (_) => alCambiar(),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: fila.lugares,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: 'Lugares',
+                    errorText: lugaresMal ? 'De 1 a 50' : null,
+                  ),
+                  onChanged: (_) => alCambiar(),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: TextField(
+                  controller: fila.mesa,
+                  decoration: const InputDecoration(
+                    labelText: 'Mesa (opcional)',
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: fila.mensaje,
+            minLines: 2,
+            maxLines: 4,
+            maxLength: 500,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: const InputDecoration(
+              labelText: 'Texto personal (opcional)',
+              hintText:
+                  'Sale en su invitación. Ej.: Tía Rosa, sin ti no '
+                  'sería lo mismo.',
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -394,10 +600,13 @@ class _DialogoEditarInvitadoState extends State<DialogoEditarInvitado> {
   late final _mesa = TextEditingController(
     text: widget.invitado.tableLabel ?? '',
   );
+  late final _mensaje = TextEditingController(
+    text: widget.invitado.personalMessage ?? '',
+  );
 
   @override
   void dispose() {
-    for (final c in [_nombre, _telefono, _lugares, _mesa]) {
+    for (final c in [_nombre, _telefono, _lugares, _mesa, _mensaje]) {
       c.dispose();
     }
     super.dispose();
@@ -411,34 +620,42 @@ class _DialogoEditarInvitadoState extends State<DialogoEditarInvitado> {
         lugares != null &&
         lugares >= 1 &&
         lugares <= 50;
-    return AlertDialog(
-      title: const Text('Editar invitado'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(
-            controller: _nombre,
-            decoration: const InputDecoration(labelText: 'Nombre'),
-            onChanged: (_) => setState(() {}),
+    return DialogoAether(
+      titulo: const Text('Editar invitado'),
+      contenido: [
+        TextField(
+          controller: _nombre,
+          decoration: const InputDecoration(labelText: 'Nombre'),
+          onChanged: (_) => setState(() {}),
+        ),
+        TextField(
+          controller: _telefono,
+          keyboardType: TextInputType.phone,
+          decoration: const InputDecoration(labelText: 'WhatsApp'),
+        ),
+        TextField(
+          controller: _lugares,
+          keyboardType: TextInputType.number,
+          decoration: const InputDecoration(labelText: 'Lugares'),
+          onChanged: (_) => setState(() {}),
+        ),
+        TextField(
+          controller: _mesa,
+          decoration: const InputDecoration(labelText: 'Mesa'),
+        ),
+        TextField(
+          controller: _mensaje,
+          minLines: 2,
+          maxLines: 4,
+          maxLength: 500,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: const InputDecoration(
+            labelText: 'Texto personal (opcional)',
+            helperText: 'Sale en su invitación.',
           ),
-          TextField(
-            controller: _telefono,
-            keyboardType: TextInputType.phone,
-            decoration: const InputDecoration(labelText: 'WhatsApp'),
-          ),
-          TextField(
-            controller: _lugares,
-            keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'Lugares'),
-            onChanged: (_) => setState(() {}),
-          ),
-          TextField(
-            controller: _mesa,
-            decoration: const InputDecoration(labelText: 'Mesa'),
-          ),
-        ],
-      ),
-      actions: [
+        ),
+      ],
+      acciones: [
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: const Text('Cancelar'),
@@ -450,6 +667,7 @@ class _DialogoEditarInvitadoState extends State<DialogoEditarInvitado> {
                   _telefono.text.trim().isEmpty ? null : _telefono.text.trim(),
                   lugares,
                   _mesa.text.trim().isEmpty ? null : _mesa.text.trim(),
+                  _mensaje.text.trim(),
                 ))
               : null,
           child: const Text('Guardar'),

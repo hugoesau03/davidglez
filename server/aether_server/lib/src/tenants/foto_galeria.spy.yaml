@@ -6,3 +6,6 @@ fields:
   ### Tipo de evento para filtrar la galeria (p. ej. "Boda").
   eventLabel: String?
   caption: String?
+  ### Publicación a la que pertenece: las fotos con el mismo valor se muestran
+  ### en un solo cuadro de la galería y se recorren en carrusel.
+  album: String?

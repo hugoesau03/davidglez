@@ -47,24 +47,59 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Ana López'), findsOneWidget);
-    expect(find.text('Pendiente · 2 lugares'), findsOneWidget);
+    expect(
+      find.text('Pendiente · 2 lugares\nNo ha abierto su invitación'),
+      findsOneWidget,
+    );
+    expect(find.text('confirmados'), findsOneWidget);
+    expect(find.text('pendientes'), findsOneWidget);
+    expect(find.text('0'), findsWidgets);
   });
 
-  testWidgets('agregar manda las filas pegadas', (tester) async {
-    List<NuevoInvitado>? enviados;
-    await tester.pumpWidget(_app([], (t, n) async => enviados = n));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'agregar llena cada invitado con su texto y suma más con Agregar otro',
+    (tester) async {
+      tester.view.physicalSize = const Size(900, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      List<NuevoInvitado>? enviados;
+      await tester.pumpWidget(_app([], (t, n) async => enviados = n));
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Agregar invitados'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'Beto, , 3');
-    await tester.pump();
-    await tester.tap(find.widgetWithText(FilledButton, 'Agregar'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Agregar invitados'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Nombre').first,
+        'Tía Rosa',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Lugares').first,
+        '3',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Texto personal (opcional)').first,
+        'Sin ti no sería lo mismo',
+      );
+      await tester.tap(find.text('Agregar otro'));
+      await tester.pumpAndSettle();
+      expect(find.text('Invitado 2'), findsOneWidget);
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Nombre').last,
+        'Beto',
+      );
+      await tester.pump();
+      await tester.tap(
+        find.widgetWithText(FilledButton, 'Agregar 2 invitaciones'),
+      );
+      await tester.pumpAndSettle();
 
-    expect(enviados?.single.name, 'Beto');
-    expect(enviados?.single.seats, 3);
-  });
+      expect(enviados?.map((n) => n.name), ['Tía Rosa', 'Beto']);
+      expect(enviados?.first.seats, 3);
+      expect(enviados?.first.personalMessage, 'Sin ti no sería lo mismo');
+      expect(enviados?.last.seats, 1);
+      expect(enviados?.last.personalMessage, isNull);
+    },
+  );
 
   InvitadoInfo info(
     String nombre,
@@ -129,10 +164,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(
-      find.textContaining('2 invitaciones · 8 de 6 lugares'),
-      findsOneWidget,
-    );
+    expect(find.text('8/6'), findsOneWidget);
     expect(find.textContaining('Te pasaste por 2 lugares'), findsOneWidget);
     expect(find.text('Hay teléfonos repetidos en tu lista.'), findsOneWidget);
   });
@@ -246,8 +278,9 @@ class _Falsa implements GestionInvitadosPortal {
     String n,
     String? p,
     int l,
-    String? m,
-  ) async {}
+    String? m, [
+    String? texto,
+  ]) async {}
 
   @override
   Future<void> eliminar(String t, UuidValue i) async {}

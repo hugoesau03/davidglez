@@ -29,7 +29,7 @@ abstract class Quote
     this.tenant,
     required this.eventId,
     this.event,
-    required this.formId,
+    this.formId,
     this.form,
     required this.version,
     _intljny7.EstadoCotizacion? status,
@@ -40,6 +40,10 @@ abstract class Quote
     required this.singleAnswers,
     required this.multipleAnswers,
     required this.quantityAnswers,
+    this.customizationNotes,
+    this.inspirationPhotos,
+    this.customerBudgets,
+    this.offeredAmounts,
     required this.ivaIncluido,
     required this.adjustments,
     this.manualAdjustments,
@@ -64,7 +68,7 @@ abstract class Quote
     _ieya62zs.Tenant? tenant,
     required _isc.UuidValue eventId,
     _inam5zsn.Event? event,
-    required _isc.UuidValue formId,
+    _isc.UuidValue? formId,
     _i7nhazzf.QuoteForm? form,
     required int version,
     _intljny7.EstadoCotizacion? status,
@@ -75,6 +79,10 @@ abstract class Quote
     required Map<String, _isc.UuidValue> singleAnswers,
     required Map<String, List<_isc.UuidValue>> multipleAnswers,
     required Map<String, Map<String, int>> quantityAnswers,
+    Map<String, String>? customizationNotes,
+    Map<String, List<String>>? inspirationPhotos,
+    Map<String, int>? customerBudgets,
+    Map<String, int>? offeredAmounts,
     required bool ivaIncluido,
     required List<_ip3pisd9.QuoteResultAdjustment> adjustments,
     List<_ip3pisd9.QuoteResultAdjustment>? manualAdjustments,
@@ -112,7 +120,9 @@ abstract class Quote
           : _i4vlbx5d.Protocol().deserialize<_inam5zsn.Event>(
               jsonSerialization['event'],
             ),
-      formId: _isc.UuidValueJsonExtension.fromJson(jsonSerialization['formId']),
+      formId: jsonSerialization['formId'] == null
+          ? null
+          : _isc.UuidValueJsonExtension.fromJson(jsonSerialization['formId']),
       form: jsonSerialization['form'] == null
           ? null
           : _i4vlbx5d.Protocol().deserialize<_i7nhazzf.QuoteForm>(
@@ -145,6 +155,26 @@ abstract class Quote
           .deserialize<Map<String, Map<String, int>>>(
             jsonSerialization['quantityAnswers'],
           ),
+      customizationNotes: jsonSerialization['customizationNotes'] == null
+          ? null
+          : _i4vlbx5d.Protocol().deserialize<Map<String, String>>(
+              jsonSerialization['customizationNotes'],
+            ),
+      inspirationPhotos: jsonSerialization['inspirationPhotos'] == null
+          ? null
+          : _i4vlbx5d.Protocol().deserialize<Map<String, List<String>>>(
+              jsonSerialization['inspirationPhotos'],
+            ),
+      customerBudgets: jsonSerialization['customerBudgets'] == null
+          ? null
+          : _i4vlbx5d.Protocol().deserialize<Map<String, int>>(
+              jsonSerialization['customerBudgets'],
+            ),
+      offeredAmounts: jsonSerialization['offeredAmounts'] == null
+          ? null
+          : _i4vlbx5d.Protocol().deserialize<Map<String, int>>(
+              jsonSerialization['offeredAmounts'],
+            ),
       ivaIncluido: _isc.BoolJsonExtension.fromJson(
         jsonSerialization['ivaIncluido'],
       ),
@@ -195,7 +225,8 @@ abstract class Quote
 
   _inam5zsn.Event? event;
 
-  _isc.UuidValue formId;
+  /// Plantilla de donde salió; nula si el evento no usa plantilla.
+  _isc.UuidValue? formId;
 
   _i7nhazzf.QuoteForm? form;
 
@@ -217,6 +248,14 @@ abstract class Quote
   Map<String, List<_isc.UuidValue>> multipleAnswers;
 
   Map<String, Map<String, int>> quantityAnswers;
+
+  Map<String, String>? customizationNotes;
+
+  Map<String, List<String>>? inspirationPhotos;
+
+  Map<String, int>? customerBudgets;
+
+  Map<String, int>? offeredAmounts;
 
   bool ivaIncluido;
 
@@ -273,6 +312,10 @@ abstract class Quote
     Map<String, _isc.UuidValue>? singleAnswers,
     Map<String, List<_isc.UuidValue>>? multipleAnswers,
     Map<String, Map<String, int>>? quantityAnswers,
+    Map<String, String>? customizationNotes,
+    Map<String, List<String>>? inspirationPhotos,
+    Map<String, int>? customerBudgets,
+    Map<String, int>? offeredAmounts,
     bool? ivaIncluido,
     List<_ip3pisd9.QuoteResultAdjustment>? adjustments,
     List<_ip3pisd9.QuoteResultAdjustment>? manualAdjustments,
@@ -297,7 +340,7 @@ abstract class Quote
       if (tenant != null) 'tenant': tenant?.toJson(),
       'eventId': eventId.toJson(),
       if (event != null) 'event': event?.toJson(),
-      'formId': formId.toJson(),
+      if (formId != null) 'formId': formId?.toJson(),
       if (form != null) 'form': form?.toJson(),
       'version': version,
       'status': status.toJson(),
@@ -312,6 +355,14 @@ abstract class Quote
         valueToJson: (v) => v.toJson(valueToJson: (v) => v.toJson()),
       ),
       'quantityAnswers': quantityAnswers.toJson(valueToJson: (v) => v.toJson()),
+      if (customizationNotes != null)
+        'customizationNotes': customizationNotes?.toJson(),
+      if (inspirationPhotos != null)
+        'inspirationPhotos': inspirationPhotos?.toJson(
+          valueToJson: (v) => v.toJson(),
+        ),
+      if (customerBudgets != null) 'customerBudgets': customerBudgets?.toJson(),
+      if (offeredAmounts != null) 'offeredAmounts': offeredAmounts?.toJson(),
       'ivaIncluido': ivaIncluido,
       'adjustments': adjustments.toJson(valueToJson: (v) => v.toJson()),
       if (manualAdjustments != null)
@@ -341,7 +392,7 @@ abstract class Quote
       if (tenant != null) 'tenant': tenant?.toJsonForProtocol(),
       'eventId': eventId.toJson(),
       if (event != null) 'event': event?.toJsonForProtocol(),
-      'formId': formId.toJson(),
+      if (formId != null) 'formId': formId?.toJson(),
       if (form != null) 'form': form?.toJsonForProtocol(),
       'version': version,
       'status': status.toJson(),
@@ -356,6 +407,14 @@ abstract class Quote
         valueToJson: (v) => v.toJson(valueToJson: (v) => v.toJson()),
       ),
       'quantityAnswers': quantityAnswers.toJson(valueToJson: (v) => v.toJson()),
+      if (customizationNotes != null)
+        'customizationNotes': customizationNotes?.toJson(),
+      if (inspirationPhotos != null)
+        'inspirationPhotos': inspirationPhotos?.toJson(
+          valueToJson: (v) => v.toJson(),
+        ),
+      if (customerBudgets != null) 'customerBudgets': customerBudgets?.toJson(),
+      if (offeredAmounts != null) 'offeredAmounts': offeredAmounts?.toJson(),
       'ivaIncluido': ivaIncluido,
       'adjustments': adjustments.toJson(
         valueToJson: (v) => v.toJsonForProtocol(),
@@ -393,7 +452,7 @@ class _QuoteImpl extends Quote {
     _ieya62zs.Tenant? tenant,
     required _isc.UuidValue eventId,
     _inam5zsn.Event? event,
-    required _isc.UuidValue formId,
+    _isc.UuidValue? formId,
     _i7nhazzf.QuoteForm? form,
     required int version,
     _intljny7.EstadoCotizacion? status,
@@ -404,6 +463,10 @@ class _QuoteImpl extends Quote {
     required Map<String, _isc.UuidValue> singleAnswers,
     required Map<String, List<_isc.UuidValue>> multipleAnswers,
     required Map<String, Map<String, int>> quantityAnswers,
+    Map<String, String>? customizationNotes,
+    Map<String, List<String>>? inspirationPhotos,
+    Map<String, int>? customerBudgets,
+    Map<String, int>? offeredAmounts,
     required bool ivaIncluido,
     required List<_ip3pisd9.QuoteResultAdjustment> adjustments,
     List<_ip3pisd9.QuoteResultAdjustment>? manualAdjustments,
@@ -435,6 +498,10 @@ class _QuoteImpl extends Quote {
          singleAnswers: singleAnswers,
          multipleAnswers: multipleAnswers,
          quantityAnswers: quantityAnswers,
+         customizationNotes: customizationNotes,
+         inspirationPhotos: inspirationPhotos,
+         customerBudgets: customerBudgets,
+         offeredAmounts: offeredAmounts,
          ivaIncluido: ivaIncluido,
          adjustments: adjustments,
          manualAdjustments: manualAdjustments,
@@ -461,7 +528,7 @@ class _QuoteImpl extends Quote {
     Object? tenant = _Undefined,
     _isc.UuidValue? eventId,
     Object? event = _Undefined,
-    _isc.UuidValue? formId,
+    Object? formId = _Undefined,
     Object? form = _Undefined,
     int? version,
     _intljny7.EstadoCotizacion? status,
@@ -472,6 +539,10 @@ class _QuoteImpl extends Quote {
     Map<String, _isc.UuidValue>? singleAnswers,
     Map<String, List<_isc.UuidValue>>? multipleAnswers,
     Map<String, Map<String, int>>? quantityAnswers,
+    Object? customizationNotes = _Undefined,
+    Object? inspirationPhotos = _Undefined,
+    Object? customerBudgets = _Undefined,
+    Object? offeredAmounts = _Undefined,
     bool? ivaIncluido,
     List<_ip3pisd9.QuoteResultAdjustment>? adjustments,
     Object? manualAdjustments = _Undefined,
@@ -493,7 +564,7 @@ class _QuoteImpl extends Quote {
       tenant: tenant is _ieya62zs.Tenant? ? tenant : this.tenant?.copyWith(),
       eventId: eventId ?? this.eventId,
       event: event is _inam5zsn.Event? ? event : this.event?.copyWith(),
-      formId: formId ?? this.formId,
+      formId: formId is _isc.UuidValue? ? formId : this.formId,
       form: form is _i7nhazzf.QuoteForm? ? form : this.form?.copyWith(),
       version: version ?? this.version,
       status: status ?? this.status,
@@ -544,6 +615,50 @@ class _QuoteImpl extends Quote {
               ),
             ),
           ),
+      customizationNotes: customizationNotes is Map<String, String>?
+          ? customizationNotes
+          : this.customizationNotes?.map(
+              (
+                key0,
+                value0,
+              ) => MapEntry(
+                key0,
+                value0,
+              ),
+            ),
+      inspirationPhotos: inspirationPhotos is Map<String, List<String>>?
+          ? inspirationPhotos
+          : this.inspirationPhotos?.map(
+              (
+                key0,
+                value0,
+              ) => MapEntry(
+                key0,
+                value0.map((e1) => e1).toList(),
+              ),
+            ),
+      customerBudgets: customerBudgets is Map<String, int>?
+          ? customerBudgets
+          : this.customerBudgets?.map(
+              (
+                key0,
+                value0,
+              ) => MapEntry(
+                key0,
+                value0,
+              ),
+            ),
+      offeredAmounts: offeredAmounts is Map<String, int>?
+          ? offeredAmounts
+          : this.offeredAmounts?.map(
+              (
+                key0,
+                value0,
+              ) => MapEntry(
+                key0,
+                value0,
+              ),
+            ),
       ivaIncluido: ivaIncluido ?? this.ivaIncluido,
       adjustments:
           adjustments ?? this.adjustments.map((e0) => e0.copyWith()).toList(),

@@ -10,7 +10,9 @@
 // ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:aether_server/src/generated/protocol.dart' as _ioikxmwd;
 import 'package:serverpod/serverpod.dart' as _is;
+import '../quoting/quote_calculation_request.dart' as _i1660ixf;
 
 /// La propuesta pendiente tal como la ve el cliente en su portal.
 abstract class PortalCambio
@@ -19,12 +21,16 @@ abstract class PortalCambio
     required this.description,
     required this.total,
     required this.createdAt,
+    this.lockedCategoryIds,
+    this.proposal,
   });
 
   factory PortalCambio({
     required String description,
     required int total,
     required DateTime createdAt,
+    List<_is.UuidValue>? lockedCategoryIds,
+    _i1660ixf.QuoteCalculationRequest? proposal,
   }) = _PortalCambioImpl;
 
   factory PortalCambio.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -34,6 +40,16 @@ abstract class PortalCambio
       createdAt: _is.DateTimeJsonExtension.fromJson(
         jsonSerialization['createdAt'],
       ),
+      lockedCategoryIds: jsonSerialization['lockedCategoryIds'] == null
+          ? null
+          : _ioikxmwd.Protocol().deserialize<List<_is.UuidValue>>(
+              jsonSerialization['lockedCategoryIds'],
+            ),
+      proposal: jsonSerialization['proposal'] == null
+          ? null
+          : _ioikxmwd.Protocol().deserialize<_i1660ixf.QuoteCalculationRequest>(
+              jsonSerialization['proposal'],
+            ),
     );
   }
 
@@ -43,6 +59,13 @@ abstract class PortalCambio
 
   DateTime createdAt;
 
+  /// Categorías que ya mandó y están en revisión: no las puede cambiar hasta
+  /// que el planeador responda. Las demás las sigue cotizando.
+  List<_is.UuidValue>? lockedCategoryIds;
+
+  /// Lo que eligió (para mostrarlo en su cotizador). Es su propia propuesta.
+  _i1660ixf.QuoteCalculationRequest? proposal;
+
   /// Returns a shallow copy of this [PortalCambio]
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
@@ -50,6 +73,8 @@ abstract class PortalCambio
     String? description,
     int? total,
     DateTime? createdAt,
+    List<_is.UuidValue>? lockedCategoryIds,
+    _i1660ixf.QuoteCalculationRequest? proposal,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -58,6 +83,11 @@ abstract class PortalCambio
       'description': description,
       'total': total,
       'createdAt': createdAt.toJson(),
+      if (lockedCategoryIds != null)
+        'lockedCategoryIds': lockedCategoryIds?.toJson(
+          valueToJson: (v) => v.toJson(),
+        ),
+      if (proposal != null) 'proposal': proposal?.toJson(),
     };
   }
 
@@ -68,6 +98,11 @@ abstract class PortalCambio
       'description': description,
       'total': total,
       'createdAt': createdAt.toJson(),
+      if (lockedCategoryIds != null)
+        'lockedCategoryIds': lockedCategoryIds?.toJson(
+          valueToJson: (v) => v.toJson(),
+        ),
+      if (proposal != null) 'proposal': proposal?.toJsonForProtocol(),
     };
   }
 
@@ -77,15 +112,21 @@ abstract class PortalCambio
   }
 }
 
+class _Undefined {}
+
 class _PortalCambioImpl extends PortalCambio {
   _PortalCambioImpl({
     required String description,
     required int total,
     required DateTime createdAt,
+    List<_is.UuidValue>? lockedCategoryIds,
+    _i1660ixf.QuoteCalculationRequest? proposal,
   }) : super._(
          description: description,
          total: total,
          createdAt: createdAt,
+         lockedCategoryIds: lockedCategoryIds,
+         proposal: proposal,
        );
 
   /// Returns a shallow copy of this [PortalCambio]
@@ -96,11 +137,19 @@ class _PortalCambioImpl extends PortalCambio {
     String? description,
     int? total,
     DateTime? createdAt,
+    Object? lockedCategoryIds = _Undefined,
+    Object? proposal = _Undefined,
   }) {
     return PortalCambio(
       description: description ?? this.description,
       total: total ?? this.total,
       createdAt: createdAt ?? this.createdAt,
+      lockedCategoryIds: lockedCategoryIds is List<_is.UuidValue>?
+          ? lockedCategoryIds
+          : this.lockedCategoryIds?.map((e0) => e0).toList(),
+      proposal: proposal is _i1660ixf.QuoteCalculationRequest?
+          ? proposal
+          : this.proposal?.copyWith(),
     );
   }
 }

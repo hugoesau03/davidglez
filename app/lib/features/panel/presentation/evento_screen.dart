@@ -5,8 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
 
+import 'acciones_panel.dart';
+import '../../../shared/permisos.dart';
 import '../data/panel_providers.dart';
-import 'aviso_cambios.dart';
 import 'dialogo_editar_evento.dart';
 import 'dialogo_link_portal.dart';
 import 'etiquetas_evento.dart';
@@ -19,6 +20,7 @@ import 'seccion_modulos.dart';
 import 'seccion_pagos.dart';
 import 'seccion_pendientes.dart';
 import 'seccion_programa.dart';
+import 'agenda_screen.dart' show agendarCitaPara;
 
 /// Expediente de un evento (P5 · Resumen). Las demás pestañas se agregan
 /// conforme existan sus módulos.
@@ -34,9 +36,10 @@ class EventoScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final detalle = ref.watch(eventoDetalleProvider(eventoId));
     return Scaffold(
-      appBar: AppBar(
+      appBar: BarraPanel(
         leading: BackButton(onPressed: () => context.go('/panel/eventos')),
         title: const Text('Evento'),
+        actions: const [AccionesPanel()],
       ),
       body: Align(
         alignment: Alignment.topCenter,
@@ -45,7 +48,7 @@ class EventoScreen extends ConsumerWidget {
           child: detalle.when(
             loading: () => const Padding(
               padding: EdgeInsets.all(16),
-              child: Esqueleto(alto: 160, radio: 16),
+              child: TarjetaEsqueleto(alto: 160),
             ),
             error: (_, _) => Center(
               child: EstadoError(
@@ -145,7 +148,8 @@ class _ContenidoState extends ConsumerState<_Contenido> {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    final esAdmin = ref.watch(yoProvider).value?.role == Role.adminPlaneador;
+    final yo = ref.watch(yoProvider).value;
+    final veCostos = yo.veDinero && yo.tieneSeccion('rentabilidad');
     final siguiente = dom.siguienteEtapa(
       dom.EstadoEvento.values.byName(evento.status.name),
     );
@@ -166,11 +170,38 @@ class _ContenidoState extends ConsumerState<_Contenido> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AvisoCambios(eventoId: evento.id),
-          Text(evento.clientName, style: tema.textTheme.headlineSmall),
+          // El nombre lleva al perfil del cliente.
+          Align(
+            alignment: Alignment.centerLeft,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: () => context.go('/panel/clientes/${evento.clientId}'),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      evento.clientName,
+                      style: tema.textTheme.headlineSmall?.copyWith(
+                        decoration: TextDecoration.underline,
+                        decorationColor: tema.colorScheme.outline,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(
+                    Icons.chevron_right,
+                    color: tema.colorScheme.onSurfaceVariant,
+                    semanticLabel: 'Ver perfil del cliente',
+                  ),
+                ],
+              ),
+            ),
+          ),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
+            runSpacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Chip(
@@ -229,17 +260,44 @@ class _ContenidoState extends ConsumerState<_Contenido> {
                 icon: const Icon(Icons.link),
                 label: const Text('Link del portal'),
               ),
-              if (esAdmin)
+              if (yo.puedeEditarEventos)
                 OutlinedButton.icon(
                   onPressed: () => _editar(context),
                   icon: const Icon(Icons.edit_outlined),
                   label: const Text('Editar datos'),
                 ),
-              OutlinedButton.icon(
-                onPressed: () => context.go('/checkin/${evento.id.uuid}'),
-                icon: const Icon(Icons.qr_code_scanner),
-                label: const Text('Check-in'),
-              ),
+              if (yo.puedeAgendarCitas && yo.tieneSeccion('agenda'))
+                OutlinedButton.icon(
+                  onPressed: () => agendarCitaPara(
+                    context,
+                    ref,
+                    eventoId: evento.id,
+                    // Este evento primero (aunque la lista no esté cargada) y
+                    // los demás por si la cita es de otro.
+                    eventos: [
+                      EventSummary(
+                        id: evento.id,
+                        clientName: evento.clientName,
+                        type: evento.type,
+                        date: evento.date,
+                        place: evento.place,
+                        status: evento.status,
+                      ),
+                      for (final e
+                          in ref.read(eventosProvider).value ??
+                              const <EventSummary>[])
+                        if (e.id != evento.id) e,
+                    ],
+                  ),
+                  icon: const Icon(Icons.event_available_outlined),
+                  label: const Text('Agendar cita'),
+                ),
+              if (yo.tieneSeccion('checkin'))
+                OutlinedButton.icon(
+                  onPressed: () => context.go('/checkin/${evento.id.uuid}'),
+                  icon: const Icon(Icons.qr_code_scanner),
+                  label: const Text('Check-in'),
+                ),
             ],
           ),
           const SizedBox(height: 16),
@@ -291,7 +349,8 @@ class _ContenidoState extends ConsumerState<_Contenido> {
             child: Row(
               children: [
                 for (final s in _llaves.keys)
-                  if (esAdmin || (s != 'Pagos' && s != 'Costos'))
+                  if ((s != 'Pagos' || yo.veDinero) &&
+                      (s != 'Costos' || veCostos))
                     Padding(
                       padding: const EdgeInsets.only(right: 8),
                       child: ActionChip(
@@ -303,10 +362,8 @@ class _ContenidoState extends ConsumerState<_Contenido> {
             ),
           ),
           _seccion('Cotización', SeccionCotizaciones(eventoId: evento.id)),
-          if (esAdmin) ...[
-            _seccion('Pagos', SeccionPagos(eventoId: evento.id)),
-            _seccion('Costos', SeccionCostos(eventoId: evento.id)),
-          ],
+          if (yo.veDinero) _seccion('Pagos', SeccionPagos(eventoId: evento.id)),
+          if (veCostos) _seccion('Costos', SeccionCostos(eventoId: evento.id)),
           _seccion('Módulos', SeccionModulos(eventoId: evento.id)),
           _seccion('Invitados', SeccionInvitados(eventoId: evento.id)),
           _seccion('Programa', SeccionPrograma(eventoId: evento.id)),
@@ -369,20 +426,22 @@ class _DialogoMotivoState extends State<_DialogoMotivo> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('¿Por qué se perdió?'),
-      content: TextField(
-        controller: _motivo,
-        autofocus: true,
-        textCapitalization: TextCapitalization.sentences,
-        decoration: const InputDecoration(
-          labelText: 'Motivo',
-          hintText: 'Ej. Eligió otra fecha o presupuesto',
-          helperText: 'Lo verás en el historial; puedes reabrirlo después.',
+    return DialogoAether(
+      titulo: const Text('¿Por qué se perdió?'),
+      contenido: [
+        TextField(
+          controller: _motivo,
+          autofocus: true,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: const InputDecoration(
+            labelText: 'Motivo',
+            hintText: 'Ej. Eligió otra fecha o presupuesto',
+            helperText: 'Lo verás en el historial; puedes reabrirlo después.',
+          ),
+          onChanged: (_) => setState(() {}),
         ),
-        onChanged: (_) => setState(() {}),
-      ),
-      actions: [
+      ],
+      acciones: [
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: const Text('Cancelar'),

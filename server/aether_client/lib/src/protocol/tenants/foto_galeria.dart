@@ -19,12 +19,14 @@ abstract class FotoGaleria
     required this.url,
     this.eventLabel,
     this.caption,
+    this.album,
   });
 
   factory FotoGaleria({
     required String url,
     String? eventLabel,
     String? caption,
+    String? album,
   }) = _FotoGaleriaImpl;
 
   factory FotoGaleria.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -32,6 +34,7 @@ abstract class FotoGaleria
       url: jsonSerialization['url'] as String,
       eventLabel: jsonSerialization['eventLabel'] as String?,
       caption: jsonSerialization['caption'] as String?,
+      album: jsonSerialization['album'] as String?,
     );
   }
 
@@ -42,6 +45,10 @@ abstract class FotoGaleria
 
   String? caption;
 
+  /// Publicación a la que pertenece: las fotos con el mismo valor se muestran
+  /// en un solo cuadro de la galería y se recorren en carrusel.
+  String? album;
+
   /// Returns a shallow copy of this [FotoGaleria]
   /// with some or all fields replaced by the given arguments.
   @_isc.useResult
@@ -49,6 +56,7 @@ abstract class FotoGaleria
     String? url,
     String? eventLabel,
     String? caption,
+    String? album,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -57,6 +65,7 @@ abstract class FotoGaleria
       'url': url,
       if (eventLabel != null) 'eventLabel': eventLabel,
       if (caption != null) 'caption': caption,
+      if (album != null) 'album': album,
     };
   }
 
@@ -67,6 +76,7 @@ abstract class FotoGaleria
       'url': url,
       if (eventLabel != null) 'eventLabel': eventLabel,
       if (caption != null) 'caption': caption,
+      if (album != null) 'album': album,
     };
   }
 
@@ -83,10 +93,12 @@ class _FotoGaleriaImpl extends FotoGaleria {
     required String url,
     String? eventLabel,
     String? caption,
+    String? album,
   }) : super._(
          url: url,
          eventLabel: eventLabel,
          caption: caption,
+         album: album,
        );
 
   /// Returns a shallow copy of this [FotoGaleria]
@@ -97,11 +109,13 @@ class _FotoGaleriaImpl extends FotoGaleria {
     String? url,
     Object? eventLabel = _Undefined,
     Object? caption = _Undefined,
+    Object? album = _Undefined,
   }) {
     return FotoGaleria(
       url: url ?? this.url,
       eventLabel: eventLabel is String? ? eventLabel : this.eventLabel,
       caption: caption is String? ? caption : this.caption,
+      album: album is String? ? album : this.album,
     );
   }
 }

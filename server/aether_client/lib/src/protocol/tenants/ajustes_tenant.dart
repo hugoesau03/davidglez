@@ -14,6 +14,7 @@ import 'package:aether_client/src/protocol/protocol.dart' as _i4vlbx5d;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import '../tenants/faq_item.dart' as _i8o8iiln;
 import '../tenants/foto_galeria.dart' as _i6jj8ol8;
+import '../tenants/paso_sitio.dart' as _inl2pmaw;
 import '../tenants/resena_sitio.dart' as _iglsl1lg;
 
 /// Ajustes del planeador: precios, pagos, plantillas y pagina web (P21, P23, P24).
@@ -38,10 +39,15 @@ abstract class AjustesTenant
     required this.siteFaq,
     this.siteAbout,
     this.siteHeroImageUrl,
+    this.siteHeroVideoUrl,
+    this.siteReelUrl,
     this.siteAboutImageUrl,
     this.siteBannerImageUrl,
     this.siteReviews,
     this.siteGallery,
+    this.siteCelebrations,
+    this.siteProcess,
+    this.siteValues,
     int? siteMaxEventsPerDay,
     this.privacyNoticeUrl,
   }) : siteMaxEventsPerDay = siteMaxEventsPerDay ?? 1;
@@ -65,10 +71,15 @@ abstract class AjustesTenant
     required List<_i8o8iiln.FaqItem> siteFaq,
     String? siteAbout,
     String? siteHeroImageUrl,
+    String? siteHeroVideoUrl,
+    String? siteReelUrl,
     String? siteAboutImageUrl,
     String? siteBannerImageUrl,
     List<_iglsl1lg.ResenaSitio>? siteReviews,
     List<_i6jj8ol8.FotoGaleria>? siteGallery,
+    List<_i6jj8ol8.FotoGaleria>? siteCelebrations,
+    List<_inl2pmaw.PasoSitio>? siteProcess,
+    List<_inl2pmaw.PasoSitio>? siteValues,
     int? siteMaxEventsPerDay,
     String? privacyNoticeUrl,
   }) = _AjustesTenantImpl;
@@ -103,6 +114,8 @@ abstract class AjustesTenant
       ),
       siteAbout: jsonSerialization['siteAbout'] as String?,
       siteHeroImageUrl: jsonSerialization['siteHeroImageUrl'] as String?,
+      siteHeroVideoUrl: jsonSerialization['siteHeroVideoUrl'] as String?,
+      siteReelUrl: jsonSerialization['siteReelUrl'] as String?,
       siteAboutImageUrl: jsonSerialization['siteAboutImageUrl'] as String?,
       siteBannerImageUrl: jsonSerialization['siteBannerImageUrl'] as String?,
       siteReviews: jsonSerialization['siteReviews'] == null
@@ -114,6 +127,21 @@ abstract class AjustesTenant
           ? null
           : _i4vlbx5d.Protocol().deserialize<List<_i6jj8ol8.FotoGaleria>>(
               jsonSerialization['siteGallery'],
+            ),
+      siteCelebrations: jsonSerialization['siteCelebrations'] == null
+          ? null
+          : _i4vlbx5d.Protocol().deserialize<List<_i6jj8ol8.FotoGaleria>>(
+              jsonSerialization['siteCelebrations'],
+            ),
+      siteProcess: jsonSerialization['siteProcess'] == null
+          ? null
+          : _i4vlbx5d.Protocol().deserialize<List<_inl2pmaw.PasoSitio>>(
+              jsonSerialization['siteProcess'],
+            ),
+      siteValues: jsonSerialization['siteValues'] == null
+          ? null
+          : _i4vlbx5d.Protocol().deserialize<List<_inl2pmaw.PasoSitio>>(
+              jsonSerialization['siteValues'],
             ),
       siteMaxEventsPerDay: jsonSerialization['siteMaxEventsPerDay'] as int?,
       privacyNoticeUrl: jsonSerialization['privacyNoticeUrl'] as String?,
@@ -157,6 +185,10 @@ abstract class AjustesTenant
 
   String? siteHeroImageUrl;
 
+  String? siteHeroVideoUrl;
+
+  String? siteReelUrl;
+
   String? siteAboutImageUrl;
 
   String? siteBannerImageUrl;
@@ -164,6 +196,12 @@ abstract class AjustesTenant
   List<_iglsl1lg.ResenaSitio>? siteReviews;
 
   List<_i6jj8ol8.FotoGaleria>? siteGallery;
+
+  List<_i6jj8ol8.FotoGaleria>? siteCelebrations;
+
+  List<_inl2pmaw.PasoSitio>? siteProcess;
+
+  List<_inl2pmaw.PasoSitio>? siteValues;
 
   int siteMaxEventsPerDay;
 
@@ -192,10 +230,15 @@ abstract class AjustesTenant
     List<_i8o8iiln.FaqItem>? siteFaq,
     String? siteAbout,
     String? siteHeroImageUrl,
+    String? siteHeroVideoUrl,
+    String? siteReelUrl,
     String? siteAboutImageUrl,
     String? siteBannerImageUrl,
     List<_iglsl1lg.ResenaSitio>? siteReviews,
     List<_i6jj8ol8.FotoGaleria>? siteGallery,
+    List<_i6jj8ol8.FotoGaleria>? siteCelebrations,
+    List<_inl2pmaw.PasoSitio>? siteProcess,
+    List<_inl2pmaw.PasoSitio>? siteValues,
     int? siteMaxEventsPerDay,
     String? privacyNoticeUrl,
   });
@@ -221,12 +264,22 @@ abstract class AjustesTenant
       'siteFaq': siteFaq.toJson(valueToJson: (v) => v.toJson()),
       if (siteAbout != null) 'siteAbout': siteAbout,
       if (siteHeroImageUrl != null) 'siteHeroImageUrl': siteHeroImageUrl,
+      if (siteHeroVideoUrl != null) 'siteHeroVideoUrl': siteHeroVideoUrl,
+      if (siteReelUrl != null) 'siteReelUrl': siteReelUrl,
       if (siteAboutImageUrl != null) 'siteAboutImageUrl': siteAboutImageUrl,
       if (siteBannerImageUrl != null) 'siteBannerImageUrl': siteBannerImageUrl,
       if (siteReviews != null)
         'siteReviews': siteReviews?.toJson(valueToJson: (v) => v.toJson()),
       if (siteGallery != null)
         'siteGallery': siteGallery?.toJson(valueToJson: (v) => v.toJson()),
+      if (siteCelebrations != null)
+        'siteCelebrations': siteCelebrations?.toJson(
+          valueToJson: (v) => v.toJson(),
+        ),
+      if (siteProcess != null)
+        'siteProcess': siteProcess?.toJson(valueToJson: (v) => v.toJson()),
+      if (siteValues != null)
+        'siteValues': siteValues?.toJson(valueToJson: (v) => v.toJson()),
       'siteMaxEventsPerDay': siteMaxEventsPerDay,
       if (privacyNoticeUrl != null) 'privacyNoticeUrl': privacyNoticeUrl,
     };
@@ -254,6 +307,8 @@ abstract class AjustesTenant
       'siteFaq': siteFaq.toJson(valueToJson: (v) => v.toJsonForProtocol()),
       if (siteAbout != null) 'siteAbout': siteAbout,
       if (siteHeroImageUrl != null) 'siteHeroImageUrl': siteHeroImageUrl,
+      if (siteHeroVideoUrl != null) 'siteHeroVideoUrl': siteHeroVideoUrl,
+      if (siteReelUrl != null) 'siteReelUrl': siteReelUrl,
       if (siteAboutImageUrl != null) 'siteAboutImageUrl': siteAboutImageUrl,
       if (siteBannerImageUrl != null) 'siteBannerImageUrl': siteBannerImageUrl,
       if (siteReviews != null)
@@ -262,6 +317,18 @@ abstract class AjustesTenant
         ),
       if (siteGallery != null)
         'siteGallery': siteGallery?.toJson(
+          valueToJson: (v) => v.toJsonForProtocol(),
+        ),
+      if (siteCelebrations != null)
+        'siteCelebrations': siteCelebrations?.toJson(
+          valueToJson: (v) => v.toJsonForProtocol(),
+        ),
+      if (siteProcess != null)
+        'siteProcess': siteProcess?.toJson(
+          valueToJson: (v) => v.toJsonForProtocol(),
+        ),
+      if (siteValues != null)
+        'siteValues': siteValues?.toJson(
           valueToJson: (v) => v.toJsonForProtocol(),
         ),
       'siteMaxEventsPerDay': siteMaxEventsPerDay,
@@ -297,10 +364,15 @@ class _AjustesTenantImpl extends AjustesTenant {
     required List<_i8o8iiln.FaqItem> siteFaq,
     String? siteAbout,
     String? siteHeroImageUrl,
+    String? siteHeroVideoUrl,
+    String? siteReelUrl,
     String? siteAboutImageUrl,
     String? siteBannerImageUrl,
     List<_iglsl1lg.ResenaSitio>? siteReviews,
     List<_i6jj8ol8.FotoGaleria>? siteGallery,
+    List<_i6jj8ol8.FotoGaleria>? siteCelebrations,
+    List<_inl2pmaw.PasoSitio>? siteProcess,
+    List<_inl2pmaw.PasoSitio>? siteValues,
     int? siteMaxEventsPerDay,
     String? privacyNoticeUrl,
   }) : super._(
@@ -322,10 +394,15 @@ class _AjustesTenantImpl extends AjustesTenant {
          siteFaq: siteFaq,
          siteAbout: siteAbout,
          siteHeroImageUrl: siteHeroImageUrl,
+         siteHeroVideoUrl: siteHeroVideoUrl,
+         siteReelUrl: siteReelUrl,
          siteAboutImageUrl: siteAboutImageUrl,
          siteBannerImageUrl: siteBannerImageUrl,
          siteReviews: siteReviews,
          siteGallery: siteGallery,
+         siteCelebrations: siteCelebrations,
+         siteProcess: siteProcess,
+         siteValues: siteValues,
          siteMaxEventsPerDay: siteMaxEventsPerDay,
          privacyNoticeUrl: privacyNoticeUrl,
        );
@@ -353,10 +430,15 @@ class _AjustesTenantImpl extends AjustesTenant {
     List<_i8o8iiln.FaqItem>? siteFaq,
     Object? siteAbout = _Undefined,
     Object? siteHeroImageUrl = _Undefined,
+    Object? siteHeroVideoUrl = _Undefined,
+    Object? siteReelUrl = _Undefined,
     Object? siteAboutImageUrl = _Undefined,
     Object? siteBannerImageUrl = _Undefined,
     Object? siteReviews = _Undefined,
     Object? siteGallery = _Undefined,
+    Object? siteCelebrations = _Undefined,
+    Object? siteProcess = _Undefined,
+    Object? siteValues = _Undefined,
     int? siteMaxEventsPerDay,
     Object? privacyNoticeUrl = _Undefined,
   }) {
@@ -391,6 +473,10 @@ class _AjustesTenantImpl extends AjustesTenant {
       siteHeroImageUrl: siteHeroImageUrl is String?
           ? siteHeroImageUrl
           : this.siteHeroImageUrl,
+      siteHeroVideoUrl: siteHeroVideoUrl is String?
+          ? siteHeroVideoUrl
+          : this.siteHeroVideoUrl,
+      siteReelUrl: siteReelUrl is String? ? siteReelUrl : this.siteReelUrl,
       siteAboutImageUrl: siteAboutImageUrl is String?
           ? siteAboutImageUrl
           : this.siteAboutImageUrl,
@@ -403,6 +489,15 @@ class _AjustesTenantImpl extends AjustesTenant {
       siteGallery: siteGallery is List<_i6jj8ol8.FotoGaleria>?
           ? siteGallery
           : this.siteGallery?.map((e0) => e0.copyWith()).toList(),
+      siteCelebrations: siteCelebrations is List<_i6jj8ol8.FotoGaleria>?
+          ? siteCelebrations
+          : this.siteCelebrations?.map((e0) => e0.copyWith()).toList(),
+      siteProcess: siteProcess is List<_inl2pmaw.PasoSitio>?
+          ? siteProcess
+          : this.siteProcess?.map((e0) => e0.copyWith()).toList(),
+      siteValues: siteValues is List<_inl2pmaw.PasoSitio>?
+          ? siteValues
+          : this.siteValues?.map((e0) => e0.copyWith()).toList(),
       siteMaxEventsPerDay: siteMaxEventsPerDay ?? this.siteMaxEventsPerDay,
       privacyNoticeUrl: privacyNoticeUrl is String?
           ? privacyNoticeUrl

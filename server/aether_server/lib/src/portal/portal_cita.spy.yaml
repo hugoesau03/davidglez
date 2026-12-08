@@ -9,3 +9,4 @@ fields:
   startsAt: DateTime
   place: String?
   confirmation: ConfirmacionCita
+  durationMinutes: int?

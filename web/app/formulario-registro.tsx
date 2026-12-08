@@ -1,18 +1,27 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
-import { enviarRegistro, revisarFecha, type EstadoRegistro } from "./actions";
+import {
+  startTransition,
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
+import { enviarRegistro, type EstadoRegistro } from "./actions";
+import { Calendario, fechaLarga } from "./calendario";
 import { botonPrincipal, campo, etiqueta } from "./estilos";
 import { IconoPalomita } from "./iconos";
 
-const TIPOS = [
-  ["boda", "Boda"],
-  ["xv_anos", "XV años"],
-  ["bautizo", "Bautizo"],
-  ["primera_comunion", "Primera comunión"],
-  ["empresarial", "Evento empresarial"],
-  ["renta", "Renta de mobiliario"],
-] as const;
+/** Si el servidor aún no manda los tipos del planeador. */
+const TIPOS_BASE = [
+  { key: "boda", name: "Boda" },
+  { key: "xv_anos", name: "XV años" },
+  { key: "bautizo", name: "Bautizo" },
+  { key: "primera_comunion", name: "Primera comunión" },
+  { key: "empresarial", name: "Evento empresarial" },
+  { key: "renta", name: "Renta de mobiliario" },
+];
 
 /** Error debajo del campo que lo causó. */
 function ErrorCampo({
@@ -32,20 +41,29 @@ function ErrorCampo({
   );
 }
 
+/**
+ * W3 y W4 · La fecha se elige en el calendario y los datos van a un lado. Al
+ * enviarlos llegan como prospecto al panel: el planeador contacta a la persona
+ * y le genera el link de su portal.
+ */
 export function FormularioRegistro({
   planeador,
+  tipos,
   avisoUrl,
   hoy,
-  categorias,
+  ocupadas,
   categoriaInicial,
   fechaInicial,
   origen,
 }: {
   planeador: string;
+  /** Tipos activos del planeador (Configuración → Tipos de evento). */
+  tipos?: { key: string; name: string }[];
   avisoUrl?: string;
   /** AAAA-MM-DD en México. */
   hoy: string;
-  categorias: string[];
+  ocupadas: string[];
+  /** Servicio desde el que llegó; el planeador lo ve en las notas del evento. */
   categoriaInicial?: string;
   fechaInicial?: string;
   /** utm_source con el que llegó el visitante. */
@@ -55,19 +73,57 @@ export function FormularioRegistro({
     enviarRegistro,
     {},
   );
-  const [ocupada, setOcupada] = useState<boolean | null>(null);
-  const [, iniciar] = useTransition();
+  const [fecha, setFecha] = useState(fechaInicial ?? "");
+  const datos = useRef<HTMLDivElement>(null);
+  const gracias = useRef<HTMLDivElement>(null);
+
+  // El formulario se encoge al enviarse: la confirmación debe quedar a la vista.
+  useEffect(() => {
+    if (estado.ok) gracias.current?.scrollIntoView({ block: "center" });
+  }, [estado.ok]);
+
+  function elegir(dia: string) {
+    setFecha(dia);
+    // En celular los datos quedan debajo del calendario.
+    if (matchMedia("(max-width: 1023px)").matches) {
+      datos.current?.scrollIntoView();
+    }
+  }
+
+  // Por aquí no pasa el restablecimiento que React hace tras un `action`: un
+  // envío rechazado no le borra nada a la persona. Sin JavaScript se usa `action`.
+  function alEnviar(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const formulario = new FormData(e.currentTarget);
+    startTransition(() => accion(formulario));
+  }
+
+  if (estado.ok) {
+    return (
+      <div
+        ref={gracias}
+        role="status"
+        className="scroll-mt-24 py-8 text-center"
+      >
+        <span className="mx-auto flex size-16 items-center justify-center rounded-full border border-acento text-acento-texto motion-safe:animate-entrar">
+          <IconoPalomita className="size-7" />
+        </span>
+        <h3 className="mt-5 font-titulo text-2xl sm:text-3xl">
+          Gracias, {estado.nombre}
+        </h3>
+        <p className="mx-auto mt-3 max-w-md text-lg leading-relaxed text-zinc-600">
+          Ya tenemos tus datos. {planeador} se pondrá en contacto contigo para
+          platicar de lo que imaginas y preparar tu portal privado.
+        </p>
+      </div>
+    );
+  }
 
   const v = estado.valores ?? {};
   const valor = (nombre: string) => {
     const x = v[nombre];
     return typeof x === "string" ? x : undefined;
   };
-  const elegidas = Array.isArray(v.categories)
-    ? v.categories
-    : categoriaInicial
-      ? [categoriaInicial]
-      : [];
   const hayOpcional = Boolean(
     valor("guests") || valor("place") || valor("comments"),
   );
@@ -76,53 +132,80 @@ export function FormularioRegistro({
       ? { "aria-invalid": true, "aria-describedby": `error-${de}` }
       : {};
 
-  function alCambiarFecha(fecha: string) {
-    setOcupada(null);
-    if (!fecha) return;
-    iniciar(async () => setOcupada(await revisarFecha(fecha)));
-  }
-
   return (
-    <form action={accion} className="grid gap-5" noValidate>
+    <form
+      action={accion}
+      onSubmit={alEnviar}
+      className="grid gap-10 lg:grid-cols-2 lg:gap-12"
+      noValidate
+    >
       {origen ? <input type="hidden" name="source" value={origen} /> : null}
-      <label className={etiqueta}>
-        Tu nombre
-        <input
-          name="name"
-          required
-          autoComplete="name"
-          defaultValue={valor("name")}
-          className={campo}
-          {...invalido("name")}
+      {categoriaInicial ? (
+        <input type="hidden" name="categories" value={categoriaInicial} />
+      ) : null}
+      <input type="hidden" name="date" value={fecha} />
+
+      <div id="disponibilidad" className="scroll-mt-24">
+        <p className="mb-2 font-semibold">Elige tu fecha</p>
+        <Calendario
+          hoy={hoy}
+          ocupadasIniciales={ocupadas}
+          seleccionada={fecha}
+          alElegir={elegir}
         />
-        <ErrorCampo id="error-name" estado={estado} de="name" />
-      </label>
-      <label className={etiqueta}>
-        WhatsApp (10 dígitos)
-        <input
-          name="phone"
-          required
-          type="tel"
-          inputMode="numeric"
-          autoComplete="tel-national"
-          placeholder="55 1234 5678"
-          defaultValue={valor("phone")}
-          className={campo}
-          {...invalido("phone")}
-        />
-        <ErrorCampo id="error-phone" estado={estado} de="phone" />
-      </label>
-      <label className={etiqueta}>
-        Correo (opcional)
-        <input
-          name="email"
-          type="email"
-          autoComplete="email"
-          defaultValue={valor("email")}
-          className={campo}
-        />
-      </label>
-      <div className="grid gap-5 sm:grid-cols-2">
+        <p
+          aria-live="polite"
+          className={`mt-4 flex min-h-6 items-center gap-2 text-sm font-semibold ${fecha ? "text-green-800" : "text-zinc-600"}`}
+        >
+          {fecha ? (
+            <>
+              <IconoPalomita className="size-4" /> {fechaLarga(fecha)}
+            </>
+          ) : (
+            "Toca un día libre en el calendario."
+          )}
+        </p>
+        <ErrorCampo id="error-date" estado={estado} de="date" />
+      </div>
+
+      <div ref={datos} className="grid scroll-mt-24 content-start gap-5">
+        <label className={etiqueta}>
+          Tu nombre
+          <input
+            name="name"
+            required
+            autoComplete="name"
+            defaultValue={valor("name")}
+            className={campo}
+            {...invalido("name")}
+          />
+          <ErrorCampo id="error-name" estado={estado} de="name" />
+        </label>
+        <label className={etiqueta}>
+          WhatsApp (10 dígitos)
+          <input
+            name="phone"
+            required
+            type="tel"
+            inputMode="numeric"
+            autoComplete="tel-national"
+            placeholder="55 1234 5678"
+            defaultValue={valor("phone")}
+            className={campo}
+            {...invalido("phone")}
+          />
+          <ErrorCampo id="error-phone" estado={estado} de="phone" />
+        </label>
+        <label className={etiqueta}>
+          Correo (opcional)
+          <input
+            name="email"
+            type="email"
+            autoComplete="email"
+            defaultValue={valor("email")}
+            className={campo}
+          />
+        </label>
         <label className={etiqueta}>
           Tipo de evento
           <select
@@ -135,143 +218,90 @@ export function FormularioRegistro({
             <option value="" disabled>
               Elige uno
             </option>
-            {TIPOS.map(([clave, nombre]) => (
-              <option key={clave} value={clave}>
-                {nombre}
+            {(tipos && tipos.length > 0 ? tipos : TIPOS_BASE).map((t) => (
+              <option key={t.key} value={t.key}>
+                {t.name}
               </option>
             ))}
           </select>
           <ErrorCampo id="error-type" estado={estado} de="type" />
         </label>
-        <label className={etiqueta}>
-          Fecha tentativa
-          <input
-            name="date"
-            required
-            type="date"
-            min={hoy}
-            defaultValue={valor("date") ?? fechaInicial}
-            onChange={(e) => alCambiarFecha(e.target.value)}
-            className={campo}
-            {...invalido("date")}
-          />
-          <ErrorCampo id="error-date" estado={estado} de="date" />
-          {ocupada === true && estado.campo !== "date" ? (
-            <span role="status" className="text-sm font-semibold text-red-700">
-              Esa fecha ya está ocupada.{" "}
-              <a href="#disponibilidad" className="underline">
-                Ver fechas libres
-              </a>
-            </span>
-          ) : null}
-          {ocupada === false ? (
+        {/* Lo opcional va plegado para que el formulario se vea corto; lo que
+            se escriba aquí se envía aunque se vuelva a plegar. */}
+        <details className="group" open={hayOpcional}>
+          <summary className="flex min-h-12 cursor-pointer list-none items-center font-semibold text-zinc-800">
             <span
-              role="status"
-              className="flex items-center gap-1 text-sm font-semibold text-green-800"
+              aria-hidden="true"
+              className="mr-2 text-xl leading-none text-acento-texto transition group-open:rotate-45"
             >
-              <IconoPalomita className="size-4" /> Esa fecha está libre
+              +
             </span>
-          ) : null}
-        </label>
-      </div>
-      {categorias.length > 0 ? (
-        <fieldset className="grid gap-2">
-          <legend className="text-sm font-semibold">
-            ¿Qué quieres cotizar? (opcional)
-          </legend>
-          <div className="mt-1 flex flex-wrap gap-2">
-            {categorias.map((c) => (
-              <label
-                key={c}
-                className="flex min-h-11 cursor-pointer items-center rounded-full border border-zinc-300 bg-white px-4 text-sm font-medium transition-colors hover:border-acento has-checked:border-acento has-checked:bg-acento/20 has-checked:font-semibold has-focus-visible:outline-2 has-focus-visible:outline-acento-texto"
-              >
+            Agregar invitados, lugar o comentarios
+          </summary>
+          <div className="mt-2 grid gap-5">
+            <div className="grid gap-5 sm:grid-cols-2">
+              <label className={etiqueta}>
+                Invitados aproximados
                 <input
-                  type="checkbox"
-                  name="categories"
-                  value={c}
-                  defaultChecked={elegidas.includes(c)}
-                  className="mr-2 size-4 accent-[var(--marca)]"
+                  name="guests"
+                  type="number"
+                  min={1}
+                  defaultValue={valor("guests")}
+                  className={campo}
                 />
-                {c}
               </label>
-            ))}
-          </div>
-        </fieldset>
-      ) : null}
-      {/* Lo opcional va plegado para que el formulario se vea corto; lo que
-          se escriba aquí se envía aunque se vuelva a plegar. */}
-      <details className="group" open={hayOpcional}>
-        <summary className="flex min-h-12 cursor-pointer list-none items-center font-semibold text-zinc-800">
-          <span
-            aria-hidden="true"
-            className="mr-2 text-xl leading-none text-acento-texto transition group-open:rotate-45"
-          >
-            +
-          </span>
-          Agregar invitados, lugar o comentarios
-        </summary>
-        <div className="mt-2 grid gap-5">
-          <div className="grid gap-5 sm:grid-cols-2">
+              <label className={etiqueta}>
+                Lugar (si ya lo tienes)
+                <input
+                  name="place"
+                  defaultValue={valor("place")}
+                  className={campo}
+                />
+              </label>
+            </div>
             <label className={etiqueta}>
-              Invitados aproximados
-              <input
-                name="guests"
-                type="number"
-                min={1}
-                defaultValue={valor("guests")}
-                className={campo}
-              />
-            </label>
-            <label className={etiqueta}>
-              Lugar (si ya lo tienes)
-              <input
-                name="place"
-                defaultValue={valor("place")}
+              Comentarios
+              <textarea
+                name="comments"
+                rows={3}
+                defaultValue={valor("comments")}
                 className={campo}
               />
             </label>
           </div>
-          <label className={etiqueta}>
-            Comentarios
-            <textarea
-              name="comments"
-              rows={3}
-              defaultValue={valor("comments")}
-              className={campo}
-            />
-          </label>
-        </div>
-      </details>
-      {avisoUrl ? (
-        <p className="text-sm text-zinc-600">
-          Al enviar aceptas el{" "}
-          <a
-            href={avisoUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-semibold text-acento-texto underline"
-          >
-            aviso de privacidad
-          </a>{" "}
-          de {planeador}.
-        </p>
-      ) : (
-        <p className="text-sm text-zinc-600">
-          Al enviar, compartes tus datos con {planeador} para cotizar tu evento.
-        </p>
-      )}
-      {estado.error && !estado.campo ? (
-        <p role="alert" className="text-sm font-semibold text-red-700">
-          {estado.error}
-        </p>
-      ) : null}
-      <button
-        type="submit"
-        disabled={enviando}
-        className={`${botonPrincipal} cursor-pointer`}
-      >
-        {enviando ? "Enviando…" : "Enviar y cotizar mi evento"}
-      </button>
+        </details>
+        {avisoUrl ? (
+          <p className="text-sm text-zinc-600">
+            Al enviar aceptas el{" "}
+            <a
+              href={avisoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-acento-texto underline"
+            >
+              aviso de privacidad
+            </a>{" "}
+            de {planeador}.
+          </p>
+        ) : (
+          <p className="text-sm text-zinc-600">
+            Al enviar, compartes tus datos con {planeador} para que se ponga en
+            contacto contigo.
+          </p>
+        )}
+        {estado.error && !estado.campo ? (
+          <p role="alert" className="text-sm font-semibold text-red-700">
+            {estado.error}
+          </p>
+        ) : null}
+        <button
+          type="submit"
+          disabled={enviando}
+          className={`${botonPrincipal} cursor-pointer`}
+        >
+          {enviando ? "Enviando…" : "Enviar mis datos"}
+        </button>
+      </div>
     </form>
   );
 }

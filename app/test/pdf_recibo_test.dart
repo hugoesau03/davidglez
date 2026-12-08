@@ -4,6 +4,8 @@ import 'package:aether_app/shared/pdf_recibo.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   test('genera un recibo PDF válido', () async {
     final bytes = await generarPdfRecibo(
       planeador: 'Eventos Aurora',

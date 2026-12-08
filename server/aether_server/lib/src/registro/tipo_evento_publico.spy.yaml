@@ -1,0 +1,6 @@
+### Tipo de evento activo, tal como lo ve el prospecto al registrarse.
+class: TipoEventoPublico
+
+fields:
+  key: String
+  name: String

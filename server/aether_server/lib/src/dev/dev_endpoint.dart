@@ -1,6 +1,7 @@
 import 'package:serverpod/serverpod.dart';
 import 'package:serverpod_auth_idp_server/core.dart';
 
+import '../auth/super_admin.dart';
 import '../generated/protocol.dart';
 import '../portal/portal_tokens.dart';
 
@@ -71,6 +72,41 @@ class DevEndpoint extends Endpoint {
     );
   }
 
+  /// Inicia sesión como el super admin de Aether (sin tenant), creándolo si
+  /// no existe. Para probar el panel de administración.
+  Future<AuthSuccess> entrarComoSuperAdmin(Session session) async {
+    if (session.serverpod.runMode != ServerpodRunMode.development) {
+      throw AetherException(
+        code: 'forbidden',
+        message: 'Solo disponible en desarrollo.',
+      );
+    }
+    final authUserId = await session.db.transaction((tx) async {
+      var aether = await asegurarSuperAdmin(
+        session,
+        'superadmin@aether.dev',
+        transaction: tx,
+      );
+      if (aether.authUserId == null) {
+        final authUser = await const AuthUsers().create(
+          session,
+          transaction: tx,
+        );
+        aether = await AppUser.db.updateRow(
+          session,
+          aether.copyWith(authUserId: authUser.id, active: true),
+          transaction: tx,
+        );
+      }
+      return aether.authUserId!;
+    });
+    return AuthServices.instance.tokenManager.issueToken(
+      session,
+      authUserId: authUserId,
+      method: 'dev',
+    );
+  }
+
   /// Link del portal del primer evento del planeador demo, para probar la
   /// vista del cliente sin pedirle el link a nadie. Cada llamada genera uno
   /// nuevo (el anterior deja de servir).
@@ -125,13 +161,13 @@ class DevEndpoint extends Endpoint {
       await Tenant.db.updateRow(
         session,
         tenant.copyWith(
-          siteHeadline: 'Eventos inolvidables, con cada precio a la vista',
+          siteHeadline: 'Experiencias a la altura de lo que imaginas',
           siteSubheadline:
-              'Bodas, XV años y eventos empresariales. Arma tu cotización '
-              'por categorías y recibe tu propuesta el mismo día.',
+              'De una celebración íntima a un gran evento, para todo tipo de '
+              'presupuesto: cuidamos cada detalle para que solo vivas el momento.',
           siteAbout:
-              'Somos un equipo dedicado a planear eventos sin sorpresas: te '
-              'acompañamos desde la primera cotización hasta el último brindis.',
+              'Diseñamos celebraciones donde nada se deja al azar: de la '
+              'primera idea al último brindis, tú solo disfrutas.',
           siteWhatsapp: '5512345678',
           sitePhone: '55 1234 5678',
           siteEmail: 'hola@planeadordemo.mx',
@@ -141,6 +177,12 @@ class DevEndpoint extends Endpoint {
           siteEventsDone: 320,
           siteRating: 4.9,
           siteFaq: [
+            FaqItem(
+              question: '¿Qué tipo de eventos organizan?',
+              answer:
+                  'Todo tipo de eventos, desde celebraciones pequeñas hasta '
+                  'eventos grandes, para todo tipo de presupuesto.',
+            ),
             FaqItem(
               question: '¿Cuánto es el anticipo?',
               answer: 'El 30 % del total para apartar tu fecha.',
@@ -153,6 +195,34 @@ class DevEndpoint extends Endpoint {
               question: '¿Puedo cotizar solo una categoría?',
               answer:
                   'Sí. Puedes cotizar el evento completo o solo mobiliario.',
+            ),
+          ],
+          siteValues: [
+            PasoSitio(
+              title: 'A tu medida',
+              text: 'Partimos de lo que quieres sentir, no de un catálogo.',
+            ),
+            PasoSitio(
+              title: 'Cada detalle, cuidado',
+              text: 'Mesa, luz, música y tiempos trabajan juntos.',
+            ),
+          ],
+          siteProcess: [
+            PasoSitio(
+              title: 'Te escuchamos',
+              text: 'Empezamos por lo que quieres sentir ese día.',
+            ),
+            PasoSitio(
+              title: 'Lo diseñamos',
+              text: 'Convertimos tu idea en una propuesta a tu medida.',
+            ),
+            PasoSitio(
+              title: 'Lo cuidamos',
+              text: 'Coordinamos cada detalle para que no pienses en nada.',
+            ),
+            PasoSitio(
+              title: 'Tú lo vives',
+              text: 'Llega el día y lo único que haces es disfrutarlo.',
             ),
           ],
           siteReviews: [

@@ -5,10 +5,17 @@ citas:
   - reenviarConfirmacion:
   - cambiarEstado:
   - eliminar:
+diasCerrados:
+  - listar:
+  - cerrar:
+  - abrir:
 avisos:
   - listar:
   - crear:
   - eliminar:
+fotos:
+  - prepararSubida:
+  - confirmarSubida:
 emailIdp:
   - login:
   - startRegistration:
@@ -26,15 +33,21 @@ jwtRefresh:
   - refreshAccessToken:
 marca:
   - obtener:
+  - paraPanel:
   - guardar:
 cambios:
+  - extras:
+  - cambiarExtra:
   - pendientes:
   - aprobar:
   - rechazar:
 clientes:
   - listar:
+  - detalle:
+  - actualizar:
 dev:
   - entrarComoDemo:
+  - entrarComoSuperAdmin:
   - entrarComoClienteDemo:
 eventos:
   - listar:
@@ -42,6 +55,13 @@ eventos:
   - detalle:
   - actualizar:
   - cambiarEtapa:
+tiposEvento:
+  - listar:
+  - crear:
+  - renombrar:
+  - cambiarColor:
+  - cambiarActivo:
+  - ordenar:
 greeting:
   - hello:
 invitados:
@@ -53,10 +73,20 @@ invitados:
   - eliminar:
 rsvp:
   - invitacion:
+  - marcarAbierta:
   - responder:
 checkin:
   - lista:
   - registrar:
+mesas:
+  - listar:
+  - historial:
+  - guardar:
+  - asignar:
+  - elementos:
+  - guardarElemento:
+  - eliminarElemento:
+  - eliminar:
 historial:
   - delEvento:
 inventario:
@@ -67,6 +97,11 @@ inventario:
 modulos:
   - listar:
   - guardar:
+notificaciones:
+  - listar:
+  - noLeidas:
+  - marcarLeida:
+  - marcarTodas:
 pagos:
   - resumen:
   - agregar:
@@ -80,11 +115,22 @@ portal:
   - responderCita:
   - formulario:
   - enviarCambio:
+  - prepararFotoInspiracion:
+  - confirmarFotoInspiracion:
+  - cambiarExtra:
   - calcular:
   - aceptar:
   - rechazar:
   - invitados:
   - agregarInvitados:
+  - historialMesas:
+  - mesas:
+  - guardarMesa:
+  - eliminarMesa:
+  - elementosMapa:
+  - guardarElementoMapaPortal:
+  - eliminarElementoMapaPortal:
+  - asignarMesa:
   - actualizarInvitado:
   - eliminarInvitado:
   - personalizarInvitacion:
@@ -97,6 +143,9 @@ programa:
 formularios:
   - listar:
   - obtener:
+  - catalogo:
+  - seleccion:
+  - guardarSeleccion:
   - crear:
   - guardarFormulario:
   - guardarCategoria:
@@ -105,6 +154,13 @@ formularios:
   - guardarOpcion:
 quote:
   - calcular:
+  - armadoDelEvento:
+  - catalogoDelEvento:
+  - guardarArmadoDelEvento:
+  - guardarInvitadosDelEvento:
+  - plantillasDelEvento:
+  - importarPlantilla:
+  - usarPlantilla:
   - delEvento:
   - crearVersionConAjustes:
   - crear:
@@ -112,6 +168,7 @@ quote:
   - enviarPorWhatsApp:
   - aceptar:
   - rechazar:
+  - reabrir:
 reglas:
   - listar:
   - guardar:
@@ -139,8 +196,13 @@ tareas:
   - eliminar:
 ajustes:
   - obtener:
+  - guardarTelefono:
   - guardar:
 tenantAdmin:
+  - listarPlaneadores:
+  - usuariosDe:
+  - invitarUsuario:
+  - cambiarAcceso:
   - crearTenant:
 equipo:
   - yo:
@@ -149,4 +211,5 @@ equipo:
   - cambiarRol:
   - reactivar:
   - desactivar:
+  - cambiarPermisos:
   - generarLinkPortal:

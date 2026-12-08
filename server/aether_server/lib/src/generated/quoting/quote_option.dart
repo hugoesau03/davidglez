@@ -30,16 +30,21 @@ abstract class QuoteOption
     this.field,
     required this.name,
     this.photoUrl,
+    this.photoUrls,
     required this.price,
     int? cost,
     required this.unit,
     this.capacity,
     this.inventoryItemId,
     this.maxQuantity,
+    bool? acceptsBudget,
+    bool? requiredInQuote,
     bool? active,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) : cost = cost ?? 0,
+       acceptsBudget = acceptsBudget ?? false,
+       requiredInQuote = requiredInQuote ?? false,
        active = active ?? true,
        createdAt = createdAt ?? DateTime.now(),
        updatedAt = updatedAt ?? DateTime.now();
@@ -52,12 +57,15 @@ abstract class QuoteOption
     _if3xhdwb.QuoteField? field,
     required String name,
     String? photoUrl,
+    List<String>? photoUrls,
     required int price,
     int? cost,
     required _intpdhxa.UnidadCobro unit,
     int? capacity,
     _is.UuidValue? inventoryItemId,
     int? maxQuantity,
+    bool? acceptsBudget,
+    bool? requiredInQuote,
     bool? active,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -86,6 +94,11 @@ abstract class QuoteOption
             ),
       name: jsonSerialization['name'] as String,
       photoUrl: jsonSerialization['photoUrl'] as String?,
+      photoUrls: jsonSerialization['photoUrls'] == null
+          ? null
+          : _ioikxmwd.Protocol().deserialize<List<String>>(
+              jsonSerialization['photoUrls'],
+            ),
       price: jsonSerialization['price'] as int,
       cost: jsonSerialization['cost'] as int?,
       unit: _intpdhxa.UnidadCobro.fromJson(
@@ -98,6 +111,14 @@ abstract class QuoteOption
               jsonSerialization['inventoryItemId'],
             ),
       maxQuantity: jsonSerialization['maxQuantity'] as int?,
+      acceptsBudget: jsonSerialization['acceptsBudget'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['acceptsBudget']),
+      requiredInQuote: jsonSerialization['requiredInQuote'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(
+              jsonSerialization['requiredInQuote'],
+            ),
       active: jsonSerialization['active'] == null
           ? null
           : _is.BoolJsonExtension.fromJson(jsonSerialization['active']),
@@ -127,7 +148,12 @@ abstract class QuoteOption
 
   String name;
 
+  /// Portada: siempre es la primera de [photoUrls].
   String? photoUrl;
+
+  /// Todas las fotos de la opción, en orden; la primera es la portada.
+  /// Nulo en opciones guardadas antes de admitir varias fotos.
+  List<String>? photoUrls;
 
   /// Centavos.
   int price;
@@ -146,6 +172,11 @@ abstract class QuoteOption
 
   /// Tope para campos de tipo `cantidad`.
   int? maxQuantity;
+
+  /// Se incluye obligatoriamente cuando se ofrece en la cotización.
+  bool acceptsBudget;
+
+  bool requiredInQuote;
 
   bool active;
 
@@ -167,12 +198,15 @@ abstract class QuoteOption
     _if3xhdwb.QuoteField? field,
     String? name,
     String? photoUrl,
+    List<String>? photoUrls,
     int? price,
     int? cost,
     _intpdhxa.UnidadCobro? unit,
     int? capacity,
     _is.UuidValue? inventoryItemId,
     int? maxQuantity,
+    bool? acceptsBudget,
+    bool? requiredInQuote,
     bool? active,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -188,12 +222,15 @@ abstract class QuoteOption
       if (field != null) 'field': field?.toJson(),
       'name': name,
       if (photoUrl != null) 'photoUrl': photoUrl,
+      if (photoUrls != null) 'photoUrls': photoUrls?.toJson(),
       'price': price,
       'cost': cost,
       'unit': unit.toJson(),
       if (capacity != null) 'capacity': capacity,
       if (inventoryItemId != null) 'inventoryItemId': inventoryItemId?.toJson(),
       if (maxQuantity != null) 'maxQuantity': maxQuantity,
+      'acceptsBudget': acceptsBudget,
+      'requiredInQuote': requiredInQuote,
       'active': active,
       'createdAt': createdAt.toJson(),
       'updatedAt': updatedAt.toJson(),
@@ -211,12 +248,15 @@ abstract class QuoteOption
       if (field != null) 'field': field?.toJsonForProtocol(),
       'name': name,
       if (photoUrl != null) 'photoUrl': photoUrl,
+      if (photoUrls != null) 'photoUrls': photoUrls?.toJson(),
       'price': price,
       'cost': cost,
       'unit': unit.toJson(),
       if (capacity != null) 'capacity': capacity,
       if (inventoryItemId != null) 'inventoryItemId': inventoryItemId?.toJson(),
       if (maxQuantity != null) 'maxQuantity': maxQuantity,
+      'acceptsBudget': acceptsBudget,
+      'requiredInQuote': requiredInQuote,
       'active': active,
       'createdAt': createdAt.toJson(),
       'updatedAt': updatedAt.toJson(),
@@ -268,12 +308,15 @@ class _QuoteOptionImpl extends QuoteOption {
     _if3xhdwb.QuoteField? field,
     required String name,
     String? photoUrl,
+    List<String>? photoUrls,
     required int price,
     int? cost,
     required _intpdhxa.UnidadCobro unit,
     int? capacity,
     _is.UuidValue? inventoryItemId,
     int? maxQuantity,
+    bool? acceptsBudget,
+    bool? requiredInQuote,
     bool? active,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -285,12 +328,15 @@ class _QuoteOptionImpl extends QuoteOption {
          field: field,
          name: name,
          photoUrl: photoUrl,
+         photoUrls: photoUrls,
          price: price,
          cost: cost,
          unit: unit,
          capacity: capacity,
          inventoryItemId: inventoryItemId,
          maxQuantity: maxQuantity,
+         acceptsBudget: acceptsBudget,
+         requiredInQuote: requiredInQuote,
          active: active,
          createdAt: createdAt,
          updatedAt: updatedAt,
@@ -308,12 +354,15 @@ class _QuoteOptionImpl extends QuoteOption {
     Object? field = _Undefined,
     String? name,
     Object? photoUrl = _Undefined,
+    Object? photoUrls = _Undefined,
     int? price,
     int? cost,
     _intpdhxa.UnidadCobro? unit,
     Object? capacity = _Undefined,
     Object? inventoryItemId = _Undefined,
     Object? maxQuantity = _Undefined,
+    bool? acceptsBudget,
+    bool? requiredInQuote,
     bool? active,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -326,6 +375,9 @@ class _QuoteOptionImpl extends QuoteOption {
       field: field is _if3xhdwb.QuoteField? ? field : this.field?.copyWith(),
       name: name ?? this.name,
       photoUrl: photoUrl is String? ? photoUrl : this.photoUrl,
+      photoUrls: photoUrls is List<String>?
+          ? photoUrls
+          : this.photoUrls?.map((e0) => e0).toList(),
       price: price ?? this.price,
       cost: cost ?? this.cost,
       unit: unit ?? this.unit,
@@ -334,6 +386,8 @@ class _QuoteOptionImpl extends QuoteOption {
           ? inventoryItemId
           : this.inventoryItemId,
       maxQuantity: maxQuantity is int? ? maxQuantity : this.maxQuantity,
+      acceptsBudget: acceptsBudget ?? this.acceptsBudget,
+      requiredInQuote: requiredInQuote ?? this.requiredInQuote,
       active: active ?? this.active,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -366,6 +420,12 @@ class QuoteOptionUpdateTable extends _is.UpdateTable<QuoteOptionTable> {
     value,
   );
 
+  _is.ColumnValue<List<String>, List<String>> photoUrls(List<String>? value) =>
+      _is.ColumnValue(
+        table.photoUrls,
+        value,
+      );
+
   _is.ColumnValue<int, int> price(int value) => _is.ColumnValue(
     table.price,
     value,
@@ -397,6 +457,16 @@ class QuoteOptionUpdateTable extends _is.UpdateTable<QuoteOptionTable> {
 
   _is.ColumnValue<int, int> maxQuantity(int? value) => _is.ColumnValue(
     table.maxQuantity,
+    value,
+  );
+
+  _is.ColumnValue<bool, bool> acceptsBudget(bool value) => _is.ColumnValue(
+    table.acceptsBudget,
+    value,
+  );
+
+  _is.ColumnValue<bool, bool> requiredInQuote(bool value) => _is.ColumnValue(
+    table.requiredInQuote,
     value,
   );
 
@@ -437,6 +507,10 @@ class QuoteOptionTable extends _is.Table<_is.UuidValue?> {
       'photoUrl',
       this,
     );
+    photoUrls = _is.ColumnSerializable<List<String>>(
+      'photoUrls',
+      this,
+    );
     price = _is.ColumnInt(
       'price',
       this,
@@ -462,6 +536,16 @@ class QuoteOptionTable extends _is.Table<_is.UuidValue?> {
     maxQuantity = _is.ColumnInt(
       'maxQuantity',
       this,
+    );
+    acceptsBudget = _is.ColumnBool(
+      'acceptsBudget',
+      this,
+      hasDefault: true,
+    );
+    requiredInQuote = _is.ColumnBool(
+      'requiredInQuote',
+      this,
+      hasDefault: true,
     );
     active = _is.ColumnBool(
       'active',
@@ -492,7 +576,12 @@ class QuoteOptionTable extends _is.Table<_is.UuidValue?> {
 
   late final _is.ColumnString name;
 
+  /// Portada: siempre es la primera de [photoUrls].
   late final _is.ColumnString photoUrl;
+
+  /// Todas las fotos de la opción, en orden; la primera es la portada.
+  /// Nulo en opciones guardadas antes de admitir varias fotos.
+  late final _is.ColumnSerializable<List<String>> photoUrls;
 
   /// Centavos.
   late final _is.ColumnInt price;
@@ -511,6 +600,11 @@ class QuoteOptionTable extends _is.Table<_is.UuidValue?> {
 
   /// Tope para campos de tipo `cantidad`.
   late final _is.ColumnInt maxQuantity;
+
+  /// Se incluye obligatoriamente cuando se ofrece en la cotización.
+  late final _is.ColumnBool acceptsBudget;
+
+  late final _is.ColumnBool requiredInQuote;
 
   late final _is.ColumnBool active;
 
@@ -551,12 +645,15 @@ class QuoteOptionTable extends _is.Table<_is.UuidValue?> {
     fieldId,
     name,
     photoUrl,
+    photoUrls,
     price,
     cost,
     unit,
     capacity,
     inventoryItemId,
     maxQuantity,
+    acceptsBudget,
+    requiredInQuote,
     active,
     createdAt,
     updatedAt,

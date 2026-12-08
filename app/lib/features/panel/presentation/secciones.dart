@@ -1,6 +1,8 @@
 import 'package:aether_client/aether_client.dart';
 import 'package:flutter/material.dart';
 
+import '../../../shared/permisos.dart';
+
 /// Secciones del panel (ver "Aether Eventos · Pantallas.md": menú lateral en
 /// escritorio y barra inferior en celular).
 class SeccionPanel {
@@ -15,39 +17,30 @@ class SeccionPanel {
   final String etiqueta;
   final IconData icono;
 
-  /// Inventario, Rentabilidad y Configuración solo los ve el admin.
+  /// Configuración (con Usuarios, Ajustes y Reglas dentro) solo la ve el
+  /// admin.
   final bool soloAdmin;
+
+  /// Permiso que la muestra a un usuario (no admin); nulo = siempre.
+  String? get permiso => switch (ruta) {
+    '/panel/eventos' => 'eventos',
+    '/panel/agenda' => 'agenda',
+    '/panel/clientes' => 'clientes',
+    '/panel/catalogo' => 'formularios',
+    '/panel/inventario' => 'inventario',
+    '/panel/rentabilidad' => 'rentabilidad',
+    _ => null,
+  };
 }
 
 const seccionesPanel = [
   SeccionPanel('/panel', 'Inicio', Icons.home_outlined),
   SeccionPanel('/panel/eventos', 'Eventos', Icons.event_outlined),
-  SeccionPanel('/panel/clientes', 'Clientes', Icons.people_outline),
-  SeccionPanel(
-    '/panel/formularios',
-    'Formularios',
-    Icons.request_quote_outlined,
-  ),
   SeccionPanel('/panel/agenda', 'Agenda', Icons.calendar_month_outlined),
-  SeccionPanel('/checkin', 'Check-in', Icons.qr_code_scanner),
-  SeccionPanel(
-    '/panel/inventario',
-    'Inventario',
-    Icons.inventory_2_outlined,
-    soloAdmin: true,
-  ),
-  SeccionPanel(
-    '/panel/rentabilidad',
-    'Rentabilidad',
-    Icons.insights_outlined,
-    soloAdmin: true,
-  ),
-  SeccionPanel(
-    '/panel/usuarios',
-    'Usuarios',
-    Icons.group_outlined,
-    soloAdmin: true,
-  ),
+  SeccionPanel('/panel/clientes', 'Clientes', Icons.people_outline),
+  SeccionPanel('/panel/catalogo', 'Catálogo', Icons.request_quote_outlined),
+  SeccionPanel('/panel/inventario', 'Inventario', Icons.inventory_2_outlined),
+  SeccionPanel('/panel/rentabilidad', 'Rentabilidad', Icons.insights_outlined),
   SeccionPanel(
     '/panel/configuracion',
     'Configuración',
@@ -56,11 +49,16 @@ const seccionesPanel = [
   ),
 ];
 
-/// En celular la barra inferior muestra estas; el resto se abre desde los
-/// accesos de Inicio.
+/// En celular la barra inferior muestra estas (lo de todos los días); el
+/// resto se abre desde los accesos de Inicio, salvo Configuración, que va en
+/// el engrane del encabezado. El check-in se abre desde cada evento.
 const seccionesEnBarra = 4;
 
-List<SeccionPanel> seccionesPara(Role? rol) => [
+/// Las secciones que ve [yo]: el admin todas; los demás, las de sus
+/// permisos (Inicio siempre).
+List<SeccionPanel> seccionesPara(AppUser? yo) => [
   for (final s in seccionesPanel)
-    if (!s.soloAdmin || rol == Role.adminPlaneador) s,
+    if (yo.esAdmin ||
+        (!s.soloAdmin && (s.permiso == null || yo.tieneSeccion(s.permiso!))))
+      s,
 ];

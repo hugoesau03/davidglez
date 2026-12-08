@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'sin_red.dart';
+
 final _id = UuidValue.fromString('01a1662e-18a6-7d46-ab6f-34358e4a0337');
 
 EventSummary _e(String cliente, EstadoEvento estado, DateTime fecha) =>
@@ -31,6 +33,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          ...sinRedPanel,
           eventosProvider.overrideWith(
             (ref) async => [
               _e(
@@ -57,7 +60,10 @@ void main() {
   testWidgets('sin eventos confirmados lo dice', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [eventosProvider.overrideWith((ref) async => [])],
+        overrides: [
+          ...sinRedPanel,
+          eventosProvider.overrideWith((ref) async => []),
+        ],
         child: const MaterialApp(home: ElegirEventoScreen()),
       ),
     );

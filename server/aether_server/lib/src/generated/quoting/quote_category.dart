@@ -25,7 +25,7 @@ abstract class QuoteCategory
     this.id,
     required this.tenantId,
     this.tenant,
-    required this.formId,
+    this.formId,
     this.form,
     required this.name,
     int? orderIndex,
@@ -42,7 +42,7 @@ abstract class QuoteCategory
     _is.UuidValue? id,
     required _is.UuidValue tenantId,
     _ieya62zs.Tenant? tenant,
-    required _is.UuidValue formId,
+    _is.UuidValue? formId,
     _i7nhazzf.QuoteForm? form,
     required String name,
     int? orderIndex,
@@ -65,7 +65,9 @@ abstract class QuoteCategory
           : _ioikxmwd.Protocol().deserialize<_ieya62zs.Tenant>(
               jsonSerialization['tenant'],
             ),
-      formId: _is.UuidValueJsonExtension.fromJson(jsonSerialization['formId']),
+      formId: jsonSerialization['formId'] == null
+          ? null
+          : _is.UuidValueJsonExtension.fromJson(jsonSerialization['formId']),
       form: jsonSerialization['form'] == null
           ? null
           : _ioikxmwd.Protocol().deserialize<_i7nhazzf.QuoteForm>(
@@ -97,7 +99,9 @@ abstract class QuoteCategory
 
   _ieya62zs.Tenant? tenant;
 
-  _is.UuidValue formId;
+  /// Formulario de donde vino (antes del catálogo). Las categorías nuevas son
+  /// del catálogo del planeador y no llevan formulario.
+  _is.UuidValue? formId;
 
   _i7nhazzf.QuoteForm? form;
 
@@ -139,7 +143,7 @@ abstract class QuoteCategory
       if (id != null) 'id': id?.toJson(),
       'tenantId': tenantId.toJson(),
       if (tenant != null) 'tenant': tenant?.toJson(),
-      'formId': formId.toJson(),
+      if (formId != null) 'formId': formId?.toJson(),
       if (form != null) 'form': form?.toJson(),
       'name': name,
       'orderIndex': orderIndex,
@@ -157,7 +161,7 @@ abstract class QuoteCategory
       if (id != null) 'id': id?.toJson(),
       'tenantId': tenantId.toJson(),
       if (tenant != null) 'tenant': tenant?.toJsonForProtocol(),
-      'formId': formId.toJson(),
+      if (formId != null) 'formId': formId?.toJson(),
       if (form != null) 'form': form?.toJsonForProtocol(),
       'name': name,
       'orderIndex': orderIndex,
@@ -209,7 +213,7 @@ class _QuoteCategoryImpl extends QuoteCategory {
     _is.UuidValue? id,
     required _is.UuidValue tenantId,
     _ieya62zs.Tenant? tenant,
-    required _is.UuidValue formId,
+    _is.UuidValue? formId,
     _i7nhazzf.QuoteForm? form,
     required String name,
     int? orderIndex,
@@ -239,7 +243,7 @@ class _QuoteCategoryImpl extends QuoteCategory {
     Object? id = _Undefined,
     _is.UuidValue? tenantId,
     Object? tenant = _Undefined,
-    _is.UuidValue? formId,
+    Object? formId = _Undefined,
     Object? form = _Undefined,
     String? name,
     int? orderIndex,
@@ -252,7 +256,7 @@ class _QuoteCategoryImpl extends QuoteCategory {
       id: id is _is.UuidValue? ? id : this.id,
       tenantId: tenantId ?? this.tenantId,
       tenant: tenant is _ieya62zs.Tenant? ? tenant : this.tenant?.copyWith(),
-      formId: formId ?? this.formId,
+      formId: formId is _is.UuidValue? ? formId : this.formId,
       form: form is _i7nhazzf.QuoteForm? ? form : this.form?.copyWith(),
       name: name ?? this.name,
       orderIndex: orderIndex ?? this.orderIndex,
@@ -273,7 +277,7 @@ class QuoteCategoryUpdateTable extends _is.UpdateTable<QuoteCategoryTable> {
         value,
       );
 
-  _is.ColumnValue<_is.UuidValue, _is.UuidValue> formId(_is.UuidValue value) =>
+  _is.ColumnValue<_is.UuidValue, _is.UuidValue> formId(_is.UuidValue? value) =>
       _is.ColumnValue(
         table.formId,
         value,
@@ -360,6 +364,8 @@ class QuoteCategoryTable extends _is.Table<_is.UuidValue?> {
 
   _ieya62zs.TenantTable? _tenant;
 
+  /// Formulario de donde vino (antes del catálogo). Las categorías nuevas son
+  /// del catálogo del planeador y no llevan formulario.
   late final _is.ColumnUuid formId;
 
   _i7nhazzf.QuoteFormTable? _form;
@@ -473,6 +479,8 @@ class QuoteCategoryRepository {
   const QuoteCategoryRepository._();
 
   final attachRow = const QuoteCategoryAttachRowRepository._();
+
+  final detachRow = const QuoteCategoryDetachRowRepository._();
 
   /// Returns a list of [QuoteCategory]s matching the given query parameters.
   ///
@@ -914,6 +922,32 @@ class QuoteCategoryAttachRowRepository {
     }
 
     var $quoteCategory = quoteCategory.copyWith(formId: form.id);
+    await session.db.updateRow<QuoteCategory>(
+      $quoteCategory,
+      columns: [QuoteCategory.t.formId],
+      transaction: transaction,
+    );
+  }
+}
+
+class QuoteCategoryDetachRowRepository {
+  const QuoteCategoryDetachRowRepository._();
+
+  /// Detaches the relation between this [QuoteCategory] and the [QuoteForm] set in `form`
+  /// by setting the [QuoteCategory]'s foreign key `formId` to `null`.
+  ///
+  /// This removes the association between the two models without deleting
+  /// the related record.
+  Future<void> form(
+    _is.DatabaseSession session,
+    QuoteCategory quoteCategory, {
+    _is.Transaction? transaction,
+  }) async {
+    if (quoteCategory.id == null) {
+      throw ArgumentError.notNull('quoteCategory.id');
+    }
+
+    var $quoteCategory = quoteCategory.copyWith(formId: null);
     await session.db.updateRow<QuoteCategory>(
       $quoteCategory,
       columns: [QuoteCategory.t.formId],

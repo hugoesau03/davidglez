@@ -1,18 +1,23 @@
 import 'package:aether_client/aether_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
 
+import 'acciones_panel.dart';
+import 'dialogo_permisos.dart';
+import '../../../shared/permisos.dart';
 import '../data/panel_providers.dart';
 
 String etiquetaRol(Role r) => switch (r) {
   Role.adminPlaneador => 'Administrador',
-  Role.coordinador => 'Coordinador',
+  Role.coordinador => 'Usuario',
   Role.superAdmin => 'Aether',
   _ => r.name,
 };
 
-/// Equipo del planeador: invitar por correo, cambiar rol y desactivar.
+/// Equipo del planeador: invitar por correo, cambiar rol, ajustar los
+/// permisos de cada usuario y desactivar.
 class UsuariosScreen extends ConsumerWidget {
   const UsuariosScreen({super.key});
 
@@ -51,14 +56,20 @@ class UsuariosScreen extends ConsumerWidget {
     final yo = ref.watch(yoProvider).value;
     final gestion = ref.read(gestionEquipoProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Usuarios')),
+      appBar: BarraPanel(
+        leading: BackButton(
+          onPressed: () => context.go('/panel/configuracion'),
+        ),
+        title: const Text('Usuarios'),
+        actions: const [AccionesPanel()],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _invitar(context, ref),
         icon: const Icon(Icons.person_add),
         label: const Text('Invitar'),
       ),
       body: equipo.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const ListaEsqueleto(cantidad: 4, alto: 76),
         error: (_, _) => Center(
           child: EstadoError(
             mensaje: 'No pudimos cargar el equipo.',
@@ -70,13 +81,16 @@ class UsuariosScreen extends ConsumerWidget {
           children: [
             for (final u in lista)
               Card(
+                margin: const EdgeInsets.only(bottom: 10),
                 child: ListTile(
                   title: Text(u.name),
                   subtitle: Text(
                     '${u.email} · ${etiquetaRol(u.role)}'
                     '${u.authUserId == null ? ' · Invitación pendiente' : ''}'
-                    '${u.active ? '' : ' · Sin acceso'}',
+                    '${u.active ? '' : ' · Sin acceso'}'
+                    '${u.role == Role.coordinador ? '\n${resumenPermisos(u.permissions ?? permisosPorOmision)}' : ''}',
                   ),
+                  isThreeLine: u.role == Role.coordinador,
                   trailing: u.id == yo?.id
                       ? const Text('Tú')
                       : PopupMenuButton<String>(
@@ -96,6 +110,18 @@ class UsuariosScreen extends ConsumerWidget {
                                     !context.mounted)) {
                               return;
                             }
+                            if (v == 'permisos') {
+                              final nuevos = await showDialog<PermisosUsuario>(
+                                context: context,
+                                builder: (_) => DialogoPermisos(usuario: u),
+                              );
+                              if (nuevos == null || !context.mounted) return;
+                              await _intentar(
+                                context,
+                                () => gestion.cambiarPermisos(u.id!, nuevos),
+                              );
+                              return;
+                            }
                             await _intentar(context, () async {
                               switch (v) {
                                 case 'rol':
@@ -111,11 +137,16 @@ class UsuariosScreen extends ConsumerWidget {
                             });
                           },
                           itemBuilder: (_) => [
+                            if (u.role == Role.coordinador)
+                              const PopupMenuItem(
+                                value: 'permisos',
+                                child: Text('Permisos'),
+                              ),
                             PopupMenuItem(
                               value: 'rol',
                               child: Text(
                                 u.role == Role.adminPlaneador
-                                    ? 'Hacer coordinador'
+                                    ? 'Hacer usuario'
                                     : 'Hacer administrador',
                               ),
                             ),
@@ -160,36 +191,32 @@ class _DialogoInvitarState extends State<_DialogoInvitar> {
     final valido =
         _nombre.text.trim().isNotEmpty &&
         RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(_correo.text.trim());
-    return AlertDialog(
-      title: const Text('Invitar al equipo'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(
-            controller: _nombre,
-            autofocus: true,
-            decoration: const InputDecoration(labelText: 'Nombre'),
-            onChanged: (_) => setState(() {}),
-          ),
-          TextField(
-            controller: _correo,
-            keyboardType: TextInputType.emailAddress,
-            decoration: const InputDecoration(labelText: 'Correo'),
-            onChanged: (_) => setState(() {}),
-          ),
-          const SizedBox(height: 12),
-          DropdownButtonFormField<Role>(
-            initialValue: _rol,
-            decoration: const InputDecoration(labelText: 'Rol'),
-            items: [
-              for (final r in [Role.coordinador, Role.adminPlaneador])
-                DropdownMenuItem(value: r, child: Text(etiquetaRol(r))),
-            ],
-            onChanged: (v) => setState(() => _rol = v ?? _rol),
-          ),
-        ],
-      ),
-      actions: [
+    return DialogoAether(
+      titulo: const Text('Invitar al equipo'),
+      contenido: [
+        TextField(
+          controller: _nombre,
+          autofocus: true,
+          decoration: const InputDecoration(labelText: 'Nombre'),
+          onChanged: (_) => setState(() {}),
+        ),
+        TextField(
+          controller: _correo,
+          keyboardType: TextInputType.emailAddress,
+          decoration: const InputDecoration(labelText: 'Correo'),
+          onChanged: (_) => setState(() {}),
+        ),
+        DropdownButtonFormField<Role>(
+          initialValue: _rol,
+          decoration: const InputDecoration(labelText: 'Rol'),
+          items: [
+            for (final r in [Role.coordinador, Role.adminPlaneador])
+              DropdownMenuItem(value: r, child: Text(etiquetaRol(r))),
+          ],
+          onChanged: (v) => setState(() => _rol = v ?? _rol),
+        ),
+      ],
+      acciones: [
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: const Text('Cancelar'),

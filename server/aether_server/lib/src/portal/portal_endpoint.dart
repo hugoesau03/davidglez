@@ -1,7 +1,14 @@
+import 'package:dominio/dominio.dart' as dom;
 import 'package:serverpod/serverpod.dart';
 
 import '../audit/auditoria.dart';
 import '../generated/protocol.dart';
+import '../events/tipos_evento.dart';
+import '../cambios/extras.dart';
+import '../guests/mesas_servicio.dart';
+import '../guests/historial_mesas.dart';
+import '../cambios/inspiracion.dart';
+import '../notificaciones/notificar.dart';
 import '../guests/invitados_endpoint.dart' show infoDeInvitados;
 import '../guests/invitados_servicio.dart';
 import '../modulos/modulos.dart';
@@ -55,6 +62,12 @@ class PortalEndpoint extends Endpoint {
           )
         : <ProgramItem>[];
     return PortalEvent(
+      acceptedBaseTotal: modulos.activo(ModuloPortal.cotizador)
+          ? (await ultimaBaseAceptada(session, evento))?.total
+          : null,
+      extras: modulos.activo(ModuloPortal.cotizador)
+          ? await listarExtras(session, evento)
+          : null,
       modules: modulos.paraPortal(),
       program: [
         for (final p in programa)
@@ -65,8 +78,10 @@ class PortalEndpoint extends Endpoint {
           ),
       ],
       eventId: evento.id!,
+      eventTypeName: await nombreDeTipo(session, evento.tenantId, evento.type),
       tenantName: tenant.name,
       logoUrl: tenant.logoUrl,
+      logoOnLightUrl: tenant.logoOnLightUrl,
       primaryColor: tenant.primaryColor,
       secondaryColor: tenant.secondaryColor,
       eventType: evento.type,
@@ -88,9 +103,12 @@ class PortalEndpoint extends Endpoint {
           ),
       ],
       nextAppointment: await _proximaCita(session, evento),
+      appointments: await _citas(session, evento),
       depositHint: await _anticipoSugerido(session, evento, tenant),
       guestsQuota: await cupoDeInvitados(session, evento),
+      guestsEnabled: await tieneCotizacionAceptada(session, evento),
       contactWhatsapp: tenant.siteWhatsapp,
+      contactPhone: dom.normalizarTelefono(tenant.sitePhone),
       inviteMessage: evento.inviteMessage,
       inviteDressCode: evento.inviteDressCode,
       inviteGiftLinks: evento.inviteGiftLinks ?? const [],
@@ -185,6 +203,18 @@ class PortalEndpoint extends Endpoint {
       );
       return c;
     });
+    final cliente = await EventClient.db.findById(session, evento.clientId);
+    final nombre = cliente?.name ?? 'Tu cliente';
+    await notificar(
+      session,
+      tenantId: evento.tenantId,
+      eventId: evento.id,
+      tipo: confirma ? 'cita_confirmada' : 'cita_reagendar',
+      titulo: confirma
+          ? '$nombre confirmó su cita'
+          : '$nombre pidió reagendar su cita',
+      cuerpo: cita.title,
+    );
     return _aPortalCita(actualizada);
   }
 
@@ -192,21 +222,13 @@ class PortalEndpoint extends Endpoint {
   /// costos.
   Future<FormularioCompleto> formulario(Session session, String token) async {
     final evento = await _eventoDelToken(session, token);
-    final formId = evento.quoteFormId;
-    final form = formId == null
-        ? null
-        : await QuoteForm.db.findFirstRow(
-            session,
-            where: (t) =>
-                t.id.equals(formId) & t.tenantId.equals(evento.tenantId),
-          );
-    if (form == null) {
-      throw AetherException(
-        code: 'no_form',
-        message: 'Tu planeador aún no configura la cotización de tu evento.',
-      );
-    }
-    return construirFormularioCompleto(session, form, paraCliente: true);
+    final form = await formularioDelEvento(session, evento);
+    return construirFormularioCompleto(
+      session,
+      form,
+      paraCliente: true,
+      items: await seleccionDelEvento(session, evento, form),
+    );
   }
 
   /// El cliente envía su cotización como propuesta; queda pendiente de que el
@@ -221,6 +243,62 @@ class PortalEndpoint extends Endpoint {
       ModuloPortal.cotizador,
     );
     return proponerCambio(session, evento, request);
+  }
+
+  Future<FotoPorSubir> prepararFotoInspiracion(
+    Session session,
+    String token,
+    String nombre,
+    int bytes,
+  ) async {
+    final evento = await _eventoDelToken(session, token);
+    (await cargarModulos(
+      session,
+      evento,
+    )).exigirEditable(ModuloPortal.cotizador);
+    return prepararInspiracion(session, evento, nombre, bytes);
+  }
+
+  Future<String> confirmarFotoInspiracion(
+    Session session,
+    String token,
+    String path,
+  ) async {
+    final evento = await _eventoDelToken(session, token);
+    (await cargarModulos(
+      session,
+      evento,
+    )).exigirEditable(ModuloPortal.cotizador);
+    return confirmarInspiracion(session, evento, path);
+  }
+
+  Future<ExtraEvento> cambiarExtra(
+    Session session,
+    String token,
+    UuidValue id,
+    int revision,
+    EstadoExtra accion,
+    String servicio,
+    String detalle,
+    int? presupuesto, {
+    List<String>? fotos,
+  }) async {
+    final evento = await _eventoDelToken(session, token);
+    (await cargarModulos(
+      session,
+      evento,
+    )).exigirEditable(ModuloPortal.cotizador);
+    return guardarExtra(
+      session,
+      evento,
+      id,
+      revision,
+      accion,
+      servicio,
+      detalle,
+      presupuesto,
+      fotos: fotos,
+    );
   }
 
   /// Precio en vivo mientras el cliente arma su cotización.
@@ -265,7 +343,7 @@ class PortalEndpoint extends Endpoint {
     (await cargarModulos(session, evento)).exigirEditable(
       ModuloPortal.cotizador,
     );
-    return _cotizaciones.resolver(
+    final detalle = await _cotizaciones.resolver(
       session,
       evento.tenantId,
       quoteId,
@@ -274,6 +352,36 @@ class PortalEndpoint extends Endpoint {
       veCostos: false,
       eventId: evento.id!,
     );
+    final cliente = await EventClient.db.findById(session, evento.clientId);
+    final nombre = cliente?.name ?? 'Tu cliente';
+    await notificar(
+      session,
+      tenantId: evento.tenantId,
+      eventId: evento.id,
+      tipo: estado == EstadoCotizacion.aceptada
+          ? 'cotizacion_aceptada'
+          : 'cotizacion_rechazada',
+      titulo: estado == EstadoCotizacion.aceptada
+          ? '$nombre aceptó la cotización'
+          : '$nombre rechazó la cotización',
+      cuerpo:
+          '${await nombreDeTipo(session, evento.tenantId, evento.type)} · '
+          '${dom.formatoFechaEvento(evento.date)}',
+    );
+    return detalle;
+  }
+
+  /// Invitados se habilita hasta que el evento tiene una cotización
+  /// aceptada (decisión del negocio).
+  Future<void> _exigirCotizacionAceptada(Session session, Event evento) async {
+    if (!await tieneCotizacionAceptada(session, evento)) {
+      throw AetherException(
+        code: 'forbidden',
+        message:
+            'Podrás cargar a tus invitados cuando tu cotización esté '
+            'aceptada.',
+      );
+    }
   }
 
   /// Los invitados que el cliente cargó, con el link de cada invitación.
@@ -282,6 +390,7 @@ class PortalEndpoint extends Endpoint {
     (await cargarModulos(session, evento)).exigirActivo(
       ModuloPortal.invitados,
     );
+    await _exigirCotizacionAceptada(session, evento);
     return infoDeInvitados(session, evento.tenantId, evento.id!);
   }
 
@@ -296,6 +405,7 @@ class PortalEndpoint extends Endpoint {
     (await cargarModulos(session, evento)).exigirEditable(
       ModuloPortal.invitados,
     );
+    await _exigirCotizacionAceptada(session, evento);
     await agregarInvitadosAlEvento(
       session,
       evento,
@@ -312,7 +422,21 @@ class PortalEndpoint extends Endpoint {
     startsAt: c.startsAt,
     place: c.place,
     confirmation: c.confirmation,
+    durationMinutes: c.durationMinutes,
   );
+
+  /// Todas las citas del evento con el planeador, sin las canceladas.
+  Future<List<PortalCita>> _citas(Session session, Event evento) async => [
+    for (final c in await Appointment.db.find(
+      session,
+      where: (t) =>
+          t.eventId.equals(evento.id!) &
+          t.tenantId.equals(evento.tenantId) &
+          t.status.notEquals(EstadoCita.cancelada),
+      orderByList: (t) => [t.startsAt.asc()],
+    ))
+      _aPortalCita(c),
+  ];
 
   Future<PortalCita?> _proximaCita(Session session, Event evento) async {
     final c = await Appointment.db.findFirstRow(
@@ -346,10 +470,146 @@ class PortalEndpoint extends Endpoint {
         0) {
       return null;
     }
-    final cot = await _cotizaciones.visibleParaCliente(session, evento);
+    final base = await ultimaBaseAceptada(session, evento);
+    final cot =
+        base ??
+        (await _cotizaciones.visibleParaCliente(session, evento))?.quote;
     if (cot == null) return null;
+    final total = base == null
+        ? cot.total
+        : (await listarExtras(session, evento))
+              .where((e) => e.status == EstadoExtra.aceptado)
+              .fold<int>(base.total, (suma, e) => suma + e.amount!);
     final porcentajes = tenant.paymentPlanTemplate ?? const [30, 35, 35];
-    return (cot.quote.total * porcentajes.first / 100).round();
+    return (total * porcentajes.first / 100).round();
+  }
+
+  Future<List<CambioMapa>> historialMesas(Session session, String token) async {
+    final evento = await _eventoDelToken(session, token);
+    (await cargarModulos(session, evento)).exigirActivo(ModuloPortal.invitados);
+    await _exigirCotizacionAceptada(session, evento);
+    return historialDeMesas(session, evento);
+  }
+
+  Future<List<MesaEvento>> mesas(Session session, String token) async {
+    final evento = await _eventoDelToken(session, token);
+    (await cargarModulos(session, evento)).exigirActivo(ModuloPortal.invitados);
+    await _exigirCotizacionAceptada(session, evento);
+    return listarMesasDeEvento(session, evento);
+  }
+
+  Future<Event> _eventoParaMapa(
+    Session session,
+    String token, {
+    bool editar = false,
+  }) async {
+    final evento = await _eventoDelToken(session, token);
+    final modulos = await cargarModulos(session, evento);
+    if (editar) {
+      modulos.exigirEditable(ModuloPortal.invitados);
+    } else {
+      modulos.exigirActivo(ModuloPortal.invitados);
+    }
+    await _exigirCotizacionAceptada(session, evento);
+    return evento;
+  }
+
+  Future<MesaEvento> guardarMesa(
+    Session session,
+    String token,
+    UuidValue id,
+    String label,
+    int capacity,
+    double x,
+    double y, {
+    String? shape,
+    double? width,
+    double? height,
+  }) async => guardarMesaDeEvento(
+    session,
+    await _eventoParaMapa(session, token, editar: true),
+    const Actor.cliente(),
+    id,
+    label,
+    capacity,
+    x,
+    y,
+    shape: shape,
+    width: width,
+    height: height,
+  );
+
+  Future<void> eliminarMesa(
+    Session session,
+    String token,
+    UuidValue id,
+  ) async => eliminarMesaDeEvento(
+    session,
+    await _eventoParaMapa(session, token, editar: true),
+    const Actor.cliente(),
+    id,
+  );
+
+  Future<List<ElementoMapa>> elementosMapa(
+    Session session,
+    String token,
+  ) async =>
+      listarElementosMapa(session, await _eventoParaMapa(session, token));
+
+  Future<void> guardarElementoMapaPortal(
+    Session session,
+    String token,
+    UuidValue id,
+    String shape,
+    String label,
+    double x,
+    double y,
+    double width,
+    double height,
+  ) async => guardarElementoMapa(
+    session,
+    await _eventoParaMapa(session, token, editar: true),
+    const Actor.cliente(),
+    id,
+    shape,
+    label,
+    x,
+    y,
+    width,
+    height,
+  );
+
+  Future<void> eliminarElementoMapaPortal(
+    Session session,
+    String token,
+    UuidValue id,
+  ) async => cambiarElementoMapa(
+    session,
+    await _eventoParaMapa(session, token, editar: true),
+    const Actor.cliente(),
+    id,
+    null,
+  );
+
+  Future<void> asignarMesa(
+    Session session,
+    String token,
+    UuidValue guestId,
+    UuidValue? mesaId,
+  ) async {
+    final evento = await _eventoDelToken(session, token);
+    (await cargarModulos(
+      session,
+      evento,
+    )).exigirEditable(ModuloPortal.invitados);
+    await _exigirCotizacionAceptada(session, evento);
+    return asignarMesaDeEvento(
+      session,
+      evento,
+      guestId,
+      mesaId,
+      const Actor.cliente(),
+    );
   }
 
   /// Edita un invitado de su lista (lugares, mesa, teléfono, nombre).
@@ -360,12 +620,14 @@ class PortalEndpoint extends Endpoint {
     String name,
     String? phone,
     int seats,
-    String? tableLabel,
-  ) async {
+    String? tableLabel, [
+    String? personalMessage,
+  ]) async {
     final evento = await _eventoDelToken(session, token);
     (await cargarModulos(session, evento)).exigirEditable(
       ModuloPortal.invitados,
     );
+    await _exigirCotizacionAceptada(session, evento);
     await actualizarInvitadoDelEvento(
       session,
       evento,
@@ -375,6 +637,7 @@ class PortalEndpoint extends Endpoint {
       seats,
       tableLabel,
       const Actor.cliente(),
+      personalMessage: personalMessage,
     );
     return infoDeInvitados(session, evento.tenantId, evento.id!);
   }
@@ -388,6 +651,7 @@ class PortalEndpoint extends Endpoint {
     (await cargarModulos(session, evento)).exigirEditable(
       ModuloPortal.invitados,
     );
+    await _exigirCotizacionAceptada(session, evento);
     await eliminarInvitadoDelEvento(
       session,
       evento,
@@ -410,6 +674,7 @@ class PortalEndpoint extends Endpoint {
     (await cargarModulos(session, evento)).exigirEditable(
       ModuloPortal.invitados,
     );
+    await _exigirCotizacionAceptada(session, evento);
     final error = validarInvitacion(message, dressCode, giftLinks);
     if (error != null) {
       throw AetherException(code: 'invalid_request', message: error);
@@ -444,6 +709,7 @@ class PortalEndpoint extends Endpoint {
     (await cargarModulos(session, evento)).exigirEditable(
       ModuloPortal.invitados,
     );
+    await _exigirCotizacionAceptada(session, evento);
     return encolarInvitaciones(session, evento, const Actor.cliente());
   }
 
@@ -453,6 +719,7 @@ class PortalEndpoint extends Endpoint {
     (await cargarModulos(session, evento)).exigirEditable(
       ModuloPortal.invitados,
     );
+    await _exigirCotizacionAceptada(session, evento);
     return encolarRecordatorios(session, evento, const Actor.cliente());
   }
 

@@ -4,6 +4,9 @@ import 'package:serverpod/serverpod.dart';
 import '../audit/auditoria.dart';
 import '../events/eventos.dart';
 import '../generated/protocol.dart';
+import '../events/tipos_evento.dart';
+import '../notificaciones/notificar.dart';
+import '../quoting/fotos_opcion.dart';
 import '../whatsapp/cola_whatsapp.dart';
 import '../tasks/checklist_base.dart';
 import '../portal/portal_tokens.dart';
@@ -19,27 +22,25 @@ final _correoValido = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 /// sale del subdominio del link y todo se limita a lo que un prospecto puede
 /// hacer (ver CLAUDE.md sección 10).
 class RegistroEndpoint extends Endpoint {
-  /// Estas etapas apartan la fecha (CLAUDE.md sección 5).
-  static const _bloquean = {
-    EstadoEvento.confirmado,
-    EstadoEvento.enPlaneacion,
-    EstadoEvento.realizado,
-  };
-
   /// Marca del planeador para pintar la pantalla de registro.
   Future<RegistroInfo> marca(Session session, String tenant) async {
     final t = await _tenant(session, tenant);
     return RegistroInfo(
       tenantName: t.name,
       logoUrl: t.logoUrl,
+      logoOnLightUrl: t.logoOnLightUrl,
       primaryColor: t.primaryColor,
       secondaryColor: t.secondaryColor,
       privacyNoticeUrl: t.privacyNoticeUrl,
+      eventTypes: [
+        for (final tipo in await tiposDelTenant(session, t.id!))
+          if (tipo.active) TipoEventoPublico(key: tipo.key, name: tipo.name),
+      ],
     );
   }
 
-  /// Categorías con opciones activas y precio "desde" (sin IVA) para la
-  /// página pública. Nunca expone costos ni opciones inactivas.
+  /// Categorías con sus opciones activas (nombre y fotos) para la página
+  /// pública. Nunca expone precios, costos ni opciones inactivas.
   Future<List<CategoriaPublica>> categorias(
     Session session,
     String tenant,
@@ -71,24 +72,18 @@ class RegistroEndpoint extends Endpoint {
           if (ids.contains(o.fieldId)) o,
       ];
       if (deLaCategoria.isEmpty) continue;
-      final precios = [
-        for (final o in deLaCategoria)
-          if (o.price > 0) o.price,
-      ]..sort();
       resultado.add(
         CategoriaPublica(
           name: c.name,
           imageUrl: c.imageUrl,
           optionCount: deLaCategoria.length,
-          fromPrice: precios.isEmpty ? null : precios.first,
           examples: [for (final o in deLaCategoria.take(3)) o.name],
           options: [
             for (final o in deLaCategoria)
               OpcionPublica(
                 name: o.name,
                 photoUrl: o.photoUrl,
-                price: o.price,
-                unit: o.unit,
+                photoUrls: fotosDeOpcion(o),
               ),
           ],
         ),
@@ -97,7 +92,7 @@ class RegistroEndpoint extends Endpoint {
     return resultado;
   }
 
-  /// ¿Ese día ya llegó al límite de eventos del planeador? Solo informa.
+  /// ¿El planeador cerró ese día en su agenda? Solo informa.
   Future<bool> fechaOcupada(
     Session session,
     String tenant,
@@ -105,18 +100,16 @@ class RegistroEndpoint extends Endpoint {
   ) async {
     final t = await _tenant(session, tenant);
     final dia = dom.fechaParaServidor(fecha.toUtc());
-    final ocupados = await Event.db.count(
+    final cerrados = await ClosedDay.db.count(
       session,
-      where: (e) =>
-          e.tenantId.equals(t.id!) &
-          e.date.equals(dia) &
-          e.status.inSet(_bloquean),
+      where: (c) => c.tenantId.equals(t.id!) & c.date.equals(dia),
     );
-    return ocupados >= t.siteMaxEventsPerDay;
+    return cerrados > 0;
   }
 
-  /// Días ocupados de un rango para el calendario público (W3). Solo fechas:
-  /// nunca nombres ni datos de los eventos.
+  /// Días ocupados de un rango para el calendario público (W3): solo los que
+  /// el planeador cerró a mano en su agenda. Solo fechas: nunca notas ni datos
+  /// de los eventos.
   Future<List<DateTime>> fechasOcupadas(
     Session session,
     String tenant,
@@ -129,23 +122,13 @@ class RegistroEndpoint extends Endpoint {
     if (fin.isBefore(inicio) || fin.difference(inicio).inDays > 62) {
       throw _invalida('Consulta un rango de hasta dos meses.');
     }
-    final eventos = await Event.db.find(
+    final cerrados = await ClosedDay.db.find(
       session,
-      where: (e) =>
-          e.tenantId.equals(t.id!) &
-          (e.date >= inicio) &
-          (e.date <= fin) &
-          e.status.inSet(_bloquean),
+      where: (c) =>
+          c.tenantId.equals(t.id!) & (c.date >= inicio) & (c.date <= fin),
+      orderBy: (c) => c.date,
     );
-    final porDia = <DateTime, int>{};
-    for (final e in eventos) {
-      final dia = dom.fechaParaServidor(e.date);
-      porDia[dia] = (porDia[dia] ?? 0) + 1;
-    }
-    return [
-      for (final MapEntry(key: dia, value: n) in porDia.entries)
-        if (n >= t.siteMaxEventsPerDay) dia,
-    ]..sort();
+    return [for (final c in cerrados) dom.fechaParaServidor(c.date)];
   }
 
   /// Textos, contacto y preguntas frecuentes de la página web (W1, W5).
@@ -166,23 +149,36 @@ class RegistroEndpoint extends Endpoint {
       faq: t.siteFaq ?? const [],
       about: t.siteAbout,
       heroImageUrl: t.siteHeroImageUrl,
+      heroVideoUrl: t.siteHeroVideoUrl,
+      reelUrl: t.siteReelUrl,
       aboutImageUrl: t.siteAboutImageUrl,
       bannerImageUrl: t.siteBannerImageUrl,
       reviews: t.siteReviews ?? const [],
       gallery: t.siteGallery ?? const [],
+      celebrations: t.siteCelebrations ?? const [],
+      process: t.siteProcess ?? const [],
+      values: t.siteValues ?? const [],
       eventTypes: await _tiposDeEvento(session, t),
+      eventTypeNames: await nombresDeTipos(session, t.id!),
+      eventTypeOptions: [
+        for (final tipo in await tiposDelTenant(session, t.id!))
+          if (tipo.active) TipoEventoPublico(key: tipo.key, name: tipo.name),
+      ],
     );
   }
 
-  /// Tipos de evento de sus formularios activos, sin repetir.
+  /// Tipos de evento activos que tienen formulario, en el orden del
+  /// planeador.
   Future<List<String>> _tiposDeEvento(Session session, Tenant t) async {
     final formularios = await QuoteForm.db.find(
       session,
       where: (f) => f.tenantId.equals(t.id!),
     );
-    return {
-      for (final f in formularios) ...?f.eventTypes,
-    }.toList();
+    final conFormulario = {for (final f in formularios) ...?f.eventTypes};
+    return [
+      for (final tipo in await tiposDelTenant(session, t.id!))
+        if (tipo.active && conFormulario.contains(tipo.key)) tipo.key,
+    ];
   }
 
   /// "Mi evento" (W6): si el número es de un cliente con evento vigente, le
@@ -278,6 +274,7 @@ class RegistroEndpoint extends Endpoint {
     if (nombre.isEmpty || tipo.isEmpty) {
       throw _invalida('Faltan tu nombre o el tipo de evento.');
     }
+    await exigirTipoValido(session, t.id!, tipo);
     if (telefono == null) {
       throw _invalida('Escribe tu WhatsApp con 10 dígitos.');
     }
@@ -308,7 +305,7 @@ class RegistroEndpoint extends Endpoint {
     ].join('\n');
     final origen = datos.source?.trim();
 
-    return session.db.transaction((tx) async {
+    final enlace = await session.db.transaction((tx) async {
       final cliente = await EventClient.db.insertRow(
         session,
         EventClient(
@@ -361,6 +358,18 @@ class RegistroEndpoint extends Endpoint {
         expiresAt: link.expiresAt,
       );
     });
+    await notificar(
+      session,
+      tenantId: t.id!,
+      eventId: enlace.eventId,
+      tipo: 'nuevo_prospecto',
+      titulo: 'Nuevo prospecto: $nombre',
+      cuerpo:
+          '${await nombreDeTipo(session, t.id!, tipo)} · '
+          '${dom.formatoFechaEvento(fecha)}'
+          '${invitados == null ? '' : ' · $invitados invitados'}',
+    );
+    return enlace;
   }
 
   /// Solo nombres de categorías activas de este planeador: lo que manda el

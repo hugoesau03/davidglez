@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:aether_client/aether_client.dart';
 import 'package:dominio/dominio.dart' as dom;
 import 'package:flutter/material.dart';
@@ -5,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ui/ui.dart';
 
 import '../../../shared/pdf_recibo.dart';
+import '../../../shared/widgets/acciones_recibo.dart';
 import '../data/panel_providers.dart';
 import 'etiquetas_evento.dart';
 
@@ -16,7 +19,7 @@ class SeccionPagos extends ConsumerWidget {
 
   final UuidValue eventoId;
 
-  Future<void> _intentar(
+  Future<bool> _intentar(
     BuildContext context,
     Future<void> Function() accion,
     String falla,
@@ -24,17 +27,26 @@ class SeccionPagos extends ConsumerWidget {
     final mensajes = ScaffoldMessenger.of(context);
     try {
       await accion();
+      return true;
     } on AetherException catch (e) {
       mensajes.showSnackBar(SnackBar(content: Text(e.message)));
     } on Object {
       mensajes.showSnackBar(SnackBar(content: Text(falla)));
     }
+    return false;
   }
 
-  Future<void> _recibo(WidgetRef ref, EventPayment p) {
+  Future<Uint8List> _recibo(WidgetRef ref, EventPayment p) async {
     final evento = datoSiCargo(ref.read(eventoDetalleProvider(eventoId)));
-    return compartirPdfRecibo(
-      planeador: datoSiCargo(ref.read(marcaProvider))?.name ?? 'Recibo',
+    final marca = await ref
+        .read(marcaPanelProvider.future)
+        .then<MarcaTenant?>((valor) => valor, onError: (Object _) => null);
+    final color = dom.colorHexAEntero(marca?.primaryColor);
+    return generarPdfRecibo(
+      planeador: marca?.name ?? 'Recibo',
+      logoUrl: marca?.logoUrl,
+      logoOnLightUrl: marca?.logoOnLightUrl,
+      colorPrimario: color == null ? null : 0xFF000000 | color,
       concepto: p.concept,
       monto: p.amount,
       fechaPago: p.paidAt?.toLocal() ?? p.dueDate,
@@ -68,12 +80,12 @@ class SeccionPagos extends ConsumerWidget {
   ) async {
     final metodo = await showDialog<String>(
       context: context,
-      builder: (_) => SimpleDialog(
+      builder: (dialogContext) => SimpleDialog(
         title: Text('¿Cómo pagó? ${dom.formatoMxn(pago.amount)}'),
         children: [
           for (final m in _metodos)
             SimpleDialogOption(
-              onPressed: () => Navigator.pop(context, m),
+              onPressed: () => Navigator.pop(dialogContext, m),
               child: Text(m),
             ),
         ],
@@ -82,13 +94,13 @@ class SeccionPagos extends ConsumerWidget {
     if (metodo == null || !context.mounted) return;
     final primero =
         (datoSiCargo(ref.read(pagosProvider(eventoId)))?.paid ?? 0) == 0;
-    await _intentar(
+    final registrado = await _intentar(
       context,
       () =>
           ref.read(gestionPagosProvider).registrar(eventoId, pago.id!, metodo),
       'No pudimos registrar el pago.',
     );
-    if (!primero || !context.mounted) return;
+    if (!registrado || !primero || !context.mounted) return;
     // El primer pago confirma el evento si aún no lo está (CLAUDE.md §5).
     final estado = datoSiCargo(
       ref.read(eventoDetalleProvider(eventoId)),
@@ -98,19 +110,21 @@ class SeccionPagos extends ConsumerWidget {
     }
     final confirmar = await showDialog<bool>(
       context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('¿Confirmar el evento?'),
-        content: const Text(
-          'Con el primer pago registrado se aparta la fecha y se reserva el '
-          'inventario.',
-        ),
-        actions: [
+      builder: (dialogContext) => DialogoAether(
+        titulo: const Text('¿Confirmar el evento?'),
+        contenido: [
+          const Text(
+            'Con el primer pago registrado se aparta la fecha y se reserva el '
+            'inventario.',
+          ),
+        ],
+        acciones: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
+            onPressed: () => Navigator.pop(dialogContext, false),
             child: const Text('Todavía no'),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(context, true),
+            onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text('Confirmar'),
           ),
         ],
@@ -214,10 +228,9 @@ class SeccionPagos extends ConsumerWidget {
                               : 'Vence el ${dom.formatoFechaEvento(p.dueDate)}',
                         ),
                         trailing: p.status == EstadoPago.pagado
-                            ? IconButton(
-                                tooltip: 'Descargar recibo',
-                                onPressed: () => _recibo(ref, p),
-                                icon: const Icon(Icons.receipt_long_outlined),
+                            ? AccionesRecibo(
+                                concepto: p.concept,
+                                generarPdf: () => _recibo(ref, p),
                               )
                             : Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -327,37 +340,32 @@ class _DialogoPagoState extends State<_DialogoPago> {
         centavos != null &&
         centavos > 0 &&
         _vence != null;
-    return AlertDialog(
-      title: const Text('Nuevo pago'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(
-            controller: _concepto,
-            autofocus: true,
-            decoration: const InputDecoration(labelText: 'Concepto'),
-            onChanged: (_) => setState(() {}),
+    return DialogoAether(
+      titulo: const Text('Nuevo pago'),
+      contenido: [
+        TextField(
+          controller: _concepto,
+          autofocus: true,
+          decoration: const InputDecoration(labelText: 'Concepto'),
+          onChanged: (_) => setState(() {}),
+        ),
+        TextField(
+          controller: _monto,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: const InputDecoration(labelText: 'Monto (MXN)'),
+          onChanged: (_) => setState(() {}),
+        ),
+        OutlinedButton.icon(
+          onPressed: _elegirFecha,
+          icon: const Icon(Icons.calendar_today),
+          label: Text(
+            _vence == null
+                ? 'Fecha límite'
+                : dom.formatoFechaEvento(dom.fechaParaServidor(_vence!)),
           ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _monto,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(labelText: 'Monto (MXN)'),
-            onChanged: (_) => setState(() {}),
-          ),
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: _elegirFecha,
-            icon: const Icon(Icons.calendar_today),
-            label: Text(
-              _vence == null
-                  ? 'Fecha límite'
-                  : dom.formatoFechaEvento(dom.fechaParaServidor(_vence!)),
-            ),
-          ),
-        ],
-      ),
-      actions: [
+        ),
+      ],
+      acciones: [
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: const Text('Cancelar'),

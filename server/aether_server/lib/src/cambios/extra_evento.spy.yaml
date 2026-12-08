@@ -1,0 +1,18 @@
+class: ExtraEvento
+table: extra_evento
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  tenantId: UuidValue
+  eventId: UuidValue
+  service: String
+  detail: String
+  inspirationPhotos: List<String>?
+  budget: int?
+  amount: int?
+  status: EstadoExtra
+  revision: int, default=1
+  history: List<String>
+  updatedAt: DateTime, default=now
+indexes:
+  extra_evento_event_idx:
+    fields: tenantId, eventId

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../shared/permisos.dart';
 import '../data/panel_providers.dart';
 import 'etiquetas_evento.dart';
 
@@ -103,7 +104,7 @@ class KanbanEventos extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final grupos = agruparPorEtapa(eventos);
-    final admin = ref.watch(yoProvider).value?.role == Role.adminPlaneador;
+    final admin = ref.watch(yoProvider).value.veDinero;
     final tema = Theme.of(context);
     return SizedBox(
       height: 320,
@@ -181,9 +182,10 @@ class _Tarjeta extends StatelessWidget {
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     return Card(
-      margin: const EdgeInsets.only(bottom: 6),
+      margin: const EdgeInsets.only(bottom: 8),
       child: Padding(
-        padding: const EdgeInsets.all(8),
+        // Holgura para que el texto no toque las esquinas redondeadas.
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -191,6 +193,7 @@ class _Tarjeta extends StatelessWidget {
               etiquetaTipoEvento(evento.type),
               style: tema.textTheme.labelSmall,
             ),
+            const SizedBox(height: 2),
             Text(
               evento.clientName,
               style: tema.textTheme.titleSmall,

@@ -4,11 +4,13 @@ import 'package:aether_client/aether_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'sin_red.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
 
 Widget _app(Future<EventSummary> Function(NuevoEvento) crear) => ProviderScope(
-  overrides: [crearEventoProvider.overrideWithValue(crear)],
+  overrides: [...sinRedPanel, crearEventoProvider.overrideWithValue(crear)],
   child: MaterialApp.router(
     theme: temaAether(brillo: Brightness.dark, familiaFuente: null),
     routerConfig: GoRouter(

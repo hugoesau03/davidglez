@@ -135,28 +135,24 @@ class _DialogoAvisoState extends State<_DialogoAviso> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Nuevo aviso'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(
-            controller: _titulo,
-            autofocus: true,
-            decoration: const InputDecoration(labelText: 'Título'),
-            onChanged: (_) => setState(() {}),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _mensaje,
-            minLines: 2,
-            maxLines: 5,
-            decoration: const InputDecoration(labelText: 'Mensaje'),
-            onChanged: (_) => setState(() {}),
-          ),
-        ],
-      ),
-      actions: [
+    return DialogoAether(
+      titulo: const Text('Nuevo aviso'),
+      contenido: [
+        TextField(
+          controller: _titulo,
+          autofocus: true,
+          decoration: const InputDecoration(labelText: 'Título'),
+          onChanged: (_) => setState(() {}),
+        ),
+        TextField(
+          controller: _mensaje,
+          minLines: 2,
+          maxLines: 5,
+          decoration: const InputDecoration(labelText: 'Mensaje'),
+          onChanged: (_) => setState(() {}),
+        ),
+      ],
+      acciones: [
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: const Text('Cancelar'),

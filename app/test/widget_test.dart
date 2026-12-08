@@ -13,6 +13,9 @@ void main() {
     expect(redireccionPorSesion('/panel', true), isNull);
     expect(redireccionPorSesion('/login', true), '/panel');
     expect(redireccionPorSesion('/login', false), isNull);
+    // El login con la marca del planeador funciona igual.
+    expect(redireccionPorSesion('/login/aurora', true), '/panel');
+    expect(redireccionPorSesion('/login/aurora', false), isNull);
     expect(redireccionPorSesion('/mi-evento/abc', false), isNull);
   });
 }

@@ -8,3 +8,5 @@ fields:
   ### Verdadero si los costos vienen en 0 porque quien consulta no puede
   ### verlos (coordinadores y cliente, ver CLAUDE.md secciones 4 y 13).
   costsHidden: bool
+  ### Fotos de cada producto elegido (id → fotos, la portada primero).
+  optionPhotos: Map<String, List<String>>?

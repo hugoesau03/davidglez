@@ -1,6 +1,7 @@
 import 'package:aether_client/aether_client.dart';
 import 'package:dominio/dominio.dart' as dom;
 import 'package:flutter/material.dart';
+import 'package:ui/ui.dart';
 
 /// Una diferencia entre dos versiones de una cotización.
 class DiferenciaCotizacion {
@@ -82,26 +83,24 @@ class _DialogoCompararState extends State<DialogoComparar> {
           ],
           onChanged: alCambiar,
         );
-    return AlertDialog(
-      title: const Text('Comparar versiones'),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+    return DialogoAether(
+      titulo: const Text('Comparar versiones'),
+      contenido: [
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Wrap(
-              spacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                selector(_vieja, (i) => setState(() => _vieja = i ?? _vieja)),
-                const Text('→'),
-                selector(_nueva, (i) => setState(() => _nueva = i ?? _nueva)),
-              ],
-            ),
-            const SizedBox(height: 12),
-            if (dif.isEmpty)
-              const Text('Las dos versiones son iguales.')
-            else
+            selector(_vieja, (i) => setState(() => _vieja = i ?? _vieja)),
+            const Text('→'),
+            selector(_nueva, (i) => setState(() => _nueva = i ?? _nueva)),
+          ],
+        ),
+        if (dif.isEmpty)
+          const Text('Las dos versiones son iguales.')
+        else
+          Column(
+            children: [
               for (final d in dif)
                 ListTile(
                   dense: true,
@@ -114,10 +113,10 @@ class _DialogoCompararState extends State<DialogoComparar> {
                     '${d.cambio >= 0 ? '+' : '−'}${dom.formatoMxn(d.cambio.abs())}',
                   ),
                 ),
-          ],
-        ),
-      ),
-      actions: [
+            ],
+          ),
+      ],
+      acciones: [
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: const Text('Cerrar'),

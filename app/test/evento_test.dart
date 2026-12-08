@@ -4,6 +4,8 @@ import 'package:aether_client/aether_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'sin_red.dart';
 import 'package:ui/ui.dart';
 
 final _id = UuidValue.fromString('01a1662e-18a6-7d46-ab6f-34358e4a0337');
@@ -14,6 +16,7 @@ Widget _app(
   List<Announcement> avisos = const [],
 ]) => ProviderScope(
   overrides: [
+    ...sinRedCampana,
     eventoDetalleProvider.overrideWith((ref, id) async => detalle),
     avisosProvider.overrideWith((ref, id) async => avisos),
     cotizacionesProvider.overrideWith((ref, id) async => const []),
@@ -49,6 +52,8 @@ Widget _app(
       ),
     ),
     cambiosPendientesProvider.overrideWith((ref, id) async => const []),
+    eventosProvider.overrideWith((ref) async => const []),
+    citasProvider.overrideWith((ref, r) async => const []),
     if (cambiar != null) cambiarEtapaProvider.overrideWithValue(cambiar),
   ],
   child: MaterialApp(
@@ -58,6 +63,37 @@ Widget _app(
 );
 
 void main() {
+  testWidgets('agendar cita abre Nueva cita con el cliente ya elegido', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      _app(
+        EventDetail(
+          id: _id,
+          type: 'boda',
+          date: DateTime.utc(2026, 12, 12),
+          place: 'Jardín Las Rosas',
+          status: EstadoEvento.confirmado,
+          clientId: UuidValue.fromString(
+            '01a1662e-18a6-7d46-ab6f-34358e4a0999',
+          ),
+          clientName: 'Ana López',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Agendar cita'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nueva cita'), findsOneWidget);
+    expect(find.textContaining('Ana López · Boda'), findsWidgets);
+    // El lugar del evento ya va sugerido.
+    expect(find.text('Jardín Las Rosas'), findsWidgets);
+  });
+
   testWidgets('muestra cliente, etapa, días que faltan y datos', (
     tester,
   ) async {
@@ -69,6 +105,9 @@ void main() {
           date: DateTime.utc(2026, 12, 12),
           place: 'Jardín Las Rosas',
           status: EstadoEvento.confirmado,
+          clientId: UuidValue.fromString(
+            '01a1662e-18a6-7d46-ab6f-34358e4a0999',
+          ),
           clientName: 'Ana López',
           clientPhone: '5512345678',
           coordinatorName: 'Marta',
@@ -96,6 +135,7 @@ void main() {
     type: 'boda',
     date: DateTime.utc(2026, 12, 12),
     status: estado,
+    clientId: UuidValue.fromString('01a1662e-18a6-7d46-ab6f-34358e4a0999'),
     clientName: 'Ana López',
   );
 

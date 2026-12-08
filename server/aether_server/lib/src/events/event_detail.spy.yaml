@@ -7,6 +7,8 @@ fields:
   date: DateTime
   place: String?
   status: EstadoEvento
+  ### Para abrir su perfil desde el expediente.
+  clientId: UuidValue
   clientName: String
   clientPhone: String?
   clientEmail: String?

@@ -5,3 +5,8 @@ fields:
   description: String
   total: int
   createdAt: DateTime
+  ### Categorías que ya mandó y están en revisión: no las puede cambiar hasta
+  ### que el planeador responda. Las demás las sigue cotizando.
+  lockedCategoryIds: List<UuidValue>?
+  ### Lo que eligió (para mostrarlo en su cotizador). Es su propia propuesta.
+  proposal: QuoteCalculationRequest?

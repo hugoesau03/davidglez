@@ -10,6 +10,10 @@ import 'test_tools/serverpod_test_tools.dart';
 
 AjustesTenant _ajustes({
   String? portada,
+  String? video,
+  List<FotoGaleria>? celebraciones,
+  List<PasoSitio>? pasos,
+  List<PasoSitio>? valores,
   List<FotoGaleria>? galeria,
   List<ResenaSitio>? resenas,
   int porDia = 1,
@@ -21,6 +25,10 @@ AjustesTenant _ajustes({
   baseChecklist: [],
   siteFaq: [],
   siteHeroImageUrl: portada,
+  siteReelUrl: video,
+  siteCelebrations: celebraciones,
+  siteProcess: pasos,
+  siteValues: valores,
   siteGallery: galeria,
   siteReviews: resenas,
   siteMaxEventsPerDay: porDia,
@@ -84,6 +92,44 @@ void main() {
   test('los links de portada y galería solo aceptan http o https', () {
     expect(validarAjustes(_ajustes(portada: 'https://a.mx/f.jpg')), isNull);
     expect(validarAjustes(_ajustes(portada: 'javascript:alert(1)')), isNotNull);
+    expect(validarAjustes(_ajustes(video: 'https://a.mx/reel.mp4')), isNull);
+    expect(validarAjustes(_ajustes(video: 'javascript:alert(1)')), isNotNull);
+    expect(
+      validarAjustes(
+        _ajustes(
+          valores: [PasoSitio(title: 'x', text: ' ')],
+        ),
+      ),
+      isNotNull,
+    );
+    FotoGaleria foto(String url, String? nombre) =>
+        FotoGaleria(url: url, eventLabel: nombre);
+    expect(
+      validarAjustes(
+        _ajustes(celebraciones: [foto('https://a.mx/1.jpg', 'Bodas')]),
+      ),
+      isNull,
+    );
+    expect(
+      validarAjustes(
+        _ajustes(celebraciones: [foto('https://a.mx/1.jpg', ' ')]),
+      ),
+      isNotNull,
+    );
+    expect(
+      validarAjustes(
+        _ajustes(celebraciones: [foto('javascript:alert(1)', 'Bodas')]),
+      ),
+      isNotNull,
+    );
+    expect(
+      validarAjustes(
+        _ajustes(
+          pasos: [PasoSitio(title: ' ', text: 'x')],
+        ),
+      ),
+      isNotNull,
+    );
     expect(
       validarAjustes(_ajustes(galeria: [FotoGaleria(url: 'data:image/png,x')])),
       isNotNull,
@@ -116,23 +162,28 @@ void main() {
     final dia = DateTime.utc(2030, 3, 9);
 
     test(
-      'when the calendar is read then it returns only blocking dates of that tenant',
+      'when the calendar is read then it returns only the days the planner closed',
       () async {
         final session = sessionBuilder.build();
         final e = await Escenario.sembrar(session, 'cal-uno');
         final otro = await Escenario.sembrar(session, 'cal-dos');
+        // Un evento confirmado ya no cierra el día por sí solo.
         await _evento(session, e.tenant.id!, dia, EstadoEvento.confirmado);
         await _evento(
           session,
           e.tenant.id!,
           DateTime.utc(2030, 3, 10),
-          EstadoEvento.prospecto,
-        );
-        await _evento(
-          session,
-          otro.tenant.id!,
-          DateTime.utc(2030, 3, 11),
           EstadoEvento.confirmado,
+        );
+        await endpoints.diasCerrados.cerrar(
+          como(sessionBuilder, e.admin),
+          dia,
+          'Secreto',
+        );
+        await endpoints.diasCerrados.cerrar(
+          como(sessionBuilder, otro.admin),
+          DateTime.utc(2030, 3, 11),
+          null,
         );
 
         final fechas = await endpoints.registro.fechasOcupadas(
@@ -151,44 +202,20 @@ void main() {
     );
 
     test(
-      'when the day limit is higher then a date stays free until reached',
+      'when the planner reopens a closed day then it is free again',
       () async {
         final session = sessionBuilder.build();
-        final e = await Escenario.sembrar(session, 'cal-limite');
-        await endpoints.ajustes.guardar(
-          como(sessionBuilder, e.admin),
-          _ajustes(porDia: 2),
-        );
-        await _evento(session, e.tenant.id!, dia, EstadoEvento.confirmado);
+        final e = await Escenario.sembrar(session, 'cal-abrir');
+        final admin = como(sessionBuilder, e.admin);
 
-        Future<List<DateTime>> ocupadas() => endpoints.registro.fechasOcupadas(
-          sessionBuilder,
-          'cal-limite',
-          DateTime.utc(2030, 3, 1),
-          DateTime.utc(2030, 3, 31),
-        );
+        Future<bool> ocupada() =>
+            endpoints.registro.fechaOcupada(sessionBuilder, 'cal-abrir', dia);
 
-        expect(await ocupadas(), isEmpty);
-        expect(
-          await endpoints.registro.fechaOcupada(
-            sessionBuilder,
-            'cal-limite',
-            dia,
-          ),
-          isFalse,
-        );
-
-        await _evento(session, e.tenant.id!, dia, EstadoEvento.enPlaneacion);
-
-        expect(await ocupadas(), [dia]);
-        expect(
-          await endpoints.registro.fechaOcupada(
-            sessionBuilder,
-            'cal-limite',
-            dia,
-          ),
-          isTrue,
-        );
+        expect(await ocupada(), isFalse);
+        await endpoints.diasCerrados.cerrar(admin, dia, null);
+        expect(await ocupada(), isTrue);
+        await endpoints.diasCerrados.abrir(admin, dia);
+        expect(await ocupada(), isFalse);
       },
     );
 
@@ -218,9 +245,12 @@ void main() {
       final opcion = lista
           .expand((c) => c.options)
           .firstWhere((o) => o.name == 'Pollo');
-      expect(opcion.price, 35000);
+      expect(opcion.name, 'Pollo');
       final json = jsonEncode([for (final c in lista) c.toJson()]);
+      // Ni costos ni precios: la página pública no muestra precios.
       expect(json, isNot(contains('12345')));
+      expect(json, isNot(contains('35000')));
+      expect(json.toLowerCase(), isNot(contains('price')));
       expect(json.toLowerCase(), isNot(contains('cost')));
     });
 
@@ -234,6 +264,16 @@ void main() {
           como(sessionBuilder, e.admin),
           _ajustes(
             portada: ' https://a.mx/portada.jpg ',
+            video: ' https://a.mx/reel.mp4 ',
+            celebraciones: [
+              FotoGaleria(
+                url: ' https://a.mx/b.jpg ',
+                eventLabel: ' Bodas ',
+                caption: ' Su historia ',
+              ),
+            ],
+            pasos: [PasoSitio(title: ' Uno ', text: ' Texto ')],
+            valores: [PasoSitio(title: ' Dos ', text: ' Más ')],
             galeria: [
               FotoGaleria(url: 'https://a.mx/1.jpg', eventLabel: 'Boda'),
             ],
@@ -247,6 +287,12 @@ void main() {
         );
 
         expect(sitio.heroImageUrl, 'https://a.mx/portada.jpg');
+        expect(sitio.reelUrl, 'https://a.mx/reel.mp4');
+        expect(sitio.celebrations.single.url, 'https://a.mx/b.jpg');
+        expect(sitio.celebrations.single.eventLabel, 'Bodas');
+        expect(sitio.celebrations.single.caption, 'Su historia');
+        expect(sitio.process.single.title, 'Uno');
+        expect(sitio.values.single.title, 'Dos');
         expect(sitio.gallery.single.eventLabel, 'Boda');
         expect(sitio.reviews.single.author, 'Ana');
         expect(sitio.eventTypes, unorderedEquals(['boda', 'xv_anos']));

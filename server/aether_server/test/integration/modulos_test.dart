@@ -118,6 +118,7 @@ void main() {
           sessionBuilder.build(),
           'mod-invitados',
         );
+        await aceptarCotizacion(sessionBuilder, endpoints, e);
         final admin = como(sessionBuilder, e.admin);
         final link = await endpoints.equipo.generarLinkPortal(
           admin,

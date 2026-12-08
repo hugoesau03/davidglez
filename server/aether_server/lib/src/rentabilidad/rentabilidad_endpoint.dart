@@ -31,8 +31,11 @@ class RentabilidadEndpoint extends Endpoint {
   @override
   bool get requireLogin => true;
 
-  Future<ContextoEquipo> _admin(Session session) =>
-      requerirEquipo(session, roles: {Role.adminPlaneador});
+  Future<ContextoEquipo> _admin(Session session) async {
+    final ctx = await requerirEquipo(session);
+    ctx.exigir(ctx.tieneSeccion('rentabilidad') && ctx.veDinero);
+    return ctx;
+  }
 
   /// Una fila por evento con cotización aceptada, el más reciente primero.
   Future<List<RentabilidadEvento>> reporte(Session session) async {

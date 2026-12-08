@@ -60,6 +60,7 @@ EventDetail _evento() => EventDetail(
   type: 'boda',
   date: DateTime.utc(2027, 5, 10),
   status: EstadoEvento.confirmado,
+  clientId: UuidValue.fromString('01a1662e-18a6-7d46-ab6f-34358e4a0999'),
   clientName: 'Ana López',
   clientPhone: '+525512345678',
   guests: 100,

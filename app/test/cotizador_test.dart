@@ -14,20 +14,23 @@ UuidValue _id(int n) => UuidValue.fromString(
 final _tenant = _id(1);
 final _formId = _id(2);
 
-PortalEvent _evento() => PortalEvent(
-  eventId: _id(3),
-  tenantName: 'Eventos Aurora',
-  eventType: 'boda',
-  date: DateTime.utc(2027, 11, 7),
-  status: EstadoEvento.prospecto,
-  quoteFormId: _formId,
-  announcements: [],
-  tasks: [],
-  payments: [],
-  modules: [],
-  program: [],
-  inviteGiftLinks: [],
-);
+PortalEvent _evento({PortalCambio? pendiente, QuoteDetail? actual}) =>
+    PortalEvent(
+      pendingChange: pendiente,
+      quote: actual,
+      eventId: _id(3),
+      tenantName: 'Eventos Aurora',
+      eventType: 'boda',
+      date: DateTime.utc(2027, 11, 7),
+      status: EstadoEvento.prospecto,
+      quoteFormId: _formId,
+      announcements: [],
+      tasks: [],
+      payments: [],
+      modules: [],
+      program: [],
+      inviteGiftLinks: [],
+    );
 
 FormularioCompleto _formulario() => FormularioCompleto(
   form: QuoteForm(
@@ -116,9 +119,13 @@ QuoteResult _resultado(int total) => QuoteResult(
 Widget _app(
   Future<QuoteResult> Function(String, QuoteCalculationRequest) calc, {
   Future<PortalCambio> Function(String, QuoteCalculationRequest)? enviar,
+  PortalCambio? pendiente,
+  QuoteDetail? actual,
 }) => ProviderScope(
   overrides: [
-    portalEventoProvider.overrideWith((ref, t) async => _evento()),
+    portalEventoProvider.overrideWith(
+      (ref, t) async => _evento(pendiente: pendiente, actual: actual),
+    ),
     portalFormularioProvider.overrideWith((ref, t) async => _formulario()),
     calcularPortalProvider.overrideWithValue(calc),
     if (enviar != null) enviarCambioPortalProvider.overrideWithValue(enviar),
@@ -142,6 +149,107 @@ Widget _app(
 );
 
 void main() {
+  testWidgets('ajustar arranca con lo que tiene la cotización actual', (
+    tester,
+  ) async {
+    QuoteCalculationRequest? primera;
+    await tester.pumpWidget(
+      _app(
+        (token, s) async {
+          primera ??= s;
+          return _resultado(3500000);
+        },
+        actual: QuoteDetail(
+          quote: Quote(
+            tenantId: _tenant,
+            eventId: _id(3),
+            formId: _formId,
+            version: 2,
+            status: EstadoCotizacion.enviada,
+            eventDate: DateTime.utc(2027, 11, 7),
+            eventType: 'boda',
+            guests: 180,
+            selectedCategoryIds: [_id(10)],
+            singleAnswers: {_id(20).toString(): _id(31)},
+            multipleAnswers: const {},
+            quantityAnswers: {
+              _id(21).toString(): {_id(32).toString(): 2},
+            },
+            ivaIncluido: false,
+            adjustments: const [],
+            subtotal: 0,
+            base: 0,
+            iva: 0,
+            total: 0,
+            estimatedCost: 0,
+            tables: 0,
+            tableCapacity: 10,
+          ),
+          lines: const [],
+          costsHidden: true,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(primera?.guests, 180);
+    expect(primera?.singleAnswers[_id(20).toString()], _id(31));
+    expect(primera?.quantityAnswers[_id(21).toString()], {
+      _id(32).toString(): 2,
+    });
+    expect(find.text('180'), findsOneWidget);
+  });
+
+  testWidgets(
+    'con un cambio en revisión su categoría se bloquea y sigue lo que mandó',
+    (tester) async {
+      QuoteCalculationRequest? primera;
+      await tester.pumpWidget(
+        _app(
+          (token, s) async {
+            primera ??= s;
+            return _resultado(3500000);
+          },
+          pendiente: PortalCambio(
+            description: '120 invitados · Pollo',
+            total: 4200000,
+            createdAt: DateTime.utc(2026, 11, 1),
+            lockedCategoryIds: [_id(10)],
+            proposal: QuoteCalculationRequest(
+              formId: _formId,
+              eventDate: DateTime.utc(2027, 11, 7),
+              eventType: 'boda',
+              guests: 120,
+              selectedCategoryIds: [_id(10)],
+              singleAnswers: {_id(20).toString(): _id(30)},
+              multipleAnswers: const {},
+              quantityAnswers: const {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Arranca con lo que mandó.
+      expect(primera?.guests, 120);
+      expect(primera?.singleAnswers[_id(20).toString()], _id(30));
+      expect(find.text('En revisión'), findsOneWidget);
+      // Ni la categoría ni los invitados se cambian.
+      final chip = tester.widget<FilterChip>(
+        find.widgetWithText(FilterChip, 'Banquete'),
+      );
+      expect(chip.onSelected, isNull);
+      expect(
+        tester
+            .widget<IconButton>(
+              find.widgetWithIcon(IconButton, Icons.add_circle_outline).first,
+            )
+            .onPressed,
+        isNull,
+      );
+    },
+  );
+
   testWidgets('calcula al abrir con todas las categorías y 100 invitados', (
     tester,
   ) async {
@@ -267,6 +375,56 @@ void main() {
     expect(enviada?.guests, 100);
     expect(find.text('Portal'), findsOneWidget);
   });
+
+  testWidgets(
+    'envía un presupuesto total aunque el servicio aún no tiene precio',
+    (tester) async {
+      QuoteCalculationRequest? enviada;
+      final linea = QuoteResultLine(
+        categoryId: _id(10),
+        categoryName: 'Banquete',
+        fieldId: _id(20),
+        fieldLabel: 'Menú',
+        optionId: _id(30),
+        optionName: 'Pollo',
+        unit: UnidadCobro.invitado,
+        quantity: 100,
+        acceptsBudget: true,
+        unitPrice: 0,
+        amount: 0,
+        unitCost: 0,
+        totalCost: 0,
+      );
+      await tester.pumpWidget(
+        _app(
+          (_, _) async => _resultado(0).copyWith(lines: [linea]),
+          enviar: (_, solicitud) async {
+            enviada = solicitud;
+            return PortalCambio(
+              description: 'Pollo',
+              total: 0,
+              createdAt: DateTime.utc(2026),
+            );
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
+      final boton = find.widgetWithText(FilledButton, 'Enviar a mi planeador');
+      expect(tester.widget<FilledButton>(boton).onPressed, isNull);
+      final campo = find.byType(TextFormField);
+      await tester.scrollUntilVisible(
+        campo,
+        160,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.enterText(campo, '8000');
+      await tester.pumpAndSettle();
+      await tester.tap(boton);
+      await tester.pumpAndSettle();
+      expect(enviada?.customerBudgets, {_id(30).toString(): 800000});
+      expect(enviada?.offeredAmounts, isNull);
+    },
+  );
 
   testWidgets('con total en cero no deja enviar', (tester) async {
     await tester.pumpWidget(_app((token, s) async => _resultado(0)));

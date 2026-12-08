@@ -4,6 +4,7 @@ import '../audit/auditoria.dart';
 import '../auth/contexto.dart';
 import '../events/eventos.dart';
 import '../generated/protocol.dart';
+import '../tenants/ajustes_endpoint.dart' show esLinkWeb;
 import 'inventario.dart';
 
 /// Inventario de mobiliario (CLAUDE.md sección 9). Solo el admin.
@@ -11,8 +12,11 @@ class InventarioEndpoint extends Endpoint {
   @override
   bool get requireLogin => true;
 
-  Future<ContextoEquipo> _admin(Session session) =>
-      requerirEquipo(session, roles: {Role.adminPlaneador});
+  Future<ContextoEquipo> _admin(Session session) async {
+    final ctx = await requerirEquipo(session);
+    ctx.exigir(ctx.tieneSeccion('inventario'));
+    return ctx;
+  }
 
   /// Artículos activos con su disponibilidad en [fecha].
   Future<List<DisponibilidadArticulo>> listar(
@@ -75,6 +79,7 @@ class InventarioEndpoint extends Endpoint {
     String? vendorName,
   ) async {
     final ctx = await _admin(session);
+    ctx.exigir(ctx.veDinero);
     await eventoOperable(session, ctx, eventId);
     if (quantity < 1) throw _invalida('Indica cuántas piezas rentas.');
     if (totalCost <= 0) throw _invalida('El costo debe ser mayor a cero.');
@@ -130,9 +135,14 @@ class InventarioEndpoint extends Endpoint {
     int total,
     int cost,
     int inMaintenance,
-    bool active,
-  ) async {
+    bool active, [
+    String? photoUrl,
+  ]) async {
     final ctx = await _admin(session);
+    final foto = photoUrl?.trim() ?? '';
+    if (foto.isNotEmpty && !esLinkWeb(foto)) {
+      throw _invalida('La foto debe ser un link que empiece con https://.');
+    }
     final nombre = name.trim();
     if (nombre.isEmpty) throw _invalida('Escribe el nombre del artículo.');
     if (total < 0 || cost < 0 || inMaintenance < 0) {
@@ -157,6 +167,7 @@ class InventarioEndpoint extends Endpoint {
             cost: cost,
             inMaintenance: inMaintenance,
             active: active,
+            photoUrl: foto.isEmpty ? null : foto,
           ),
           transaction: tx,
         );
@@ -186,6 +197,7 @@ class InventarioEndpoint extends Endpoint {
           cost: cost,
           inMaintenance: inMaintenance,
           active: active,
+          photoUrl: foto.isEmpty ? null : foto,
           updatedAt: DateTime.now().toUtc(),
         ),
         transaction: tx,

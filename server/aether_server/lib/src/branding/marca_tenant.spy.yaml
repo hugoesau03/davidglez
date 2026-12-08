@@ -5,7 +5,10 @@ fields:
   name: String
   ### Subdominio del link de registro; solo lectura.
   subdomain: String
+  ### Logo para fondos oscuros.
   logoUrl: String?
+  ### Logo para fondos claros; nulo usa [logoUrl].
+  logoOnLightUrl: String?
   ### "#RRGGBB"; nulo usa los colores de Aether.
   primaryColor: String?
   secondaryColor: String?

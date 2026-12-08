@@ -4,7 +4,7 @@ import '../auth/contexto.dart';
 import '../generated/protocol.dart';
 
 /// El evento del tenant de la sesión que esta persona puede operar: el admin
-/// todos; el coordinador solo los que tiene asignados (ver CLAUDE.md sección 4).
+/// todos; los demás, según sus permisos de asignación y tipo de evento.
 Future<Event> eventoOperable(
   Session session,
   ContextoEquipo ctx,
@@ -17,11 +17,10 @@ Future<Event> eventoOperable(
   if (evento == null) {
     throw AetherException(code: 'not_found', message: 'El evento no existe.');
   }
-  if (ctx.usuario.role == Role.coordinador &&
-      evento.coordinatorUserId != ctx.userId) {
+  if (!ctx.puedeVerEvento(evento)) {
     throw AetherException(
       code: 'forbidden',
-      message: 'Este evento no está asignado a ti.',
+      message: 'No tienes acceso a este evento.',
     );
   }
   return evento;

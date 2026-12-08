@@ -13,7 +13,8 @@ fields:
   eventId: UuidValue
   event: Event?, relation(field=eventId)
 
-  formId: UuidValue
+  ### Plantilla de donde salió; nula si el evento no usa plantilla.
+  formId: UuidValue?
   form: QuoteForm?, relation(field=formId)
 
   version: int
@@ -27,6 +28,10 @@ fields:
   singleAnswers: Map<String, UuidValue>
   multipleAnswers: Map<String, List<UuidValue>>
   quantityAnswers: Map<String, Map<String, int>>
+  customizationNotes: Map<String, String>?
+  inspirationPhotos: Map<String, List<String>>?
+  customerBudgets: Map<String, int>?
+  offeredAmounts: Map<String, int>?
   ivaIncluido: bool
 
   ### Resultado del último cálculo; congelado desde que se acepta.

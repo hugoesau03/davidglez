@@ -22,7 +22,7 @@ class RegistroScreen extends ConsumerWidget {
     final info = ref.watch(registroInfoProvider(tenant));
     return info.when(
       loading: () =>
-          const Scaffold(body: Center(child: CircularProgressIndicator())),
+          const Scaffold(body: ListaEsqueleto(cantidad: 4, alto: 110)),
       error: (e, _) => Scaffold(
         body: Center(
           child: e is AetherException
@@ -237,11 +237,16 @@ class _FormularioState extends ConsumerState<_Formulario> {
                       labelText: 'Tipo de evento',
                     ),
                     items: [
-                      for (final t in tiposDeEvento)
-                        DropdownMenuItem(
-                          value: t,
-                          child: Text(etiquetaTipoEvento(t)),
-                        ),
+                      for (final t
+                          in widget.marca.eventTypes ??
+                              [
+                                for (final k in tiposDeEvento)
+                                  TipoEventoPublico(
+                                    key: k,
+                                    name: etiquetaTipoEvento(k),
+                                  ),
+                              ])
+                        DropdownMenuItem(value: t.key, child: Text(t.name)),
                     ],
                     onChanged: (v) => setState(() => _tipo = v),
                     validator: (v) => v == null ? 'Elige un tipo' : null,

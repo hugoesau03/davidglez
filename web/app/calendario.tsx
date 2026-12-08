@@ -24,17 +24,27 @@ const MESES_ADELANTE = 24;
 
 const dosDigitos = (n: number) => String(n).padStart(2, "0");
 
+/** "2027-05-20" → "20 de mayo de 2027". */
+export function fechaLarga(fecha: string) {
+  const [anio, mes, dia] = fecha.split("-").map(Number);
+  return `${dia} de ${MESES[mes - 1]} de ${anio}`;
+}
+
 /**
- * W3 · Disponibilidad: días ocupados tachados y pasados apagados. Una fecha
- * libre lleva al registro con esa fecha puesta. Nunca muestra quién la ocupa.
+ * W3 · Disponibilidad: días ocupados tachados y pasados apagados. Tocar un día
+ * libre lo elige para el registro. Nunca muestra quién ocupa una fecha.
  */
 export function Calendario({
   hoy,
   ocupadasIniciales,
+  seleccionada,
+  alElegir,
 }: {
   /** AAAA-MM-DD en México. */
   hoy: string;
   ocupadasIniciales: string[];
+  seleccionada: string;
+  alElegir: (fecha: string) => void;
 }) {
   const [anioHoy, mesHoy] = hoy.split("-").map(Number);
   const [vista, setVista] = useState({ anio: anioHoy, mes: mesHoy });
@@ -138,8 +148,15 @@ export function Calendario({
             <Link
               key={fecha}
               href={`/?fecha=${fecha}#registro`}
-              aria-label={`${nombre}, libre. Cotizar para esta fecha`}
-              className={`${base} border border-transparent font-semibold transition-colors hover:border-acento hover:bg-acento/15 focus-visible:outline-2 focus-visible:outline-acento-texto ${fecha === hoy ? "border-zinc-300" : ""}`}
+              prefetch={false}
+              scroll={false}
+              onClick={(e) => {
+                e.preventDefault();
+                alElegir(fecha);
+              }}
+              aria-label={`${nombre}, libre. Elegir esta fecha`}
+              aria-current={fecha === seleccionada ? "date" : undefined}
+              className={`${base} border font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-acento-texto ${fecha === seleccionada ? "border-acento-oscuro bg-acento-oscuro text-sobre-acento" : `hover:border-acento hover:bg-acento/15 ${fecha === hoy ? "border-zinc-300" : "border-transparent"}`}`}
             >
               {dia}
             </Link>
@@ -169,6 +186,15 @@ export function Calendario({
             8
           </span>
           Libre
+        </li>
+        <li className="flex items-center gap-2">
+          <span
+            aria-hidden="true"
+            className="flex size-6 items-center justify-center rounded-full bg-acento-oscuro text-xs font-semibold text-sobre-acento"
+          >
+            8
+          </span>
+          Elegida
         </li>
         <li className="flex items-center gap-2">
           <span

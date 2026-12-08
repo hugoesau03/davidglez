@@ -169,30 +169,26 @@ class _DialogoPendienteState extends State<_DialogoPendiente> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Nuevo pendiente'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(
-            controller: _titulo,
-            autofocus: true,
-            decoration: const InputDecoration(labelText: 'Pendiente'),
-            onChanged: (_) => setState(() {}),
+    return DialogoAether(
+      titulo: const Text('Nuevo pendiente'),
+      contenido: [
+        TextField(
+          controller: _titulo,
+          autofocus: true,
+          decoration: const InputDecoration(labelText: 'Pendiente'),
+          onChanged: (_) => setState(() {}),
+        ),
+        OutlinedButton.icon(
+          onPressed: _elegirFecha,
+          icon: const Icon(Icons.calendar_today),
+          label: Text(
+            _vence == null
+                ? 'Fecha límite (opcional)'
+                : formatoFechaEvento(fechaParaServidor(_vence!)),
           ),
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: _elegirFecha,
-            icon: const Icon(Icons.calendar_today),
-            label: Text(
-              _vence == null
-                  ? 'Fecha límite (opcional)'
-                  : formatoFechaEvento(fechaParaServidor(_vence!)),
-            ),
-          ),
-        ],
-      ),
-      actions: [
+        ),
+      ],
+      acciones: [
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: const Text('Cancelar'),

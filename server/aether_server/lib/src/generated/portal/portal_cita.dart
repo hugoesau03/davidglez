@@ -24,6 +24,7 @@ abstract class PortalCita
     required this.startsAt,
     this.place,
     required this.confirmation,
+    this.durationMinutes,
   });
 
   factory PortalCita({
@@ -33,6 +34,7 @@ abstract class PortalCita
     required DateTime startsAt,
     String? place,
     required _ikhwtkt8.ConfirmacionCita confirmation,
+    int? durationMinutes,
   }) = _PortalCitaImpl;
 
   factory PortalCita.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -47,6 +49,7 @@ abstract class PortalCita
       confirmation: _ikhwtkt8.ConfirmacionCita.fromJson(
         (jsonSerialization['confirmation'] as String),
       ),
+      durationMinutes: jsonSerialization['durationMinutes'] as int?,
     );
   }
 
@@ -63,6 +66,8 @@ abstract class PortalCita
 
   _ikhwtkt8.ConfirmacionCita confirmation;
 
+  int? durationMinutes;
+
   /// Returns a shallow copy of this [PortalCita]
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
@@ -73,6 +78,7 @@ abstract class PortalCita
     DateTime? startsAt,
     String? place,
     _ikhwtkt8.ConfirmacionCita? confirmation,
+    int? durationMinutes,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -84,6 +90,7 @@ abstract class PortalCita
       'startsAt': startsAt.toJson(),
       if (place != null) 'place': place,
       'confirmation': confirmation.toJson(),
+      if (durationMinutes != null) 'durationMinutes': durationMinutes,
     };
   }
 
@@ -97,6 +104,7 @@ abstract class PortalCita
       'startsAt': startsAt.toJson(),
       if (place != null) 'place': place,
       'confirmation': confirmation.toJson(),
+      if (durationMinutes != null) 'durationMinutes': durationMinutes,
     };
   }
 
@@ -116,6 +124,7 @@ class _PortalCitaImpl extends PortalCita {
     required DateTime startsAt,
     String? place,
     required _ikhwtkt8.ConfirmacionCita confirmation,
+    int? durationMinutes,
   }) : super._(
          id: id,
          type: type,
@@ -123,6 +132,7 @@ class _PortalCitaImpl extends PortalCita {
          startsAt: startsAt,
          place: place,
          confirmation: confirmation,
+         durationMinutes: durationMinutes,
        );
 
   /// Returns a shallow copy of this [PortalCita]
@@ -136,6 +146,7 @@ class _PortalCitaImpl extends PortalCita {
     DateTime? startsAt,
     Object? place = _Undefined,
     _ikhwtkt8.ConfirmacionCita? confirmation,
+    Object? durationMinutes = _Undefined,
   }) {
     return PortalCita(
       id: id ?? this.id,
@@ -144,6 +155,9 @@ class _PortalCitaImpl extends PortalCita {
       startsAt: startsAt ?? this.startsAt,
       place: place is String? ? place : this.place,
       confirmation: confirmation ?? this.confirmation,
+      durationMinutes: durationMinutes is int?
+          ? durationMinutes
+          : this.durationMinutes,
     );
   }
 }

@@ -6,8 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
 
+import 'acciones_panel.dart';
+import 'volver_inicio.dart';
+import '../../../shared/sitio.dart';
 import '../../portal/presentation/portal_screen.dart' show colorDeMarca;
 import '../data/panel_providers.dart';
+import 'campo_logo.dart';
 import 'dialogo_link_portal.dart' show baseDelPortal;
 
 /// P20 · Configuración → Mi marca (solo admin).
@@ -21,12 +25,16 @@ class ConfiguracionScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final marca = ref.watch(marcaProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Configuración')),
+      appBar: BarraPanel(
+        leading: VolverAInicio.siHaceFalta(context),
+        title: const Text('Configuración'),
+        actions: const [AccionesPanel()],
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 600),
           child: marca.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading: () => const FormularioEsqueleto(),
             error: (_, _) => Center(
               child: EstadoError(
                 mensaje: 'No pudimos cargar tu marca.',
@@ -60,6 +68,9 @@ class _FormularioMarcaState extends ConsumerState<_FormularioMarca> {
   late final _secundario = TextEditingController(
     text: widget.marca.secondaryColor ?? '',
   );
+  late String? _logo = widget.marca.logoUrl;
+  late String? _logoClaro = widget.marca.logoOnLightUrl;
+  bool _subiendoLogo = false;
   bool _guardando = false;
 
   @override
@@ -85,7 +96,8 @@ class _FormularioMarcaState extends ConsumerState<_FormularioMarca> {
         MarcaTenant(
           name: _nombre.text.trim(),
           subdomain: widget.marca.subdomain,
-          logoUrl: widget.marca.logoUrl,
+          logoUrl: _logo,
+          logoOnLightUrl: _logoClaro,
           primaryColor: _primario.text.trim(),
           secondaryColor: _secundario.text.trim(),
         ),
@@ -107,6 +119,8 @@ class _FormularioMarcaState extends ConsumerState<_FormularioMarca> {
     final tema = Theme.of(context);
     final linkRegistro =
         '${widget.base ?? baseDelPortal()}/registro/${widget.marca.subdomain}';
+    final enSuSitio =
+        widget.base == null && tenantDelSitio() == widget.marca.subdomain;
     return Form(
       key: _formKey,
       child: ListView(
@@ -116,11 +130,27 @@ class _FormularioMarcaState extends ConsumerState<_FormularioMarca> {
             child: Column(
               children: [
                 ListTile(
+                  leading: const Icon(Icons.group_outlined),
+                  title: const Text('Usuarios'),
+                  subtitle: const Text(
+                    'Tu equipo y lo que puede hacer cada uno',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.go('/panel/usuarios'),
+                ),
+                ListTile(
                   leading: const Icon(Icons.tune),
                   title: const Text('Ajustes'),
                   subtitle: const Text('IVA, pagos, checklist y sitio público'),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.go('/panel/ajustes'),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.celebration_outlined),
+                  title: const Text('Tipos de evento'),
+                  subtitle: const Text('Los que ofreces, su nombre y orden'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.go('/panel/tipos-evento'),
                 ),
                 ListTile(
                   leading: const Icon(Icons.rule),
@@ -133,6 +163,8 @@ class _FormularioMarcaState extends ConsumerState<_FormularioMarca> {
             ),
           ),
           const SizedBox(height: 24),
+          const _ContactoPlaneador(),
+          const SizedBox(height: 24),
           Text('Mi marca', style: tema.textTheme.titleLarge),
           const SizedBox(height: 16),
           TextFormField(
@@ -141,7 +173,18 @@ class _FormularioMarcaState extends ConsumerState<_FormularioMarca> {
             validator: (v) =>
                 v == null || v.trim().isEmpty ? 'Campo obligatorio' : null,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 24),
+          CampoLogo(
+            logoOscuro: _logo,
+            logoClaro: _logoClaro,
+            nombre: _nombre.text.trim().isEmpty
+                ? widget.marca.name
+                : _nombre.text.trim(),
+            alCambiarOscuro: (l) => setState(() => _logo = l),
+            alCambiarClaro: (l) => setState(() => _logoClaro = l),
+            alSubir: (s) => setState(() => _subiendoLogo = s),
+          ),
+          const SizedBox(height: 24),
           _CampoColor(
             controller: _primario,
             etiqueta: 'Color principal',
@@ -156,10 +199,19 @@ class _FormularioMarcaState extends ConsumerState<_FormularioMarca> {
           ),
           const SizedBox(height: 24),
           FilledButton(
-            onPressed: _guardando ? null : _guardar,
+            onPressed: _guardando || _subiendoLogo ? null : _guardar,
             child: const Text('Guardar'),
           ),
           const SizedBox(height: 32),
+          _LinkCopiable(
+            titulo: 'Link para entrar al panel',
+            ayuda:
+                'Compártelo con tu equipo: su pantalla de entrada lleva tu logo.',
+            link: enSuSitio
+                ? '${baseDelPortal()}/login'
+                : '${widget.base ?? baseDelPortal()}/login/${widget.marca.subdomain}',
+          ),
+          const SizedBox(height: 24),
           Text('Link de registro', style: tema.textTheme.titleMedium),
           const SizedBox(height: 4),
           const Text(
@@ -185,6 +237,112 @@ class _FormularioMarcaState extends ConsumerState<_FormularioMarca> {
       ),
     );
   }
+}
+
+class _ContactoPlaneador extends ConsumerWidget {
+  const _ContactoPlaneador();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => ref
+      .watch(ajustesProvider)
+      .when(
+        loading: () => const LinearProgressIndicator(),
+        error: (_, _) => EstadoError(
+          mensaje: 'No pudimos cargar el teléfono de contacto.',
+          alReintentar: () => ref.invalidate(ajustesProvider),
+        ),
+        data: (ajustes) => _FormularioTelefono(
+          key: ValueKey(ajustes.sitePhone),
+          telefono: ajustes.sitePhone,
+        ),
+      );
+}
+
+class _FormularioTelefono extends ConsumerStatefulWidget {
+  const _FormularioTelefono({super.key, required this.telefono});
+
+  final String? telefono;
+
+  @override
+  ConsumerState<_FormularioTelefono> createState() =>
+      _FormularioTelefonoState();
+}
+
+class _FormularioTelefonoState extends ConsumerState<_FormularioTelefono> {
+  final _form = GlobalKey<FormState>();
+  late final _telefono = TextEditingController(text: widget.telefono);
+  bool _guardando = false;
+
+  @override
+  void dispose() {
+    _telefono.dispose();
+    super.dispose();
+  }
+
+  Future<void> _guardar() async {
+    if (!_form.currentState!.validate()) return;
+    final mensajes = ScaffoldMessenger.of(context);
+    setState(() => _guardando = true);
+    try {
+      await ref.read(guardarTelefonoPlaneadorProvider)(
+        dom.normalizarTelefono(_telefono.text),
+      );
+      if (mensajes.mounted) {
+        mensajes.showSnackBar(
+          const SnackBar(content: Text('Teléfono guardado.')),
+        );
+      }
+    } on Object catch (e) {
+      if (mensajes.mounted) {
+        mensajes.showSnackBar(
+          SnackBar(
+            content: Text(
+              e is AetherException
+                  ? e.message
+                  : 'No pudimos guardar el teléfono.',
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _guardando = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Form(
+    key: _form,
+    child: Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Contacto', style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _telefono,
+              enabled: !_guardando,
+              keyboardType: TextInputType.phone,
+              autofillHints: const [AutofillHints.telephoneNumber],
+              decoration: const InputDecoration(
+                labelText: 'Teléfono del planeador',
+                helperText:
+                    'Se muestra en tu sitio web y en el portal del cliente.',
+                helperMaxLines: 2,
+              ),
+              validator: dom.validarTelefonoContacto,
+            ),
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: _guardando ? null : _guardar,
+              child: const Text('Guardar teléfono'),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class _CampoColor extends StatefulWidget {
@@ -228,6 +386,47 @@ class _CampoColorState extends State<_CampoColor> {
             : null,
         helperMaxLines: 2,
       ),
+    );
+  }
+}
+
+class _LinkCopiable extends StatelessWidget {
+  const _LinkCopiable({
+    required this.titulo,
+    required this.ayuda,
+    required this.link,
+  });
+
+  final String titulo;
+  final String ayuda;
+  final String link;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(titulo, style: tema.textTheme.titleMedium),
+        const SizedBox(height: 4),
+        Text(ayuda),
+        Card(
+          child: ListTile(
+            title: SelectableText(link),
+            trailing: IconButton(
+              tooltip: 'Copiar link para entrar',
+              icon: const Icon(Icons.copy),
+              onPressed: () async {
+                final mensajes = ScaffoldMessenger.of(context);
+                await Clipboard.setData(ClipboardData(text: link));
+                mensajes.showSnackBar(
+                  const SnackBar(content: Text('Link copiado')),
+                );
+              },
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

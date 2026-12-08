@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:go_router/go_router.dart';
 import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
 import 'package:ui/ui.dart';
 
 import 'router.dart';
+import 'shared/platform/rutas_del_sitio.dart';
 import 'shared/servidor.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // En web, `/mi-evento/abc` en vez de `/#/mi-evento/abc`, para que los links
-  // del portal y del registro se abran directo.
-  usePathUrlStrategy();
+  // del portal y del registro se abran directo; `/admin` queda tal cual.
+  usarRutasDelSitio();
   await inicializarServidor();
   final router = crearRouter(
     estaAutenticado: () => client.auth.isAuthenticated,

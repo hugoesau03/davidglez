@@ -19,6 +19,10 @@ fields:
   guestsMax: int, default=500
   guestsStep: int, default=1
 
+  ### Plantilla: qué toma del catálogo y qué va fijo. Nulo en los formularios
+  ### anteriores al catálogo: usan todas sus categorías y el cliente elige.
+  items: List<SeleccionCampo>?
+
   version: int, default=1
 
   createdAt: DateTime, default=now

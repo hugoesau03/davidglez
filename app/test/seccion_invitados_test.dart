@@ -44,8 +44,9 @@ class _Falsa implements GestionInvitados {
     String n,
     String? t,
     int l,
-    String? m,
-  ) async => editado = {'nombre': n, 'lugares': l, 'mesa': m};
+    String? m, [
+    String? texto,
+  ]) async => editado = {'nombre': n, 'lugares': l, 'mesa': m};
 
   @override
   Future<int> recordarPendientes(UuidValue e) async => 3;
@@ -83,11 +84,16 @@ void main() {
     await tester.pumpWidget(_app([_info()]));
     await tester.pumpAndSettle();
 
+    // Contadores: invitados, confirmados y pendientes (en personas).
+    expect(find.text('confirmados'), findsOneWidget);
+    expect(find.text('pendientes'), findsOneWidget);
+    expect(find.text('3'), findsWidgets);
     expect(
-      find.text('1 invitaciones · 4 lugares · 3 confirmados'),
+      find.text(
+        'Confirmado · 3 de 4 lugares · Mesa 3\nNo ha abierto su invitación',
+      ),
       findsOneWidget,
     );
-    expect(find.text('Confirmado · 3 de 4 lugares · Mesa 3'), findsOneWidget);
   });
 
   testWidgets('pegar filas de Excel agrega los invitados', (tester) async {
@@ -97,13 +103,18 @@ void main() {
 
     await tester.tap(find.text('Agregar'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Pegar una lista de Excel'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pegar una lista de Excel'));
+    await tester.pumpAndSettle();
     await tester.enterText(
       find.byType(TextField),
       'Ana López, 5512345678, 4, 3\nBeto',
     );
     await tester.pump();
-    expect(find.text('2 invitaciones listas'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Agregar'));
+    await tester.tap(
+      find.widgetWithText(FilledButton, 'Agregar 2 invitaciones'),
+    );
     await tester.pumpAndSettle();
 
     expect(falsa.agregados?.map((n) => n.name), ['Ana López', 'Beto']);
@@ -117,6 +128,10 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Agregar'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Pegar una lista de Excel'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pegar una lista de Excel'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Ana,,99');
     await tester.pump();

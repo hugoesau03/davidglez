@@ -45,8 +45,7 @@ EstadoEvento? siguienteEtapa(EstadoEvento actual) => switch (actual) {
 /// Estados de una cotización (ver CLAUDE.md sección 6).
 enum EstadoCotizacion { borrador, enviada, aceptada, rechazada, vencida }
 
-/// `borrador → enviada → aceptada | rechazada | vencida`. Los estados finales
-/// no tienen salida: un cambio posterior crea una nueva versión.
+/// Una cotización rechazada o vencida se puede reabrir como enviada.
 const Map<EstadoCotizacion, Set<EstadoCotizacion>> _transicionesCotizacion = {
   EstadoCotizacion.borrador: {EstadoCotizacion.enviada},
   EstadoCotizacion.enviada: {
@@ -54,6 +53,8 @@ const Map<EstadoCotizacion, Set<EstadoCotizacion>> _transicionesCotizacion = {
     EstadoCotizacion.rechazada,
     EstadoCotizacion.vencida,
   },
+  EstadoCotizacion.rechazada: {EstadoCotizacion.enviada},
+  EstadoCotizacion.vencida: {EstadoCotizacion.enviada},
 };
 
 bool puedeCambiarCotizacion(EstadoCotizacion desde, EstadoCotizacion hacia) =>
